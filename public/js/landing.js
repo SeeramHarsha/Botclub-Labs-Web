@@ -242,9 +242,14 @@
     var tiles = h('div', { class: 'ctiles' }), panel = h('div', { class: 'cpanel' }), btns = {};
     function show(c) {
       classes.forEach(function (k) { btns[k].classList.toggle('on', k === c); btns[k].setAttribute('aria-pressed', k === c); });
-      var d = r.classes[c], list = d.subjects.reduce(function (acc, s) { return acc.concat(s.groups.reduce(function (z, g) { return z.concat(g.chapters); }, [])); }, []);
-      panel.replaceChildren(h('div', { class: 'cp-head' }, h('h3', { text: 'Class ' + c + ' · Science' }), h('span', { class: 'micro', text: d.chapters + ' chapters · ' + d.activities + ' activities' })),
-        h('ol', { class: 'cp-list' }, list.map(function (x, i) { return h('li', null, h('span', { class: 'cp-n', text: i + 1 }), h('span', { class: 'cp-t', text: x.title }), h('span', { class: 'cp-a', text: x.activities + ' activities' })); })));
+      var d = r.classes[c], names = d.subjects.map(function (s) { return s.name; });
+      // Science and Maths side by side in one panel, each with its own list numbered from 1
+      var blocks = d.subjects.map(function (s) {
+        var list = s.groups.reduce(function (z, g) { return z.concat(g.chapters); }, []);
+        return h('div', null, d.subjects.length > 1 ? h('div', { class: 'grp', text: s.name + ' · ' + s.chapters + ' chapters · ' + s.activities + ' activities' }) : null,
+          h('ol', { class: 'cp-list' }, list.map(function (x, i) { return h('li', null, h('span', { class: 'cp-n', text: i + 1 }), h('span', { class: 'cp-t', text: x.title }), h('span', { class: 'cp-a', text: x.activities + ' activities' })); })));
+      });
+      panel.replaceChildren.apply(panel, [h('div', { class: 'cp-head' }, h('h3', { text: 'Class ' + c + ' · ' + names.join(' and ') }), h('span', { class: 'micro', text: d.chapters + ' chapters · ' + d.activities + ' activities' }))].concat(blocks));
     }
     classes.forEach(function (c) {
       var d = r.classes[c];
