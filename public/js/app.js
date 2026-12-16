@@ -50,7 +50,7 @@
       })),
     ]));
   }
-  function lessonUrl(c, n) { return '/learn/' + encodeURI('Class - ' + c + '/Chapter - ' + n + '/index.html'); }
+  function lessonUrl(c, n) { return '/learn/' + encodeURI('Class - ' + c + '/' + (n > 100 ? 'Maths - ' + (n - 100) : 'Chapter - ' + n) + '/index.html'); }   // Maths chapters are 101, 102 ... (folder Maths - 1, 2 ...)
 
   // ------------------------------------------------------------------ one class
   var chosenSubject = {};       // Class 11 and 12: the subject the student picked, per class

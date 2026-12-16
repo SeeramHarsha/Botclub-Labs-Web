@@ -15,7 +15,7 @@ const catalog = require('../catalog');
 const router = express.Router();
 router.use(auth.loadUser);
 
-const CH_RE = /^\/Class - (6|7|8|9|10|11|12)\/(Chapter|Maths) - (\d{1,2})\/index\.html$/;
+const CH_RE = /^\/Class - (6|7|8|9|10|11|12)\/(Chapter|Maths) - (\d{1,3})\/index\.html$/;
 const pages = new Map();                                    // prepared chapter pages (a few MB at most)
 
 function prepare(file, c, n) {

@@ -88,6 +88,8 @@ test('free trial opens only the trial chapters; the rest is locked and never sen
   assert.equal(locked.status, 302); assert.match(locked.headers.get('location'), /^\/app#\/plans\?need=8\/2$/);
   // Maths (Classes 6 to 10): the first Maths chapter is free, the rest is locked like the science chapters
   assert.equal((await b.call('/learn/' + encodeURI('Class - 8/Maths - 1/index.html'))).status, 200);
+  assert.equal((await b.call('/learn/' + encodeURI('Class - 8/Chapter - 101/index.html'))).status, 200);          // the same chapter by its number, 100 + K
+  assert.equal((await b.call('/learn/' + encodeURI('Class - 8/Maths - 99/index.html'))).status, 404);
   const lockedMaths = await b.call('/learn/' + encodeURI('Class - 8/Maths - 2/index.html'));
   assert.equal(lockedMaths.status, 302); assert.match(lockedMaths.headers.get('location'), /^\/app#\/plans\?need=8\/102$/);
   assert.doesNotMatch(locked.text, /Invisible/);                       // the lesson itself is not in the answer
