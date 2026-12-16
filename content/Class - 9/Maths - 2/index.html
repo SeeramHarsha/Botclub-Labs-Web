@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 9 · Chapter 2 — Introduction to Linear Polynomials | Botclub Labs</title>
+<link href="../../vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --navy-1:#0f2640; --navy-2:#1a3a5c; --navy-3:#234a73;
+  --accent:#2f8fe0; --accent-2:#5cc8ff;
+  --bg:#eef2f8; --surface-0:#ffffff; --surface-1:#f6f9fc; --surface-2:#eef2f8;
+  --border:#dbe4f0; --border-strong:#c2d1e5;
+  --text-1:#132a44; --text-2:#4c6178; --text-3:#8195ab;
+  --f-red:#d9432b; --f-blue:#2f8fe0; --f-green:#1f9d55; --f-yellow:#d9a017;
+  --radius:14px; --radius-sm:9px;
+  --fs-xs:clamp(10px,0.62vw,12px); --fs-sm:clamp(11px,0.72vw,13.5px);
+  --fs-md:clamp(12.5px,0.85vw,15px); --fs-lg:clamp(15px,1.15vw,19px);
+  --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{ font-family:'Poppins',system-ui,sans-serif; background:var(--bg); color:var(--text-1); overflow:hidden; }
+button, input, select{font-family:inherit;}
+.app{height:100vh; display:flex; flex-direction:column; min-height:0;}
+.topbar{ flex:0 0 auto; background:linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+  color:#fff; padding:clamp(9px,1vh,16px) clamp(14px,1.6vw,28px); display:flex; align-items:center; gap:var(--sp-4); box-shadow:0 2px 10px rgba(15,38,64,0.25); z-index:5; }
+.brand-badge{ width:clamp(32px,2.4vw,40px); height:clamp(32px,2.4vw,40px); border-radius:10px; background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center; font-size:clamp(15px,1.3vw,20px); flex:0 0 auto; }
+.chip{ display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28); border-radius:6px; padding:2px 9px; font-size:var(--fs-xs); letter-spacing:0.06em; text-transform:uppercase; font-weight:600; margin-bottom:3px; }
+.topbar h1{font-size:var(--fs-lg); font-weight:600; line-height:1.2; white-space:nowrap;}
+.spacer{flex:1;}
+.legend{display:flex; gap:14px; font-size:var(--fs-xs); color:rgba(255,255,255,0.85); align-items:center;}
+.legend span{display:inline-flex; align-items:center; gap:5px;}
+.legend i{width:12px; height:4px; border-radius:2px; display:inline-block;}
+.body-wrap{flex:1; display:flex; min-height:0; overflow:hidden;}
+.sidenav{ flex:0 0 clamp(170px,13.5vw,230px); background:var(--surface-0); border-right:1px solid var(--border); overflow-y:auto; padding:var(--sp-2); display:flex; flex-direction:column; gap:4px; }
+.nav-item{ display:flex; align-items:center; gap:8px; text-align:left; width:100%; border:1px solid var(--border); background:var(--surface-1); border-radius:var(--radius-sm); padding:7px 10px; cursor:pointer; transition:all .15s ease; color:var(--text-1); }
+.nav-item:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.nav-item.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.n-num{font-size:var(--fs-xs); font-weight:700; color:var(--accent); flex:0 0 auto; min-width:26px;}
+.nav-item.active .n-num{color:var(--accent-2);}
+.n-title{font-size:var(--fs-sm); font-weight:600; line-height:1.25;}
+.content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden;}
+.panel-head{flex:0 0 auto; padding:var(--sp-3) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface-0); display:flex; align-items:baseline; gap:12px;}
+.panel-badge{background:var(--navy-2); color:#fff; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:6px;}
+.panel-head h2{font-size:var(--fs-lg); font-weight:600;}
+.panel-head p{font-size:var(--fs-sm); color:var(--text-2); flex:1; text-align:right;}
+.panel-body{flex:1; min-height:0; overflow:hidden; padding:var(--sp-3) var(--sp-5); display:flex;}
+.lab-view{flex:1; display:flex; gap:var(--sp-4); min-height:0; min-width:0;}
+.lab-canvas-wrap{flex:7 1 0; min-width:0; min-height:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); position:relative; overflow:hidden;}
+.lab-canvas-wrap canvas{width:100%; height:100%; display:block;}
+.lab-side{flex:3 1 0; min-width:230px; display:flex; flex-direction:column; gap:var(--sp-3); min-height:0; overflow-y:auto; padding-right:2px;}
+.control-group{background:var(--surface-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+.control-group label{font-size:var(--fs-sm); font-weight:600; display:flex; justify-content:space-between;}
+.control-group label .val{color:var(--accent); font-weight:700;}
+.control-group input[type=range]{width:100%; margin-top:7px; accent-color:var(--navy-2); cursor:pointer;}
+.toggle-group{display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;}
+.toggle-group.first{margin-top:0;}
+.toggle-btn{flex:1; min-width:56px; padding:8px 6px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:600; cursor:pointer; text-align:center; color:var(--text-2);}
+.toggle-btn:hover{background:var(--surface-2);}
+.toggle-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.toggle-btn.play{background:var(--f-green); border-color:var(--f-green); color:#fff;}
+.toggle-btn.small{font-size:11px; padding:7px 4px;}
+.result-cards{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.rcard{background:var(--surface-0); border:1px solid var(--border); border-radius:9px; padding:7px 9px;}
+.rcard .rlabel{font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); font-weight:600;}
+.rcard .rval{font-size:var(--fs-md); font-weight:700; margin-top:1px;}
+.rcard.wide{grid-column:1/-1;}
+.hint{font-size:var(--fs-xs); color:var(--text-3); margin-top:6px; line-height:1.4;}
+@media (max-width:1000px) and (orientation:portrait), (max-width:1000px) and (min-height:601px){
+  .body-wrap{flex-direction:column;}
+  .sidenav{flex:0 0 auto; width:100%; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); padding:6px;}
+  .nav-item{flex:0 0 auto; width:150px;}
+  .panel-body{overflow-y:auto;}
+  .lab-view{flex-direction:column;}
+  .lab-canvas-wrap{min-height:320px;}
+  .lab-side{min-width:0;}
+  .content{overflow-y:auto;}
+  .legend{display:none;}
+  .topbar h1{white-space:normal;}
+}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:8px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-badge">📈</div>
+    <div>
+      <div class="chip">Grade 9 · Ch 2</div>
+      <h1>Introduction to Linear Polynomials</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="legend">
+      <span><i style="background:var(--f-yellow)"></i>What you change</span>
+      <span><i style="background:var(--f-blue)"></i>Coefficient · Rate</span>
+      <span><i style="background:var(--f-green)"></i>Result · Growth</span>
+      <span><i style="background:var(--f-red)"></i>Constant · Decay · Error</span>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <nav class="sidenav" id="sideNav"></nav>
+    <main class="content">
+      <div class="panel-head">
+        <div class="panel-badge" id="panelBadge">2.1</div>
+        <h2 id="panelTitle"></h2>
+        <p id="panelDesc"></p>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   GRADE 9 — CHAPTER 2: INTRODUCTION TO LINEAR POLYNOMIALS
+   Every activity runs a continuous animation loop. Sliders and buttons only
+   set a TARGET; the drawn object falls (gravity + bounce), springs or eases
+   toward it every frame — nothing jumps.
+
+   Checks against the textbook's own worked examples (all verified in code):
+     Ex 1   4x+5y+3         · Ex 3  area 10x−x², x=6 → 24, max 25 at x=5
+     Ex 5   200+50m, m=1 → 250, ₹750 → m=11
+     Fig 2.3 2x+3 : x=4 → 11,  x=−6 → −9
+     §2.3   2n−1 : n=5 → 9, 47 tiles → n=24
+     Ex 7   100−5n : n=12 → ₹40
+     Ex 9/10 100+60d, 3−0.5t
+     Ex 11  (10,350),(20,550) → a=20, b=150
+     Fig 2.14 y-intercepts of x+3, 2x+5, 3x−2 → 3, 5, −2
+   ========================================================================= */
+const COL = {red:'#d9432b', blue:'#2f8fe0', green:'#1f9d55', yellow:'#d9a017', ink:'#132a44', muted:'#4c6178', mid:'#8195ab'};
+
+/* ---------- canvas + drawing helpers ---------- */
+function fitCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = Math.max(160, r.height);
+  if(canvas._w!==w || canvas._h!==h || canvas._dpr!==dpr){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas._w=w; canvas._h=h; canvas._dpr=dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||2; ctx.setLineDash(dash||[]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function arrowHead(ctx,x,y,ang,color,size){
+  size=size||7; ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,size*0.42); ctx.lineTo(-size,-size*0.42); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function vec(ctx,x1,y1,x2,y2,color,width){ line(ctx,x1,y1,x2,y2,color,width||2.6); arrowHead(ctx,x2,y2,Math.atan2(y2-y1,x2-x1),color,7); }
+function dimH(ctx,x1,x2,y,color){ line(ctx,x1,y,x2,y,color,1.6); arrowHead(ctx,x1,y,Math.PI,color,5); arrowHead(ctx,x2,y,0,color,5); }
+function dimV(ctx,x,y1,y2,color){ line(ctx,x,y1,x,y2,color,1.6); arrowHead(ctx,x,y1,-Math.PI/2,color,5); arrowHead(ctx,x,y2,Math.PI/2,color,5); }
+function textAt(ctx,txt,x,y,o){
+  o=o||{}; ctx.save();
+  ctx.font=(o.weight||500)+' '+(o.size||12)+'px Poppins, sans-serif';
+  ctx.fillStyle=o.color||COL.ink; ctx.textAlign=o.align||'left'; ctx.textBaseline=o.baseline||'alphabetic';
+  if(o.alpha!==undefined) ctx.globalAlpha=o.alpha;
+  ctx.fillText(txt,x,y); ctx.restore();
+}
+function circ(ctx,x,y,r,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; ctx.beginPath(); ctx.arc(x,y,Math.max(0.1,r),0,Math.PI*2); if(fill){ctx.fillStyle=fill; ctx.fill();} if(stroke){ctx.strokeStyle=stroke; ctx.stroke();} ctx.restore(); }
+function rrect(ctx,x,y,w,h,r){ r=Math.min(r,Math.abs(w)/2,Math.abs(h)/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function box(ctx,x,y,w,h,r,stroke,fill,lw){ rrect(ctx,x,y,w,h,r); ctx.save(); if(fill){ctx.fillStyle=fill; ctx.fill();} ctx.strokeStyle=stroke; ctx.lineWidth=lw||2.2; ctx.stroke(); ctx.restore(); }
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function fmt(x,d){ if(!isFinite(x)) return '—'; d=d===undefined?2:d; return Number(x.toFixed(d)).toString().replace('-','−'); }
+function hexRgb(h){ const n=parseInt(h.slice(1),16); return [n>>16&255, n>>8&255, n&255]; }
+function mixCol(a,b,t){ const A=hexRgb(a),B=hexRgb(b); t=clamp(t,0,1); return 'rgb('+A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')+')'; }
+function money(n){ return '₹'+Math.round(n).toLocaleString('en-IN').replace('-','−'); }
+function sgn(n){ return n<0?'−':'+'; }
+function polyStr(c){ // c = [a3,a2,a1,a0]
+  const pw=['x³','x²','x','']; let s='';
+  c.forEach((a,i)=>{ if(a===0) return; const ab=Math.abs(a);
+    const term = pw[i]===''? String(ab) : (ab===1?'':String(ab))+pw[i];
+    s += s===''? (a<0?'−':'')+term : (a<0?' − ':' + ')+term; });
+  return s||'0';
+}
+
+/* ---------- animation engine ---------- */
+let activeStops = [];
+function stopAllLoops(){ activeStops.forEach(s=>{ try{ s(); }catch(e){} }); activeStops=[]; }
+function animLoop(tick){
+  let last = performance.now(), raf;
+  function frame(now){
+    const dt = Math.max(0, Math.min(0.04, (now-last)/1000)); last = now;
+    tick(dt); raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const stop = ()=>cancelAnimationFrame(raf);
+  activeStops.push(stop); return stop;
+}
+function approach(cur,tgt,rate,dt){ return cur + (tgt-cur)*(1-Math.exp(-rate*dt)); }
+function springTo(st,target,k,damping,dt){
+  const n=Math.max(1,Math.ceil(dt/0.008)), h=dt/n;           // sub-stepped: stable at stiff k
+  for(let i=0;i<n;i++){ st.v += ((target-st.x)*k - st.v*damping)*h; st.x += st.v*h; }
+  return st.x;
+}
+const sp0 = v=>({x:v,v:0});
+
+/* gravity pile: items fall, bounce (restitution 0.3) and stack; extra items lift away */
+function Pile(){ this.a=[]; this.cool=0; }
+Pile.prototype.step=function(dt,n,spawnY,tY){
+  const live=this.a.filter(o=>!o.gone);
+  this.cool-=dt;
+  if(live.length<n && this.cool<=0){ this.a.push({i:live.length,y:spawnY(live.length),vy:0,gone:false,al:1}); this.cool=0.07; }
+  if(live.length>n){ const o=live[live.length-1]; o.gone=true; o.vy=-520; }
+  this.a.forEach(o=>{
+    if(o.gone){ o.y+=o.vy*dt; o.al-=dt*2.2; return; }
+    o.vy+=2600*dt; o.y+=o.vy*dt; const T=tY(o.i);
+    if(o.y>=T){ o.y=T; o.vy=Math.abs(o.vy)>140? -o.vy*0.3:0; }
+  });
+  this.a=this.a.filter(o=>!o.gone||o.al>0);
+};
+
+/* cartesian plane. returns coordinate mappers */
+function plane(ctx,px,py,pw,ph,x0,x1,y0,y1,sx,sy,labels){
+  const X=x=>px+(x-x0)/(x1-x0)*pw, Y=y=>py+ph-(y-y0)/(y1-y0)*ph;
+  ctx.save(); ctx.fillStyle='#fff'; ctx.fillRect(px,py,pw,ph);
+  for(let x=Math.ceil(x0/sx)*sx;x<=x1+1e-9;x+=sx) line(ctx,X(x),py,X(x),py+ph,'#e8eef6',1);
+  for(let y=Math.ceil(y0/sy)*sy;y<=y1+1e-9;y+=sy) line(ctx,px,Y(y),px+pw,Y(y),'#e8eef6',1);
+  const ax=clamp(X(0),px,px+pw), ay=clamp(Y(0),py,py+ph);
+  line(ctx,px,ay,px+pw,ay,COL.ink,1.8); line(ctx,ax,py,ax,py+ph,COL.ink,1.8);
+  arrowHead(ctx,px+pw,ay,0,COL.ink,8); arrowHead(ctx,ax,py,-Math.PI/2,COL.ink,8);
+  const lab=labels||['x','y'];
+  textAt(ctx,lab[0],px+pw-6,ay-8,{size:12,weight:700,align:'right'}); textAt(ctx,lab[1],ax+8,py+14,{size:12,weight:700});
+  for(let x=Math.ceil(x0/sx)*sx;x<=x1+1e-9;x+=sx){ if(Math.abs(x)<1e-9) continue; line(ctx,X(x),ay-3,X(x),ay+3,COL.ink,1.4);
+    textAt(ctx,fmt(x,0),X(x),ay+16>py+ph-2?ay-8:ay+16,{size:10.5,weight:600,color:COL.mid,align:'center'}); }
+  for(let y=Math.ceil(y0/sy)*sy;y<=y1+1e-9;y+=sy){ if(Math.abs(y)<1e-9) continue; line(ctx,ax-3,Y(y),ax+3,Y(y),COL.ink,1.4);
+    textAt(ctx,fmt(y,0),ax-7<px+22?ax+7:ax-7,Y(y)+4,{size:10.5,weight:600,color:COL.mid,align:ax-7<px+22?'left':'right'}); }
+  ctx.restore();
+  ctx.save(); ctx.strokeStyle=COL.border||'#c2d1e5'; ctx.lineWidth=1; ctx.strokeRect(px,py,pw,ph); ctx.restore();
+  return {X,Y,px,py,pw,ph};
+}
+function badge(ctx,txt,x,y,size,color){ // white pill behind a heading so grid lines never cross it
+  ctx.save(); ctx.font='700 '+size+'px Poppins, sans-serif'; const tw=ctx.measureText(txt).width; ctx.restore();
+  ctx.save(); rrect(ctx,x-8,y-size-2,tw+16,size+14,8); ctx.fillStyle='rgba(255,255,255,0.94)'; ctx.fill(); ctx.restore();
+  textAt(ctx,txt,x,y+2,{size,weight:700,color});
+}
+function clipTo(ctx,g){ ctx.save(); ctx.beginPath(); ctx.rect(g.px,g.py,g.pw,g.ph); ctx.clip(); }
+
+/* ---------- sidebar helpers ---------- */
+function sl(id,label,min,max,step,val){ return `<div class="control-group"><label>${label}<span class="val" id="${id}V"></span></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`; }
+function cards(list){ return `<div class="control-group"><div class="result-cards">`+list.map(([id,l,c,wide])=>`<div class="rcard${wide?' wide':''}"><div class="rlabel">${l}</div><div class="rval" id="${id}" ${c?`style="color:${c}"`:''}>—</div></div>`).join('')+`</div></div>`; }
+function btns(list,cls){ return `<div class="control-group"><div class="toggle-group first">`+list.map(([id,l,c])=>`<button class="toggle-btn ${cls||''} ${c||''}" id="${id}">${l}</button>`).join('')+`</div></div>`; }
+function ui(wrap){
+  const $=s=>wrap.querySelector(s);
+  return {$, set:(id,v)=>{ const e=$('#'+id); if(e) e.textContent=v; }, val:id=>+$('#'+id).value,
+          put:(id,v)=>{ $('#'+id).value=v; }};
+}
+
+/* ---------- router ---------- */
+const activities = [
+  { num:'2.1', title:'Raju’s Boxes', desc:'x red boxes · y blue boxes · 3 free pens', build: buildA1 },
+  { num:'2.2', title:'Fencing the Garden', desc:'Wire · wood · seeds — cost of l and w', build: buildA2 },
+  { num:'2.3', title:'Bending the Wire', desc:'20 cm of wire → area 10x − x²', build: buildA3 },
+  { num:'2.4', title:'Build a Polynomial', desc:'Coefficients decide the degree', build: buildA4 },
+  { num:'2.5', title:'Chess Club Fees', desc:'₹200 + ₹50 per match — a linear pattern', build: buildA5 },
+  { num:'2.6', title:'Input–Output Machine', desc:'Drop in x · the machine gives ax + b', build: buildA6 },
+  { num:'2.7', title:'Growing Tile Pattern', desc:'Stage n has 2n − 1 tiles', build: buildA7 },
+  { num:'2.8', title:'Growth and Decay', desc:'Plant grows · tank drains — equal steps', build: buildA8 },
+  { num:'2.9', title:'Find a and b', desc:'Fit y = ax + b through two data points', build: buildA9 },
+  { num:'2.10', title:'Slope of y = ax', desc:'Steeper · flatter · falling', build: buildA10 },
+  { num:'2.11', title:'Intercept of y = ax + b', desc:'Change b — the line slides, stays parallel', build: buildA11 },
+];
+let currentIndex = 0;
+function buildNav(){
+  const nav = document.getElementById('sideNav'); nav.innerHTML='';
+  activities.forEach((a,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'nav-item'+(i===currentIndex?' active':'');
+    btn.innerHTML = `<span class="n-num">${a.num}</span><span class="n-title">${a.title}</span>`;
+    btn.onclick = ()=>{ currentIndex=i; render(); };
+    nav.appendChild(btn);
+  });
+}
+function render(){
+  stopAllLoops(); buildNav();
+  const a = activities[currentIndex];
+  document.getElementById('panelBadge').textContent = a.num;
+  document.getElementById('panelTitle').textContent = a.title;
+  document.getElementById('panelDesc').textContent = a.desc||'';
+  const body = document.getElementById('panelBody'); body.innerHTML='';
+  body.appendChild(a.build());
+}
+function labShell(){
+  const wrap=document.createElement('div'); wrap.className='lab-view';
+  wrap.innerHTML = `<div class="lab-canvas-wrap"><canvas></canvas></div><div class="lab-side"></div>`;
+  return wrap;
+}
+
+/* =====================================================================
+   2.1 RAJU'S BOXES   (Example 1)
+   Pens = 4x + 3 (free), pencils = 5y.  Total = 4x + 5y + 3.
+   Boxes fall under gravity, bounce (e = 0.3) and stack; removed boxes lift away.
+   ===================================================================== */
+function drawBox(ctx,x,y,s,col,txt,al){
+  ctx.save(); ctx.globalAlpha=al;
+  box(ctx,x,y,s,s*0.96,5,col,mixCol('#ffffff',col,0.1),2.4);
+  line(ctx,x+s*0.5,y,x+s*0.5,y+s*0.26,col,1.8);
+  textAt(ctx,txt,x+s/2,y+s*0.66,{size:s*0.36,weight:700,color:col,align:'center'});
+  ctx.restore();
+}
+function buildA1(){
+  const wrap=labShell(), U=ui(wrap), $=U.$;
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('xs','Red boxes  x',0,10,1,3)+sl('ys','Blue boxes  y',0,10,1,2)+
+    btns([['fr','+3 free pens','active']])+
+    cards([['c1','Pens  4x + 3',COL.red],['c2','Pencils  5y',COL.blue],['c3','Total  4x + 5y + 3',COL.green,true]]);
+  const cv=$('canvas'), R=new Pile(), B=new Pile(), P=new Pile();
+  let free=true, tot=0;
+  $('#fr').onclick=()=>{ free=!free; $('#fr').classList.toggle('active',free); };
+  animLoop(dt=>{
+    const x=U.val('xs'), y=U.val('ys'); U.set('xsV',x); U.set('ysV',y);
+    const {ctx,w,h}=fitCanvas(cv); ctx.clearRect(0,0,w,h);
+    const bs=Math.min(w*0.075,h*0.14), gap=bs*1.04, floorY=h*0.8, rx=w*0.06, bx=w*0.4, tx=w*0.8;
+    line(ctx,w*0.03,floorY,w*0.97,floorY,COL.ink,3);
+    R.step(dt,x,()=>-bs*2,i=>floorY-(Math.floor(i/5)+1)*gap);
+    B.step(dt,y,()=>-bs*2,i=>floorY-(Math.floor(i/5)+1)*gap);
+    P.step(dt,free?3:0,()=>-bs*2,i=>floorY-9-i*10);
+    R.a.forEach(o=>drawBox(ctx,rx+(o.i%5)*gap*1.02,o.y,bs,COL.red,'4',Math.max(0,o.al)));
+    B.a.forEach(o=>drawBox(ctx,bx+(o.i%5)*gap*1.02,o.y,bs,COL.blue,'5',Math.max(0,o.al)));
+    // tray with free pens
+    line(ctx,tx-bs*0.2,floorY-3,tx+bs*1.4,floorY-3,COL.ink,2);
+    P.a.forEach(o=>{ ctx.save(); ctx.globalAlpha=Math.max(0,o.al); const px=tx+bs*0.1, py=o.y;
+      line(ctx,px,py,px+bs*1.1,py,COL.yellow,5); line(ctx,px+bs*1.1,py,px+bs*1.28,py,COL.ink,3); ctx.restore(); });
+    textAt(ctx,'3 free pens',tx+bs*0.6,floorY+22,{align:'center',size:12,weight:700,color:COL.yellow});
+    textAt(ctx,'x red boxes · 4 pens each',rx+gap*2.4,floorY+22,{align:'center',size:12,weight:700,color:COL.red});
+    textAt(ctx,'y blue boxes · 5 pencils each',bx+gap*2.4,floorY+22,{align:'center',size:12,weight:700,color:COL.blue});
+    textAt(ctx,'4x = '+4*x,rx+gap*2.4,h*0.12,{align:'center',size:22,weight:700,color:COL.red});
+    textAt(ctx,'5y = '+5*y,bx+gap*2.4,h*0.12,{align:'center',size:22,weight:700,color:COL.blue});
+    textAt(ctx,'+ '+(free?3:0),tx+bs*0.6,h*0.12,{align:'center',size:22,weight:700,color:COL.yellow});
+    const total=4*x+5*y+(free?3:0); tot=approach(tot,total,9,dt);
+    textAt(ctx,'4('+x+') + 5('+y+') + '+(free?3:0)+' = '+Math.round(tot),w*0.5,h*0.93,{align:'center',size:20,weight:700,color:COL.green});
+    U.set('c1',4*x+(free?3:0)+' pens'); U.set('c2',5*y+' pencils'); U.set('c3',total+' items');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.2 FENCING THE GARDEN   (Example 2)
+   Cost = 2l·100 + 2w·80 + 50·l·w = 200l + 160w + 50lw
+   ===================================================================== */
+function buildA2(){
+  const wrap=labShell(), U=ui(wrap), $=U.$;
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('ls','Length  l (m)',2,20,1,12)+sl('ws','Width  w (m)',2,15,1,8)+
+    cards([['c1','Wire  200l',COL.red],['c2','Wood  160w',COL.blue],['c3','Seeds  50lw',COL.green],['c4','Total cost',COL.ink,true]])+
+    `<div class="hint">Wire fence runs along the length (2 sides), wooden fence along the width (2 sides), seeds cover the whole area.</div>`;
+  const cv=$('canvas'), SL=sp0(12), SW=sp0(8); let t=0, cost={a:0,b:0,c:0};
+  animLoop(dt=>{
+    t+=dt; const l=U.val('ls'), wd=U.val('ws'); U.set('lsV',l+' m'); U.set('wsV',wd+' m');
+    springTo(SL,l,70,9,dt); springTo(SW,wd,70,9,dt);
+    const {ctx,w,h}=fitCanvas(cv); ctx.clearRect(0,0,w,h);
+    const L=Math.max(0.5,SL.x), W=Math.max(0.5,SW.x), s=Math.min(w*0.82/20,h*0.62/15);
+    const cx=w*0.46, cy=h*0.42, x0=cx-L*s/2, y0=cy-W*s/2, x1=x0+L*s, y1=y0+W*s;
+    ctx.fillStyle='#eef8f1'; ctx.fillRect(x0,y0,L*s,W*s);
+    // seeds → sprouts, one per square metre, swaying
+    for(let i=0;i<Math.floor(L);i++) for(let j=0;j<Math.floor(W);j++){
+      const sx=x0+(i+0.5)*s, sy=y0+(j+0.5)*s+s*0.25, sw=Math.sin(t*2+i*0.7+j*0.45)*2.5, hh=s*0.38;
+      ctx.save(); ctx.strokeStyle=COL.green; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(sx,sy); ctx.quadraticCurveTo(sx,sy-hh*0.6,sx+sw,sy-hh); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(sx+sw+3,sy-hh*0.9,3.6,1.8,-0.5,0,6.3); ctx.stroke(); ctx.beginPath(); ctx.ellipse(sx+sw-3,sy-hh*0.75,3.6,1.8,0.5,0,6.3); ctx.stroke(); ctx.restore(); }
+    // wire fence (red) on the two lengths
+    [y0,y1].forEach((yy,k)=>{ for(let p=0;p<=Math.floor(L);p++) line(ctx,x0+p*s,yy-9,x0+p*s,yy+9,COL.red,2.4);
+      line(ctx,x0,yy-4,x1,yy-4,COL.red,1.6); line(ctx,x0,yy+4,x1,yy+4,COL.red,1.6);
+      for(let p=0;p<L*2;p++){ const a=x0+p*s/2; line(ctx,a,yy-4+Math.sin(t*3+p+k)*0.8,a+s/2,yy+4,COL.red,1); line(ctx,a,yy+4,a+s/2,yy-4,COL.red,1); } });
+    // wooden fence (blue) on the two widths
+    [x0,x1].forEach(xx=>{ line(ctx,xx-4,y0,xx-4,y1,COL.blue,2); line(ctx,xx+4,y0,xx+4,y1,COL.blue,2);
+      for(let p=0;p<W*2;p++) line(ctx,xx-7,y0+p*s/2+3,xx+7,y0+p*s/2+3,COL.blue,3); });
+    dimH(ctx,x0,x1,y0-26,COL.yellow); textAt(ctx,'l = '+l+' m',cx,y0-32,{align:'center',size:13,weight:700,color:COL.yellow});
+    dimV(ctx,x1+28,y0,y1,COL.yellow); textAt(ctx,'w = '+wd+' m',x1+36,cy+4,{size:13,weight:700,color:COL.yellow});
+    // stacked cost bar
+    const tgt={a:200*l,b:160*wd,c:50*l*wd}; for(const k in cost) cost[k]=approach(cost[k],tgt[k],7,dt);
+    const tot=cost.a+cost.b+cost.c, bw=w*0.86, bx=w*0.07, by=h*0.86, bh=h*0.06, M=21400; let ox=bx;
+    [['a',COL.red,'200l'],['b',COL.blue,'160w'],['c',COL.green,'50lw']].forEach(([k,c,lab])=>{ const ww=cost[k]/M*bw;
+      ctx.save(); ctx.fillStyle=mixCol('#ffffff',c,0.2); ctx.fillRect(ox,by,ww,bh); ctx.strokeStyle=c; ctx.lineWidth=2; ctx.strokeRect(ox,by,ww,bh); ctx.restore();
+      if(ww>46) textAt(ctx,lab,ox+ww/2,by+bh*0.66,{align:'center',size:12,weight:700,color:c}); ox+=ww; });
+    line(ctx,bx,by+bh+6,bx+bw,by+bh+6,COL.mid,1); textAt(ctx,'total  '+money(tot),bx+bw,by-8,{align:'right',size:14,weight:700,color:COL.ink});
+    U.set('c1',money(200*l)); U.set('c2',money(160*wd)); U.set('c3',money(50*l*wd)); U.set('c4',money(200*l+160*wd+50*l*wd));
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.3 BENDING THE WIRE   (Example 3)
+   Perimeter fixed at 20 cm → length x, width 10 − x, area A = x(10 − x) = 10x − x².
+   Check: x = 6 → 24; x = 5 → 25 (maximum).
+   ===================================================================== */
+function buildA3(){
+  const wrap=labShell(), U=ui(wrap), $=U.$;
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('xs','Length  x (cm)',0.5,9.5,0.1,7)+
+    btns([['au','▶ Bend the wire','play'],['sq','Make a square']],'small')+
+    cards([['c1','Width  10 − x',COL.blue],['c2','Perimeter',COL.red],['c3','Area  10x − x²',COL.green,true]]);
+  const cv=$('canvas'), SX=sp0(7); let auto=false, t=0, pulse=0;
+  $('#au').onclick=()=>{ auto=!auto; $('#au').textContent=auto?'■ Stop':'▶ Bend the wire'; };
+  $('#sq').onclick=()=>{ auto=false; $('#au').textContent='▶ Bend the wire'; U.put('xs',5); };
+  animLoop(dt=>{
+    t+=dt; if(auto) U.put('xs',(5+4.5*Math.sin(t*0.9)).toFixed(1));
+    const x=U.val('xs'); U.set('xsV',fmt(x,1)+' cm');
+    springTo(SX,x,90,10,dt); const X=SX.x, Wd=10-X, A=X*Wd;
+    const {ctx,w,h}=fitCanvas(cv); ctx.clearRect(0,0,w,h);
+    const u=Math.min(w*0.42/10,h*0.62/10), ox=w*0.07, oy=h*0.84;
+    // wire loop: corners round off while the shape is changing (speed → radius)
+    const rc=clamp(Math.abs(SX.v)*1.4+3,3,22), x2=ox+X*u, y2=oy-Wd*u;
+    ctx.save(); rrect(ctx,ox,y2,X*u,Wd*u,rc); ctx.fillStyle='rgba(31,157,85,0.14)'; ctx.fill(); ctx.restore();
+    for(let i=1;i<X;i++) line(ctx,ox+i*u,y2,ox+i*u,oy,'rgba(31,157,85,0.25)',1);
+    for(let j=1;j<Wd;j++) line(ctx,ox,oy-j*u,x2,oy-j*u,'rgba(31,157,85,0.25)',1);
+    ctx.save(); rrect(ctx,ox,y2,X*u,Wd*u,rc); ctx.strokeStyle=COL.red; ctx.lineWidth=5; ctx.lineJoin='round'; ctx.stroke(); ctx.restore();
+    dimH(ctx,ox,x2,y2-16,COL.yellow); textAt(ctx,'x = '+fmt(x,1)+' cm',(ox+x2)/2,y2-22,{align:'center',size:13,weight:700,color:COL.yellow});
+    dimV(ctx,x2+18,y2,oy,COL.blue); textAt(ctx,fmt(10-x,1)+' cm',x2+26,(y2+oy)/2+4,{size:13,weight:700,color:COL.blue});
+    textAt(ctx,'A = '+fmt(A,1)+' cm²',ox+X*u/2,y2+Wd*u/2+5,{align:'center',size:Math.min(20,6+X*u/6),weight:700,color:COL.green});
+    // graph of A(x)
+    const g=plane(ctx,w*0.56,h*0.1,w*0.38,h*0.7,0,10,0,27,2,5,['x','A']);
+    clipTo(ctx,g); ctx.beginPath(); for(let i=0;i<=100;i++){ const xx=i/10, yy=10*xx-xx*xx; i?ctx.lineTo(g.X(xx),g.Y(yy)):ctx.moveTo(g.X(xx),g.Y(yy)); }
+    ctx.strokeStyle=COL.blue; ctx.lineWidth=2.6; ctx.stroke(); ctx.restore();
+    line(ctx,g.X(X),g.Y(A),g.X(X),g.Y(0),COL.yellow,1.6,[4,4]); line(ctx,g.X(0),g.Y(A),g.X(X),g.Y(A),COL.green,1.6,[4,4]);
+    circ(ctx,g.X(5),g.Y(25),4,COL.mid,'#fff',1.6); textAt(ctx,'max 25',g.X(5),g.Y(25)-9,{align:'center',size:11,weight:600,color:COL.mid});
+    pulse=Math.abs(X-5)<0.06? Math.min(1,pulse+dt*3):Math.max(0,pulse-dt*3);
+    circ(ctx,g.X(X),g.Y(A),6+pulse*6,COL.green,COL.green,2);
+    textAt(ctx,'area ↔ length',g.px+g.pw/2,g.py+g.ph+22,{align:'center',size:11.5,weight:600,color:COL.muted});
+    U.set('c1',fmt(10-x,1)+' cm'); U.set('c2','20 cm'); U.set('c3',fmt(A,2)+' cm²');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.4 BUILD A POLYNOMIAL   (Section 2.1, Exercise 2.1 & 2.2)
+   p(x) = a₃x³ + a₂x² + a₁x + a₀ ; degree = highest power with a non-zero coefficient.
+   ===================================================================== */
+function buildA4(){
+  const wrap=labShell(), U=ui(wrap), $=U.$;
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('c3','Coefficient of x³',-5,5,1,0)+sl('c2','Coefficient of x²',-5,5,1,0)+sl('c1','Coefficient of x',-5,5,1,2)+sl('c0','Constant term',-5,5,1,3)+
+    sl('px','Probe  x',-4,4,0.5,1)+
+    btns([['p0','Constant'],['p1','Linear'],['p2','Quadratic'],['p3','Cubic']],'small')+
+    cards([['r1','Degree',COL.blue],['r2','Type',COL.green],['r3','p(x) at probe',COL.red,true]]);
+  const cv=$('canvas'), C=[sp0(0),sp0(0),sp0(2),sp0(3)], PX=sp0(1);
+  const preset=a=>{ ['c3','c2','c1','c0'].forEach((id,i)=>U.put(id,a[i])); };
+  $('#p0').onclick=()=>preset([0,0,0,-3]); $('#p1').onclick=()=>preset([0,0,2,3]);
+  $('#p2').onclick=()=>preset([0,1,-2,-3]); $('#p3').onclick=()=>preset([1,0,-3,1]);
+  animLoop(dt=>{
+    const T=['c3','c2','c1','c0'].map(U.val); T.forEach((v,i)=>{ U.set(['c3','c2','c1','c0'][i]+'V',v); });
+    const px=U.val('px'); U.set('pxV',fmt(px,1));
+    C.forEach((s,i)=>springTo(s,T[i],70,9,dt)); springTo(PX,px,90,12,dt);
+    const {ctx,w,h}=fitCanvas(cv); ctx.clearRect(0,0,w,h);
+    const g=plane(ctx,w*0.05,h*0.14,w*0.9,h*0.78,-4,4,-10,10,1,2,['x','p(x)']);
+    const p=x=>C[0].x*x*x*x+C[1].x*x*x+C[2].x*x+C[3].x;
+    clipTo(ctx,g); ctx.beginPath(); for(let i=0;i<=240;i++){ const xx=-4+i/30, yy=p(xx); i?ctx.lineTo(g.X(xx),g.Y(yy)):ctx.moveTo(g.X(xx),g.Y(yy)); }
+    ctx.strokeStyle=COL.blue; ctx.lineWidth=3.4; ctx.lineJoin='round'; ctx.stroke();
+    const yv=p(PX.x); line(ctx,g.X(PX.x),g.Y(0),g.X(PX.x),g.Y(yv),COL.yellow,1.8,[5,4]); line(ctx,g.X(0),g.Y(yv),g.X(PX.x),g.Y(yv),COL.red,1.8,[5,4]);
+    circ(ctx,g.X(PX.x),g.Y(yv),7,COL.red,'#fff',3); ctx.restore();
+    const deg=T[0]?3:T[1]?2:T[2]?1:0, zero=T.every(v=>v===0), names=['Constant polynomial','Linear polynomial','Quadratic polynomial','Cubic polynomial'];
+    textAt(ctx,'p(x) = '+polyStr(T),w*0.06,h*0.08,{size:Math.min(26,w*0.04),weight:700,color:COL.ink});
+    textAt(ctx,zero?'zero polynomial':'degree '+deg+' · '+names[deg].toLowerCase(),w*0.94,h*0.08,{align:'right',size:15,weight:700,color:COL.green});
+    const pv=T[0]*px**3+T[1]*px**2+T[2]*px+T[3];
+    textAt(ctx,'p('+fmt(px,1)+') = '+fmt(pv,2),g.X(PX.x)+10,clamp(g.Y(yv)-12,g.py+30,g.py+g.ph-8),{size:13,weight:700,color:COL.red});
+    U.set('r1',zero?'undefined':deg); U.set('r2',zero?'Zero':names[deg].split(' ')[0]); U.set('r3',fmt(pv,2));
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.5 CHESS CLUB FEES   (Example 5)
+   Amount = 200 + 50m. Joining fee block, then one ₹50 coin falls per match.
+   Check: m = 1 → 250 ; ₹750 → m = 11.
+   ===================================================================== */
+function buildA5(){
+  const wrap=labShell(), U=ui(wrap), $=U.$;
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('ms','Matches played  m',0,20,1,5)+
+    btns([['q750','Paid ₹750 → how many?'],['q0','Reset']],'small')+
+    cards([['c1','Fee + matches',COL.blue],['c2','Amount paid',COL.green],['c3','Each new match adds',COL.red,true]]);
+  const cv=$('canvas'), C=new Pile(); let ask=false, shown=0;
+  $('#q750').onclick=()=>{ ask=true; U.put('ms',11); }; $('#q0').onclick=()=>{ ask=false; U.put('ms',0); };
+  animLoop(dt=>{
+    const m=U.val('ms'); U.set('msV',m); if(m!==11) ask=false;
+    const {ctx,w,h}=fitCanvas(cv); ctx.clearRect(0,0,w,h);
+    const floorY=h*0.88, ch=Math.min(28,h*0.72/24), cw=Math.min(130,w*0.2), tx=w*0.1, feeH=ch*4;
+    line(ctx,tx-cw*0.8,floorY,tx+cw*1.4,floorY,COL.ink,3);
+    // ₹200 joining-fee block
+    box(ctx,tx-cw/2,floorY-feeH,cw,feeH,3,COL.blue,'#e9f2fc',2.4);
+    textAt(ctx,'joining fee ₹200',tx,floorY-feeH/2+4,{align:'center',size:11.5,weight:700,color:COL.blue});
+    C.step(dt,m,()=>-ch*3,i=>floorY-feeH-(i+1)*ch);
+    C.a.forEach(o=>{ ctx.save(); ctx.globalAlpha=Math.max(0,o.al); box(ctx,tx-cw/2,o.y,cw,ch*0.92,ch*0.45,COL.yellow,'#fff6dc',2);
+      if(ch>10) textAt(ctx,'₹50',tx,o.y+ch*0.66,{align:'center',size:ch*0.62,weight:700,color:COL.yellow}); ctx.restore(); });
+    const amt=200+50*m; shown=approach(shown,amt,10,dt);
+    const topY=floorY-feeH-m*ch; dimV(ctx,tx+cw*0.7,topY,floorY,COL.green);
+    textAt(ctx,'₹'+Math.round(shown),tx+cw*0.78,(topY+floorY)/2+5,{size:17,weight:700,color:COL.green});
+    // chart  m → amount, with +50 steps
+    const g=plane(ctx,w*0.38,h*0.08,w*0.58,h*0.76,0,20,0,1300,5,200,['m','₹']);
+    clipTo(ctx,g);
+    for(let i=0;i<=m;i++){ const yy=200+50*i;
+      if(i>0){ line(ctx,g.X(i-1),g.Y(yy-50),g.X(i),g.Y(yy-50),COL.mid,1.4); line(ctx,g.X(i),g.Y(yy-50),g.X(i),g.Y(yy),COL.red,2.2); }
+      circ(ctx,g.X(i),g.Y(yy),4.2,COL.green,'#fff',2.2); }
+    ctx.restore();
+    if(m>0){ textAt(ctx,'+₹50',g.X(m)+9,g.Y(200+50*m-25)+4,{size:12,weight:700,color:COL.red}); }
+    line(ctx,g.X(0),g.Y(200),g.X(20),g.Y(200),COL.blue,1.2,[4,5]);
+    if(ask){ line(ctx,g.px,g.Y(750),g.px+g.pw,g.Y(750),COL.yellow,2,[7,5]); textAt(ctx,'₹750  →  m = '+(750-200)/50,g.px+g.pw-6,g.Y(750)-8,{align:'right',size:13,weight:700,color:COL.yellow}); }
+    textAt(ctx,'amount = 200 + 50 × '+m+' = ₹'+amt,g.px+8,g.py+g.ph+22,{size:13,weight:700,color:COL.ink});
+    U.set('c1','200 + 50m'); U.set('c2',money(amt)); U.set('c3','₹50 (constant)');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.6 INPUT–OUTPUT MACHINE   (Fig 2.3)
+   f(x) = a·x + b.  Check a=2, b=3: x=4 → 11 ; x=−6 → −9.
+   Tokens ride the belt, are multiplied by a in gear 1, shifted by b in gear 2.
+   ===================================================================== */
+function buildA6(){
+  const wrap=labShell(), U=ui(wrap), $=U.$;
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('xs','Input  x',-10,10,1,4)+sl('as','Multiplier  a',-5,5,1,2)+sl('bs','Add  b',-10,10,1,3)+
+    btns([['go','▶ Drop it in','play'],['ex','2x + 3']],'small')+
+    cards([['c1','Input x',COL.yellow],['c2','a · x',COL.blue],['c3','Output  ax + b',COL.green,true]]);
+  const cv=$('canvas'); let tk=[], last={x:4,a:2,b:3}, since=0, rot=0, spd=0.6, res=[];
+  const fire=()=>{ tk.push({u:0,x:U.val('xs'),a:U.val('as'),b:U.val('bs'),out:false,py:0,vy:0}); since=0; };
+  $('#go').onclick=fire; $('#ex').onclick=()=>{ U.put('as',2); U.put('bs',3); U.put('xs',4); };
+  fire();
+  animLoop(dt=>{
+    const x=U.val('xs'), a=U.val('as'), b=U.val('bs'); U.set('xsV',x); U.set('asV',a); U.set('bsV',b);
+    since+=dt; if((x!==last.x||a!==last.a||b!==last.b)&&since>0.35){ last={x,a,b}; fire(); } else if(since>3){ fire(); }
+    const {ctx,w,h}=fitCanvas(cv); ctx.clearRect(0,0,w,h);
+    const by=h*0.5, x0=w*0.04, x1=w*0.9, mx0=w*0.33, mx1=w*0.67, mh=h*0.4, g=Math.min(h*0.11,w*0.055);
+    // belt
+    line(ctx,x0,by+26,x1,by+26,COL.ink,3);
+    for(let i=0;i<30;i++){ const bxx=x0+((i*(x1-x0)/30+(performance.now()*0.05))%(x1-x0)); line(ctx,bxx,by+26,bxx,by+31,COL.mid,2); }
+    // machine
+    box(ctx,mx0,by-mh/2-10,mx1-mx0,mh,14,COL.ink,'#f6f9fc',3);
+    line(ctx,(mx0+mx1)/2,by-mh/2-10,(mx0+mx1)/2,by-mh/2-10+mh,COL.mid,1.6,[5,5]);
+    spd=approach(spd,tk.some(q=>q.u>0.33&&q.u<0.74)?5:0.7,6,dt); rot+=spd*dt;
+    [[mx0+(mx1-mx0)*0.25,COL.blue,1,'× '+a],[mx0+(mx1-mx0)*0.75,COL.red,-1,(b<0?'− ':'+ ')+Math.abs(b)]].forEach(([gx,c,dir,lab])=>{
+      const gy=by-mh/2-10+mh*0.62; ctx.save(); ctx.translate(gx,gy); ctx.rotate(rot*dir); ctx.strokeStyle=c; ctx.lineWidth=2.6; ctx.beginPath();
+      for(let i=0;i<=48;i++){ const th=i/48*Math.PI*2, r=g*(Math.floor(i/3)%2?1:0.8); i?ctx.lineTo(Math.cos(th)*r,Math.sin(th)*r):ctx.moveTo(g,0); } ctx.stroke();
+      for(let i=0;i<3;i++){ const th=i*Math.PI/3; line(ctx,-Math.cos(th)*g*0.7,-Math.sin(th)*g*0.7,Math.cos(th)*g*0.7,Math.sin(th)*g*0.7,c,2); } ctx.restore();
+      textAt(ctx,lab,gx,by-mh/2+16,{align:'center',size:20,weight:700,color:c}); });
+    textAt(ctx,'f(x) = '+(a===1?'':a===-1?'−':a)+'x '+sgn(b)+' '+Math.abs(b),(mx0+mx1)/2,by+mh/2+14,{align:'center',size:15,weight:700,color:COL.ink});
+    textAt(ctx,'INPUT',x0+30,by-52,{align:'center',size:11,weight:700,color:COL.yellow}); textAt(ctx,'OUTPUT',x1-6,by-52,{align:'center',size:11,weight:700,color:COL.green});
+    // tokens
+    tk.forEach(q=>{
+      q.u+=dt/2.7;
+      let X=lerp(x0+20,x1-6,Math.min(q.u,1)), Y=by, val=q.x, col=COL.yellow;
+      if(q.u>=0.62){ val=q.a*q.x+q.b; col=COL.green; } else if(q.u>=0.44){ val=q.a*q.x; col=COL.blue; }
+      if(q.u>=1){ if(!q.out){ q.out=true; q.vy=0; q.py=0; res.unshift([q.x,q.a*q.x+q.b]); res.length=Math.min(res.length,4); }
+        q.vy+=2000*dt; q.py+=q.vy*dt; Y=by+q.py; X=x1-6; }
+      ctx.save(); const ins=q.u>0.34&&q.u<0.74; ctx.globalAlpha=ins?0.78:1; circ(ctx,X,Y,17,col,'#fff',3);
+      textAt(ctx,fmt(val,0),X,Y+5,{align:'center',size:val>99||val<-9?11.5:14,weight:700,color:col}); ctx.restore();
+    });
+    tk=tk.filter(q=>by+q.py<h+30);
+    // result log
+    textAt(ctx,'recent outputs',w*0.5,h*0.78,{align:'center',size:11.5,weight:700,color:COL.muted});
+    res.forEach((r,i)=>textAt(ctx,'x = '+fmt(r[0],0)+'  →  '+fmt(r[1],0),w*0.5,h*0.78+20+i*19,{align:'center',size:13.5,weight:700,color:i?COL.mid:COL.green}));
+    U.set('c1',x); U.set('c2',a*x); U.set('c3',a*x+b);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.7 GROWING TILE PATTERN   (Fig 2.4, Section 2.3)
+   Stage n has 2n − 1 tiles. Each stage drops two new tiles onto the L.
+   Check: n = 5 → 9 ; n = 15 → 29 ; 21 tiles → n = 11 ; 47 tiles → n = 24.
+   ===================================================================== */
+function buildA7(){
+  const wrap=labShell(), U=ui(wrap), $=U.$;
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('ns','Stage  n',1,25,1,5)+
+    btns([['s15','Stage 15'],['s21','21 tiles?'],['s47','47 tiles?']],'small')+
+    cards([['c1','Tiles  2n − 1',COL.green],['c2','New this stage',COL.red],['c3','Difference each stage',COL.blue,true]]);
+  const cv=$('canvas'), T=new Pile(), K=sp0(40);
+  $('#s15').onclick=()=>U.put('ns',15); $('#s21').onclick=()=>U.put('ns',11); $('#s47').onclick=()=>U.put('ns',24);
+  const pos=i=>{ if(i===0) return [0,0]; const s=Math.floor((i+3)/2); return i%2===1?[s-1,0]:[0,s-1]; };
+  animLoop(dt=>{
+    const n=U.val('ns'); U.set('nsV',n);
+    const {ctx,w,h}=fitCanvas(cv); ctx.clearRect(0,0,w,h);
+    springTo(K,Math.min(w*0.52,h*0.74)/Math.max(n,5),60,12,dt); const k=Math.max(6,K.x), ox=w*0.06, oy=h*0.9;
+    const cnt=2*n-1, topY=i=>oy-(pos(i)[1]+1)*k;
+    line(ctx,ox-10,oy,ox+w*0.56,oy,COL.ink,3);
+    T.step(dt,cnt,i=>topY(i)-k*3.5,topY);
+    T.a.forEach(o=>{ const [c]=pos(o.i); const fresh=o.i>=cnt-2&&n>1||(n===1&&o.i===0);
+      ctx.save(); ctx.globalAlpha=Math.max(0,o.al); box(ctx,ox+c*k+1,o.y+1,k-2,k-2,Math.min(4,k*0.2),fresh?COL.yellow:COL.blue,fresh?'#fff3d1':'#e9f2fc',Math.min(2.2,k*0.1)); ctx.restore(); });
+    textAt(ctx,'Stage '+n,ox+w*0.28,h*0.07,{align:'center',size:20,weight:700,color:COL.ink});
+    // sequence strip
+    const sx=w*0.66, cnum=Math.min(n,7); textAt(ctx,'number of tiles',sx,h*0.2,{size:12,weight:700,color:COL.muted});
+    for(let i=1;i<=cnum;i++){ const cy=h*0.27+(i-1)*h*0.085; circ(ctx,sx+16,cy,13,i===n?COL.yellow:COL.blue,i===n?'#fff3d1':'#fff',2.2);
+      textAt(ctx,String(i),sx+16,cy+4,{align:'center',size:11.5,weight:700,color:COL.ink}); textAt(ctx,'→  '+(2*i-1),sx+40,cy+5,{size:15,weight:700,color:i===n?COL.yellow:COL.green});
+      if(i>1) textAt(ctx,'+2',sx+130,cy-h*0.0425+5,{size:12,weight:700,color:COL.red}); }
+    if(n>7) textAt(ctx,'…  stage '+n+' → '+cnt,sx,h*0.27+7*h*0.085,{size:15,weight:700,color:COL.yellow});
+    textAt(ctx,'2 × '+n+' − 1 = '+cnt,sx,h*0.9,{size:19,weight:700,color:COL.green});
+    U.set('c1',cnt+' tiles'); U.set('c2',n>1?'2 tiles':'1 tile'); U.set('c3','constant  +2');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.8 GROWTH AND DECAY   (Examples 9, 10; Exercise 2.4)
+   Plant: h = 1.75 + 0.5t (ft)  · Tank: h = 3 − 0.5t (m)
+   Equal steps in t give equal steps in h: +0.5 (growth) or −0.5 (decay).
+   ===================================================================== */
+function buildA8(){
+  const wrap=labShell(), U=ui(wrap), $=U.$;
+  wrap.querySelector('.lab-side').innerHTML =
+    btns([['sp','🌱 Plant grows','active'],['st','🛢 Tank drains']],'small')+
+    sl('ts','Time  t (months)',0,10,0.5,0)+
+    btns([['pl','▶ Play months','play']])+
+    cards([['c1','Value now',COL.ink],['c2','Change / month',COL.green],['c3','Equation',COL.blue,true]]);
+  const cv=$('canvas'), H=sp0(1.75), drops=[]; let mode=0, play=false, t=0, tt=0;
+  const pick=m=>{ mode=m; $('#sp').classList.toggle('active',m===0); $('#st').classList.toggle('active',m===1);
+    const r=$('#ts'); r.max=m?6:10; U.put('ts',0); };
+  $('#sp').onclick=()=>pick(0); $('#st').onclick=()=>pick(1);
+  $('#pl').onclick=()=>{ play=!play; $('#pl').textContent=play?'■ Stop':'▶ Play months'; };
+  animLoop(dt=>{
+    t+=dt; const tmax=mode?6:10;
+    if(play){ tt+=dt*0.8; if(tt>tmax) tt=0; U.put('ts',tt.toFixed(2)); } else tt=U.val('ts');
+    const ts=U.val('ts'); U.set('tsV',fmt(ts,1)+' months');
+    const val=mode?3-0.5*ts:1.75+0.5*ts; const prev=H.x; springTo(H,val,45,mode?5:8,dt); const vel=H.x-prev;
+    const {ctx,w,h}=fitCanvas(cv); ctx.clearRect(0,0,w,h);
+    const gy=h*0.88, oy=h*0.1;
+    if(mode===0){
+      const sc=(gy-oy-20)/7, cx=w*0.2, top=gy-H.x*sc;
+      line(ctx,w*0.04,gy,w*0.46,gy,COL.ink,3);
+      ctx.save(); ctx.fillStyle='#fdf2e8'; ctx.strokeStyle=COL.ink; ctx.lineWidth=2.6; ctx.beginPath(); ctx.moveTo(cx-34,gy-34); ctx.lineTo(cx+34,gy-34); ctx.lineTo(cx+26,gy); ctx.lineTo(cx-26,gy); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      const sway=n=>Math.sin(t*1.6+n*0.5)*(2+n*0.4);
+      ctx.save(); ctx.strokeStyle=COL.green; ctx.lineWidth=5; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(cx,gy-34);
+      for(let q=1;q<=24;q++){ const yy=gy-34+(top-(gy-34))*q/24; ctx.lineTo(cx+sway((gy-yy)/sc)*(q/24),yy); } ctx.stroke(); ctx.restore();
+      for(let f=0.75,i=0;f<H.x;f+=0.5,i++){ const age=clamp((H.x-f)*2,0,1), Y=gy-f*sc, d=i%2?1:-1, L=10+22*age;
+        ctx.save(); ctx.translate(cx+sway(f)*clamp((gy-34-Y)/Math.max(1,gy-34-top),0,1),Y); ctx.rotate(d*(0.5+Math.sin(t*2+i)*0.06));
+        ctx.beginPath(); ctx.ellipse(d*L*0.5,0,L*0.5,L*0.2,0,0,6.3); ctx.fillStyle='#e4f6ec'; ctx.fill(); ctx.strokeStyle=COL.green; ctx.lineWidth=2; ctx.stroke(); ctx.restore(); }
+      // ruler in feet
+      line(ctx,w*0.42,gy,w*0.42,gy-7*sc,COL.ink,2); for(let f=0;f<=7;f++){ line(ctx,w*0.42,gy-f*sc,w*0.42-8,gy-f*sc,COL.ink,1.6); textAt(ctx,f+' ft',w*0.42+6,gy-f*sc+4,{size:10.5,weight:600,color:COL.mid}); }
+      line(ctx,cx+30,top,w*0.42,top,COL.yellow,1.6,[5,4]); circ(ctx,w*0.42,top,4.5,COL.yellow,COL.yellow,1);
+      textAt(ctx,fmt(H.x,2)+' ft',cx+40,top-8,{size:14,weight:700,color:COL.yellow});
+    } else {
+      const sc=(gy-oy-30)/3, tx=w*0.12, tw=w*0.2, lvl=H.x, ly=gy-lvl*sc;
+      // water with a surface that sloshes when the level changes
+      const amp=clamp(Math.abs(vel)*sc*6+Math.abs(Math.sin(t*3))*0.6,0.5,9);
+      ctx.save(); ctx.beginPath(); ctx.rect(tx,gy-3*sc,tw,3*sc); ctx.clip(); ctx.beginPath(); ctx.moveTo(tx,gy);
+      for(let i=0;i<=30;i++){ const xx=tx+tw*i/30; ctx.lineTo(xx,ly+Math.sin(i*0.55+t*4)*amp*0.45); }
+      ctx.lineTo(tx+tw,gy); ctx.closePath(); ctx.fillStyle='rgba(47,143,224,0.2)'; ctx.fill(); ctx.strokeStyle=COL.blue; ctx.lineWidth=2.2; ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.strokeStyle=COL.ink; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(tx,gy-3*sc-8); ctx.lineTo(tx,gy); ctx.lineTo(tx+tw,gy); ctx.lineTo(tx+tw,gy-3*sc-8); ctx.stroke(); ctx.restore();
+      line(ctx,tx+tw,gy-16,tx+tw+26,gy-16,COL.ink,5); // outlet pipe
+      if(vel<-0.0004||lvl>0.02&&Math.abs(vel)>0.0004) for(let q=0;q<2;q++) drops.push({x:tx+tw+26,y:gy-16,vx:60+Math.random()*50,vy:0});
+      for(let i=drops.length-1;i>=0;i--){ const d=drops[i]; d.vy+=1500*dt; d.x+=d.vx*dt; d.y+=d.vy*dt; if(d.y>gy){ drops.splice(i,1); continue; } circ(ctx,d.x,d.y,2.6,COL.blue,COL.blue,1); }
+      for(let f=0;f<=3;f++){ line(ctx,tx+tw+6,gy-f*sc,tx+tw+16,gy-f*sc,COL.ink,1.6); }
+      for(let f=0;f<=3;f+=0.5) line(ctx,tx+tw+6,gy-f*sc,tx+tw+(f%1?11:16),gy-f*sc,COL.ink,1.4);
+      for(let f=0;f<=3;f++) textAt(ctx,f+' m',tx+tw+40,gy-f*sc+4,{size:10.5,weight:600,color:COL.mid});
+      line(ctx,tx-14,ly,tx,ly,COL.red,2); circ(ctx,tx-14,ly,4,COL.red,COL.red,1);
+      textAt(ctx,fmt(Math.max(0,H.x),2)+' m',tx+tw/2,ly-14,{align:'center',size:14,weight:700,color:COL.red});
+      line(ctx,w*0.04,gy,w*0.46,gy,COL.ink,3);
+    }
+    // graph
+    const x1=mode?6:10, ymax=mode?3.4:7, g=plane(ctx,w*0.55,h*0.1,w*0.4,h*0.68,0,x1,0,ymax,mode?1:1,mode?0.5:1,['t','h']);
+    const f=q=>mode?3-0.5*q:1.75+0.5*q, col=mode?COL.red:COL.green;
+    clipTo(ctx,g); line(ctx,g.X(0),g.Y(f(0)),g.X(x1),g.Y(f(x1)),COL.mid,1.6,[4,4]);
+    for(let i=0;i<=Math.floor(ts);i++){ if(i>0){ line(ctx,g.X(i-1),g.Y(f(i-1)),g.X(i),g.Y(f(i-1)),COL.mid,1.2); line(ctx,g.X(i),g.Y(f(i-1)),g.X(i),g.Y(f(i)),col,2.6); } circ(ctx,g.X(i),g.Y(f(i)),4.2,col,'#fff',2.2); }
+    ctx.beginPath(); ctx.moveTo(g.X(0),g.Y(f(0))); ctx.lineTo(g.X(ts),g.Y(f(ts))); ctx.strokeStyle=col; ctx.lineWidth=3.2; ctx.stroke();
+    circ(ctx,g.X(ts),g.Y(f(ts)),7,col,col,2); ctx.restore();
+    textAt(ctx,(mode?'h = 3 − 0.5t':'h = 1.75 + 0.5t')+'   ('+(mode?'linear decay':'linear growth')+')',g.px,g.py+g.ph+24,{size:13,weight:700,color:col});
+    U.set('c1',mode?fmt(f(ts),2)+' m':fmt(f(ts),2)+' ft'); U.set('c2',mode?'− 0.5 m (decay)':'+ 0.5 ft (growth)'); U.set('c3',mode?'h = 3 − 0.5t':'h = 1.75 + 0.5t');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.9 FIND a AND b   (Example 11, Exercise 2.5)
+   y = ax + b through (x₁,y₁),(x₂,y₂):  a = (y₂−y₁)/(x₂−x₁),  b = y₁ − a·x₁
+   Check: (10,350),(20,550) → a = 20, b = 150.
+   ===================================================================== */
+const FITS=[ {n:'Data plan',p:[[10,350],[20,550]],u:'GB'}, {n:'Learning modules',p:[[10,400],[14,500]],u:'modules'}, {n:'Gym court',p:[[10,800],[15,1100]],u:'hours'} ];
+function buildA9(){
+  const wrap=labShell(), U=ui(wrap), $=U.$;
+  wrap.querySelector('.lab-side').innerHTML =
+    btns([['f0','Data plan','active'],['f1','Modules'],['f2','Gym']],'small')+
+    sl('as','Per-unit charge  a (₹)',0,80,1,10)+sl('bs','Fixed monthly fee  b (₹)',0,500,10,50)+
+    btns([['sv','✔ Solve it for me','play']])+
+    cards([['c1','Miss at point 1',COL.red],['c2','Miss at point 2',COL.red],['c3','Your line',COL.blue,true]]);
+  const cv=$('canvas'), A=sp0(10), B=sp0(50); let fit=0, solving=false, tA=0, tB=0, t=0, ok=0;
+  const pick=i=>{ fit=i; solving=false; [0,1,2].forEach(k=>$('#f'+k).classList.toggle('active',k===i)); };
+  [0,1,2].forEach(k=>$('#f'+k).onclick=()=>pick(k));
+  let fa=0, fb=0;   // float state: a step-snapped slider would swallow the small per-frame moves
+  $('#sv').onclick=()=>{ const [[x1,y1],[x2,y2]]=FITS[fit].p; tA=(y2-y1)/(x2-x1); tB=y1-tA*x1; fa=U.val('as'); fb=U.val('bs'); solving=true; };
+  animLoop(dt=>{
+    t+=dt;
+    if(solving){ fa=approach(fa,tA,4,dt); fb=approach(fb,tB,4,dt);
+      if(Math.abs(fa-tA)<0.4&&Math.abs(fb-tB)<4){ fa=tA; fb=tB; solving=false; }
+      U.put('as',Math.round(fa)); U.put('bs',Math.round(fb/10)*10); }
+    const a=U.val('as'), b=U.val('bs'); U.set('asV',a); U.set('bsV','₹'+b);
+    springTo(A,a,80,11,dt); springTo(B,b,80,11,dt);
+    const {ctx,w,h}=fitCanvas(cv); ctx.clearRect(0,0,w,h);
+    const g=plane(ctx,w*0.07,h*0.05,w*0.88,h*0.82,0,30,0,1200,5,200,['units','₹ bill']);
+    const F=FITS[fit], f=x=>A.x*x+B.x;
+    clipTo(ctx,g); line(ctx,g.X(0),g.Y(f(0)),g.X(30),g.Y(f(30)),COL.blue,3.6); ctx.restore();
+    circ(ctx,g.X(0),g.Y(B.x),6,COL.red,'#fff',3); textAt(ctx,'fixed fee ₹'+Math.round(B.x),g.X(0)+12,g.Y(B.x)-8,{size:12,weight:700,color:COL.red});
+    const miss=F.p.map(([x,y])=>y-(a*x+b)); const good=miss.every(m=>Math.abs(m)<0.5);
+    ok=approach(ok,good?1:0,6,dt);
+    F.p.forEach(([x,y],i)=>{ const yl=f(x);
+      line(ctx,g.X(x),g.Y(yl),g.X(x),g.Y(y),COL.red,2.6,[5,4]);
+      if(ok>0.05) circ(ctx,g.X(x),g.Y(y),12+(t*40%14)*ok,COL.green,null,2);
+      circ(ctx,g.X(x),g.Y(y),7,COL.yellow,'#fff3d1',3);
+      textAt(ctx,'('+x+', '+y+')',g.X(x)+12,g.Y(y)+(i?18:20),{size:12.5,weight:700,color:COL.ink}); });
+    badge(ctx,F.n+': '+F.u+' used → bill',g.px+56,g.py+26,13,COL.muted);
+    badge(ctx,'y = '+a+'x '+(b<0?'−':'+')+' '+Math.abs(b),g.px+56,g.py+58,20,good?COL.green:COL.blue);
+    if(good) badge(ctx,'✔ both points fit: a = '+a+', b = '+b,g.px+56,g.py+88,14,COL.green);
+    U.set('c1',(miss[0]>0?'+':miss[0]<0?'−':'')+Math.abs(Math.round(miss[0]))+' ₹'); U.set('c2',(miss[1]>0?'+':miss[1]<0?'−':'')+Math.abs(Math.round(miss[1]))+' ₹'); U.set('c3','y = '+a+'x '+(b<0?'−':'+')+' '+Math.abs(b));
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.10 SLOPE OF y = ax   (Examples 14, 15; Figs 2.8–2.11)
+   Line through the origin; each run of 1 raises (or lowers) the line by a.
+   ===================================================================== */
+function buildA10(){
+  const wrap=labShell(), U=ui(wrap), $=U.$;
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('as','Slope  a',-4,4,0.25,2)+
+    btns([['q1','½'],['q2','1'],['q3','2'],['q4','3'],['q5','−⅓'],['q6','−1'],['q7','−3']],'small')+
+    btns([['rn','🏃 Run along the line','play']])+
+    cards([['c1','Equation',COL.blue],['c2','Rise per 1 run',COL.red],['c3','Compared with y = x',COL.green,true]]);
+  const cv=$('canvas'), A=sp0(2); let run=true, t=0;
+  const set=[0.5,1,2,3,-1/3,-1,-3]; set.forEach((v,i)=>$('#q'+(i+1)).onclick=()=>U.put('as',Math.round(v*4)/4));
+  $('#q5').onclick=()=>U.put('as',-0.25);
+  $('#rn').onclick=()=>{ run=!run; $('#rn').textContent=run?'■ Stop the runner':'🏃 Run along the line'; }; $('#rn').textContent='■ Stop the runner';
+  animLoop(dt=>{
+    t+=dt; const a=U.val('as'); U.set('asV',fmt(a,2)); springTo(A,a,70,10,dt);
+    const {ctx,w,h}=fitCanvas(cv); ctx.clearRect(0,0,w,h);
+    const S=Math.min(w*0.94,h*0.94), g=plane(ctx,(w-S)/2,(h-S)/2,S,S,-6,6,-6,6,1,1);
+    const aa=A.x; clipTo(ctx,g);
+    line(ctx,g.X(-6),g.Y(-6),g.X(6),g.Y(6),COL.mid,1.6,[6,5]);
+    for(let i=0;i<3;i++){ const x0=i,x1=i+1; line(ctx,g.X(x0),g.Y(aa*x0),g.X(x1),g.Y(aa*x0),COL.green,3.2); line(ctx,g.X(x1),g.Y(aa*x0),g.X(x1),g.Y(aa*x1),COL.yellow,3.2); }
+    line(ctx,g.X(-6),g.Y(-6*aa),g.X(6),g.Y(6*aa),aa>=0?COL.blue:COL.red,4);
+    if(run){ const rx=Math.min(4.5,5.4/Math.max(Math.abs(aa),0.25))*Math.sin(t*0.7); const ry=aa*rx; line(ctx,g.X(rx),g.Y(0),g.X(rx),g.Y(ry),COL.yellow,1.6,[4,4]); line(ctx,g.X(0),g.Y(ry),g.X(rx),g.Y(ry),COL.green,1.6,[4,4]);
+      circ(ctx,g.X(rx),g.Y(ry),8,COL.ink,'#fff',3); textAt(ctx,'('+fmt(rx,1)+', '+fmt(ry,1)+')',g.X(rx)+12,g.Y(ry)-10,{size:12.5,weight:700,color:COL.ink}); }
+    ctx.restore();
+    textAt(ctx,'run 1',g.X(0.5),g.Y(0)+(aa>0?-1:1)*0+(-8),{align:'center',size:11,weight:700,color:COL.green});
+    badge(ctx,'y = '+(a===1?'':a===-1?'−':fmt(a,2))+'x',g.px+40,g.py+34,24,aa>=0?COL.blue:COL.red);
+    const cmp=Math.abs(a)===1?'same steepness as y = x':Math.abs(a)>1?'steeper than y = x':a===0?'flat':'less steep than y = x';
+    U.set('c1','y = '+(a===1?'':a===-1?'−':fmt(a,2))+'x'); U.set('c2',(a>0?'+':a<0?'−':'')+fmt(Math.abs(a),2)); U.set('c3',cmp+(a>0?' · growth':a<0?' · decay':''));
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.11 INTERCEPT OF y = ax + b   (Example 16, Fig 2.12–2.14)
+   Line cuts the y-axis at (0, b). Same a, different b → parallel lines.
+   ===================================================================== */
+function buildA11(){
+  const wrap=labShell(), U=ui(wrap), $=U.$;
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('as','Slope  a',-3,3,0.5,2)+sl('bs','Intercept  b',-6,6,1,1)+
+    btns([['fm','Show parallels'],['f3','Fig 2.14 · 3 lines']],'small')+
+    btns([['q1','2x − 1'],['q2','2x + 1'],['q3','2x + 5']],'small')+
+    cards([['c1','Equation',COL.blue],['c2','Cuts y-axis at',COL.red],['c3','Cuts x-axis at',COL.green]]);
+  const cv=$('canvas'), A=sp0(2), B=sp0(1), IC=[sp0(3),sp0(5),sp0(-2)]; let fam=false, three=false, t=0;
+  $('#fm').onclick=()=>{ fam=!fam; $('#fm').classList.toggle('active',fam); };
+  $('#f3').onclick=()=>{ three=!three; $('#f3').classList.toggle('active',three); };
+  [[2,-1],[2,1],[2,5]].forEach(([a,b],i)=>$('#q'+(i+1)).onclick=()=>{ U.put('as',a); U.put('bs',b); });
+  animLoop(dt=>{
+    t+=dt; const a=U.val('as'), b=U.val('bs'); U.set('asV',fmt(a,1)); U.set('bsV',b);
+    springTo(A,a,70,10,dt); springTo(B,b,60,7,dt);   // underdamped → the intercept visibly bounces
+    const {ctx,w,h}=fitCanvas(cv); ctx.clearRect(0,0,w,h);
+    const S=Math.min(w*0.94,h*0.94), g=plane(ctx,(w-S)/2,(h-S)/2,S,S,-6,6,-6,8,1,1);
+    clipTo(ctx,g);
+    if(fam) for(let bb=-6;bb<=6;bb+=2) line(ctx,g.X(-8),g.Y(A.x*-8+bb),g.X(8),g.Y(A.x*8+bb),'rgba(47,143,224,0.28)',2);
+    const L=(aa,bb,c,wd)=>line(ctx,g.X(-8),g.Y(aa*-8+bb),g.X(8),g.Y(aa*8+bb),c,wd);
+    if(three){ [[1,3,COL.green,'B'],[2,5,COL.blue,'A'],[3,-2,COL.red,'C']].forEach(([aa,bb,c,n],i)=>{ springTo(IC[i],bb,60,7,dt); L(aa,IC[i].x,c,3); circ(ctx,g.X(0),g.Y(IC[i].x),6,c,'#fff',3); textAt(ctx,n+' (0, '+bb+')',g.X(0)+11,g.Y(IC[i].x)+(i===2?16:-8),{size:12.5,weight:700,color:c}); }); }
+    else { L(A.x,B.x,COL.blue,4);
+      circ(ctx,g.X(0),g.Y(B.x),8,COL.red,'#fff',3.4); textAt(ctx,'(0, '+b+')',g.X(0)+13,g.Y(B.x)-10,{size:13,weight:700,color:COL.red});
+      if(a!==0){ const xi=-B.x/A.x; circ(ctx,g.X(xi),g.Y(0),6,COL.green,'#fff',3); }
+      line(ctx,g.X(0),g.Y(0),g.X(0),g.Y(B.x),COL.red,3.4); }
+    ctx.restore();
+    const eq=three?'y = x+3 · 2x+5 · 3x−2':'y = '+(a===1?'':a===-1?'−':fmt(a,1))+(a===0?'':'x')+(a===0?String(b):' '+sgn(b)+' '+Math.abs(b));
+    badge(ctx,eq,g.px+40,g.py+34,three?17:22,COL.blue);
+    U.set('c1',three?'3 lines':eq); U.set('c2',three?'3, 5, −2':'(0, '+b+')'); U.set('c3',three?'−3, −2.5, ⅔':a===0?'none (parallel)':'('+fmt(-b/a,2)+', 0)');
+  });
+  return wrap;
+}
+
+render();
+</script>
+<script src="../../tracking/activity-tracker.js"></script>
+<script src="../../nav/back-button.js"></script>
+</body>
+</html>

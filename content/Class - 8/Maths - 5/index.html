@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 8 · Chapter 5 — Number Play | Botclub Labs</title>
+<link href="../../vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --navy-1:#0f2640; --navy-2:#1a3a5c; --navy-3:#234a73;
+  --accent:#2f8fe0; --accent-2:#5cc8ff;
+  --bg:#eef2f8; --surface-0:#ffffff; --surface-1:#f6f9fc; --surface-2:#eef2f8;
+  --border:#dbe4f0; --border-strong:#c2d1e5;
+  --text-1:#132a44; --text-2:#4c6178; --text-3:#8195ab;
+  --f-red:#d9432b; --f-blue:#2f8fe0; --f-green:#1f9d55; --f-yellow:#d9a017;
+  --radius:14px; --radius-sm:9px;
+  --fs-xs:clamp(10px,0.62vw,12px); --fs-sm:clamp(11px,0.72vw,13.5px);
+  --fs-md:clamp(12.5px,0.85vw,15px); --fs-lg:clamp(15px,1.15vw,19px);
+  --fs-xl:clamp(18px,1.5vw,25px);
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px; --sp-6:30px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{ font-family:'Poppins',system-ui,sans-serif; background:var(--bg); color:var(--text-1); overflow:hidden; }
+button, input, select{font-family:inherit;}
+
+.app{height:100vh; display:flex; flex-direction:column; min-height:0;}
+.topbar{
+  flex:0 0 auto; background:linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+  color:#fff; padding:clamp(9px,1vh,16px) clamp(14px,1.6vw,28px);
+  display:flex; align-items:center; gap:var(--sp-4); box-shadow:0 2px 10px rgba(15,38,64,0.25); z-index:5;
+}
+.topbar .brand-badge{
+  width:clamp(32px,2.4vw,40px); height:clamp(32px,2.4vw,40px); border-radius:10px; background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center;
+  font-size:clamp(15px,1.3vw,20px); flex:0 0 auto;
+}
+.topbar .chip{
+  display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28);
+  border-radius:6px; padding:2px 9px; font-size:var(--fs-xs); letter-spacing:0.06em; text-transform:uppercase; font-weight:600; margin-bottom:3px;
+}
+.topbar h1{font-size:var(--fs-lg); font-weight:600; line-height:1.2; white-space:nowrap;}
+.topbar .spacer{flex:1;}
+.topbar .legend{display:flex; gap:14px; font-size:var(--fs-xs); color:rgba(255,255,255,0.85); align-items:center;}
+.topbar .legend span{display:inline-flex; align-items:center; gap:5px;}
+.topbar .legend i{width:12px; height:4px; border-radius:2px; display:inline-block;}
+
+.body-wrap{flex:1; display:flex; min-height:0; overflow:hidden;}
+.sidenav{
+  flex:0 0 clamp(170px,13.5vw,230px); background:var(--surface-0); border-right:1px solid var(--border);
+  overflow-y:auto; padding:var(--sp-2); display:flex; flex-direction:column; gap:4px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:8px; text-align:left; width:100%;
+  border:1px solid var(--border); background:var(--surface-1); border-radius:var(--radius-sm); padding:7px 10px; cursor:pointer; transition:all .15s ease;
+}
+.nav-item:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.nav-item.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.nav-item .n-num{font-size:var(--fs-xs); font-weight:700; color:var(--accent); flex:0 0 auto; min-width:26px;}
+.nav-item.active .n-num{color:var(--accent-2);}
+.nav-item .n-title{font-size:var(--fs-sm); font-weight:600; line-height:1.25;}
+
+.content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden;}
+.panel-head{flex:0 0 auto; padding:var(--sp-3) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface-0); display:flex; align-items:baseline; gap:12px;}
+.panel-badge{background:var(--navy-2); color:#fff; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:6px;}
+.panel-head h2{font-size:var(--fs-lg); font-weight:600; color:var(--text-1);}
+.panel-head p{font-size:var(--fs-sm); color:var(--text-2); flex:1; text-align:right;}
+.panel-body{flex:1; min-height:0; overflow:hidden; padding:var(--sp-3) var(--sp-5); display:flex;}
+
+.lab-view{flex:1; display:flex; gap:var(--sp-4); min-height:0; min-width:0;}
+.lab-canvas-wrap{flex:7 1 0; min-width:0; min-height:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); position:relative; overflow:hidden;}
+.lab-canvas-wrap canvas{width:100%; height:100%; display:block;}
+.lab-side{flex:3 1 0; min-width:230px; display:flex; flex-direction:column; gap:var(--sp-3); min-height:0; overflow-y:auto; padding-right:2px;}
+.side-sub{display:flex; flex-direction:column; gap:var(--sp-3);}
+
+.control-group{background:var(--surface-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+.control-group label{font-size:var(--fs-sm); font-weight:600; color:var(--text-1); display:flex; justify-content:space-between;}
+.control-group label .val{color:var(--accent); font-weight:700;}
+.control-group input[type=range]{width:100%; margin-top:7px; accent-color:var(--navy-2); cursor:pointer;}
+.toggle-group{display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;}
+.toggle-btn{flex:1; min-width:56px; padding:7px 5px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:600; cursor:pointer; text-align:center; color:var(--text-2);}
+.toggle-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.toggle-btn.small{font-size:10.5px; padding:6px 3px;}
+.toggle-btn.play{background:var(--f-green); border-color:var(--f-green); color:#fff;}
+.toggle-btn.navy{background:var(--navy-2); border-color:var(--navy-2); color:#fff; width:100%; margin-top:9px;}
+.toggle-btn:disabled{opacity:.5; cursor:not-allowed;}
+.chip-btn{display:inline-flex; align-items:center; gap:5px; padding:6px 11px; margin:3px 3px 0 0; border:1px solid var(--border-strong); background:var(--surface-1); border-radius:18px; cursor:pointer; font-size:var(--fs-sm); font-weight:600; color:var(--text-2);}
+.chip-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.chip-btn.ok{border-color:var(--f-green);} .chip-btn.bad{border-color:var(--f-red);}
+.chip-wrap{display:flex; flex-wrap:wrap; margin-top:3px;}
+
+.role-row{display:flex; align-items:center; gap:8px; margin-top:7px; font-size:var(--fs-sm); font-weight:600;}
+.role-row .rdot{width:10px; height:10px; border-radius:50%; flex:0 0 auto; display:inline-block;}
+.role-row .rname{width:70px; flex:0 0 auto; color:var(--text-2);}
+.role-row select{flex:1; min-width:0; padding:6px 7px; border:1px solid var(--border-strong); border-radius:7px; font-size:var(--fs-sm); background:var(--surface-1); color:var(--text-1); cursor:pointer;}
+
+.step-row{display:flex; gap:5px;}
+.step-pill{flex:1; padding:6px 4px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:10.5px; font-weight:700; color:var(--text-3); cursor:pointer;}
+.step-pill.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.step-pill.done{border-color:var(--f-green); color:var(--f-green);}
+.step-pill.active.done{color:#fff;}
+.opt-btn{display:block; width:100%; text-align:left; margin-top:6px; padding:7px 9px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:500; color:var(--text-1); cursor:pointer; line-height:1.3;}
+.opt-btn.active{border-color:var(--navy-2); background:#e3ecf7; font-weight:600;}
+.var-row{display:flex; align-items:center; gap:6px; margin-top:7px;}
+.var-row .vname{flex:0 0 88px; font-size:var(--fs-sm); font-weight:600;}
+.var-row .toggle-group{margin-top:0; flex:1;}
+
+.result-cards{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.result-cards.three{grid-template-columns:1fr 1fr 1fr;}
+.rcard{background:var(--surface-0); border:1px solid var(--border); border-radius:9px; padding:7px 9px;}
+.rcard .rlabel{font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); font-weight:600;}
+.rcard .rval{font-size:var(--fs-md); font-weight:700; color:var(--text-1); margin-top:1px;}
+.rcard.wide{grid-column:1/-1;}
+.hint{font-size:var(--fs-xs); color:var(--text-3); margin-top:6px; line-height:1.4;}
+.fb{font-size:var(--fs-xs); font-weight:600; margin-top:6px; padding:5px 8px; border-radius:7px;}
+.fb.ok{background:#e4f7ec; color:#1f6b3d;}
+.fb.bad{background:#fdece7; color:#a4331c;}
+.fb.warn{background:#fdf4dc; color:#8a6410;}
+.log{width:100%; border-collapse:collapse; font-size:10.5px; margin-top:4px;}
+.log th{text-align:left; color:var(--text-3); font-weight:600; text-transform:uppercase; font-size:9px; letter-spacing:.04em; padding:3px 4px; border-bottom:1px solid var(--border);}
+.log td{padding:4px; border-bottom:1px solid var(--surface-2); color:var(--text-2);}
+.log td.r-ok{color:var(--f-green); font-weight:700;} .log td.r-bad{color:var(--f-red); font-weight:700;} .log td.r-warn{color:var(--f-yellow); font-weight:700;}
+.hidden{display:none !important;}
+
+@media (max-width:1000px) and (orientation:portrait), (max-width:1000px) and (min-height:601px){
+  .body-wrap{flex-direction:column;}
+  .sidenav{flex:0 0 auto; width:100%; height:auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); padding:6px;}
+  .nav-item{flex:0 0 auto; width:150px;}
+  .panel-body{overflow-y:auto;}
+  .lab-view{flex-direction:column;}
+  .lab-canvas-wrap{min-height:320px;}
+  .lab-side{min-width:0;}
+  .content{overflow-y:auto;}
+  .topbar .legend{display:none;}
+  .topbar h1{white-space:normal;}
+}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+.digitpad{display:flex; gap:4px; margin-top:7px;}
+.dcol{flex:1; display:flex; flex-direction:column; gap:3px; align-items:stretch;}
+.dcol button{border:1px solid var(--border-strong); background:var(--surface-1); border-radius:7px; cursor:pointer; font-size:10px; padding:4px 0; color:var(--text-2);}
+.dcol button:hover{background:var(--navy-2); color:#fff;}
+.dval{text-align:center; font-weight:700; font-size:var(--fs-lg); color:var(--f-yellow); background:var(--surface-1); border:1px solid var(--border); border-radius:7px; padding:3px 0;}
+.lrow{display:flex; align-items:center; gap:6px; margin-top:6px;}
+.lrow .ltr{width:26px; height:26px; border-radius:7px; background:var(--navy-2); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:var(--fs-sm);}
+.lrow .lval{flex:1; text-align:center; font-weight:700; font-size:var(--fs-md); color:var(--f-yellow);}
+.lrow button{width:30px; height:26px; border:1px solid var(--border-strong); background:var(--surface-1); border-radius:7px; cursor:pointer; font-weight:700; color:var(--text-2);}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-badge">🔢</div>
+    <div>
+      <div class="chip">Grade 8 · Ch 5</div>
+      <h1>Number Play</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="legend">
+      <span><i style="background:var(--f-yellow)"></i>What you change</span>
+      <span><i style="background:var(--f-blue)"></i>Number A · excess</span>
+      <span><i style="background:var(--f-red)"></i>Leftover · short</span>
+      <span><i style="background:var(--f-green)"></i>Whole groups · divisible</span>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <nav class="sidenav" id="sideNav"></nav>
+    <main class="content">
+      <div class="panel-head">
+        <div class="panel-badge" id="panelBadge">5.1</div>
+        <h2 id="panelTitle"></h2>
+        <p id="panelDesc"></p>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </main>
+  </div>
+</div>
+<script>
+const COL = {red:'#d9432b', blue:'#2f8fe0', green:'#1f9d55', yellow:'#d9a017', ink:'#132a44', muted:'#4c6178', mid:'#8195ab'};
+
+/* ---------------------------------------------------------------------
+   0. CANVAS HELPERS
+   --------------------------------------------------------------------- */
+function fitCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = Math.max(160, r.height);
+  if(canvas._w!==w || canvas._h!==h || canvas._dpr!==dpr){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas._w=w; canvas._h=h; canvas._dpr=dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||2;
+  if(dash) ctx.setLineDash(dash); else ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function arrowHead(ctx,x,y,ang,color,size){
+  size=size||7; ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,size*0.42); ctx.lineTo(-size,-size*0.42); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function vec(ctx,x1,y1,x2,y2,color,width){ line(ctx,x1,y1,x2,y2,color,width||2.6); arrowHead(ctx,x2,y2,Math.atan2(y2-y1,x2-x1),color,7); }
+function dimArrow(ctx,x,y1,y2,color){ line(ctx,x,y1,x,y2,color,1.6); arrowHead(ctx,x,y1,-Math.PI/2,color,5); arrowHead(ctx,x,y2,Math.PI/2,color,5); }
+function textAt(ctx,txt,x,y,opts){
+  opts=opts||{}; ctx.save();
+  ctx.font=(opts.weight||500)+' '+(opts.size||12)+'px Poppins, sans-serif';
+  ctx.fillStyle=opts.color||COL.ink; ctx.textAlign=opts.align||'left'; ctx.textBaseline=opts.baseline||'alphabetic';
+  if(opts.alpha!==undefined) ctx.globalAlpha=opts.alpha;
+  ctx.fillText(txt,x,y); ctx.restore();
+}
+function rect(ctx,x,y,w,h,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw===undefined?2.2:lw; if(fill){ctx.fillStyle=fill; ctx.fillRect(x,y,w,h);} if(lw!==0){ctx.strokeStyle=stroke; ctx.strokeRect(x,y,w,h);} ctx.restore(); }
+function circ(ctx,x,y,r,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; ctx.beginPath(); ctx.arc(x,y,Math.max(0.1,r),0,Math.PI*2); if(fill){ctx.fillStyle=fill; ctx.fill();} ctx.strokeStyle=stroke; ctx.stroke(); ctx.restore(); }
+function rrect(ctx,x,y,w,h,r){ r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function fmt(x,d){ if(!isFinite(x)) return '—'; d=d===undefined?2:d; return Number(x.toFixed(d)).toString(); }
+function gauss(){ return (Math.random()+Math.random()+Math.random()+Math.random()-2)*1.2247; }
+function hexRgb(h){ const n=parseInt(h.slice(1),16); return [n>>16&255, n>>8&255, n&255]; }
+function mixCol(a,b,t){ const A=hexRgb(a),B=hexRgb(b); t=clamp(t,0,1); return 'rgb('+A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')+')'; }
+function rampCol(stops,x){ // stops: [[pos,hex],...]
+  if(x<=stops[0][0]) return mixCol(stops[0][1],stops[0][1],0);
+  for(let i=1;i<stops.length;i++){ if(x<=stops[i][0]){ const a=stops[i-1],b=stops[i]; return mixCol(a[1],b[1],(x-a[0])/(b[0]-a[0])); } }
+  const l=stops[stops.length-1][1]; return mixCol(l,l,0);
+}
+function thermo(ctx,x,top,bot,frac,outline,liquid){
+  const br=8;
+  ctx.save(); ctx.lineWidth=2; ctx.strokeStyle=outline; ctx.fillStyle='#fff';
+  rrect(ctx,x-5,top,10,bot-top+2,5); ctx.fill(); ctx.stroke(); ctx.restore();
+  const lh=(bot-top-5)*clamp(frac,0,1);
+  ctx.save(); ctx.fillStyle=liquid; ctx.fillRect(x-2.2,bot-lh,4.4,lh+6); ctx.restore();
+  circ(ctx,x,bot+br,br,outline,'#fff',2); circ(ctx,x,bot+br,br-3.2,liquid,liquid,1);
+  for(let i=0;i<=4;i++){ const yy=top+5+(bot-top-5)*i/4; line(ctx,x+5,yy,x+9,yy,outline,1.1); }
+}
+function flame(ctx,cx,baseY,width,inten,t){
+  const n=5;
+  for(let i=0;i<n;i++){
+    const fx=cx-width/2+width*(i+0.5)/n;
+    const hh=(6+inten*32)*(0.78+0.22*Math.sin(t*13+i*1.7));
+    const sway=Math.sin(t*9+i*2.1)*3;
+    ctx.save(); ctx.lineJoin='round';
+    ctx.strokeStyle=COL.red; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(fx-7,baseY); ctx.quadraticCurveTo(fx-7,baseY-hh*0.55,fx+sway,baseY-hh); ctx.quadraticCurveTo(fx+7,baseY-hh*0.55,fx+7,baseY); ctx.stroke();
+    ctx.strokeStyle=COL.yellow; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.moveTo(fx-3.5,baseY); ctx.quadraticCurveTo(fx-3,baseY-hh*0.35,fx+sway*0.5,baseY-hh*0.55); ctx.quadraticCurveTo(fx+3,baseY-hh*0.35,fx+3.5,baseY); ctx.stroke();
+    ctx.restore();
+  }
+}
+
+/* ---------------------------------------------------------------------
+   0b. ANIMATION ENGINE
+   --------------------------------------------------------------------- */
+let activeStops = [];
+function stopAllLoops(){ activeStops.forEach(s=>{ try{ s(); }catch(e){} }); activeStops=[]; }
+function animLoop(tick){
+  let last = performance.now();
+  let raf;
+  function frame(now){
+    const dt = Math.max(0, Math.min(0.04, (now-last)/1000));
+    last = now;
+    tick(dt);
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const stop = ()=>cancelAnimationFrame(raf);
+  activeStops.push(stop);
+  return stop;
+}
+/** Exponential ease — frame-rate independent, always smooth. */
+function approach(cur,tgt,rate,dt){ return cur + (tgt-cur)*(1-Math.exp(-rate*dt)); }
+/** Spring-damper — gives natural overshoot and settle. */
+function springTo(state,target,k,damping,dt){
+  const acc = (target-state.x)*k - state.v*damping;
+  state.v += acc*dt;
+  state.x += state.v*dt;
+  return state.x;
+}
+function toggleWire(btns,cb){
+  btns.forEach(b=>b.onclick=()=>{ btns.forEach(x=>x.classList.remove('active')); b.classList.add('active'); cb(b); });
+}
+
+/* ---------------------------------------------------------------------
+   0c. CHAPTER-2 HELPERS — seeded random, eyepiece field, microscope,
+       living organisms (all line diagrams, all animated)
+   --------------------------------------------------------------------- */
+function rng(seed){ let s=(seed>>>0)||1; return ()=>{ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/4294967296; }; }
+function smooth01(a,b,x){ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); }
+function angDiff(a,b){ return Math.atan2(Math.sin(a-b),Math.cos(a-b)); }
+function lw(k,base){ return clamp(k*base,1,3); }
+
+/* ---------------------------------------------------------------------
+   0c. CHAPTER-5 HELPERS
+   --------------------------------------------------------------------- */
+function rgba(hex,a){ const c=hexRgb(hex); return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'; }
+function easeOutBounce(x){ x=clamp(x,0,1); const n1=7.5625,d1=2.75;
+  if(x<1/d1) return n1*x*x; if(x<2/d1){ x-=1.5/d1; return n1*x*x+0.75; }
+  if(x<2.5/d1){ x-=2.25/d1; return n1*x*x+0.9375; } x-=2.625/d1; return n1*x*x+0.984375; }
+function easeIO(x){ x=clamp(x,0,1); return x*x*(3-2*x); }
+function easeOutBack(x){ x=clamp(x,0,1); const c1=1.70158,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); }
+function hdim(ctx,x1,x2,y,color){ line(ctx,x1,y,x2,y,color,1.6); arrowHead(ctx,x1,y,Math.PI,color,5); arrowHead(ctx,x2,y,0,color,5); }
+function mod(a,m){ return ((a%m)+m)%m; }
+function digitSum(n){ let s=0; n=Math.abs(n); while(n>0){ s+=n%10; n=Math.floor(n/10); } return s; }
+function digitalRoot(n){ return n===0?0:1+(n-1)%9; }
+function $$(wrap,s){ return wrap.querySelector(s); }
+function labShell(){
+  const wrap=document.createElement('div'); wrap.className='lab-view';
+  wrap.innerHTML = `<div class="lab-canvas-wrap"><canvas></canvas></div><div class="lab-side"></div>`;
+  return wrap;
+}
+function sliderHTML(id,label,min,max,val,step){
+  return `<div class="control-group"><label>${label}<span class="val" id="${id}V"></span></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step||1}" value="${val}"></div>`;
+}
+function bindSlider(wrap,id,cb,fmtFn){
+  const el=wrap.querySelector('#'+id), v=wrap.querySelector('#'+id+'V');
+  const upd=()=>{ v.textContent = fmtFn?fmtFn(+el.value):el.value; };
+  el.addEventListener('input',()=>{ upd(); cb(+el.value); });
+  upd();
+  return { el, get(){ return +el.value; }, set(x){ el.value=x; upd(); }, max(m){ el.max=m; upd(); } };
+}
+function cardsHTML(list,cols){
+  return `<div class="result-cards${cols===3?' three':''}">`+list.map(c=>`<div class="rcard${c[3]?' wide':''}"><div class="rlabel">${c[1]}</div><div class="rval" id="${c[0]}">${c[2]||''}</div></div>`).join('')+`</div>`;
+}
+function chipRow(container,vals,cb){
+  vals.forEach(v=>{ const b=document.createElement('button'); b.className='chip-btn'; b.textContent=v; b.onclick=()=>cb(v); container.append(b); });
+}
+/** n-digit stepper pad; returns {get,set}. onChange(value) fires after any change. */
+function digitPad(container,n,value,onChange){
+  let digits=String(value).padStart(n,'0').split('').map(Number);
+  container.classList.add('digitpad'); container.innerHTML='';
+  const vals=[];
+  for(let i=0;i<n;i++){
+    const col=document.createElement('div'); col.className='dcol';
+    const up=document.createElement('button'); up.textContent='▲';
+    const dv=document.createElement('div'); dv.className='dval';
+    const dn=document.createElement('button'); dn.textContent='▼';
+    up.onclick=()=>{ digits[i]=(digits[i]+1)%10; fire(); };
+    dn.onclick=()=>{ digits[i]=(digits[i]+9)%10; fire(); };
+    col.append(up,dv,dn); container.append(col); vals.push(dv);
+  }
+  function draw(){ digits.forEach((d,i)=>vals[i].textContent=d); }
+  function get(){ return +digits.join(''); }
+  function fire(){ draw(); onChange(get()); }
+  draw();
+  return { get, set(v){ digits=String(v).padStart(n,'0').split('').map(Number); fire(); } };
+}
+
+/* =====================================================================
+   5.1 SUM OF CONSECUTIVE NUMBERS
+   N = a + (a+1) + … + (a+k−1) = k·a + k(k−1)/2  →  a = N/k − (k−1)/2
+   Textbook check: 15 = 7+8 = 4+5+6 = 1+2+3+4+5 (three ways); 12 = 3+4+5.
+   Powers of two have no such split.
+   ===================================================================== */
+function waysFor(N){
+  const res=[];
+  for(let a=1;a<N;a++){ let s=0,k=0; for(let x=a;s<N;x++){ s+=x; k++; } if(s===N&&k>=2) res.push({a,k}); }
+  return res;
+}
+function buildA1(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    sliderHTML('n','Number N',1,60,15)+sliderHTML('k','Terms k',2,12,3)+
+    `<div class="control-group"><label>Try</label><div class="chip-wrap" id="pre"></div></div>`+
+    cardsHTML([['c1','Ways to split N',''],['c2','Exact start a','']],2);
+  const canvas=$$(wrap,'canvas');
+  let N=15,K=3,t=0,rows={},uScale=0;
+  const sw=new Array(12).fill(0);
+  const sN=bindSlider(wrap,'n',v=>{ N=v; rows={}; });
+  bindSlider(wrap,'k',v=>{ K=v; });
+  chipRow($$(wrap,'#pre'),[7,10,15,16,32,45],v=>{ sN.set(v); N=v; rows={}; });
+  const palette=[COL.blue,COL.green,COL.yellow,COL.red];
+  animLoop(dt=>{
+    t+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const mx=w*0.06, W=w-2*mx;
+    const aReal=N/K-(K-1)/2, a0=Math.max(1,Math.round(aReal));
+    const S=K*a0+K*(K-1)/2, exact=(S===N);
+    uScale=approach(uScale||W/Math.max(N,S),W/Math.max(N,S),6,dt);
+    const u=uScale, by=h*0.2, bh=Math.min(46,h*0.1);
+    textAt(ctx,'N = '+N,mx,by-30,{size:15,weight:700,color:COL.yellow});
+    hdim(ctx,mx,mx+N*u,by-14,COL.yellow);
+    let x=mx, tot=0;
+    for(let i=0;i<12;i++){
+      const tgt=i<K?a0+i:0; sw[i]=approach(sw[i],tgt,7,dt);
+      const sw_=sw[i]*u; if(sw_<0.5) continue;
+      const col=exact?COL.green:COL.blue;
+      rect(ctx,x,by,sw_,bh,col,rgba(col,i%2?0.16:0.3),1.8);
+      if(sw_>18) textAt(ctx,String(a0+i),x+sw_/2,by+bh/2+5,{align:'center',size:Math.min(15,sw_*0.55),weight:700});
+      x+=sw_; tot+=sw[i];
+    }
+    if(tot<N-0.05){ ctx.save(); ctx.fillStyle=rgba(COL.red,0.12); ctx.fillRect(x,by,mx+N*u-x,bh); ctx.setLineDash([5,4]); ctx.strokeStyle=COL.red; ctx.lineWidth=1.6; ctx.strokeRect(x,by,mx+N*u-x,bh); ctx.restore(); }
+    if(tot>N+0.05){ ctx.save(); ctx.fillStyle=rgba(COL.red,0.3); ctx.fillRect(mx+N*u,by,x-(mx+N*u),bh); ctx.restore(); }
+    line(ctx,mx+N*u,by-8,mx+N*u,by+bh+8,COL.yellow,3);
+    const terms=[]; for(let i=0;i<K;i++) terms.push(a0+i);
+    const msg=exact?(K<=7?terms.join(' + ')+' = '+N:a0+' + … + '+(a0+K-1)+' = '+N):('best try: '+(K<=6?terms.join('+'):a0+'…'+(a0+K-1))+' = '+S+' ≠ '+N);
+    textAt(ctx,(exact?'✓ ':'✗ ')+msg,mx,by+bh+30,{size:14,weight:700,color:exact?COL.green:COL.red});
+    // all ways
+    const ways=waysFor(N);
+    const y0=h*0.48; textAt(ctx,'all ways',mx,y0-8,{size:12,weight:600,color:COL.mid});
+    line(ctx,mx+56,y0-12,mx+W,y0-12,COL.mid,1,[3,4]);
+    const rh=Math.min(30,(h*0.46)/Math.max(ways.length,1)-8), un=W/N;
+    if(!ways.length){
+      const sh=Math.sin(t*22)*Math.max(0,Math.sin(t*2.2))*5;
+      rect(ctx,mx+sh,y0+10,W,26,COL.red,rgba(COL.red,0.08),2);
+      line(ctx,mx+W/2+sh,y0+10,mx+W/2+sh,y0+36,COL.red,2,[4,3]);
+      textAt(ctx,'✗ no split',mx+W/2,y0+66,{align:'center',size:15,weight:700,color:COL.red});
+    }
+    ways.forEach((wy,i)=>{
+      const key=N+':'+wy.a; if(rows[key]===undefined) rows[key]=-i*0.22;
+      rows[key]+=dt/0.8; const p=easeOutBack(clamp(rows[key],0,1)), y=y0+i*(rh+8);
+      const col=palette[i%4];
+      if(rows[key]<=0) return;
+      ctx.save(); ctx.beginPath(); ctx.rect(mx,y-4,W*p+1,rh+8); ctx.clip();
+      let xx=mx; for(let j=0;j<wy.k;j++){ const wj=(wy.a+j)*un;
+        rect(ctx,xx,y,wj,rh,col,rgba(col,j%2?0.14:0.28),1.6);
+        if(wj>16) textAt(ctx,String(wy.a+j),xx+wj/2,y+rh/2+4,{align:'center',size:Math.min(13,rh*0.6),weight:600});
+        xx+=wj; }
+      ctx.restore();
+      textAt(ctx,'k='+wy.k,mx-6,y+rh/2+4,{align:'right',size:11,weight:700,color:wy.k===K?COL.yellow:COL.mid});
+    });
+    $$(wrap,'#c1').textContent=ways.length; $$(wrap,'#c2').textContent=(Number.isInteger(aReal)&&aReal>=1)?fmt(aReal,0):fmt(aReal,1);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.2 PLUS–MINUS PARITY
+   Flipping one sign changes the value by 2×(that number) → always even,
+   so all 8 expressions a ± b ± c ± d share the parity of a+b+c+d.
+   ===================================================================== */
+function buildA2(){
+  const wrap=labShell(), names=['a','b','c','d'];
+  wrap.querySelector('.lab-side').innerHTML =
+    names.map((x,i)=>sliderHTML('v'+x,'Number '+x,-20,30,[3,4,5,6][i])).join('')+
+    `<div class="control-group"><label>Signs</label>`+
+    ['b','c','d'].map(x=>`<div class="var-row"><span class="vname">${x}</span><div class="toggle-group" id="sg${x}"><button class="toggle-btn active" data-s="1">+</button><button class="toggle-btn" data-s="-1">−</button></div></div>`).join('')+
+    `<div class="toggle-group" style="margin-top:10px"><button class="toggle-btn" id="consec">Consecutive</button><button class="toggle-btn" id="rnd">Random</button></div></div>`+
+    cardsHTML([['c1','Value',''],['c2','All 8 are','']],2);
+  const canvas=$$(wrap,'canvas');
+  const v=[3,4,5,6], sg=[1,1,1]; let t=0, flip=null;
+  const sl=names.map((x,i)=>bindSlider(wrap,'v'+x,val=>{ v[i]=val; }));
+  ['b','c','d'].forEach((x,i)=>{
+    const btns=wrap.querySelectorAll('#sg'+x+' button');
+    toggleWire(btns,b=>{ sg[i]=+b.dataset.s; flip={lvl:i,t0:t}; });
+  });
+  $$(wrap,'#consec').onclick=()=>{ for(let i=1;i<4;i++){ v[i]=v[0]+i; sl[i].set(v[i]); } };
+  $$(wrap,'#rnd').onclick=()=>{ for(let i=0;i<4;i++){ v[i]=Math.round(Math.random()*40-10); sl[i].set(v[i]); } };
+  const leaf=Array.from({length:8},()=>({x:1,v:0})), last=new Array(8).fill(null);
+  function val(m){ // leaf index m: bit2→sign b, bit1→sign c, bit0→sign d
+    return v[0]+((m>>2&1)?-v[1]:v[1])+((m>>1&1)?-v[2]:v[2])+((m&1)?-v[3]:v[3]);
+  }
+  animLoop(dt=>{
+    t+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const xs=[0.1,0.32,0.54,0.8].map(f=>f*w), top=h*0.17, bot=h*0.8;
+    const ly=i=>top+i*(bot-top)/7;
+    const yAt=(l,m)=>{ const span=Math.pow(2,3-l); const a=m*span, b=a+span-1; return (ly(a)+ly(b))/2; };
+    const sel=[0,0,0]; sg.forEach((s,i)=>sel[i]=s===1?0:1);
+    const selM=[0, sel[0], sel[0]*2+sel[1], sel[0]*4+sel[1]*2+sel[2]];
+    // node partial values
+    const partial=(l,m)=>{ let s=v[0]; for(let i=0;i<l;i++){ const bit=(m>>(l-1-i))&1; s+=bit?-v[i+1]:v[i+1]; } return s; };
+    // headers
+    names.forEach((n,i)=>{ textAt(ctx,n+' = '+v[i],xs[i],top-42,{align:'center',size:15,weight:700,color:COL.yellow}); });
+    // edges
+    for(let l=0;l<3;l++) for(let m=0;m<Math.pow(2,l);m++) for(let bit=0;bit<2;bit++){
+      const c=bit?COL.red:COL.blue, isSel=(selM[l]===m&&sel[l]===bit);
+      const x1=xs[l],y1=yAt(l,m),x2=xs[l+1],y2=yAt(l+1,m*2+bit);
+      line(ctx,x1,y1,x2,y2,isSel?c:rgba(c,0.38),isSel?4.2:1.6);
+      if(l<2||true){ const mxp=(x1+x2)/2, myp=(y1+y2)/2;
+        textAt(ctx,(bit?'−':'+')+Math.abs(v[l+1]),mxp,myp-5,{align:'center',size:isSel?12:10,weight:700,color:isSel?c:rgba(c,0.6)}); }
+    }
+    // nodes
+    for(let l=0;l<3;l++) for(let m=0;m<Math.pow(2,l);m++){
+      const x=xs[l],y=yAt(l,m), isSel=(selM[l]===m);
+      circ(ctx,x,y,13,isSel?COL.yellow:COL.mid,'#fff',isSel?3:1.6);
+      textAt(ctx,String(partial(l,m)),x,y+4,{align:'center',size:11,weight:700});
+    }
+    // leaves
+    let allSame=true; const par0=mod(val(0),2);
+    for(let m=0;m<8;m++){
+      const value=val(m), L=leaf[m];
+      if(last[m]!==null&&last[m]!==value) L.v+=9;
+      last[m]=value;
+      springTo(L,1,140,9,dt);
+      const even=value%2===0, col=even?COL.green:COL.red, isSel=(selM[3]===m);
+      if(mod(value,2)!==par0) allSame=false;
+      const r=19*Math.max(0.2,L.x);
+      circ(ctx,xs[3],ly(m),r,isSel?COL.yellow:col,rgba(col,0.16),isSel?4:2.4);
+      textAt(ctx,String(value).replace('-','−'),xs[3],ly(m)+5,{align:'center',size:13,weight:700,color:col});
+      textAt(ctx,even?'even':'odd',xs[3]+28,ly(m)+4,{size:10,weight:600,color:col});
+    }
+    // travelling ball along selected path
+    const pts=[0,1,2,3].map(l=>[xs[l],l<3?yAt(l,selM[l]):ly(selM[3])]);
+    const uu=((t*0.5)%1)*3, seg=Math.min(2,Math.floor(uu)), f=easeIO(uu-seg);
+    const bx=lerp(pts[seg][0],pts[seg+1][0],f), byy=lerp(pts[seg][1],pts[seg+1][1],f);
+    circ(ctx,bx,byy,7,COL.ink,COL.yellow,2);
+    // flip note
+    if(flip){ const age=t-flip.t0; if(age<3.2){
+      const l=flip.lvl, mx_=(xs[l]+xs[l+1])/2, my_=(pts[l][1]+pts[l+1][1])/2;
+      textAt(ctx,'change = 2 × '+names[l+1]+' = '+(2*v[l+1])+'  (even)',mx_,my_-24-age*6,{align:'center',size:13,weight:700,color:COL.yellow,alpha:1-age/3.2});
+    } }
+    const cur=val(selM[3]);
+    const expr=v[0]+' '+(sg[0]>0?'+':'−')+' '+v[1]+' '+(sg[1]>0?'+':'−')+' '+v[2]+' '+(sg[2]>0?'+':'−')+' '+v[3]+' = '+cur;
+    textAt(ctx,expr.replace(/-/g,'−'),w*0.5,h*0.94,{align:'center',size:19,weight:700,color:COL.ink});
+    $$(wrap,'#c1').textContent=String(cur).replace('-','−');
+    const c2=$$(wrap,'#c2'); c2.textContent=allSame?(par0?'all odd':'all even'):'mixed'; c2.style.color=allSame?COL.green:COL.red;
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.3 / 5.4 REMAINDER BLOCKS  (one engine, two faces)
+   Every number n is d·k + r : k full rows of d dots plus r dots left over.
+   Adding = the second array's dots pour into the first, row by row;
+   the leftovers meet and may fill one more row:  r = (rA + rB) mod d.
+   Taking away = the last nB dots of A fly out and cancel with B.
+   Textbook checks: 4p+4q = 4(p+q);  (4p+2)+(4q+2) = 4(p+q+1);
+   4p+(4q+2) = 4(p+q)+2;  4779 (rem 5) + 661 (rem 3) → rem 1; difference → rem 2.
+   ===================================================================== */
+function buildBlocks(mode){
+  const fours = mode==='fours';
+  const wrap=labShell(), side=$$(wrap,'.lab-side');
+  const caseNames=['4p + 4q','(4p+2) + (4q+2)','4p + (4q+2)'];
+  side.innerHTML = fours ?
+    `<div class="control-group"><label>Add</label>`+caseNames.map((c,i)=>`<button class="opt-btn${i===0?' active':''}" data-c="${i}">${c}</button>`).join('')+`</div>`+
+    sliderHTML('p','p',0,6,3)+sliderHTML('q','q',0,6,2)+
+    `<button class="toggle-btn navy" id="go" style="margin-top:0;flex:0 0 auto;padding:10px">⇄ Join / Split</button>`+
+    cardsHTML([['c1','Sum',''],['c2','Remainder ÷ 4',''],['c3','Form','',1]],2) :
+    sliderHTML('A','Number A',0,60,17)+sliderHTML('B','Number B',0,60,8)+sliderHTML('d','Divide by d',2,9,5)+
+    `<div class="control-group"><label>Operation</label><div class="toggle-group" id="op"><button class="toggle-btn active" data-o="+">A + B</button><button class="toggle-btn" data-o="-">A − B</button></div></div>`+
+    `<button class="toggle-btn navy" id="go" style="margin-top:0;flex:0 0 auto;padding:10px">⇄ Join / Split</button>`+
+    cardsHTML([['c1','A ÷ d',''],['c2','B ÷ d',''],['c3','Result',''],['c4','Remainder','']],2);
+  const canvas=$$(wrap,'canvas');
+  let t=0, cs=1, merged=false, mergeAt=-1, mprog=0, cas=0, op='+';
+  let nA=0,nB=0,d=4;
+  const dA=[],dB=[];
+  function params(){
+    if(fours){ const p=sP.get(), q=sQ.get(); d=4; op='+'; nA=4*p+(cas===1?2:0); nB=4*q+(cas===0?0:2); }
+    else { d=sD.get(); op=opv; nA=sA.get(); nB=sB.get(); if(op==='-') nB=Math.min(nB,nA); }
+  }
+  let opv='+';
+  const sP=fours?bindSlider(wrap,'p',()=>sync()):null, sQ=fours?bindSlider(wrap,'q',()=>sync()):null;
+  const sA=!fours?bindSlider(wrap,'A',()=>{ if(opv==='-') sB.max(sA.get()); sync(); }):null;
+  const sB=!fours?bindSlider(wrap,'B',()=>sync()):null;
+  const sD=!fours?bindSlider(wrap,'d',()=>sync()):null;
+  function sync(){ params(); merged=false; mergeAt=t+0.9; flip(); }
+  function flip(){ dA.forEach((o,i)=>o.wait=Math.min(1,i*0.03)); dB.forEach((o,i)=>o.wait=Math.min(1,i*0.03)); }
+  if(fours){
+    const ob=wrap.querySelectorAll('.opt-btn');
+    ob.forEach(b=>b.onclick=()=>{ ob.forEach(x=>x.classList.remove('active')); b.classList.add('active'); cas=+b.dataset.c; sync(); });
+  } else {
+    toggleWire(wrap.querySelectorAll('#op button'),b=>{ opv=b.dataset.o; if(opv==='-') sB.max(sA.get()); else sB.max(60); sync(); });
+  }
+  $$(wrap,'#go').onclick=()=>{ merged=!merged; mergeAt=-1; flip(); };
+  params();
+  const grid=(idx,cx,top)=>{ const r=Math.floor(idx/d), c=idx%d; return [cx+(c-(d-1)/2)*cs, top+r*cs+cs/2]; };
+  merged=false; mergeAt=1.0;
+
+  function adjust(arr,n,spawnX){
+    while(arr.length<n) arr.push({x:spawnX,y:-30-Math.random()*60,vx:0,vy:0,wait:Math.random()*0.3,al:1});
+    arr.length=n;
+  }
+  animLoop(dt=>{
+    t+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    if(mergeAt>0&&t>=mergeAt){ merged=true; mergeAt=-1; flip(); }
+    const nT=op==='+'?nA+nB:nA-nB;
+    const maxRows=Math.max(1,Math.ceil(Math.max(nA,nB,nT)/d));
+    cs=clamp(Math.min(w*0.27/d,(h*0.74)/maxRows),9,46);
+    const rr=cs*0.34, top=h*0.2, cxA=w*0.18, cxB=w*0.82, cxM=w*0.5;
+    adjust(dA,nA,cxA); adjust(dB,nB,cxB);
+    mprog=approach(mprog,merged?1:0,2.4,dt);
+    const cancelStart=nA-nB;
+    // titles
+    textAt(ctx,'A = '+nA,cxA,top-34,{align:'center',size:16,weight:700,color:COL.blue});
+    textAt(ctx,'B = '+nB,cxB,top-34,{align:'center',size:16,weight:700,color:COL.yellow});
+    textAt(ctx,(op==='+'?'A + B = ':'A − B = ')+nT,cxM,top-34,{align:'center',size:16,weight:700,color:COL.ink,alpha:0.25+0.75*mprog});
+    textAt(ctx,'rows of '+d,w*0.5,h-12,{align:'center',size:11,weight:600,color:COL.mid});
+    // row boxes
+    function rowsBox(n,cx,alpha,baseCol,markRem){
+      const full=Math.floor(n/d), rows=Math.ceil(n/d);
+      for(let r=0;r<rows;r++){
+        const isFull=r<full, col=isFull?baseCol:COL.red, x=cx-d*cs/2, y=top+r*cs;
+        ctx.save(); ctx.globalAlpha=alpha; ctx.fillStyle=rgba(col,isFull?0.07:0.08); rrect(ctx,x+1,y+1,d*cs-2,cs-2,cs*0.3); ctx.fill();
+        ctx.strokeStyle=rgba(col,0.55); ctx.lineWidth=1.3; if(!isFull) ctx.setLineDash([4,3]); ctx.stroke(); ctx.restore();
+      }
+      if(markRem&&n%d!==0){ textAt(ctx,'r = '+(n%d),cx+d*cs/2+8,top+full*cs+cs/2+5,{size:13,weight:700,color:COL.red,alpha:alpha}); }
+      else if(markRem&&n>0){ textAt(ctx,'r = 0',cx+d*cs/2+8,top+(rows-1)*cs+cs/2+5,{size:13,weight:700,color:COL.green,alpha:alpha}); }
+    }
+    rowsBox(nA,cxA,1-mprog,COL.blue,true); rowsBox(nB,cxB,1-mprog,COL.yellow,true);
+    rowsBox(nT,cxM,mprog,COL.green,true);
+    // dots
+    const full=Math.floor(nT/d)*d;
+    function step(o,tx,ty){
+      if(o.wait>0){ o.wait-=dt; return; }
+      o.vx+=((tx-o.x)*70-o.vx*9)*dt; o.vy+=((ty-o.y)*70-o.vy*9)*dt; o.x+=o.vx*dt; o.y+=o.vy*dt;
+    }
+    function drawDot(o,origCol,status,cancel){
+      const stCol = cancel?COL.mid:(status?COL.green:COL.red);
+      const col = mprog<0.5?origCol:stCol;
+      const a=cancel?o.al:1;
+      if(a<0.02) return;
+      ctx.save(); ctx.globalAlpha=a;
+      ctx.beginPath(); ctx.arc(o.x,o.y,rr,0,Math.PI*2); ctx.fillStyle=rgba(col,0.22); ctx.fill();
+      ctx.lineWidth=2; ctx.strokeStyle=col; ctx.stroke(); ctx.restore();
+    }
+    for(let i=0;i<nA;i++){
+      const o=dA[i]; let tg;
+      const cancelled=(op==='-'&&i>=cancelStart);
+      if(!merged) tg=grid(i,cxA,top);
+      else if(op==='+') tg=grid(i,cxM,top);
+      else tg=cancelled?grid(i-cancelStart,cxB,top):grid(i,cxM,top);
+      step(o,tg[0],tg[1]);
+      if(cancelled) o.al=approach(o.al,merged&&mprog>0.7?0:1,4,dt);
+      drawDot(o,COL.blue,i<full,cancelled&&merged);
+    }
+    for(let j=0;j<nB;j++){
+      const o=dB[j]; let tg;
+      if(!merged) tg=grid(j,cxB,top);
+      else if(op==='+') tg=grid(nA+j,cxM,top);
+      else tg=grid(j,cxB,top);
+      step(o,tg[0],tg[1]);
+      if(op==='-') o.al=approach(o.al,merged&&mprog>0.7?0:1,4,dt);
+      drawDot(o,COL.yellow,(nA+j)<full,op==='-'&&merged);
+    }
+    // pulse on the leftover row when joined
+    if(merged&&mprog>0.9&&nT>0&&nT%d!==0){
+      const y=top+Math.floor(nT/d)*cs+cs/2, pr=(t*1.2)%1;
+      ctx.save(); ctx.globalAlpha=1-pr; ctx.strokeStyle=COL.red; ctx.lineWidth=2; rrect(ctx,cxM-d*cs/2-3-pr*6,y-cs/2-3-pr*4,d*cs+6+pr*12,cs+6+pr*8,cs*0.4); ctx.stroke(); ctx.restore();
+    }
+    $$(wrap,'#go').textContent = merged?'⇄ Split back':(op==='+'?'⇄ Join them':'⇄ Take away');
+    // readouts
+    const rem=nT>0?mod(nT,d):0;
+    if(fours){
+      $$(wrap,'#c1').textContent=nT; $$(wrap,'#c2').textContent=rem;
+      $$(wrap,'#c3').textContent=['4p + 4q = 4(p+q)','4p+4q+4 = 4(p+q+1)','4(p+q) + 2'][cas];
+      $$(wrap,'#c2').style.color = rem===0?COL.green:COL.red;
+    } else {
+      $$(wrap,'#c1').textContent=Math.floor(nA/d)+' r '+(nA%d); $$(wrap,'#c2').textContent=Math.floor(nB/d)+' r '+(nB%d);
+      $$(wrap,'#c3').textContent=nT; $$(wrap,'#c4').textContent=rem;
+      $$(wrap,'#c4').style.color = rem===0?COL.green:COL.red;
+    }
+  });
+  return wrap;
+}
+function buildA3(){ return buildBlocks('fours'); }
+function buildA4(){ return buildBlocks('remain'); }
+
+/* =====================================================================
+   5.5 PEBBLE GROUPS  — chinese-remainder style riddles
+   Riddle (p.122 Q5): ÷2 → 1,  ÷3 → 1,  ÷5 → 1,  ÷7 → 0, N < 100  ⇒ N = 91.
+   Q8: ÷3 → 2, ÷4 → 3, ÷5 → 4 ⇒ N = 59 (= lcm 60 − 1).
+   ===================================================================== */
+const PEBBLE_SETS=[
+  { name:'Riddle', panels:[{d:2,r:1},{d:3,r:1},{d:5,r:1},{d:7,r:0}] },
+  { name:'Q 8', panels:[{d:3,r:2},{d:4,r:3},{d:5,r:4}] }
+];
+function buildA5(){
+  const wrap=labShell();
+  $$(wrap,'.lab-side').innerHTML =
+    sliderHTML('n','Pebbles N',1,120,30)+
+    `<div class="control-group"><label>Puzzle</label><div class="toggle-group" id="pz">`+PEBBLE_SETS.map((p,i)=>`<button class="toggle-btn${i?'':' active'}" data-i="${i}">${p.name}</button>`).join('')+`</div></div>`+
+    cardsHTML([['c1','Matches',''],['c2','Pebbles N','']],2);
+  const canvas=$$(wrap,'canvas');
+  let N=30,set=0,t=0,pebs=[[],[],[],[]];
+  bindSlider(wrap,'n',v=>{ N=v; });
+  toggleWire(wrap.querySelectorAll('#pz button'),b=>{ set=+b.dataset.i; pebs=[[],[],[],[]]; });
+  animLoop(dt=>{
+    t+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const panels=PEBBLE_SETS[set].panels, np=panels.length;
+    const ph=(h-16)/np, lx=w*0.03, labW=w*0.16, px0=lx+labW+6, pW=w*0.97-px0;
+    let matches=0;
+    panels.forEach((pn,pi)=>{
+      const y0=8+pi*ph, ok=(N%pn.d===pn.r); if(ok) matches++;
+      // panel frame
+      ctx.save(); ctx.fillStyle=ok?rgba(COL.green,0.07):'#fff'; rrect(ctx,lx,y0+2,w*0.94,ph-6,12); ctx.fill();
+      ctx.strokeStyle=ok?COL.green:'#dbe4f0'; ctx.lineWidth=ok?3:1.5; ctx.stroke(); ctx.restore();
+      textAt(ctx,'÷ '+pn.d,lx+14,y0+ph*0.4,{size:Math.min(26,ph*0.28),weight:700,color:COL.blue});
+      textAt(ctx,'left '+(N%pn.d),lx+14,y0+ph*0.4+Math.min(24,ph*0.25),{size:Math.min(15,ph*0.18),weight:700,color:COL.red});
+      textAt(ctx,'need '+pn.r,lx+14,y0+ph*0.4+Math.min(46,ph*0.46),{size:Math.min(13,ph*0.16),weight:700,color:ok?COL.green:COL.yellow});
+      if(ok) textAt(ctx,'✓',lx+labW-18,y0+ph*0.42,{size:Math.min(26,ph*0.28),weight:700,color:COL.green});
+      // layout
+      let r=11, geo;
+      for(;r>=3;r-=0.5){
+        const cw=pn.d*2*r, gap=r*1.1, per=Math.max(1,Math.floor((pW+gap)/(cw+gap))), nc=Math.ceil(N/pn.d), lines=Math.ceil(nc/per);
+        if(lines*(2*r+gap)-gap<=ph-20){ geo={cw,gap,per}; break; }
+      }
+      if(!geo){ r=3; geo={cw:pn.d*6,gap:3,per:Math.max(1,Math.floor((pW+3)/(pn.d*6+3)))}; }
+      const arr=pebs[pi];
+      while(arr.length<N) arr.push({x:px0+Math.random()*pW,y:y0-40-Math.random()*80,vx:0,vy:0});
+      arr.length=N;
+      const fullN=Math.floor(N/pn.d)*pn.d;
+      for(let i=0;i<N;i++){
+        const c=Math.floor(i/pn.d), j=i%pn.d, line_=Math.floor(c/geo.per), col=c%geo.per;
+        const sx=px0+col*(geo.cw+geo.gap)+r+j*2*r, sy=y0+10+line_*(2*r+geo.gap)+r;
+        const o=arr[i];
+        o.vx+=((sx-o.x)*80-o.vx*9)*dt; o.vy+=((sy-o.y)*80-o.vy*9)*dt; o.x+=o.vx*dt; o.y+=o.vy*dt;
+        const left=i>=fullN, colr=left?COL.red:COL.blue;
+        ctx.beginPath(); ctx.arc(o.x,o.y,r*0.86,0,Math.PI*2); ctx.fillStyle=rgba(colr,0.22); ctx.fill(); ctx.lineWidth=1.8; ctx.strokeStyle=colr; ctx.stroke();
+      }
+      // cluster brackets
+      for(let c=0;c<Math.floor(N/pn.d);c++){
+        const line_=Math.floor(c/geo.per), col=c%geo.per;
+        const x=px0+col*(geo.cw+geo.gap)-2, y=y0+10+line_*(2*r+geo.gap)-2;
+        ctx.save(); ctx.strokeStyle=rgba(ok?COL.green:COL.blue,0.35); ctx.lineWidth=1; rrect(ctx,x,y,geo.cw+4,2*r+4,r*0.8); ctx.stroke(); ctx.restore();
+      }
+    });
+    if(matches===np){ const pr=(t*0.9)%1; ctx.save(); ctx.globalAlpha=1-pr; ctx.strokeStyle=COL.green; ctx.lineWidth=4; rrect(ctx,2+(-pr*4),2-pr*4,w-4+pr*8,h-4+pr*8,14); ctx.stroke(); ctx.restore(); }
+    $$(wrap,'#c1').textContent=matches+' / '+np; $$(wrap,'#c1').style.color=matches===np?COL.green:COL.ink;
+    $$(wrap,'#c2').textContent=N;
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.6 DIVISIBILITY BY 9 AND 3 — the digit-sum shortcut
+   10^k = (99…9) + 1, and 99…9 is a multiple of 9 (and of 3).
+   Each token splits into a multiple of 9 and a single 1; the 1s (digit sum S)
+   are grouped in 9s (or 3s); what is left over is the remainder.
+   Textbook check: 7309 → S = 19 → 19 mod 9 = 1;  427 → 13 → 4.
+   ===================================================================== */
+function buildA6(){
+  const wrap=labShell();
+  $$(wrap,'.lab-side').innerHTML =
+    `<div class="control-group"><label>Number (4 digits)</label><div id="dp"></div><div class="chip-wrap" id="pre"></div></div>`+
+    `<div class="control-group"><label>Groups of</label><div class="toggle-group" id="mm"><button class="toggle-btn active" data-m="9">9</button><button class="toggle-btn" data-m="3">3</button></div></div>`+
+    `<button class="toggle-btn navy" id="rp" style="margin-top:0;flex:0 0 auto;padding:10px">↻ Replay</button>`+
+    cardsHTML([['c1','Digit sum S',''],['c2','S mod m',''],['c3','Divisible?','',1]],2);
+  const canvas=$$(wrap,'canvas');
+  let n=7309,m=9,T=0,t=0;
+  const pad=digitPad($$(wrap,'#dp'),4,n,v=>{ n=v; T=0; });
+  chipRow($$(wrap,'#pre'),[427,7309,9990,5013],v=>pad.set(v));
+  toggleWire(wrap.querySelectorAll('#mm button'),b=>{ m=+b.dataset.m; T=0; });
+  $$(wrap,'#rp').onclick=()=>{ T=0; };
+  const placeLbl=['1000','100','10','1'], bodyLbl=['999','99','9',''];
+  animLoop(dt=>{
+    t+=dt; T+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const digs=String(n).padStart(4,'0').split('').map(Number);
+    const S=digs.reduce((a,b)=>a+b,0), rem=S%m, groups=Math.floor(S/m);
+    // geometry
+    const colW=w*0.11, x0=w*0.06, th=Math.min(24,(h*0.42)/9), ty0=h*0.22;
+    const tw=Math.min(colW*0.9,80), cw=14;
+    const trayX=w*0.58, trayW=w*0.38, trayY=h*0.14, trayH=h*0.5;
+    const rowsT=Math.max(1,Math.ceil(S/9)), cell=Math.min(trayW/9,trayH/rowsT,34);
+    const trayLeft=trayX+(trayW-9*cell)/2;
+    const bin={x:w*0.06,y:h*0.76,w:w*0.44,h:h*0.17};
+    // headers
+    digs.forEach((D,i)=>{
+      const cx=x0+i*colW+tw/2;
+      textAt(ctx,String(D),cx,h*0.09,{align:'center',size:26,weight:700,color:COL.yellow});
+      textAt(ctx,placeLbl[i],cx,h*0.15,{align:'center',size:11,weight:600,color:COL.mid});
+    });
+    // bin
+    let bodiesLanded=0,groupsLanded=0,totalBodies=0;
+    let order=0; const tokens=[]; let cubeCount=0;
+    digs.forEach((D,i)=>{ for(let k=0;k<D;k++){ tokens.push({i,k,o:order++,cube:cubeCount++,body:i<3}); if(i<3) totalBodies++; } });
+    tokens.forEach(tk=>{
+      const x=x0+tk.i*colW, y=ty0+tk.k*(th+3);
+      const bw=tk.body?tw-cw:0, whole=bw+cw;
+      const du=(T-0.04*tk.o)/0.8;
+      if(du<=0) return;
+      const yy=y-(1-easeOutBounce(du))*h*0.45;
+      const s=easeIO((T-1.7-0.02*tk.o)/0.6);
+      // body
+      if(tk.body){
+        const fb=easeIO((T-2.5-0.04*tk.o)/0.9);
+        const bx0=x+0, by0=yy;
+        const tx=bin.x+bin.w*0.1+(tk.o%12)*bin.w*0.07, ty=bin.y+bin.h*0.4;
+        const px=lerp(bx0,tx,fb), py=lerp(by0,ty,fb)-Math.sin(fb*Math.PI)*h*0.08;
+        if(fb>=0.999) bodiesLanded++;
+        const col=s>0.5?COL.green:COL.ink;
+        ctx.save(); ctx.globalAlpha=1-0.75*fb;
+        rect(ctx,px,py,bw*(1-0.3*fb),th,col,rgba(COL.green,0.08+0.2*s),1.8);
+        if(bw>26&&fb<0.6) textAt(ctx,bodyLbl[tk.i],px+bw/2,py+th/2+4,{align:'center',size:11,weight:700,color:COL.green});
+        ctx.restore();
+      }
+      // cube
+      const cubeX0=x+bw+s*10, cubeY0=yy;
+      const fcu=clamp((T-2.7-0.05*tk.cube)/1.1,0,1);
+      const sx=trayLeft+(tk.cube%9)*cell+cell/2, sy=trayY+Math.floor(tk.cube/9)*cell+cell/2;
+      let cx=cubeX0, cy=cubeY0;
+      if(fcu>0){ cx=lerp(cubeX0,sx-cell*0.4,easeIO(fcu/0.85)); cy=lerp(cubeY0,sy-cell*0.4,easeOutBounce(fcu)); }
+      const inGroup=tk.cube<groups*m;
+      const gk=Math.floor(tk.cube/m);
+      let colr=s>0.5?COL.red:COL.ink;
+      let fg=0;
+      if(inGroup&&T>4.9){ colr=COL.green; fg=easeIO((T-6.0-0.15*gk)/0.9); }
+      if(fg>0){ const bxT=bin.x+bin.w*(0.15+0.7*((gk*0.37)%1)), byT=bin.y+bin.h*0.5;
+        cx=lerp(sx-cell*0.4,bxT,fg); cy=lerp(sy-cell*0.4,byT,fg)-Math.sin(fg*Math.PI)*h*0.1;
+        if(fg>=0.999) groupsLanded+=1/m; }
+      const k3=easeIO(fcu*3), sz=lerp(cw,cell*0.8,k3), szh=lerp(th,cell*0.8,k3);
+      const wob=(!inGroup&&T>7?Math.sin(t*5+tk.cube)*1.6:0);
+      ctx.save(); ctx.globalAlpha=1-0.6*fg;
+      rect(ctx,cx+wob,cy,sz,szh,colr,rgba(colr===COL.ink?COL.mid:colr,0.2),1.8);
+      textAt(ctx,'1',cx+wob+sz/2,cy+szh/2+4,{align:'center',size:Math.min(11,szh*0.6),weight:700,color:colr});
+      ctx.restore();
+    });
+    // group brackets in tray
+    for(let g=0;g<groups;g++){
+      const a=easeIO((T-4.9-0.1*g)/0.4)*(1-easeIO((T-6.0-0.15*g)/0.5));
+      if(a<=0.01) continue;
+      const i0=g*m, r0=Math.floor(i0/9), c0=i0%9;
+      ctx.save(); ctx.globalAlpha=a; ctx.strokeStyle=COL.green; ctx.lineWidth=2.4; rrect(ctx,trayLeft+c0*cell-2,trayY+r0*cell-2,m*cell+4,cell+4,6); ctx.stroke(); ctx.restore();
+    }
+    // bin drawing
+    const itemsTot=totalBodies+groups, itemsDone=bodiesLanded+Math.round(groupsLanded*m);
+    const fillTgt=itemsTot?Math.min(1,(bodiesLanded+Math.round(groupsLanded))/itemsTot):0;
+    ctx.save(); rrect(ctx,bin.x,bin.y,bin.w,bin.h,10); ctx.strokeStyle=COL.green; ctx.lineWidth=2.4; ctx.stroke();
+    ctx.clip(); ctx.fillStyle=rgba(COL.green,0.2); const fh=bin.h*fillTgt; ctx.fillRect(bin.x,bin.y+bin.h-fh+Math.sin(t*3)*1.5,bin.w,fh+3); ctx.restore();
+    textAt(ctx,'multiples of '+m,bin.x+bin.w/2,bin.y-8,{align:'center',size:13,weight:700,color:COL.green});
+    // tray label
+    textAt(ctx,'the 1s  →  S = '+S,trayX+trayW/2,trayY-14,{align:'center',size:13,weight:700,color:COL.red});
+    if(T>7.1){
+      const a=easeIO((T-7.1)/0.5);
+      textAt(ctx,rem===0?'✓ divisible':'left over: '+rem,trayX+trayW/2,trayY+trayH+34,{align:'center',size:Math.min(26,w*0.03),weight:700,color:rem===0?COL.green:COL.red,alpha:a});
+    }
+    $$(wrap,'#c1').textContent=S; $$(wrap,'#c2').textContent=rem;
+    const c3=$$(wrap,'#c3'); c3.textContent=rem===0?'Yes — by '+m:'No'; c3.style.color=rem===0?COL.green:COL.red;
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.7 DIVISIBILITY BY 11 — excess minus shortfall
+   Place values alternate: 1 = 0+1, 10 = 11−1, 100 = 99+1, 1000 = 1001−1 …
+   Digits at units,100,10000… (excess E) weigh in on the left pan,
+   digits at tens,1000,… (short S) on the right. Remainder = (E − S) mod 11.
+   Textbook check: 328105 — units 5, 100s 1, 10000s 2 → E = 5+1+2 = 8, S = 0+8+3 = 11, E−S = −3 → remainder 8.
+   ===================================================================== */
+function buildA7(){
+  const wrap=labShell();
+  $$(wrap,'.lab-side').innerHTML =
+    `<div class="control-group"><label>Number (6 digits)</label><div id="dp"></div><div class="chip-wrap" id="pre"></div></div>`+
+    `<button class="toggle-btn navy" id="rp" style="margin-top:0;flex:0 0 auto;padding:10px">↻ Replay</button>`+
+    cardsHTML([['c1','Excess E',''],['c2','Short S',''],['c3','E − S',''],['c4','Remainder','']],2);
+  const canvas=$$(wrap,'canvas');
+  let n=328105,T=0,t=0;
+  const beam={x:0,v:0}, ptr={x:0,v:0};
+  const pad=digitPad($$(wrap,'#dp'),6,n,v=>{ n=v; T=0; });
+  chipRow($$(wrap,'#pre'),[328105,462,5529,90904,857076],v=>pad.set(v));
+  $$(wrap,'#rp').onclick=()=>{ T=0; };
+  animLoop(dt=>{
+    t+=dt; T+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const str=String(n), nd=str.length, digs=str.split('').map(Number);
+    // per-digit info: place p from right
+    const info=digs.map((D,i)=>{ const p=nd-1-i; return {D,p,exc:p%2===0,i,launch:0.5+0.5*p}; });
+    const cxB=w*0.34, pivotY=h*0.6, L=Math.min(w*0.44,340), sl=h*0.13, pw=Math.min(110,w*0.15);
+    const tw=Math.min(52,w*0.07), tgap=tw*1.15, tileY=h*0.1;
+    // balance state from landed tokens
+    let El=0,Sl=0,landedE=0,landedS=0; const landT=0.85;
+    info.forEach(o=>{ if(T>=o.launch+landT){ if(o.exc){ El+=o.D; o.slot=landedE++; } else { Sl+=o.D; o.slot=landedS++; } } });
+    const thTarget=clamp((El-Sl)*0.045,-0.42,0.42);
+    springTo(beam,thTarget,26,3.2,dt);
+    const th=beam.x, ex=Math.cos(th)*L/2, ey=Math.sin(th)*L/2;
+    const lx=cxB-ex, ly=pivotY+ey, rx=cxB+ex, ry=pivotY-ey;
+    // stand
+    line(ctx,cxB,pivotY,cxB,h*0.92,COL.ink,3); line(ctx,cxB-50,h*0.92,cxB+50,h*0.92,COL.ink,4);
+    // beam + strings + pans
+    line(ctx,lx,ly,rx,ry,COL.ink,5); circ(ctx,cxB,pivotY,7,COL.ink,'#fff',3);
+    [[lx,ly,COL.blue],[rx,ry,COL.red]].forEach(a=>{
+      line(ctx,a[0],a[1],a[0]-pw*0.5,a[1]+sl,a[2],1.6); line(ctx,a[0],a[1],a[0]+pw*0.5,a[1]+sl,a[2],1.6);
+      line(ctx,a[0]-pw*0.5-4,a[1]+sl,a[0]+pw*0.5+4,a[1]+sl,a[2],4);
+    });
+    textAt(ctx,'E = '+El,lx,ly+sl+26,{align:'center',size:16,weight:700,color:COL.blue});
+    textAt(ctx,'S = '+Sl,rx,ry+sl+26,{align:'center',size:16,weight:700,color:COL.red});
+    // tiles + tokens
+    const rowX0=cxB-(nd-1)*tgap/2;
+    info.forEach(o=>{
+      const tx=rowX0+o.i*tgap, col=o.exc?COL.blue:COL.red;
+      const gone=T>=o.launch;
+      ctx.save(); ctx.globalAlpha=gone?0.3:1;
+      rect(ctx,tx-tw/2,tileY,tw,tw*0.9,col,rgba(col,0.1),2); textAt(ctx,String(o.D),tx,tileY+tw*0.9*0.68,{align:'center',size:tw*0.55,weight:700,color:COL.ink});
+      ctx.restore();
+      textAt(ctx,o.exc?'+':'−',tx,tileY+tw*0.9+16,{align:'center',size:15,weight:700,color:col});
+      // token
+      const pan=o.exc?[lx,ly]:[rx,ry];
+      const u=clamp((T-o.launch)/landT,0,1);
+      if(u<=0) return;
+      const slot=(o.slot!==undefined)?o.slot:(o.exc?landedE:landedS)+0;
+      const k=o.slot!==undefined?o.slot:0;
+      const sx=pan[0]+((k%3)-1)*30, sy=pan[1]+sl-24-Math.floor(k/3)*26;
+      const sx0=tx, sy0=tileY+tw*0.45;
+      let X,Y;
+      if(u<1){ const e=easeIO(u); X=lerp(sx0,pan[0],e); Y=lerp(sy0,pan[1]+sl-24,e)-Math.sin(u*Math.PI)*h*0.12; }
+      else { X=sx; Y=sy; }
+      const sq=u<1?1:1+0.15*Math.max(0,Math.sin((T-o.launch-landT)*14))*Math.exp(-(T-o.launch-landT)*5);
+      const wd=26*sq, hd=22/sq;
+      rect(ctx,X-wd/2,Y-hd/2,wd,hd,col,rgba(col,0.2),2);
+      textAt(ctx,String(o.D),X,Y+4,{align:'center',size:13,weight:700,color:col});
+    });
+    // dial
+    const lastLand=0.5+0.5*(nd-1)+landT;
+    const diff=info.reduce((a,o)=>a+(o.exc?o.D:-o.D),0), rem=mod(diff,11);
+    const dcx=w*0.8, dcy=h*0.55, R=Math.min(w*0.12,h*0.22);
+    const ptrT = (T>lastLand+0.15)? rem*2*Math.PI/11 : 0;
+    springTo(ptr,ptrT,30,4,dt);
+    circ(ctx,dcx,dcy,R,COL.ink,'#fff',2.4);
+    for(let q=0;q<11;q++){
+      const a=-Math.PI/2+q*2*Math.PI/11, c=q===0?COL.green:COL.mid;
+      line(ctx,dcx+Math.cos(a)*(R-9),dcy+Math.sin(a)*(R-9),dcx+Math.cos(a)*R,dcy+Math.sin(a)*R,c,q===0?3:1.6);
+      textAt(ctx,String(q),dcx+Math.cos(a)*(R+15),dcy+Math.sin(a)*(R+15)+4,{align:'center',size:11,weight:700,color:q===0?COL.green:COL.mid});
+    }
+    const pa=-Math.PI/2+ptr.x, done=T>lastLand+0.9, pc=done?(rem===0?COL.green:COL.red):COL.yellow;
+    vec(ctx,dcx,dcy,dcx+Math.cos(pa)*(R-12),dcy+Math.sin(pa)*(R-12),pc,3.4);
+    circ(ctx,dcx,dcy,5,COL.ink,COL.ink,1);
+    textAt(ctx,'mod 11',dcx,dcy+R+42,{align:'center',size:12,weight:600,color:COL.mid});
+    if(done) textAt(ctx,rem===0?'✓ divisible':'remainder '+rem,dcx,dcy+R+64,{align:'center',size:16,weight:700,color:rem===0?COL.green:COL.red});
+    const E=info.reduce((a,o)=>a+(o.exc?o.D:0),0), Sx=info.reduce((a,o)=>a+(o.exc?0:o.D),0);
+    $$(wrap,'#c1').textContent=E; $$(wrap,'#c2').textContent=Sx; $$(wrap,'#c3').textContent=String(E-Sx).replace('-','−');
+    const c4=$$(wrap,'#c4'); c4.textContent=rem; c4.style.color=rem===0?COL.green:COL.red;
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.8 DIVISIBILITY CHECKER — which digits does each test look at?
+   2,5,10: last digit · 4: last two · 8: last three · 3,9: digit sum ·
+   6: both 2 and 3 · 11: alternating sum.   Table check: 990 → 2,3,5,6,9,10,11.
+   ===================================================================== */
+function divTests(n){
+  const s=String(n), nd=s.length, ld=n%10, S=digitSum(n);
+  let alt=0; for(let p=0;p<nd;p++){ const D=+s[nd-1-p]; alt+=(p%2?-D:D); }
+  const ok2=ld%2===0, ok3=S%3===0;
+  return [
+    {d:2,ok:ok2,key:'last '+ld,hl:'last1'},
+    {d:3,ok:ok3,key:'S = '+S,hl:'all'},
+    {d:4,ok:(n%100)%4===0,key:'last2 = '+String(n%100).padStart(Math.min(2,nd),'0'),hl:'last2'},
+    {d:5,ok:ld===0||ld===5,key:'last '+ld,hl:'last1'},
+    {d:6,ok:ok2&&ok3,key:'2 & 3',hl:'all'},
+    {d:8,ok:(n%1000)%8===0,key:'last3 = '+String(n%1000).padStart(Math.min(3,nd),'0'),hl:'last3'},
+    {d:9,ok:S%9===0,key:'S = '+S,hl:'all'},
+    {d:10,ok:ld===0,key:'last '+ld,hl:'last1'},
+    {d:11,ok:mod(alt,11)===0,key:'± = '+String(alt).replace('-','−'),hl:'alt'}
+  ];
+}
+function buildA8(){
+  const wrap=labShell();
+  $$(wrap,'.lab-side').innerHTML =
+    `<div class="control-group"><label>Number (6 digits)</label><div id="dp"></div><div class="chip-wrap" id="pre"></div></div>`+
+    cardsHTML([['c1','Divisible by',''],['c2','Spotlight','']],2);
+  const canvas=$$(wrap,'canvas');
+  let n=639210,t=0,since=0;
+  const lampScale=Array.from({length:9},()=>({x:0,v:0})), lampT=new Array(9).fill(0);
+  const hl=Array.from({length:8},()=>({x:0,v:0}));
+  const pad=digitPad($$(wrap,'#dp'),6,n,v=>{ n=v; since=0; });
+  chipRow($$(wrap,'#pre'),[128,990,1586,275,6686,429714,2856,3060,406839],v=>pad.set(v));
+  animLoop(dt=>{
+    t+=dt; since+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const tests=divTests(n), s=String(n), nd=s.length;
+    const sp=Math.floor(t/1.7)%9, tst=tests[sp];
+    // digit tiles
+    const ts=Math.min(78,(w*0.9)/nd), gap=ts*1.08, x0=w/2-(nd-1)*gap/2, ty=h*0.12;
+    const hlTarget=i=>{ const p=nd-1-i;
+      switch(tst.hl){ case 'last1': return p<1; case 'last2': return p<2; case 'last3': return p<3; case 'all': return true; case 'alt': return true; } return false; };
+    for(let i=0;i<nd;i++){
+      const o=hl[i]; springTo(o,hlTarget(i)?1:0,90,12,dt);
+      const x=x0+i*gap, p=nd-1-i;
+      const col=(tst.hl==='alt')?(p%2?COL.red:COL.blue):COL.yellow;
+      ctx.save(); rrect(ctx,x-ts*0.44,ty,ts*0.88,ts*1.05,10); ctx.fillStyle=rgba(col,0.05+0.2*clamp(o.x,0,1)); ctx.fill();
+      ctx.lineWidth=2+2*clamp(o.x,0,1); ctx.strokeStyle=o.x>0.5?col:COL.mid; ctx.stroke(); ctx.restore();
+      textAt(ctx,s[i],x,ty+ts*0.76,{align:'center',size:ts*0.6,weight:700,color:COL.ink});
+      if(tst.hl==='alt') textAt(ctx,p%2?'−':'+',x,ty+ts*1.05+18,{align:'center',size:15,weight:700,color:col,alpha:clamp(o.x,0,1)});
+    }
+    // lamps
+    const lampR=Math.min(w*0.04,34), ly=h*0.66; let cnt=[];
+    tests.forEach((tt,i)=>{
+      const lx=w*(0.07+0.86*(i+0.5)/9);
+      lampT[i]=since-i*0.13;
+      const L=lampScale[i]; springTo(L,lampT[i]>0?1:0,120,10,dt);
+      const sc=Math.max(0,L.x), col=tt.ok?COL.green:COL.red;
+      if(tt.ok) cnt.push(tt.d);
+      const act=(i===sp);
+      if(tt.ok){ circ(ctx,lx,ly,lampR*sc*(1.35+0.1*Math.sin(t*4+i)),rgba(COL.green,0.25),null,6); }
+      circ(ctx,lx,ly,lampR*sc,col,rgba(col,tt.ok?0.28:0.08),act?4.5:2.4);
+      textAt(ctx,tt.ok?'✓':'✗',lx,ly+5,{align:'center',size:lampR*0.8*sc,weight:700,color:col});
+      textAt(ctx,'÷ '+tt.d,lx,ly-lampR-14,{align:'center',size:15,weight:700,color:act?COL.yellow:COL.ink});
+      textAt(ctx,tt.key,lx,ly+lampR+20,{align:'center',size:11,weight:600,color:COL.muted});
+      if(act){
+        // scanning beam from lamp up to the digits it reads
+        ctx.save(); ctx.strokeStyle=COL.yellow; ctx.lineWidth=2; ctx.setLineDash([6,5]); ctx.lineDashOffset=-t*40;
+        for(let k=0;k<nd;k++){ if(hl[k].x>0.5){ ctx.globalAlpha=0.55; ctx.beginPath(); ctx.moveTo(lx,ly-lampR-30); ctx.lineTo(x0+k*gap,ty+ts*1.05+(tst.hl==='alt'?26:4)); ctx.stroke(); } }
+        ctx.restore();
+      }
+    });
+    // 6 = 2 & 3 link
+    const xs=i=>w*(0.07+0.86*(i+0.5)/9);
+    ctx.save(); ctx.strokeStyle=rgba(COL.mid,0.5); ctx.lineWidth=1.5; ctx.setLineDash([3,4]);
+    ctx.beginPath(); ctx.moveTo(xs(0),ly+lampR+34); ctx.lineTo(xs(0),ly+lampR+46); ctx.lineTo(xs(4),ly+lampR+46); ctx.lineTo(xs(4),ly+lampR+34);
+    ctx.moveTo(xs(1),ly+lampR+34); ctx.lineTo(xs(1),ly+lampR+40); ctx.lineTo(xs(4),ly+lampR+40); ctx.stroke(); ctx.restore();
+    textAt(ctx,n+' ÷ ?',w/2,h*0.93,{align:'center',size:15,weight:700,color:COL.muted});
+    $$(wrap,'#c1').textContent=cnt.length?cnt.join(', '):'none'; $$(wrap,'#c2').textContent='÷ '+tst.d;
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.9 DIGITAL ROOTS — hopping round a 9-point dial
+   dr(n) = 1 + (n−1) mod 9   (n > 0).  Adding k each time moves the walker
+   by k mod 9 places round the dial → triangles (k=3,6), 9-point star (k=4),
+   a single point (k=9).  Textbook check: dr(489710) = 2; multiples of 4 run
+   4,8,3,7,2,6,1,5,9; multiples of 3 run 3,6,9; of 6 run 6,3,9.
+   ===================================================================== */
+function buildA9(){
+  const wrap=labShell();
+  $$(wrap,'.lab-side').innerHTML =
+    sliderHTML('n','Start number',1,999,489)+sliderHTML('k','Add each time (k)',1,20,4)+
+    `<div class="control-group"><label>Try k</label><div class="chip-wrap" id="pre"></div></div>`+
+    cardsHTML([['c1','Digit sums',''],['c2','Pattern repeats every',''],['c3','Now at','']],2);
+  const canvas=$$(wrap,'canvas');
+  let n=489,k=4,t=0,T=0;
+  bindSlider(wrap,'n',v=>{ n=v; T=0; });
+  const sK=bindSlider(wrap,'k',v=>{ k=v; T=0; });
+  chipRow($$(wrap,'#pre'),[3,4,6,9,11],v=>{ sK.set(v); k=v; T=0; });
+  const HOP=0.7, LEN=12, chordCols=[COL.blue,COL.red,COL.green,COL.yellow];
+  const ball={sq:0};
+  animLoop(dt=>{
+    t+=dt; T+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const roots=[]; for(let i=0;i<=LEN;i++) roots.push(digitalRoot(n+i*k));
+    const R=Math.min(w*0.3,h*0.36), cx=w*0.34, cy=h*0.52;
+    const ang=r=>-Math.PI/2+r*2*Math.PI/9, P=r=>[cx+Math.cos(ang(r))*R, cy+Math.sin(ang(r))*R];
+    const total=LEN*HOP+1.8;
+    if(T>total) T=0;
+    const hop=Math.min(LEN,Math.floor(T/HOP)), f=clamp((T-hop*HOP)/HOP,0,1);
+    circ(ctx,cx,cy,R,COL.mid,null,1.4);
+    // chords already travelled
+    for(let i=0;i<Math.min(hop,LEN);i++){
+      const a=P(roots[i]), b=P(roots[i+1]);
+      if(roots[i]!==roots[i+1]) line(ctx,a[0],a[1],b[0],b[1],chordCols[i%4],2.6);
+    }
+    // nodes
+    const visited=new Set(roots.slice(0,hop+1));
+    for(let r=1;r<=9;r++){
+      const p=P(r), vis=visited.has(r), cur=roots[hop]===r;
+      circ(ctx,p[0],p[1],cur?17:14,vis?COL.blue:COL.mid,vis?rgba(COL.blue,0.15):'#fff',cur?3.4:2);
+      textAt(ctx,String(r),p[0],p[1]+5,{align:'center',size:14,weight:700,color:vis?COL.blue:COL.mid});
+    }
+    // walker with a real arc per hop
+    const A=P(roots[hop]), B=P(roots[Math.min(LEN,hop+1)]);
+    let bx,by;
+    if(hop>=LEN){ bx=A[0]; by=A[1]; }
+    else {
+      const e=easeIO(f);
+      const mx=(A[0]+B[0])/2, my=(A[1]+B[1])/2, dx=mx-cx, dy=my-cy, dl=Math.hypot(dx,dy)||1;
+      const bulge=roots[hop]===roots[hop+1]?R*0.35:Math.hypot(B[0]-A[0],B[1]-A[1])*0.25;
+      const cxp=mx+dx/dl*bulge*2, cyp=my+dy/dl*bulge*2, u=e;
+      bx=(1-u)*(1-u)*A[0]+2*(1-u)*u*cxp+u*u*B[0]; by=(1-u)*(1-u)*A[1]+2*(1-u)*u*cyp+u*u*B[1];
+      if(roots[hop]!==roots[hop+1]) line(ctx,A[0],A[1],B[0],B[1],rgba(chordCols[hop%4],0.35),2,[5,4]);
+    }
+    ball.sq=approach(ball.sq,(f>0.9||hop>=LEN)?1:0,12,dt);
+    circ(ctx,bx,by,9+ball.sq*2,COL.ink,COL.yellow,2.4);
+    // sequence list
+    const lx=w*0.7, rh=Math.min(28,(h*0.84)/(LEN+1)), ly0=h*0.08;
+    textAt(ctx,'n + i·k',lx,ly0-6,{size:11,weight:600,color:COL.mid});
+    for(let i=0;i<=LEN;i++){
+      const y=ly0+i*rh, shown=i<=hop+(f>0.5?1:0)&&i<=LEN, cur=(i===Math.min(LEN,hop+(f>0.5?1:0)));
+      const v=n+i*k;
+      ctx.save(); ctx.globalAlpha=shown?1:0.18;
+      rect(ctx,lx,y,w*0.14,rh-4,cur?COL.yellow:COL.mid,cur?rgba(COL.yellow,0.14):'#fff',cur?2.6:1.2);
+      textAt(ctx,String(v),lx+10,y+rh*0.62,{size:Math.min(14,rh*0.5),weight:600});
+      circ(ctx,lx+w*0.14+rh*0.55,y+(rh-4)/2,rh*0.38,chordCols[(i)%4],rgba(chordCols[i%4],0.12),2);
+      textAt(ctx,String(roots[i]),lx+w*0.14+rh*0.55,y+rh*0.62,{align:'center',size:Math.min(13,rh*0.46),weight:700,color:chordCols[i%4]});
+      ctx.restore();
+    }
+    // cascade card
+    const casc=[]; let m_=n; casc.push(m_); while(m_>=10){ m_=digitSum(m_); casc.push(m_); }
+    // cycle length
+    const stepMod=mod(k,9), cyc=stepMod===0?1:9/gcd(9,stepMod);
+    $$(wrap,'#c1').textContent=casc.join(' → ');
+    $$(wrap,'#c2').textContent=cyc===1?'always '+digitalRoot(n):cyc+' numbers';
+    $$(wrap,'#c3').textContent=String(n+Math.min(LEN,hop)*k)+' → '+roots[Math.min(LEN,hop)];
+  });
+  return wrap;
+}
+function gcd(a,b){ return b?gcd(b,a%b):a; }
+
+/* =====================================================================
+   5.10 DIGITS IN DISGUISE — cryptarithms
+   Letters stand for distinct digits; leading letters are never 0.
+   Each puzzle is solved by exhaustive search at load (solutions are
+   checked against the textbook answers) and the reels replay it.
+   ===================================================================== */
+const CRYPTS=[
+  {t:'A1 + 1B = B0',        ans:'A=7 B=9'},
+  {t:'AB + 37 = 6A',        ans:'A=2 B=5'},
+  {t:'ON + ON + ON = PO',   ans:'O=3 N=1 P=9'},
+  {t:'QR + QR + QR = PRR',  ans:'Q=8 R=5 P=2'},
+  {t:'PQ × 8 = RS',         ans:'P=1 Q=2 R=9 S=6'},
+  {t:'GH × H = 9K',         ans:'G=2 H=4 K=6'},
+  {t:'BYE × 6 = RAY'},
+  {t:'UT × 3 = PUT',        ans:'U=5 T=0 P=1'},
+  {t:'AB × 5 = BC',         ans:'A=1 B=9 C=5'},
+  {t:'L2N × 2 = 2NP',       ans:'L=1 N=5 P=0'},
+  {t:'XY × 4 = ZX',         ans:'X=2 Y=3 Z=9'},
+  {t:'PP × QQ = PRP',       ans:'P=2 Q=1 R=4'},
+  {t:'JK × 6 = KKK',        ans:'J=7 K=4'},
+  {t:'EF × E = GGG'},
+  {t:'WOW × 5 = MEOW'}
+];
+function cryptParse(txt){
+  const [lhs,rhs]=txt.split('=').map(s=>s.trim());
+  const isMul=lhs.indexOf('×')>=0;
+  const terms=lhs.split(isMul?'×':'+').map(s=>s.trim());
+  const letters=[]; (lhs+rhs).split('').forEach(ch=>{ if(/[A-Z]/.test(ch)&&!letters.includes(ch)) letters.push(ch); });
+  const leads=new Set([...terms,rhs].filter(s=>/[A-Z]/.test(s[0])).map(s=>s[0]));
+  return {terms,rhs,isMul,letters,leads};
+}
+function cryptVal(str,map){ let v=0; for(const ch of str){ const d=/[0-9]/.test(ch)?+ch:map[ch]; if(d===undefined||d<0) return null; v=v*10+d; } return v; }
+function cryptCheck(P,map){
+  const tv=P.terms.map(s=>cryptVal(s,map)), r=cryptVal(P.rhs,map);
+  if(r===null||tv.some(x=>x===null)) return null;
+  return {l:P.isMul?tv.reduce((a,b)=>a*b,1):tv.reduce((a,b)=>a+b,0), r};
+}
+function cryptSolve(P){
+  const sols=[], L=P.letters, used=new Array(10).fill(false), map={};
+  (function rec(i){
+    if(i===L.length){ const c=cryptCheck(P,map); if(c&&c.l===c.r) sols.push(Object.assign({},map)); return; }
+    for(let d=0;d<10;d++){ if(used[d]) continue; if(d===0&&P.leads.has(L[i])) continue;
+      used[d]=true; map[L[i]]=d; rec(i+1); used[d]=false; delete map[L[i]]; }
+  })(0);
+  return sols;
+}
+function buildA10(){
+  const wrap=labShell();
+  $$(wrap,'.lab-side').innerHTML =
+    `<div class="control-group"><label>Puzzle</label><div class="chip-wrap" id="pz"></div></div>`+
+    `<div class="control-group"><label>Digit for each letter</label><div id="lt"></div></div>`+
+    `<div class="toggle-group"><button class="toggle-btn play" id="solve">⚙ Solve</button><button class="toggle-btn" id="clr">Clear</button></div>`+
+    cardsHTML([['c1','Left side',''],['c2','Right side',''],['c3','Valid answers','',1]],2);
+  const canvas=$$(wrap,'canvas');
+  let pi=0,P,sols,map,reel,t=0,solving=null,burst=[],lvAnim=0,solIdx=0;
+  function pick(i){
+    pi=i; solIdx=0; P=cryptParse(CRYPTS[i].t); sols=cryptSolve(P);
+    if(CRYPTS[i].ans){ const want={}; CRYPTS[i].ans.split(' ').forEach(a=>want[a[0]]=+a[2]); sols.sort((x,y)=>(Object.keys(want).every(k=>x[k]===want[k])?0:1)-(Object.keys(want).every(k=>y[k]===want[k])?0:1)); } map={}; P.letters.forEach(l=>map[l]=-1);
+    reel={}; P.letters.forEach(l=>reel[l]={x:0,v:0,spin:0}); solving=null; burst=[];
+    const lt=$$(wrap,'#lt'); lt.innerHTML='';
+    P.letters.forEach(l=>{
+      const row=document.createElement('div'); row.className='lrow';
+      row.innerHTML=`<div class="ltr">${l}</div><button>−</button><div class="lval" id="lv${l}">–</div><button>+</button>`;
+      const b=row.querySelectorAll('button');
+      b[0].onclick=()=>{ map[l]=map[l]<=0?9:map[l]-1; };
+      b[1].onclick=()=>{ map[l]=(map[l]+1)%10; };
+      lt.append(row);
+    });
+    wrap.querySelectorAll('#pz .chip-btn').forEach((c,j)=>c.classList.toggle('active',j===i));
+  }
+  chipRow($$(wrap,'#pz'),CRYPTS.map((c,i)=>i+1),v=>pick(v-1));
+  $$(wrap,'#clr').onclick=()=>pick(pi);
+  $$(wrap,'#solve').onclick=()=>{ if(!sols.length) return; solving={t0:t,sol:sols[solIdx%sols.length]}; solIdx++; P.letters.forEach(l=>map[l]=-1); burst=[]; };
+  pick(0);
+  animLoop(dt=>{
+    t+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    // solving: reels spin, lock one by one
+    if(solving){
+      const el=t-solving.t0;
+      P.letters.forEach((l,i)=>{ const lockT=1.0+0.55*i; if(el<lockT){ reel[l].spin=1; map[l]=Math.floor((t*18+i*3.7))%10; } else if(reel[l].spin){ reel[l].spin=0; map[l]=solving.sol[l]; reel[l].v+=6; } });
+      if(el>1.0+0.55*P.letters.length) solving=null;
+    }
+    // layout: sequence of tiles
+    const items=[]; // {ch, kind:'letter'|'digit'|'op'}
+    P.terms.forEach((term,ti)=>{ if(ti) items.push({op:P.isMul?'×':'+'}); term.split('').forEach(ch=>items.push({ch})); });
+    items.push({op:'='}); P.rhs.split('').forEach(ch=>items.push({ch}));
+    const nT=items.filter(x=>x.ch).length, nO=items.length-nT;
+    const ts=Math.min(80,(w*0.92)/(nT*1.12+nO*0.7)), th=ts*1.25;
+    const totalW=nT*ts*1.12+nO*ts*0.7; let x=w/2-totalW/2; const y=h*0.2;
+    const res=cryptCheck(P,map); const solved=res&&res.l===res.r&&dupFree();
+    function dupFree(){ const seen=new Set(); for(const l of P.letters){ if(map[l]<0) return false; if(seen.has(map[l])) return false; seen.add(map[l]); } for(const l of P.leads) if(map[l]===0) return false; return true; }
+    const dupSet=new Set(); { const cnt={}; P.letters.forEach(l=>{ if(map[l]>=0) cnt[map[l]]=(cnt[map[l]]||0)+1; }); P.letters.forEach(l=>{ if(map[l]>=0&&cnt[map[l]]>1) dupSet.add(l); }); }
+    items.forEach(it=>{
+      if(it.op){ textAt(ctx,it.op,x+ts*0.35,y+th*0.68,{align:'center',size:ts*0.7,weight:700,color:COL.ink}); x+=ts*0.7; return; }
+      const cx=x+ts*0.5, isLetter=/[A-Z]/.test(it.ch);
+      if(!isLetter){ rect(ctx,x,y,ts,th,COL.ink,'#f6f9fc',2.2); textAt(ctx,it.ch,cx,y+th*0.68,{align:'center',size:ts*0.62,weight:700}); x+=ts*1.12; return; }
+      const R=reel[it.ch], val=map[it.ch];
+      if(val>=0){ // unwrap shortest direction so reels roll
+        let tgt=val; const cur=R.x; let diff=tgt-mod(cur,10); if(diff>5) diff-=10; if(diff<-5) diff+=10;
+        springTo(R,cur+diff,solving?400:110,solving?30:11,dt);
+      }
+      const col=solved?COL.green:dupSet.has(it.ch)?COL.red:val>=0?COL.blue:COL.yellow;
+      ctx.save(); rrect(ctx,x,y,ts,th,10); ctx.fillStyle='#fff'; ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle=col; if(val<0) ctx.setLineDash([6,4]); ctx.stroke(); ctx.clip();
+      if(val>=0||R.spin){
+        const base=Math.floor(R.x+0.5);
+        for(let q=-1;q<=1;q++){ const dv=mod(base+q,10), yy=y+th*0.5+(base+q-R.x)*th*0.9;
+          textAt(ctx,String(dv),cx,yy+ts*0.22,{align:'center',size:ts*0.62,weight:700,color:q===0?COL.ink:COL.mid,alpha:q===0?1:0.4}); }
+      } else textAt(ctx,'?',cx,y+th*0.68,{align:'center',size:ts*0.6,weight:700,color:COL.yellow});
+      ctx.restore();
+      textAt(ctx,it.ch,x+7,y+14,{size:12,weight:700,color:col});
+      x+=ts*1.12;
+    });
+    // value bars
+    const by=h*0.62, bh=Math.min(34,h*0.07), maxV=Math.max(res?res.l:0,res?res.r:0,1), BW=w*0.8, bx0=w*0.1;
+    lvAnim=approach(lvAnim,res?1:0,5,dt);
+    const lw_=res?res.l/maxV*BW*lvAnim:0, rw_=res?res.r/maxV*BW*lvAnim:0;
+    textAt(ctx,'left',bx0,by-8,{size:12,weight:700,color:COL.blue});
+    rect(ctx,bx0,by,Math.max(lw_,0),bh,solved?COL.green:COL.blue,rgba(solved?COL.green:COL.blue,0.2),2.4);
+    textAt(ctx,'right',bx0,by+bh+bh*0.9+16-bh*0.9,{size:12,weight:700,color:COL.yellow});
+    rect(ctx,bx0,by+bh+26,Math.max(rw_,0),bh,solved?COL.green:COL.yellow,rgba(solved?COL.green:COL.yellow,0.2),2.4);
+    if(res) textAt(ctx,res.l,bx0+lw_+8,by+bh*0.68,{size:15,weight:700,color:COL.ink});
+    if(res) textAt(ctx,res.r,bx0+rw_+8,by+bh+26+bh*0.68,{size:15,weight:700,color:COL.ink});
+    if(!res) textAt(ctx,'set every letter',w/2,by+bh+10,{align:'center',size:14,weight:600,color:COL.mid});
+    else if(!solved) textAt(ctx,'gap = '+Math.abs(res.l-res.r),w/2,by+2*bh+60,{align:'center',size:15,weight:700,color:COL.red});
+    else textAt(ctx,'✓ solved',w/2,by+2*bh+62,{align:'center',size:24,weight:700,color:COL.green});
+    // burst of lines on solve
+    if(solved&&!burst.length){ for(let i=0;i<26;i++){ const a=Math.random()*6.283; burst.push({x:w/2,y:y+th/2,vx:Math.cos(a)*(120+Math.random()*220),vy:Math.sin(a)*(120+Math.random()*220),life:1,c:[COL.red,COL.blue,COL.green,COL.yellow][i%4]}); } }
+    if(!solved) burst=[];
+    burst.forEach(b=>{ b.life-=dt*0.9; b.vy+=320*dt; b.x+=b.vx*dt; b.y+=b.vy*dt; if(b.life>0){ ctx.save(); ctx.globalAlpha=b.life; line(ctx,b.x,b.y,b.x-b.vx*0.05,b.y-b.vy*0.05,b.c,3); ctx.restore(); } });
+    P.letters.forEach(l=>{ const e=$$(wrap,'#lv'+l); if(e) e.textContent=map[l]<0?'–':map[l]; });
+    $$(wrap,'#c1').textContent=res?res.l:'—'; $$(wrap,'#c2').textContent=res?res.r:'—';
+    $$(wrap,'#c1').style.color=$$(wrap,'#c2').style.color=solved?COL.green:COL.ink;
+    $$(wrap,'#c3').textContent=sols.length+(sols.length>1?' (press Solve again for the next)':' (unique)');
+  });
+  return wrap;
+}
+
+/* ---------------------------------------------------------------------
+   1. ACTIVITIES + ROUTER
+   --------------------------------------------------------------------- */
+const activities = [
+  { num:'5.1',  title:'Sum of Consecutive Numbers', desc:'Split N into a run of numbers', build: buildA1 },
+  { num:'5.2',  title:'Plus–Minus Parity',          desc:'Flip signs · parity never changes', build: buildA2 },
+  { num:'5.3',  title:'Pairs to Make Fours',        desc:'Add even numbers · watch the rows', build: buildA3 },
+  { num:'5.4',  title:'What Remains?',              desc:'Pour one array into another', build: buildA4 },
+  { num:'5.5',  title:'Pebble Groups',              desc:'Match every remainder at once', build: buildA5 },
+  { num:'5.6',  title:'Shortcut for 9 and 3',       desc:'Every place value is a nine-multiple + 1', build: buildA6 },
+  { num:'5.7',  title:'Shortcut for 11',            desc:'Weigh excess against shortfall', build: buildA7 },
+  { num:'5.8',  title:'Divisibility Checker',       desc:'Which digits does each test read?', build: buildA8 },
+  { num:'5.9',  title:'Digital Roots',              desc:'Hop round the 9-point dial', build: buildA9 },
+  { num:'5.10', title:'Digits in Disguise',         desc:'Crack the letter puzzles', build: buildA10 },
+];
+let currentIndex = 0;
+function buildNav(){
+  const nav = document.getElementById('sideNav');
+  nav.innerHTML='';
+  activities.forEach((a,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'nav-item'+(i===currentIndex?' active':'');
+    btn.innerHTML = `<span class="n-num">${a.num}</span><span class="n-title">${a.title}</span>`;
+    btn.onclick = ()=>{ currentIndex=i; render(); };
+    nav.appendChild(btn);
+  });
+}
+function render(){
+  stopAllLoops();
+  buildNav();
+  const a = activities[currentIndex];
+  document.getElementById('panelBadge').textContent = a.num;
+  document.getElementById('panelTitle').textContent = a.title;
+  document.getElementById('panelDesc').textContent = a.desc||'';
+  const body = document.getElementById('panelBody');
+  body.innerHTML='';
+  body.appendChild(a.build());
+}
+render();
+</script>
+<script src="../../tracking/activity-tracker.js"></script>
+<script src="../../nav/back-button.js"></script>
+</body>
+</html>

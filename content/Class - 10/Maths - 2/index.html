@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 10 · Chapter 2 — Polynomials | Botclub Labs</title>
+<link href="../../vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --navy-1:#0f2640; --navy-2:#1a3a5c; --navy-3:#234a73;
+  --accent:#2f8fe0; --accent-2:#5cc8ff;
+  --bg:#eef2f8; --surface-0:#ffffff; --surface-1:#f6f9fc; --surface-2:#eef2f8;
+  --border:#dbe4f0; --border-strong:#c2d1e5;
+  --text-1:#132a44; --text-2:#4c6178; --text-3:#8195ab;
+  --f-red:#d9432b; --f-blue:#2f8fe0; --f-green:#1f9d55; --f-yellow:#d9a017;
+  --radius:14px; --radius-sm:9px;
+  --fs-xs:clamp(10px,0.62vw,12px); --fs-sm:clamp(11px,0.72vw,13.5px);
+  --fs-md:clamp(12.5px,0.85vw,15px); --fs-lg:clamp(15px,1.15vw,19px);
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{ font-family:'Poppins',system-ui,sans-serif; background:var(--bg); color:var(--text-1); overflow:hidden; }
+button, input, select{font-family:inherit;}
+
+.app{height:100vh; display:flex; flex-direction:column; min-height:0;}
+.topbar{
+  flex:0 0 auto; background:linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+  color:#fff; padding:clamp(9px,1vh,16px) clamp(14px,1.6vw,28px);
+  display:flex; align-items:center; gap:var(--sp-4); box-shadow:0 2px 10px rgba(15,38,64,0.25); z-index:5;
+}
+.topbar .brand-badge{
+  width:clamp(32px,2.4vw,40px); height:clamp(32px,2.4vw,40px); border-radius:10px; background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center;
+  font-size:clamp(15px,1.3vw,20px); flex:0 0 auto; font-weight:700;
+}
+.topbar .chip{
+  display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28);
+  border-radius:6px; padding:2px 9px; font-size:var(--fs-xs); letter-spacing:0.06em; text-transform:uppercase; font-weight:600; margin-bottom:3px;
+}
+.topbar h1{font-size:var(--fs-lg); font-weight:600; line-height:1.2; white-space:nowrap;}
+.topbar .spacer{flex:1;}
+.topbar .legend{display:flex; gap:14px; font-size:var(--fs-xs); color:rgba(255,255,255,0.85); align-items:center;}
+.topbar .legend span{display:inline-flex; align-items:center; gap:5px;}
+.topbar .legend i{width:12px; height:4px; border-radius:2px; display:inline-block;}
+
+.body-wrap{flex:1; display:flex; min-height:0; overflow:hidden;}
+.sidenav{
+  flex:0 0 clamp(170px,13.5vw,230px); background:var(--surface-0); border-right:1px solid var(--border);
+  overflow-y:auto; padding:var(--sp-2); display:flex; flex-direction:column; gap:4px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:8px; text-align:left; width:100%;
+  border:1px solid var(--border); background:var(--surface-1); border-radius:var(--radius-sm); padding:7px 10px; cursor:pointer; transition:all .15s ease;
+}
+.nav-item:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.nav-item.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.nav-item .n-num{font-size:var(--fs-xs); font-weight:700; color:var(--accent); flex:0 0 auto; min-width:26px;}
+.nav-item.active .n-num{color:var(--accent-2);}
+.nav-item .n-title{font-size:var(--fs-sm); font-weight:600; line-height:1.25;}
+
+.content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden;}
+.panel-head{flex:0 0 auto; padding:var(--sp-3) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface-0); display:flex; align-items:baseline; gap:12px;}
+.panel-badge{background:var(--navy-2); color:#fff; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:6px;}
+.panel-head h2{font-size:var(--fs-lg); font-weight:600; color:var(--text-1);}
+.panel-head p{font-size:var(--fs-sm); color:var(--text-2); flex:1; text-align:right;}
+.panel-body{flex:1; min-height:0; overflow:hidden; padding:var(--sp-3) var(--sp-5); display:flex;}
+
+.lab-view{flex:1; display:flex; gap:var(--sp-4); min-height:0; min-width:0;}
+.lab-canvas-wrap{flex:7 1 0; min-width:0; min-height:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); position:relative; overflow:hidden;}
+.lab-canvas-wrap canvas{width:100%; height:100%; display:block;}
+.lab-side{flex:3 1 0; min-width:230px; display:flex; flex-direction:column; gap:var(--sp-3); min-height:0; overflow-y:auto; padding-right:2px;}
+
+.control-group{background:var(--surface-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+.control-group label{font-size:var(--fs-sm); font-weight:600; color:var(--text-1); display:flex; justify-content:space-between;}
+.control-group label .val{color:var(--f-yellow); font-weight:700;}
+.control-group input[type=range]{width:100%; margin-top:7px; accent-color:var(--f-yellow); cursor:pointer;}
+.toggle-group{display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;}
+.toggle-btn{flex:1; min-width:56px; padding:10px 5px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:600; cursor:pointer; text-align:center; color:var(--text-2);}
+.toggle-btn.play{background:var(--f-green); border-color:var(--f-green); color:#fff;}
+.chip-btn{display:inline-flex; align-items:center; gap:5px; padding:6px 11px; margin:3px 3px 0 0; border:1px solid var(--border-strong); background:var(--surface-1); border-radius:18px; cursor:pointer; font-size:var(--fs-sm); font-weight:600; color:var(--text-2);}
+.chip-btn:hover{border-color:var(--navy-2);}
+.chip-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.chip-wrap{display:flex; flex-wrap:wrap; margin-top:3px;}
+
+.result-cards{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.rcard{background:var(--surface-0); border:1px solid var(--border); border-radius:9px; padding:7px 9px;}
+.rcard .rlabel{font-size:9.5px; letter-spacing:.02em; color:var(--text-3); font-weight:600;}
+.rcard .rval{font-size:var(--fs-md); font-weight:700; color:var(--text-1); margin-top:1px;}
+.rcard.wide{grid-column:1/-1;}
+.hint{font-size:var(--fs-xs); color:var(--text-3); margin-top:6px; line-height:1.4;}
+
+@media (max-width:1000px) and (orientation:portrait), (max-width:1000px) and (min-height:601px){
+  .body-wrap{flex-direction:column;}
+  .sidenav{flex:0 0 auto; width:100%; height:auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); padding:6px;}
+  .nav-item{flex:0 0 auto; width:150px;}
+  .panel-body{overflow-y:auto;}
+  .lab-view{flex-direction:column;}
+  .lab-canvas-wrap{min-height:320px;}
+  .lab-side{min-width:0;}
+  .content{overflow-y:auto;}
+  .topbar .legend{display:none;}
+  .topbar h1{white-space:normal;}
+}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-badge">x²</div>
+    <div>
+      <div class="chip">Grade 10 · Ch 2</div>
+      <h1>Polynomials</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="legend">
+      <span><i style="background:var(--f-yellow)"></i>What you change</span>
+      <span><i style="background:var(--f-blue)"></i>The graph</span>
+      <span><i style="background:var(--f-green)"></i>Zeroes</span>
+      <span><i style="background:var(--f-red)"></i>Value · Vertex · Sum · Product</span>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <nav class="sidenav" id="sideNav"></nav>
+    <main class="content">
+      <div class="panel-head">
+        <div class="panel-badge" id="panelBadge">2.1</div>
+        <h2 id="panelTitle"></h2>
+        <p id="panelDesc"></p>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   GRADE 10 — CHAPTER 2: POLYNOMIALS
+   Every activity runs a continuous animation loop. Sliders and buttons only
+   set a TARGET; every number that shapes the drawing (coefficients, zeroes,
+   sum, product…) is a spring-damper state that arrives, overshoots a little
+   and settles — so the parabola really bends, the zeroes really slide, and a
+   bead keeps rolling along the curve, flashing green whenever it crosses the
+   x-axis (a zero!).
+   Zeroes are found numerically from the CURRENT (animated) coefficients, and
+   checked against the textbook: x²−3x−4 → −1, 4 · 2x²−8x+6 → 1, 3 ·
+   2x³−5x²−14x+8 → 4, −2, ½ · 3x³−5x²−11x−3 → 3, −1, −⅓.
+   ========================================================================= */
+const COL = {red:'#d9432b', blue:'#2f8fe0', green:'#1f9d55', yellow:'#d9a017', ink:'#132a44', muted:'#4c6178', mid:'#8195ab', grid:'#e6edf6'};
+const XR = 6;   // graph shows x from −6 to 6
+
+/* ---------------------------------------------------------------------
+   0. CANVAS + ANIMATION HELPERS
+   --------------------------------------------------------------------- */
+function fitCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = Math.max(160, r.height);
+  if(canvas._w!==w || canvas._h!==h || canvas._dpr!==dpr){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas._w=w; canvas._h=h; canvas._dpr=dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||2;
+  ctx.setLineDash(dash||[]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function arrowHead(ctx,x,y,ang,color,size){
+  size=size||7; ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,size*0.42); ctx.lineTo(-size,-size*0.42); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function vec(ctx,x1,y1,x2,y2,color,width){
+  if(Math.hypot(x2-x1,y2-y1)<3) return;
+  line(ctx,x1,y1,x2,y2,color,width||2.8); arrowHead(ctx,x2,y2,Math.atan2(y2-y1,x2-x1),color,8);
+}
+function textAt(ctx,txt,x,y,opts){
+  opts=opts||{}; ctx.save();
+  ctx.font=(opts.weight||500)+' '+(opts.size||12)+'px Poppins, sans-serif';
+  ctx.fillStyle=opts.color||COL.ink; ctx.textAlign=opts.align||'left'; ctx.textBaseline=opts.baseline||'alphabetic';
+  ctx.fillText(txt,x,y); ctx.restore();
+}
+function circ(ctx,x,y,r,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; ctx.beginPath(); ctx.arc(x,y,Math.max(0.1,r),0,Math.PI*2); if(fill){ctx.fillStyle=fill; ctx.fill();} if(stroke){ctx.strokeStyle=stroke; ctx.stroke();} ctx.restore(); }
+function rrect(ctx,x,y,w,h,r){ r=Math.min(r,Math.abs(w)/2,Math.abs(h)/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+/** small white label with a coloured outline, centred on (x,y) */
+function chip(ctx,txt,x,y,color,size){
+  size=size||12;
+  ctx.save(); ctx.font='700 '+size+'px Poppins, sans-serif';
+  const tw=ctx.measureText(txt).width, bw=tw+12, bh=size+9;
+  rrect(ctx,x-bw/2,y-bh/2,bw,bh,6); ctx.fillStyle='rgba(255,255,255,0.95)'; ctx.fill();
+  ctx.strokeStyle=color; ctx.lineWidth=1.4; ctx.stroke();
+  ctx.fillStyle=color; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(txt,x,y+0.5); ctx.restore();
+}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function fmt(x,d){ if(!isFinite(x)) return '—'; d=d===undefined?2:d; let s=Number(x.toFixed(d)).toString(); if(s==='-0') s='0'; return s.replace('-','−'); }
+/** show simple fractions as fractions (1/3, −1/3, 1/2) so they match the textbook */
+function nice(x){
+  for(let d=1;d<=6;d++){ const n=Math.round(x*d); if(Math.abs(x-n/d)<0.004) return d===1?fmt(n,0):fmt(n,0)+'/'+d; }
+  return fmt(x,2);
+}
+/** Exponential ease — frame-rate independent. */
+function approach(cur,tgt,rate,dt){ return cur + (tgt-cur)*(1-Math.exp(-rate*dt)); }
+/** Spring-damper — natural overshoot and settle. */
+function springTo(state,target,k,damping,dt){
+  const acc = (target-state.x)*k - state.v*damping;
+  state.v += acc*dt; state.x += state.v*dt; return state.x;
+}
+let activeStops = [];
+function stopAllLoops(){ activeStops.forEach(s=>{ try{ s(); }catch(e){} }); activeStops=[]; }
+function animLoop(tick){
+  let last = performance.now(), raf;
+  function frame(now){
+    const dt = Math.max(0, Math.min(0.04, (now-last)/1000)); last = now;
+    tick(dt); raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const stop = ()=>cancelAnimationFrame(raf);
+  activeStops.push(stop); return stop;
+}
+
+/* ---------------------------------------------------------------------
+   1. POLYNOMIAL MATHS   (coefficient arrays are ascending: [c0,c1,c2,c3])
+   --------------------------------------------------------------------- */
+function pv(c,x){ let r=0; for(let i=c.length-1;i>=0;i--) r=r*x+c[i]; return r; }
+function quadRoots(a,b,c){
+  if(Math.abs(a)<1e-9){ return Math.abs(b)<1e-9?[]:[-c/b]; }
+  const D=b*b-4*a*c; if(D<-1e-12) return []; if(D<1e-9) return [-b/(2*a)];
+  const s=Math.sqrt(D); return [(-b-s)/(2*a),(-b+s)/(2*a)].sort((p,q)=>p-q);
+}
+/** All real zeroes of a polynomial of degree ≤ 3: split at the turning
+    points, then each monotone piece holds at most one zero → bisect it. */
+function realRoots(c){
+  const L=10, eps=1e-3; let n=c.length-1; while(n>0 && Math.abs(c[n])<1e-9) n--;
+  if(n<=0) return [];
+  const cc=c.slice(0,n+1);
+  let crit=[]; if(n===2) crit=[-cc[1]/(2*cc[2])]; else if(n===3) crit=quadRoots(3*cc[3],2*cc[2],cc[1]);
+  crit=crit.filter(x=>x>-L && x<L);
+  const pts=[-L,...crit,L], out=[];
+  const add=r=>{ if(!out.some(o=>Math.abs(o-r)<0.02)) out.push(r); };
+  for(let i=0;i<pts.length-1;i++){
+    let lo=pts[i], hi=pts[i+1]; const fl=pv(cc,lo), fh=pv(cc,hi);
+    if(i>0 && Math.abs(fl)<eps){ add(lo); continue; }
+    if(i<pts.length-2 && Math.abs(fh)<eps){ add(hi); continue; }
+    if(fl*fh<0){ let a=lo,b=hi,fa=fl; for(let k=0;k<50;k++){ const m=(a+b)/2, fm=pv(cc,m); if(fa*fm<=0) b=m; else {a=m; fa=fm;} } add((a+b)/2); }
+  }
+  return out.sort((p,q)=>p-q);
+}
+function polyStr(c){
+  const sup=['','x','x²','x³']; let s='';
+  for(let i=3;i>=0;i--){
+    const v=c[i]; if(Math.abs(v)<0.005) continue;
+    const neg=v<0, a=Math.abs(v);
+    const body=(i>0 && Math.abs(a-1)<0.005)?sup[i]:fmt(a,2)+(i>0?sup[i]:'');
+    s+= s===''?(neg?'−':''):(neg?' − ':' + '); s+=body;
+  }
+  return s||'0';
+}
+function autoYR(c){
+  let n=3; while(n>0 && Math.abs(c[n])<1e-9) n--;
+  let cr=[]; if(n===2) cr=[-c[1]/(2*c[2])]; else if(n===3) cr=quadRoots(3*c[3],2*c[2],c[1]);
+  cr=cr.filter(x=>Math.abs(x)<=XR);
+  let m=Math.abs(c[0]); cr.forEach(x=>m=Math.max(m,Math.abs(pv(c,x))));
+  if(cr.length===0) m=Math.max(m,0.5*Math.max(Math.abs(pv(c,XR)),Math.abs(pv(c,-XR))));
+  return clamp(m*1.2,4,40);
+}
+function niceStep(r){ for(const s of [0.5,1,2,5,10,20,50]) if(r/s<=5) return s; return 100; }
+
+/* ---------------------------------------------------------------------
+   2. GRAPH DRAWING  (axes · curve · zeroes · rolling bead)
+   --------------------------------------------------------------------- */
+function makeView(A,xr,yr){
+  const ox=A.x+A.w/2, oy=A.y+A.h/2, sx=A.w/(2*xr), sy=(A.h/2-6)/yr;
+  return {A,xr,yr,ox,oy,sx,sy,X:x=>ox+x*sx,Y:y=>oy-y*sy};
+}
+function drawAxes(ctx,V){
+  const {A,xr,yr}=V;
+  ctx.save(); ctx.beginPath(); ctx.rect(A.x,A.y,A.w,A.h); ctx.clip();
+  for(let x=-Math.floor(xr);x<=Math.floor(xr);x++) line(ctx,V.X(x),A.y,V.X(x),A.y+A.h,COL.grid,1);
+  const st=niceStep(yr);
+  for(let y=-Math.floor(yr/st)*st;y<=yr;y+=st) line(ctx,A.x,V.Y(y),A.x+A.w,V.Y(y),COL.grid,1);
+  line(ctx,A.x,V.oy,A.x+A.w,V.oy,COL.ink,2);
+  line(ctx,V.ox,A.y,V.ox,A.y+A.h,COL.ink,2);
+  const ly=clamp(V.oy+15,A.y+12,A.y+A.h-4);
+  for(let x=-Math.floor(xr);x<=Math.floor(xr);x++){ if(x===0) continue; line(ctx,V.X(x),V.oy-4,V.X(x),V.oy+4,COL.ink,1.4); textAt(ctx,fmt(x,0),V.X(x),ly,{size:10.5,color:COL.muted,align:'center'}); }
+  for(let y=-Math.floor(yr/st)*st;y<=yr;y+=st){ if(Math.abs(y)<1e-9) continue; line(ctx,V.ox-4,V.Y(y),V.ox+4,V.Y(y),COL.ink,1.4); textAt(ctx,fmt(y,0),V.ox+8,V.Y(y)+4,{size:10.5,color:COL.muted}); }
+  ctx.restore();
+  arrowHead(ctx,A.x+A.w-1,V.oy,0,COL.ink,9); arrowHead(ctx,V.ox,A.y+1,-Math.PI/2,COL.ink,9);
+  textAt(ctx,'x',A.x+A.w-12,V.oy-8,{size:13,weight:700}); textAt(ctx,'y',V.ox+9,A.y+14,{size:13,weight:700});
+}
+function drawCurve(ctx,V,c,color,lw){
+  const {A,xr}=V, N=420;
+  ctx.save(); ctx.beginPath(); ctx.rect(A.x,A.y,A.w,A.h); ctx.clip();
+  ctx.strokeStyle=color||COL.blue; ctx.lineWidth=lw||3.4; ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.beginPath(); let pen=false;
+  for(let i=0;i<=N;i++){ const x=-xr+2*xr*i/N, py=V.Y(pv(c,x));
+    if(!isFinite(py) || Math.abs(py-V.oy)>6000){ pen=false; continue; }
+    pen?ctx.lineTo(V.X(x),py):ctx.moveTo(V.X(x),py); pen=true; }
+  ctx.stroke(); ctx.restore();
+}
+function drawZeros(ctx,V,roots,t,names){
+  roots.forEach((r,i)=>{
+    if(Math.abs(r)>V.xr) return;
+    const x=V.X(r), y=V.oy;
+    for(let k=0;k<2;k++){ const ph=(t*0.9+k*0.5+i*0.17)%1; ctx.save(); ctx.globalAlpha=(1-ph)*0.7; circ(ctx,x,y,7+ph*16,COL.green,null,2); ctx.restore(); }
+    circ(ctx,x,y,7,COL.green,'#fff',3.2); circ(ctx,x,y,3,COL.green,COL.green,1);
+    const up=(i%2===0), nm=names&&names[i]?names[i]+' = ':'x = ';
+    chip(ctx,nm+nice(r),x,up?y-22:y+30,COL.green);
+  });
+}
+/** a bead rolls along y = p(x): red drop-line shows the VALUE p(x); flashes green at a zero */
+function drawBead(ctx,V,c,xb,t,tag){
+  const y=pv(c,xb), A=V.A, px=V.X(xb);
+  const py=clamp(V.Y(y),A.y+8,A.y+A.h-8), onZero=Math.abs(V.Y(y)-V.oy)<7;
+  line(ctx,px,V.oy,px,py,COL.red,2.6,[5,4]);
+  circ(ctx,px,V.oy,3.4,COL.red,COL.red,1);
+  if(onZero) for(let k=0;k<2;k++){ const ph=(t*1.6+k*0.5)%1; ctx.save(); ctx.globalAlpha=1-ph; circ(ctx,px,py,9+ph*20,COL.green,null,2.4); ctx.restore(); }
+  circ(ctx,px,py,9,onZero?COL.green:COL.yellow,onZero?'#e4f7ec':'#fff8e6',3.2);
+  const above=py>A.y+46;
+  chip(ctx,(tag||('p('+nice(xb)+')'))+' = '+fmt(y,2),px,above?py-24:py+26,onZero?COL.green:COL.red);
+  return {y,onZero};
+}
+
+/* ---------------------------------------------------------------------
+   3. GENERIC GRAPH LAB
+   cfg.items    sliders (hidden:true → value only changed by presets)
+   cfg.coef(V)  → [c0,c1,c2,c3] from the (animated) values V
+   ---------------------------------------------------------------------*/
+function labShell(){
+  const wrap=document.createElement('div'); wrap.className='lab-view';
+  wrap.innerHTML = `<div class="lab-canvas-wrap"><canvas></canvas></div><div class="lab-side"></div>`;
+  return wrap;
+}
+function graphLab(cfg){
+  const wrap=labShell(), side=wrap.querySelector('.lab-side'), $=s=>wrap.querySelector(s);
+  const vis=cfg.items.filter(i=>!i.hidden);
+  let html='';
+  if(vis.length) html+=`<div class="control-group">`+vis.map((it,j)=>`<label style="${j?'margin-top:9px;':''}">${it.lab}<span class="val" id="v_${it.id}"></span></label><input type="range" id="s_${it.id}" min="${it.min}" max="${it.max}" step="${it.step}" value="${it.val}">`).join('')+(cfg.hint?`<div class="hint">${cfg.hint}</div>`:'')+`</div>`;
+  (cfg.presets||[]).forEach((g,gi)=>{ html+=`<div class="control-group"><label>${g.title}</label><div class="chip-wrap">`+g.items.map((p,pi)=>`<button class="chip-btn" data-g="${gi}" data-p="${pi}">${p.n}</button>`).join('')+`</div></div>`; });
+  html+=`<div class="toggle-group" style="margin-top:0"><button class="toggle-btn" id="scan"></button></div>`;
+  html+=`<div class="result-cards">`+cfg.cards.map(k=>`<div class="rcard ${k.wide?'wide':''}"><div class="rlabel">${k.lab}</div><div class="rval" id="${k.id}">—</div></div>`).join('')+`</div>`;
+  side.innerHTML=html;
+
+  const canvas=$('canvas'), T=cfg.items.map(i=>i.val), S=T.map(v=>({x:v,v:0}));
+  const manual=cfg.bead&&cfg.bead.manual!==undefined?cfg.bead.manual:-1;
+  let scan=cfg.scan!==false, t=0; const bead={x:cfg.bead&&cfg.bead.x0||0,v:0};
+  const setScan=on=>{ scan=on; const b=$('#scan'); b.textContent=on?'❚❚ Stop scanning':'▶ Scan the graph'; b.classList.toggle('play',!on); };
+  setScan(scan);
+  $('#scan').onclick=()=>setScan(!scan);
+  cfg.items.forEach((it,i)=>{ if(it.hidden) return; const el=$('#s_'+it.id);
+    el.oninput=()=>{ let v=+el.value; if(it.nz && Math.abs(v)<0.099){ v=T[i]<0?-0.1:0.1; el.value=v; } T[i]=v; if(i===manual) setScan(false);
+      wrap.querySelectorAll('.chip-btn.active').forEach(b=>b.classList.remove('active')); }; });
+  wrap.querySelectorAll('.chip-btn').forEach(b=>b.onclick=()=>{
+    const p=cfg.presets[+b.dataset.g].items[+b.dataset.p];
+    p.v.forEach((v,i)=>{ if(v===null||v===undefined) return; T[i]=v; const it=cfg.items[i]; if(!it.hidden) $('#s_'+it.id).value=v; if(i===manual) setScan(false); });
+    wrap.querySelectorAll('.chip-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); });
+
+  let yrS=cfg.yr0||8;
+  animLoop(dt=>{
+    t+=dt;
+    S.forEach((s,i)=>springTo(s,T[i],110,15,dt));
+    const V=S.map(s=>s.x), c=cfg.coef(V), roots=cfg.roots?cfg.roots(V):realRoots(c);
+    const xt=(manual>=0&&!scan)?T[manual]:XR*0.88*Math.cos(t*0.6);
+    springTo(bead,xt,70,11,dt);
+    yrS=approach(yrS,cfg.yrFixed||autoYR(c),5,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const bf=cfg.bottomFrac||0, A={x:12,y:8,w:w-24,h:h*(1-bf)-14}, VW=makeView(A,XR,yrS);
+    drawAxes(ctx,VW);
+    if(cfg.under) cfg.under(ctx,VW,V,c,roots,t);
+    drawCurve(ctx,VW,c,COL.blue,3.6);
+    if(cfg.over) cfg.over(ctx,VW,V,c,roots,t);
+    drawZeros(ctx,VW,roots,t,cfg.zeroNames);
+    const b=drawBead(ctx,VW,c,bead.x,t,cfg.beadTag);
+    textAt(ctx,'p(x) = '+polyStr(cfg.coef(T)),A.x+14,A.y+26,{size:clamp(w*0.02,14,20),weight:700,color:COL.ink});
+    if(cfg.bottom) cfg.bottom(ctx,{x:12,y:h*(1-bf),w:w-24,h:h*bf-8},V,c,t);
+    vis.forEach(it=>{ const v=T[cfg.items.indexOf(it)]; $('#v_'+it.id).textContent=fmt(v,2); });
+    cfg.update({V,T,c,roots,xb:bead.x,yb:b.y,onZero:b.onZero,$:s=>$(s)});
+  });
+  return wrap;
+}
+const setTxt=($,id,txt,color)=>{ const e=$(id); e.textContent=txt; if(color) e.style.color=color; };
+
+/* =====================================================================
+   2.1  VALUE OF A POLYNOMIAL AT x = k
+   p(k) = the height of the graph above x = k  (red drop-line).
+   Textbook: p(x)=x²−3x−4 → p(2)=−6, p(0)=−4, p(−1)=0, p(4)=0.
+   ===================================================================== */
+function buildA1(){
+  return graphLab({
+    items:[{id:'k',lab:'Put x = k',min:-5,max:5,step:0.1,val:2},
+           {hidden:true,val:-4},{hidden:true,val:-3},{hidden:true,val:1},{hidden:true,val:0}],
+    coef:V=>[V[1],V[2],V[3],V[4]],
+    bead:{manual:0,x0:2}, scan:false,
+    presets:[{title:'Polynomial',items:[
+      {n:'x² − 3x − 4',v:[null,-4,-3,1,0]},{n:'2x + 3',v:[null,3,2,0,0]},{n:'2x³ − 5x² − 14x + 8',v:[null,8,-14,-5,2]}]},
+      {title:'Try k',items:[{n:'k = 2',v:[2]},{n:'k = 0',v:[0]},{n:'k = −1',v:[-1]},{n:'k = 4',v:[4]}]}],
+    cards:[{id:'c1',lab:'k'},{id:'c2',lab:'p(k)'},{id:'c3',lab:'Is k a zero?',wide:true}],
+    update:q=>{ setTxt(q.$,'#c1',nice(q.xb)); setTxt(q.$,'#c2',fmt(q.yb,2),COL.red);
+      setTxt(q.$,'#c3',q.onZero?'p(k) = 0  →  yes, a zero ✓':'p(k) ≠ 0',q.onZero?COL.green:COL.muted); }
+  });
+}
+
+/* =====================================================================
+   2.2a  LINEAR POLYNOMIAL ax + b — exactly one zero at x = −b/a
+   Textbook: y = 2x + 3 passes through (−2, −1) and (2, 7), cuts the
+   x-axis at (−3/2, 0).
+   ===================================================================== */
+function buildA2(){
+  return graphLab({
+    items:[{id:'a',lab:'a  (slope)',min:-4,max:4,step:0.1,val:2,nz:true},{id:'b',lab:'b  (where it starts on the y-axis)',min:-6,max:6,step:0.1,val:3}],
+    coef:V=>[V[1],V[0],0,0], hint:'a ≠ 0',
+    presets:[{title:'Examples',items:[{n:'2x + 3',v:[2,3]},{n:'−x + 2',v:[-1,2]},{n:'x − 4',v:[1,-4]}]}],
+    over:(ctx,VW,V,c,roots,t)=>{ [-2,2].forEach(x=>{ const y=pv(c,x); circ(ctx,VW.X(x),VW.Y(y),5,COL.blue,'#fff',2.6); chip(ctx,'('+nice(x)+', '+fmt(y,1)+')',VW.X(x)+(x<0?-4:4),VW.Y(y)+(y>0?-20:22),COL.blue,11); }); },
+    cards:[{id:'c1',lab:'Zero = −b / a'},{id:'c2',lab:'Zeroes'},{id:'c3',lab:'Line cuts the x-axis',wide:true}],
+    update:q=>{ const z=-q.T[1]/q.T[0]; setTxt(q.$,'#c1',nice(z),COL.green); setTxt(q.$,'#c2',String(q.roots.length));
+      setTxt(q.$,'#c3','exactly one point  ('+nice(z)+', 0)',COL.green); }
+  });
+}
+
+/* =====================================================================
+   2.2b  QUADRATIC ax² + bx + c — two zeroes, one zero, or none
+   ===================================================================== */
+function buildA3(){
+  return graphLab({
+    items:[{id:'a',lab:'a',min:-3,max:3,step:0.1,val:1,nz:true},{id:'b',lab:'b',min:-8,max:8,step:0.1,val:-3},{id:'c',lab:'c  (slides the graph up / down)',min:-8,max:8,step:0.1,val:-4}],
+    coef:V=>[V[2],V[1],V[0],0], hint:'a ≠ 0',
+    presets:[{title:'Examples',items:[
+      {n:'x² − 3x − 4',v:[1,-3,-4]},{n:'2x² − 8x + 6',v:[2,-8,6]},{n:'x² − 2x + 1',v:[1,-2,1]},{n:'x² + 1',v:[1,0,1]},{n:'−x² + 4',v:[-1,0,4]}]}],
+    over:(ctx,VW,V,c,roots,t)=>{
+      const xv=-c[1]/(2*c[2]), yv=pv(c,xv);
+      line(ctx,VW.X(xv),VW.A.y,VW.X(xv),VW.A.y+VW.A.h,COL.red,1.5,[6,5]);
+      if(roots.length===0 && Math.abs(xv)<XR){ vec(ctx,VW.X(xv)+14,VW.Y(yv),VW.X(xv)+14,VW.oy,COL.red,2.2); chip(ctx,'never reaches the axis',VW.X(xv)+14,(VW.Y(yv)+VW.oy)/2,COL.red,11); }
+      if(Math.abs(xv)<XR){ circ(ctx,VW.X(xv),VW.Y(yv),5.5,COL.red,COL.red,1); }
+    },
+    cards:[{id:'c1',lab:'Zeroes'},{id:'c2',lab:'Opens'},{id:'c3',lab:'The graph …',wide:true}],
+    update:q=>{ const n=q.roots.length;
+      setTxt(q.$,'#c1',String(n),n?COL.green:COL.red); setTxt(q.$,'#c2',q.T[0]>0?'upwards  ∪':'downwards  ∩');
+      setTxt(q.$,'#c3',n===2?'cuts the x-axis at two points':n===1?'just touches the x-axis':'misses the x-axis',n===2?COL.green:n===1?COL.yellow:COL.red); }
+  });
+}
+
+/* =====================================================================
+   2.2c  CUBIC ax³ + bx² + cx + d — at most three zeroes
+   ===================================================================== */
+function buildA4(){
+  return graphLab({
+    items:[{id:'a',lab:'a',min:-2,max:2,step:0.1,val:1,nz:true},{id:'b',lab:'b',min:-8,max:8,step:0.1,val:0},{id:'c',lab:'c',min:-16,max:16,step:0.1,val:-4},{id:'d',lab:'d',min:-16,max:16,step:0.1,val:0}],
+    coef:V=>[V[3],V[2],V[1],V[0]], hint:'a ≠ 0',
+    presets:[{title:'Examples',items:[
+      {n:'x³ − 4x',v:[1,0,-4,0]},{n:'x³',v:[1,0,0,0]},{n:'x³ − x²',v:[1,-1,0,0]},{n:'2x³ − 5x² − 14x + 8',v:[2,-5,-14,8]}]}],
+    over:(ctx,VW,V,c)=>{ quadRoots(3*c[3],2*c[2],c[1]).forEach(x=>{ if(Math.abs(x)<XR){ const y=VW.Y(pv(c,x)); if(y>VW.A.y&&y<VW.A.y+VW.A.h) circ(ctx,VW.X(x),y,5,COL.red,COL.red,1); } }); },
+    cards:[{id:'c1',lab:'Zeroes'},{id:'c2',lab:'Most possible'},{id:'c3',lab:'Zeroes at',wide:true}],
+    update:q=>{ setTxt(q.$,'#c1',String(q.roots.length),q.roots.length?COL.green:COL.red); setTxt(q.$,'#c2','3');
+      setTxt(q.$,'#c3',q.roots.map(nice).join(' ,  ')||'none'); }
+  });
+}
+
+/* =====================================================================
+   2.3a  QUADRATIC: SUM AND PRODUCT OF ZEROES
+   p(x) = k(x−α)(x−β) = kx² − k(α+β)x + kαβ  →  α+β = −b/a,  αβ = c/a
+   Textbook: 2x²−8x+6 → zeroes 1, 3 → sum 4 = 8/2, product 3 = 6/2.
+   ===================================================================== */
+function buildA5(){
+  return graphLab({
+    items:[{id:'al',lab:'α  (first zero)',min:-5,max:5,step:0.1,val:1},{id:'be',lab:'β  (second zero)',min:-5,max:5,step:0.1,val:3},{id:'k',lab:'k  (any non-zero number)',min:-3,max:3,step:0.1,val:2,nz:true}],
+    coef:V=>[V[2]*V[0]*V[1],-V[2]*(V[0]+V[1]),V[2],0],
+    roots:V=>[Math.min(V[0],V[1]),Math.max(V[0],V[1])], zeroNames:null,
+    bottomFrac:0.36, yrFixed:null,
+    presets:[{title:'Examples',items:[{n:'2x² − 8x + 6',v:[1,3,2]},{n:'x² + 7x + 10',v:[-2,-5,1]},{n:'3x² + 5x − 2',v:[1/3,-2,3]},{n:'x² − 2x − 8',v:[-2,4,1]}]}],
+    bottom:(ctx,R,V,c,t)=>{
+      const al=V[0], be=V[1];
+      // ── SUM: α then β laid end to end on a number line; ends exactly at −b/a ──
+      const x0=R.x+R.w*0.25, hl=R.w*0.215, s=hl/10, by=R.y+R.h*0.7, X=v=>x0+v*s;
+      textAt(ctx,'SUM',R.x+4,R.y+14,{size:12,weight:700,color:COL.red});
+      line(ctx,X(-10),by,X(10),by,COL.ink,2);
+      [-10,-5,0,5,10].forEach(v=>{ line(ctx,X(v),by-4,X(v),by+4,COL.ink,1.4); textAt(ctx,fmt(v,0),X(v),by+17,{size:10.5,color:COL.muted,align:'center'}); });
+      vec(ctx,X(0),by-16,X(al),by-16,COL.green,3.4); vec(ctx,X(al),by-34,X(al+be),by-34,COL.green,3.4);
+      line(ctx,X(al),by-16,X(al),by-34,COL.green,1.4,[3,3]);
+      chip(ctx,'α',X(al/2),by-16-13*(1),COL.green,11); chip(ctx,'β',X(al+be/2),by-34-13,COL.green,11);
+      line(ctx,X(al+be),by-34,X(al+be),by,COL.red,2,[5,4]); circ(ctx,X(al+be),by,6,COL.red,COL.red,1);
+      chip(ctx,'α + β = '+fmt(al+be,2),clamp(X(al+be),R.x+70,R.x+R.w*0.5-70),by+36,COL.red);
+      // ── PRODUCT: a rectangle with sides |α| and |β| — area is αβ ──
+      const sc=Math.min(R.h*0.34/5,R.w*0.16/5), px=R.x+R.w*0.76, py=R.y+R.h*0.55;
+      textAt(ctx,'PRODUCT',R.x+R.w*0.52,R.y+14,{size:12,weight:700,color:COL.red});
+      line(ctx,px-5.5*sc,py,px+5.5*sc,py,COL.mid,1.2); line(ctx,px,py-5.5*sc,px,py+5.5*sc,COL.mid,1.2);
+      const rw=al*sc, rh=-be*sc, pos=al*be>=0;
+      ctx.save(); ctx.fillStyle=pos?'rgba(217,67,43,0.14)':'rgba(47,143,224,0.16)'; ctx.fillRect(px,py,rw,rh);
+      ctx.strokeStyle=pos?COL.red:COL.blue; ctx.lineWidth=2.6; ctx.strokeRect(px,py,rw,rh); ctx.restore();
+      line(ctx,px,py,px+rw,py,COL.green,4); line(ctx,px,py,px,py+rh,COL.green,4);
+      chip(ctx,'α × β = '+fmt(al*be,2),px+rw/2,py+rh/2,pos?COL.red:COL.blue);
+    },
+    cards:[{id:'c1',lab:'α + β'},{id:'c2',lab:'−b / a'},{id:'c3',lab:'α · β'},{id:'c4',lab:'c / a'}],
+    update:q=>{ const c=q.c, al=q.V[0], be=q.V[1];
+      setTxt(q.$,'#c1',fmt(al+be,2),COL.red); setTxt(q.$,'#c2',fmt(-c[1]/c[2],2),COL.red);
+      setTxt(q.$,'#c3',fmt(al*be,2),COL.red); setTxt(q.$,'#c4',fmt(c[0]/c[2],2),COL.red); }
+  });
+}
+
+/* =====================================================================
+   2.3b  CUBIC: THREE RELATIONS BETWEEN ZEROES AND COEFFICIENTS
+   p(x) = k(x−α)(x−β)(x−γ):
+     α+β+γ = −b/a   αβ+βγ+γα = c/a   αβγ = −d/a
+   Textbook (Example 5): 3, −1, 1/3 are zeroes of 3x³−5x²−11x−3.
+   Two bars per relation: one built from the zeroes, one read from the
+   coefficients of the graph being drawn — they always land together.
+   ===================================================================== */
+function buildA6(){
+  const rng=[{x:6,v:0},{x:20,v:0},{x:30,v:0}];
+  return graphLab({
+    items:[{id:'al',lab:'α',min:-5,max:5,step:0.1,val:4},{id:'be',lab:'β',min:-5,max:5,step:0.1,val:-2},{id:'ga',lab:'γ',min:-5,max:5,step:0.1,val:0.5},{id:'k',lab:'k  (any non-zero number)',min:-3,max:3,step:0.1,val:2,nz:true}],
+    coef:V=>{ const [a,b,g,k]=V; return [-k*a*b*g,k*(a*b+b*g+g*a),-k*(a+b+g),k]; },
+    roots:V=>[V[0],V[1],V[2]].sort((p,q)=>p-q),
+    bottomFrac:0.36,
+    presets:[{title:'Examples',items:[{n:'2x³ − 5x² − 14x + 8',v:[4,-2,0.5,2]},{n:'3x³ − 5x² − 11x − 3',v:[3,-1,1/3,3]},{n:'x³ − 4x',v:[2,-2,0,1]}]}],
+    bottom:(ctx,R,V,c,t)=>{
+      const [a,b,g]=V, e1=a+b+g, e2=a*b+b*g+g*a, e3=a*b*g;
+      const rel=[
+        {t:'α+β+γ',  z:e1,   c:-c[2]/c[3], s:'−b / a'},
+        {t:'αβ+βγ+γα',z:e2,  c: c[1]/c[3], s:'c / a'},
+        {t:'αβγ',    z:e3,   c:-c[0]/c[3], s:'−d / a'}];
+      const gw=R.w/3, base=R.y+R.h*0.5, amp=R.h*0.34;
+      rel.forEach((r,i)=>{
+        springTo(rng[i],Math.max(5,Math.ceil(Math.max(Math.abs(r.z),Math.abs(r.c))/5)*5),40,11,0.016);
+        const cx=R.x+gw*(i+0.5), bw=Math.min(gw*0.2,44), sc=amp/rng[i].x;
+        line(ctx,cx-gw*0.4,base,cx+gw*0.4,base,COL.ink,1.6);
+        [[-1,r.z,COL.green,'zeroes'],[1,r.c,COL.blue,'coefficients']].forEach(([d,v,col,nm])=>{
+          const bx=cx+d*(bw*0.62)-bw/2, bh=-v*sc;
+          ctx.save(); ctx.fillStyle=col; ctx.globalAlpha=0.18; ctx.fillRect(bx,base,bw,bh); ctx.globalAlpha=1; ctx.strokeStyle=col; ctx.lineWidth=2.4; ctx.strokeRect(bx,base,bw,bh); ctx.restore();
+          textAt(ctx,fmt(v,2),bx+bw/2,bh<0?base+bh-6:base+bh+14,{size:11.5,weight:700,color:col,align:'center'});
+        });
+        textAt(ctx,r.t+'  =  '+r.s,cx,R.y+R.h-4,{size:12,weight:700,color:COL.red,align:'center'});
+      });
+    },
+    cards:[{id:'c1',lab:'α+β+γ  vs  −b/a'},{id:'c2',lab:'αβ+βγ+γα  vs  c/a'},{id:'c3',lab:'αβγ  vs  −d/a',wide:true}],
+    update:q=>{ const [a,b,g]=q.V, c=q.c, e1=a+b+g, e2=a*b+b*g+g*a, e3=a*b*g;
+      setTxt(q.$,'#c1',fmt(e1,2)+' = '+fmt(-c[2]/c[3],2),COL.red); setTxt(q.$,'#c2',fmt(e2,2)+' = '+fmt(c[1]/c[3],2),COL.red);
+      setTxt(q.$,'#c3',fmt(e3,2)+' = '+fmt(-c[0]/c[3],2),COL.red); }
+  });
+}
+
+/* =====================================================================
+   2.3c  BUILD A QUADRATIC FROM THE SUM AND PRODUCT OF ITS ZEROES
+   Given α+β = S and αβ = P:  x² − Sx + P  (and any multiple k of it).
+   Textbook Example 4: S = −3, P = 2 → x² + 3x + 2.
+   Zeroes = S/2 ± ½√(S² − 4P): they exist only when S² ≥ 4P.
+   ===================================================================== */
+function buildA7(){
+  return graphLab({
+    items:[{id:'S',lab:'Sum of zeroes',min:-6,max:6,step:0.01,val:-3},{id:'P',lab:'Product of zeroes',min:-10,max:10,step:0.01,val:2},{id:'k',lab:'k  (any non-zero number)',min:-3,max:3,step:0.5,val:1,nz:true}],
+    coef:V=>[V[2]*V[1],-V[2]*V[0],V[2],0],
+    presets:[{title:'Example 4  ·  Exercise 2.2 Q2',items:[
+      {n:'−3, 2',v:[-3,2,1]},{n:'¼, −1',v:[0.25,-1,1]},{n:'√2, ⅓',v:[1.41,0.33,1]},{n:'0, √5',v:[0,2.24,1]},{n:'1, 1',v:[1,1,1]},{n:'4, 1',v:[4,1,1]}]}],
+    over:(ctx,VW,V,c,roots,t)=>{
+      const S=V[0], mid=S/2, D=S*S-4*V[1], hg=D>0?Math.sqrt(D)/2:0;
+      line(ctx,VW.X(mid),VW.A.y,VW.X(mid),VW.A.y+VW.A.h,COL.red,1.5,[6,5]);
+      if(Math.abs(mid)<XR) chip(ctx,'S / 2 = '+nice(mid),VW.X(mid),VW.A.y+VW.A.h-14,COL.red,11);
+      if(hg>0.05){ vec(ctx,VW.X(mid),VW.oy-48,VW.X(mid-hg),VW.oy-48,COL.green,2.4); vec(ctx,VW.X(mid),VW.oy-48,VW.X(mid+hg),VW.oy-48,COL.green,2.4); }
+    },
+    cards:[{id:'c1',lab:'Sum  S'},{id:'c2',lab:'Product  P'},{id:'c3',lab:'S² − 4P'},{id:'c4',lab:'Real zeroes'},{id:'c5',lab:'One polynomial that fits',wide:true}],
+    update:q=>{ const S=q.T[0], P=q.T[1], D=S*S-4*P;
+      setTxt(q.$,'#c1',nice(S),COL.red); setTxt(q.$,'#c2',nice(P),COL.red);
+      setTxt(q.$,'#c3',fmt(D,2),D>=0?COL.green:COL.red); setTxt(q.$,'#c4',D>=-1e-9?(Math.abs(D)<1e-9?'1':'2'):'none',D>=0?COL.green:COL.red);
+      setTxt(q.$,'#c5',polyStr(q.c.map((v,i)=>v)).replace(/^/,'')); }
+  });
+}
+
+/* ---------------------------------------------------------------------
+   4. ACTIVITIES + ROUTER
+   --------------------------------------------------------------------- */
+const activities = [
+  { num:'2.1', title:'Value at x = k',        desc:'Slide k · the bead rolls · read p(k)',       build: buildA1 },
+  { num:'2.2', title:'Linear Zero',           desc:'Tilt the line · one crossing',               build: buildA2 },
+  { num:'2.3', title:'Quadratic Zeroes',      desc:'Bend the parabola · 2, 1 or no zeroes',      build: buildA3 },
+  { num:'2.4', title:'Cubic Zeroes',          desc:'Bend the curve · at most 3 zeroes',          build: buildA4 },
+  { num:'2.5', title:'Sum & Product',         desc:'Move the zeroes · sum = −b/a · product = c/a', build: buildA5 },
+  { num:'2.6', title:'Cubic Relations',       desc:'Three zeroes · three relations',             build: buildA6 },
+  { num:'2.7', title:'Build from Sum & Product', desc:'Choose S and P · get the polynomial',     build: buildA7 },
+];
+let currentIndex = 0;
+function buildNav(){
+  const nav = document.getElementById('sideNav'); nav.innerHTML='';
+  activities.forEach((a,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'nav-item'+(i===currentIndex?' active':'');
+    btn.innerHTML = `<span class="n-num">${a.num}</span><span class="n-title">${a.title}</span>`;
+    btn.onclick = ()=>{ currentIndex=i; render(); };
+    nav.appendChild(btn);
+  });
+}
+function render(){
+  stopAllLoops(); buildNav();
+  const a = activities[currentIndex];
+  document.getElementById('panelBadge').textContent = a.num;
+  document.getElementById('panelTitle').textContent = a.title;
+  document.getElementById('panelDesc').textContent = a.desc||'';
+  const body = document.getElementById('panelBody'); body.innerHTML='';
+  body.appendChild(a.build());
+}
+render();
+</script>
+<script src="../../tracking/activity-tracker.js"></script>
+<script src="../../nav/back-button.js"></script>
+</body>
+</html>

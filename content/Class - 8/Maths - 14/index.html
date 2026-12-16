@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 8 · Chapter 7 — Area | Botclub Labs</title>
+<link href="../../vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --navy-1:#0f2640; --navy-2:#1a3a5c; --navy-3:#234a73;
+  --accent:#2f8fe0; --accent-2:#5cc8ff;
+  --bg:#eef2f8; --surface-0:#ffffff; --surface-1:#f6f9fc; --surface-2:#eef2f8;
+  --border:#dbe4f0; --border-strong:#c2d1e5;
+  --text-1:#132a44; --text-2:#4c6178; --text-3:#8195ab;
+  --f-red:#d9432b; --f-blue:#2f8fe0; --f-green:#1f9d55; --f-yellow:#d9a017;
+  --radius:14px; --radius-sm:9px;
+  --fs-xs:clamp(10px,0.62vw,12px); --fs-sm:clamp(11px,0.72vw,13.5px);
+  --fs-md:clamp(12.5px,0.85vw,15px); --fs-lg:clamp(15px,1.15vw,19px);
+  --fs-xl:clamp(18px,1.5vw,25px);
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px; --sp-6:30px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{ font-family:'Poppins',system-ui,sans-serif; background:var(--bg); color:var(--text-1); overflow:hidden; }
+button, input, select{font-family:inherit;}
+
+.app{height:100vh; display:flex; flex-direction:column; min-height:0;}
+.topbar{
+  flex:0 0 auto; background:linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+  color:#fff; padding:clamp(9px,1vh,16px) clamp(14px,1.6vw,28px);
+  display:flex; align-items:center; gap:var(--sp-4); box-shadow:0 2px 10px rgba(15,38,64,0.25); z-index:5;
+}
+.topbar .brand-badge{
+  width:clamp(32px,2.4vw,40px); height:clamp(32px,2.4vw,40px); border-radius:10px; background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center;
+  font-size:clamp(15px,1.3vw,20px); flex:0 0 auto;
+}
+.topbar .chip{
+  display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28);
+  border-radius:6px; padding:2px 9px; font-size:var(--fs-xs); letter-spacing:0.06em; text-transform:uppercase; font-weight:600; margin-bottom:3px;
+}
+.topbar h1{font-size:var(--fs-lg); font-weight:600; line-height:1.2; white-space:nowrap;}
+.topbar .spacer{flex:1;}
+.topbar .legend{display:flex; gap:14px; font-size:var(--fs-xs); color:rgba(255,255,255,0.85); align-items:center;}
+.topbar .legend span{display:inline-flex; align-items:center; gap:5px;}
+.topbar .legend i{width:12px; height:4px; border-radius:2px; display:inline-block;}
+
+.body-wrap{flex:1; display:flex; min-height:0; overflow:hidden;}
+.sidenav{
+  flex:0 0 clamp(170px,13.5vw,230px); background:var(--surface-0); border-right:1px solid var(--border);
+  overflow-y:auto; padding:var(--sp-2); display:flex; flex-direction:column; gap:4px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:8px; text-align:left; width:100%;
+  border:1px solid var(--border); background:var(--surface-1); border-radius:var(--radius-sm); padding:7px 10px; cursor:pointer; transition:all .15s ease;
+}
+.nav-item:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.nav-item.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.nav-item .n-num{font-size:var(--fs-xs); font-weight:700; color:var(--accent); flex:0 0 auto; min-width:26px;}
+.nav-item.active .n-num{color:var(--accent-2);}
+.nav-item .n-title{font-size:var(--fs-sm); font-weight:600; line-height:1.25;}
+
+.content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden;}
+.panel-head{flex:0 0 auto; padding:var(--sp-3) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface-0); display:flex; align-items:baseline; gap:12px;}
+.panel-badge{background:var(--navy-2); color:#fff; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:6px;}
+.panel-head h2{font-size:var(--fs-lg); font-weight:600; color:var(--text-1);}
+.panel-head p{font-size:var(--fs-sm); color:var(--text-2); flex:1; text-align:right;}
+.panel-body{flex:1; min-height:0; overflow:hidden; padding:var(--sp-3) var(--sp-5); display:flex;}
+
+.lab-view{flex:1; display:flex; gap:var(--sp-4); min-height:0; min-width:0;}
+.lab-canvas-wrap{flex:7 1 0; min-width:0; min-height:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); position:relative; overflow:hidden;}
+.lab-canvas-wrap canvas{width:100%; height:100%; display:block;}
+.lab-side{flex:3 1 0; min-width:230px; display:flex; flex-direction:column; gap:var(--sp-3); min-height:0; overflow-y:auto; padding-right:2px;}
+.side-sub{display:flex; flex-direction:column; gap:var(--sp-3);}
+
+.control-group{background:var(--surface-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+.control-group label{font-size:var(--fs-sm); font-weight:600; color:var(--text-1); display:flex; justify-content:space-between;}
+.control-group label .val{color:var(--accent); font-weight:700;}
+.control-group input[type=range]{width:100%; margin-top:7px; accent-color:var(--navy-2); cursor:pointer;}
+.toggle-group{display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;}
+.toggle-btn{flex:1; min-width:56px; padding:7px 5px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:600; cursor:pointer; text-align:center; color:var(--text-2);}
+.toggle-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.toggle-btn.small{font-size:10.5px; padding:6px 3px;}
+.toggle-btn.play{background:var(--f-green); border-color:var(--f-green); color:#fff;}
+.toggle-btn.navy{background:var(--navy-2); border-color:var(--navy-2); color:#fff; width:100%; margin-top:9px;}
+.toggle-btn:disabled{opacity:.5; cursor:not-allowed;}
+.chip-btn{display:inline-flex; align-items:center; gap:5px; padding:6px 11px; margin:3px 3px 0 0; border:1px solid var(--border-strong); background:var(--surface-1); border-radius:18px; cursor:pointer; font-size:var(--fs-sm); font-weight:600; color:var(--text-2);}
+.chip-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.chip-btn.ok{border-color:var(--f-green);} .chip-btn.bad{border-color:var(--f-red);}
+.chip-wrap{display:flex; flex-wrap:wrap; margin-top:3px;}
+
+.role-row{display:flex; align-items:center; gap:8px; margin-top:7px; font-size:var(--fs-sm); font-weight:600;}
+.role-row .rdot{width:10px; height:10px; border-radius:50%; flex:0 0 auto; display:inline-block;}
+.role-row .rname{width:70px; flex:0 0 auto; color:var(--text-2);}
+.role-row select{flex:1; min-width:0; padding:6px 7px; border:1px solid var(--border-strong); border-radius:7px; font-size:var(--fs-sm); background:var(--surface-1); color:var(--text-1); cursor:pointer;}
+
+.step-row{display:flex; gap:5px;}
+.step-pill{flex:1; padding:6px 4px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:10.5px; font-weight:700; color:var(--text-3); cursor:pointer;}
+.step-pill.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.step-pill.done{border-color:var(--f-green); color:var(--f-green);}
+.step-pill.active.done{color:#fff;}
+.opt-btn{display:block; width:100%; text-align:left; margin-top:6px; padding:7px 9px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:500; color:var(--text-1); cursor:pointer; line-height:1.3;}
+.opt-btn.active{border-color:var(--navy-2); background:#e3ecf7; font-weight:600;}
+.var-row{display:flex; align-items:center; gap:6px; margin-top:7px;}
+.var-row .vname{flex:0 0 88px; font-size:var(--fs-sm); font-weight:600;}
+.var-row .toggle-group{margin-top:0; flex:1;}
+
+.result-cards{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.result-cards.three{grid-template-columns:1fr 1fr 1fr;}
+.rcard{background:var(--surface-0); border:1px solid var(--border); border-radius:9px; padding:7px 9px;}
+.rcard .rlabel{font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); font-weight:600;}
+.rcard .rval{font-size:var(--fs-md); font-weight:700; color:var(--text-1); margin-top:1px;}
+.rcard.wide{grid-column:1/-1;}
+.hint{font-size:var(--fs-xs); color:var(--text-3); margin-top:6px; line-height:1.4;}
+.fb{font-size:var(--fs-xs); font-weight:600; margin-top:6px; padding:5px 8px; border-radius:7px;}
+.fb.ok{background:#e4f7ec; color:#1f6b3d;}
+.fb.bad{background:#fdece7; color:#a4331c;}
+.fb.warn{background:#fdf4dc; color:#8a6410;}
+.log{width:100%; border-collapse:collapse; font-size:10.5px; margin-top:4px;}
+.log th{text-align:left; color:var(--text-3); font-weight:600; text-transform:uppercase; font-size:9px; letter-spacing:.04em; padding:3px 4px; border-bottom:1px solid var(--border);}
+.log td{padding:4px; border-bottom:1px solid var(--surface-2); color:var(--text-2);}
+.log td.r-ok{color:var(--f-green); font-weight:700;} .log td.r-bad{color:var(--f-red); font-weight:700;} .log td.r-warn{color:var(--f-yellow); font-weight:700;}
+.hidden{display:none !important;}
+
+@media (max-width:1000px) and (orientation:portrait), (max-width:1000px) and (min-height:601px){
+  .body-wrap{flex-direction:column;}
+  .sidenav{flex:0 0 auto; width:100%; height:auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); padding:6px;}
+  .nav-item{flex:0 0 auto; width:150px;}
+  .panel-body{overflow-y:auto;}
+  .lab-view{flex-direction:column;}
+  .lab-canvas-wrap{min-height:320px;}
+  .lab-side{min-width:0;}
+  .content{overflow-y:auto;}
+  .topbar .legend{display:none;}
+  .topbar h1{white-space:normal;}
+}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+.sl{margin-top:9px}.sl:first-of-type{margin-top:4px}
+.sl label{font-size:var(--fs-sm); font-weight:600; display:flex; justify-content:space-between;}
+.sl label .val{color:var(--accent); font-weight:700;}
+.sl input[type=range]{width:100%; margin-top:5px; accent-color:var(--navy-2); cursor:pointer;}
+.grp-t{font-size:var(--fs-sm); font-weight:700; color:var(--text-1);}
+.btn-row{display:flex; gap:6px; flex-wrap:wrap;}
+.btn-row+.btn-row{margin-top:6px;}
+.formula{font-size:var(--fs-md); font-weight:700; color:var(--navy-2); text-align:center; padding:8px; background:var(--surface-1); border:1px dashed var(--border-strong); border-radius:var(--radius-sm);}
+.formula b{color:var(--f-green);}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-badge">📐</div>
+    <div>
+      <div class="chip">Grade 8 · Ch 7</div>
+      <h1>Area</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="legend">
+      <span><i style="background:var(--f-yellow)"></i>What you change</span>
+      <span><i style="background:var(--f-blue)"></i>Base · Length</span>
+      <span><i style="background:var(--f-red)"></i>Height · Perimeter</span>
+      <span><i style="background:var(--f-green)"></i>Area</span>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <nav class="sidenav" id="sideNav"></nav>
+    <main class="content">
+      <div class="panel-head">
+        <div class="panel-badge" id="panelBadge">7.1</div>
+        <h2 id="panelTitle"></h2>
+        <p id="panelDesc"></p>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </main>
+  </div>
+</div>
+<script>
+const COL = {red:'#d9432b', blue:'#2f8fe0', green:'#1f9d55', yellow:'#d9a017', ink:'#132a44', muted:'#4c6178', mid:'#8195ab'};
+
+/* ---------------------------------------------------------------------
+   0. CANVAS HELPERS
+   --------------------------------------------------------------------- */
+function fitCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = Math.max(160, r.height);
+  if(canvas._w!==w || canvas._h!==h || canvas._dpr!==dpr){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas._w=w; canvas._h=h; canvas._dpr=dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||2;
+  if(dash) ctx.setLineDash(dash); else ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function arrowHead(ctx,x,y,ang,color,size){
+  size=size||7; ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,size*0.42); ctx.lineTo(-size,-size*0.42); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function vec(ctx,x1,y1,x2,y2,color,width){ line(ctx,x1,y1,x2,y2,color,width||2.6); arrowHead(ctx,x2,y2,Math.atan2(y2-y1,x2-x1),color,7); }
+function dimArrow(ctx,x,y1,y2,color){ line(ctx,x,y1,x,y2,color,1.6); arrowHead(ctx,x,y1,-Math.PI/2,color,5); arrowHead(ctx,x,y2,Math.PI/2,color,5); }
+function textAt(ctx,txt,x,y,opts){
+  opts=opts||{}; ctx.save();
+  ctx.font=(opts.weight||500)+' '+(opts.size||12)+'px Poppins, sans-serif';
+  ctx.fillStyle=opts.color||COL.ink; ctx.textAlign=opts.align||'left'; ctx.textBaseline=opts.baseline||'alphabetic';
+  if(opts.alpha!==undefined) ctx.globalAlpha=opts.alpha;
+  ctx.fillText(txt,x,y); ctx.restore();
+}
+function rect(ctx,x,y,w,h,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw===undefined?2.2:lw; if(fill){ctx.fillStyle=fill; ctx.fillRect(x,y,w,h);} if(lw!==0){ctx.strokeStyle=stroke; ctx.strokeRect(x,y,w,h);} ctx.restore(); }
+function circ(ctx,x,y,r,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; ctx.beginPath(); ctx.arc(x,y,Math.max(0.1,r),0,Math.PI*2); if(fill){ctx.fillStyle=fill; ctx.fill();} ctx.strokeStyle=stroke; ctx.stroke(); ctx.restore(); }
+function rrect(ctx,x,y,w,h,r){ r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function fmt(x,d){ if(!isFinite(x)) return '—'; d=d===undefined?2:d; return Number(x.toFixed(d)).toString(); }
+function gauss(){ return (Math.random()+Math.random()+Math.random()+Math.random()-2)*1.2247; }
+function hexRgb(h){ const n=parseInt(h.slice(1),16); return [n>>16&255, n>>8&255, n&255]; }
+function mixCol(a,b,t){ const A=hexRgb(a),B=hexRgb(b); t=clamp(t,0,1); return 'rgb('+A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')+')'; }
+/* ---------------------------------------------------------------------
+   0b. ANIMATION ENGINE
+   --------------------------------------------------------------------- */
+let activeStops = [];
+function stopAllLoops(){ activeStops.forEach(s=>{ try{ s(); }catch(e){} }); activeStops=[]; }
+function animLoop(tick){
+  let last = performance.now();
+  let raf;
+  function frame(now){
+    const dt = Math.max(0, Math.min(0.04, (now-last)/1000));
+    last = now;
+    tick(dt);
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const stop = ()=>cancelAnimationFrame(raf);
+  activeStops.push(stop);
+  return stop;
+}
+/** Exponential ease — frame-rate independent, always smooth. */
+function approach(cur,tgt,rate,dt){ return cur + (tgt-cur)*(1-Math.exp(-rate*dt)); }
+/** Spring-damper — gives natural overshoot and settle. */
+function springTo(state,target,k,damping,dt){
+  const acc = (target-state.x)*k - state.v*damping;
+  state.v += acc*dt;
+  state.x += state.v*dt;
+  return state.x;
+}
+function toggleWire(btns,cb){
+  btns.forEach(b=>b.onclick=()=>{ btns.forEach(x=>x.classList.remove('active')); b.classList.add('active'); cb(b); });
+}
+
+/* ---------------------------------------------------------------------
+   0c. AREA HELPERS — camera, polygons, dimension lines, springs, controls
+   World coordinates are y-UP (maths convention); the camera flips to screen.
+   --------------------------------------------------------------------- */
+const rgba=(hex,a)=>'rgba('+hexRgb(hex).join(',')+','+a+')';
+const FILL={g:rgba(COL.green,0.24), b:rgba(COL.blue,0.18), r:rgba(COL.red,0.16), y:rgba(COL.yellow,0.26)};
+function sp(x){ return {x:x, v:0}; }
+/** Sub-stepped spring: stable for any frame time, visibly overshoots then settles. */
+function spr(s,target,dt,k,d){
+  k=k||90; d=d||10; const n=Math.max(1,Math.ceil(dt/0.008)), h=dt/n;
+  for(let i=0;i<n;i++){ s.v+=((target-s.x)*k-s.v*d)*h; s.x+=s.v*h; }
+  return s.x;
+}
+/** Smooth camera: world box eases toward the box the scene needs, so zooming never jumps. */
+function camV(cam,w,h,box,dt,pad){
+  for(const k of ['x0','x1','y0','y1']) cam[k]=cam[k]===undefined?box[k]:approach(cam[k],box[k],7,dt);
+  const ww=cam.x1-cam.x0, wh=cam.y1-cam.y0, s=Math.min((w-2*pad)/ww,(h-2*pad)/wh);
+  const ox=(w-ww*s)/2-cam.x0*s, oy=(h+wh*s)/2+cam.y0*s;
+  return {s, X:x=>ox+x*s, Y:y=>oy-y*s};
+}
+function poly(ctx,V,pts,stroke,fill,lw,dash){
+  ctx.save(); ctx.beginPath();
+  pts.forEach((p,i)=>i?ctx.lineTo(V.X(p[0]),V.Y(p[1])):ctx.moveTo(V.X(p[0]),V.Y(p[1])));
+  ctx.closePath();
+  if(fill){ ctx.fillStyle=fill; ctx.fill(); }
+  if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw||2.4; ctx.lineJoin='round'; ctx.setLineDash(dash||[]); ctx.stroke(); }
+  ctx.restore();
+}
+function seg(ctx,V,a,b,col,lw,dash){ line(ctx,V.X(a[0]),V.Y(a[1]),V.X(b[0]),V.Y(b[1]),col,lw||2.4,dash); }
+function dot(ctx,x,y,r,col,fill){ circ(ctx,x,y,r,col,fill||col,1.5); }
+function label(ctx,txt,x,y,col,size){
+  size=size||12; ctx.save(); ctx.font='700 '+size+'px Poppins, sans-serif'; const tw=ctx.measureText(txt).width;
+  ctx.fillStyle='rgba(255,255,255,0.88)'; rrect(ctx,x-tw/2-4,y-size*0.75-1,tw+8,size*1.5+2,5); ctx.fill(); ctx.restore();
+  textAt(ctx,txt,x,y+size*0.35,{align:'center',size:size,weight:700,color:col});
+}
+/** Dimension line between two screen points; off>0 pushes it to the left of a→b (screen). */
+function dim(ctx,ax,ay,bx,by,off,txt,col){
+  const dx=bx-ax, dy=by-ay, L=Math.hypot(dx,dy)||1, nx=-dy/L*off, ny=dx/L*off;
+  const x1=ax+nx, y1=ay+ny, x2=bx+nx, y2=by+ny;
+  if(off){ line(ctx,ax,ay,x1,y1,col,1); line(ctx,bx,by,x2,y2,col,1); }
+  line(ctx,x1,y1,x2,y2,col,1.8);
+  arrowHead(ctx,x1,y1,Math.atan2(y1-y2,x1-x2),col,6); arrowHead(ctx,x2,y2,Math.atan2(y2-y1,x2-x1),col,6);
+  label(ctx,txt,(x1+x2)/2,(y1+y2)/2,col);
+}
+/** Right-angle mark at screen point p between directions a and b (unit vectors). */
+function rightMark(ctx,px,py,ax,ay,bx,by,sz,col){
+  ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=1.6; ctx.beginPath();
+  ctx.moveTo(px+ax*sz,py+ay*sz); ctx.lineTo(px+(ax+bx)*sz,py+(ay+by)*sz); ctx.lineTo(px+bx*sz,py+by*sz); ctx.stroke(); ctx.restore();
+}
+function rot(p,c,a){ const x=p[0]-c[0], y=p[1]-c[1], co=Math.cos(a), si=Math.sin(a); return [c[0]+x*co-y*si, c[1]+x*si+y*co]; }
+function shoelace(P){ let s=0; for(let i=0;i<P.length;i++){ const a=P[i], b=P[(i+1)%P.length]; s+=a[0]*b[1]-b[0]*a[1]; } return Math.abs(s)/2; }
+function triArea(a,b,c){ return Math.abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))/2; }
+function centroid(P){ let x=0,y=0; P.forEach(p=>{x+=p[0];y+=p[1];}); return [x/P.length,y/P.length]; }
+function vtx(ctx,V,p,name,dx,dy,col){ textAt(ctx,name,V.X(p[0])+(dx||0),V.Y(p[1])+(dy||0),{align:'center',size:13,weight:700,color:col||COL.ink}); }
+
+/* ----- control builders ----- */
+function sl(id,label,min,max,step,val){
+  return `<div class="sl"><label>${label} <span class="val" id="${id}V"></span></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+}
+function grp(title,inner){ return `<div class="control-group"><div class="grp-t">${title}</div>${inner}</div>`; }
+function cards(list,three){
+  return `<div class="control-group"><div class="result-cards${three?' three':''}">`+
+    list.map(c=>`<div class="rcard${c[3]?' wide':''}"><div class="rlabel">${c[1]}</div><div class="rval" id="${c[0]}" ${c[2]?'style="color:var(--f-'+c[2]+')"':''}>—</div></div>`).join('')+`</div></div>`;
+}
+function btns(list){ return `<div class="btn-row">`+list.map(b=>`<button class="toggle-btn small${b[2]?' active':''}" id="${b[0]}">${b[1]}</button>`).join('')+`</div>`; }
+function ctl(wrap,spec){
+  const o={};
+  Object.keys(spec).forEach(id=>{
+    const el=wrap.querySelector('#'+id), lab=wrap.querySelector('#'+id+'V');
+    o[id]=()=>{ const v=+el.value; if(lab&&spec[id]!==null) lab.textContent=fmt(v,2)+spec[id]; return v; };
+    o[id].el=el;
+  });
+  return o;
+}
+/** Two-state button helper: returns {get,set}. Clicking calls cb(newState). */
+function flag(btn,init,cb){
+  let on=init; btn.classList.toggle('active',on);
+  btn.onclick=()=>{ on=!on; btn.classList.toggle('active',on); if(cb) cb(on); };
+  return {get:()=>on, set:v=>{ on=v; btn.classList.toggle('active',on); }};
+}
+/** Slider that is driven by an auto-animation until the user grabs it. */
+function drive(el,off){ el.addEventListener('input',off); }
+function setVal(el,v){ el.value=v; }
+function rng(seed){ let s=(seed>>>0)||1; return ()=>{ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/4294967296; }; }
+
+/* =====================================================================
+   7.1 COUNTING UNIT SQUARES            Area = length × width
+   Textbook check: 7 × 4 = 28 cm² vs 8 × 3 = 24 cm²  → 7×4 needs more powder.
+   Unit squares pour in one after another and land with a bounce.
+   ===================================================================== */
+function buildA1(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML =
+    grp('<span style="color:var(--f-blue)">▬ Rectangle A</span>', sl('al','Length',1,10,1,7)+sl('aw','Width',1,7,1,4)) +
+    grp('<span style="color:var(--f-red)">▬ Rectangle B</span>', sl('bl','Length',1,10,1,8)+sl('bw','Width',1,7,1,3)) +
+    cards([['rA','Area A','green'],['rB','Area B','green']]) +
+    '<div class="fb ok" id="vd"></div><p class="hint">Each green square = 1 cm²</p>';
+  const G=ctl(wrap,{al:' cm',aw:' cm',bl:' cm',bw:' cm'}), canvas=$('canvas'), cam={};
+  const mk=()=>Array.from({length:70},()=>sp(0));
+  const R=[{cells:mk(),cnt:0,x0:0,col:COL.blue,L:sp(7),W:sp(4)},{cells:mk(),cnt:0,x0:13.5,col:COL.red,L:sp(8),W:sp(3)}];
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    R[1].x0=R[0].L.x+3;
+    const V=camV(cam,w,h,{x0:-1.8,x1:R[1].x0+R[1].L.x+1.8,y0:-2.8,y1:Math.max(R[0].W.x,R[1].W.x)+2.4},dt,14);
+    const dm=[[G.al(),G.aw()],[G.bl(),G.bw()]], A=dm.map(d=>d[0]*d[1]);
+    R.forEach((r,k)=>{
+      const l=dm[k][0], wd=dm[k][1], n=l*wd;
+      if(r.cnt<n) r.cnt=Math.min(n,r.cnt+38*dt); else r.cnt=n;
+      const Ls=spr(r.L,l,dt,70,9), Ws=spr(r.W,wd,dt,70,9), X0=r.x0;
+      rect(ctx,V.X(X0),V.Y(Ws),Ls*V.s,Ws*V.s,r.col,A[k]>A[1-k]?'rgba(31,157,85,0.07)':null,3);
+      for(let i=0;i<70;i++){
+        const c=r.cells[i], on=i<n && i<r.cnt, p=spr(c,on?1:0,dt,140,12);
+        if(p<0.02 && !on) continue;
+        const pp=Math.max(0,p), sz=0.9*Math.min(pp,1.12), cx=X0+(i%l)+0.5, cy=Math.floor(i/l)+0.5+(1-pp)*3;
+        ctx.save(); ctx.globalAlpha=clamp(pp*2,0,1);
+        rect(ctx,V.X(cx-sz/2),V.Y(cy+sz/2),sz*V.s,sz*V.s,COL.green,FILL.g,1.2); ctx.restore();
+      }
+      dim(ctx,V.X(X0),V.Y(Ws),V.X(X0+Ls),V.Y(Ws),-16,fmt(l)+' cm',r.col);
+      dim(ctx,V.X(X0),V.Y(0),V.X(X0),V.Y(Ws),-18,fmt(wd)+' cm',r.col);
+      textAt(ctx,l+' × '+wd+' = '+n+' cm²',V.X(X0+Ls/2),V.Y(0)+32,{align:'center',size:15,weight:700,color:COL.green});
+      $('#r'+'AB'[k]).textContent=n+' cm²';
+    });
+    const vd=$('#vd');
+    if(A[0]===A[1]){ vd.className='fb warn'; vd.textContent='Same area'; }
+    else { vd.className='fb ok'; vd.textContent=(A[0]>A[1]?'A':'B')+' needs more powder'; }
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   7.2 PERIMETER IS NOT AREA
+   P = 2(l + w), A = l × w.  Example: 10×1 (P=22, A=10) vs 5×4 (P=18, A=20).
+   An ant runs the boundary at constant speed — longer boundary, longer run.
+   ===================================================================== */
+function perimPoint(L,W,d){
+  if(d<L) return [d,0]; d-=L;
+  if(d<W) return [L,d]; d-=W;
+  if(d<L) return [L-d,W]; d-=L;
+  return [0,W-d];
+}
+function buildA2(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML =
+    grp('<span style="color:var(--f-blue)">▬ Region 1</span>', sl('al','Length',1,10,1,10)+sl('aw','Width',1,7,1,1)) +
+    grp('<span style="color:var(--f-red)">▬ Region 2</span>', sl('bl','Length',1,10,1,5)+sl('bw','Width',1,7,1,4)) +
+    cards([['pA','Perimeter 1','red'],['aA','Area 1','green'],['pB','Perimeter 2','red'],['aB','Area 2','green']]) +
+    '<div class="fb ok" id="vd"></div>';
+  const G=ctl(wrap,{al:' cm',aw:' cm',bl:' cm',bw:' cm'}), canvas=$('canvas'), cam={};
+  const S=[{L:sp(10),W:sp(1),d:0,x0:0,col:COL.blue},{L:sp(5),W:sp(4),d:0,x0:12.5,col:COL.red}];
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    S[1].x0=S[0].L.x+3;
+    const V=camV(cam,w,h,{x0:-1.8,x1:S[1].x0+S[1].L.x+1.8,y0:-3.2,y1:Math.max(S[0].W.x,S[1].W.x)+2.2},dt,14);
+    const dm=[[G.al(),G.aw()],[G.bl(),G.bw()]], P=dm.map(d=>2*(d[0]+d[1])), A=dm.map(d=>d[0]*d[1]);
+    S.forEach((s,k)=>{
+      const Ls=spr(s.L,dm[k][0],dt,70,9), Ws=spr(s.W,dm[k][1],dt,70,9), X0=s.x0;
+      rect(ctx,V.X(X0),V.Y(Ws),Ls*V.s,Ws*V.s,null,FILL.g,0);
+      ctx.save(); ctx.strokeStyle='rgba(31,157,85,0.35)'; ctx.lineWidth=1; ctx.beginPath();
+      for(let i=1;i<Ls-0.01;i++){ ctx.moveTo(V.X(X0+i),V.Y(0)); ctx.lineTo(V.X(X0+i),V.Y(Ws)); }
+      for(let j=1;j<Ws-0.01;j++){ ctx.moveTo(V.X(X0),V.Y(j)); ctx.lineTo(V.X(X0+Ls),V.Y(j)); }
+      ctx.stroke(); ctx.restore();
+      rect(ctx,V.X(X0),V.Y(Ws),Ls*V.s,Ws*V.s,s.col,null,3);
+      // the ant: constant speed round the boundary, red trail behind it
+      const per=2*(Ls+Ws); s.d=(s.d+3.4*dt)%per;
+      ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle=COL.red; ctx.beginPath();
+      for(let j=0;j<=16;j++){ const q=perimPoint(Ls,Ws,((s.d-j*0.22)%per+per)%per); const px=V.X(X0+q[0]), py=V.Y(q[1]); j?ctx.lineTo(px,py):ctx.moveTo(px,py); }
+      ctx.lineWidth=5; ctx.globalAlpha=0.55; ctx.stroke(); ctx.restore();
+      const ap=perimPoint(Ls,Ws,s.d); dot(ctx,V.X(X0+ap[0]),V.Y(ap[1]),6.5,COL.red,COL.yellow);
+      dim(ctx,V.X(X0),V.Y(Ws),V.X(X0+Ls),V.Y(Ws),-16,fmt(dm[k][0])+'',s.col);
+      dim(ctx,V.X(X0),V.Y(0),V.X(X0),V.Y(Ws),-18,fmt(dm[k][1])+'',s.col);
+      textAt(ctx,'P = '+P[k]+' cm',V.X(X0+Ls/2),V.Y(0)+28,{align:'center',size:14,weight:700,color:COL.red});
+      textAt(ctx,'A = '+A[k]+' cm²',V.X(X0+Ls/2),V.Y(0)+50,{align:'center',size:14,weight:700,color:COL.green});
+    });
+    $('#pA').textContent=P[0]+' cm'; $('#aA').textContent=A[0]+' cm²'; $('#pB').textContent=P[1]+' cm'; $('#aB').textContent=A[1]+' cm²';
+    const vd=$('#vd'), odd=(P[0]>P[1]&&A[0]<A[1])||(P[1]>P[0]&&A[1]<A[0]);
+    vd.className='fb '+(odd?'warn':'ok');
+    vd.textContent=odd?'Longer boundary, smaller area!':(P[0]===P[1]&&A[0]!==A[1]?'Same perimeter, different area':'Perimeter and area agree here');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   7.3 THE PATH AROUND A PARK            Path = ABCD − EFGH
+   Move the park anywhere inside — the path area never changes.
+   Split the path into 4 rectangles: L(a+b) + w(c+d) gives the same number.
+   ===================================================================== */
+function buildA3(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML =
+    grp('<span style="color:var(--f-blue)">▬ Outer ABCD</span>', sl('L','Length',8,20,1,14)+sl('W','Width',6,14,1,10)) +
+    grp('<span style="color:var(--f-red)">▬ Park EFGH</span>', sl('pl','Length',2,13,1,8)+sl('pw','Width',2,9,1,5)+sl('fx','Slide ← →',0,1,0.01,0.5)+sl('fy','Slide ↓ ↑',0,1,0.01,0.5)) +
+    `<div class="control-group">${btns([['dr','Drift park',1],['spl','Split path']])}</div>` +
+    cards([['cO','ABCD'],['cP','EFGH'],['cA','Path area','green',1]]);
+  const G=ctl(wrap,{L:' m',W:' m',pl:' m',pw:' m',fx:null,fy:null}), canvas=$('canvas'), cam={};
+  const dr=flag($('#dr'),true), spl=flag($('#spl'),false);
+  drive(G.fx.el,()=>dr.set(false)); drive(G.fy.el,()=>dr.set(false));
+  const S={L:sp(14),W:sp(10),l:sp(8),w:sp(5),u:sp(0),fx:0.5,fy:0.5}; let t=0;
+  const SC=[COL.yellow,COL.blue,COL.red,COL.green];
+  animLoop(dt=>{
+    t+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const L=G.L(), W=G.W();
+    G.pl.el.max=Math.min(13,L-1); G.pw.el.max=Math.min(9,W-1);
+    const pl=G.pl(), pw=G.pw();
+    let fxT=G.fx(), fyT=G.fy();
+    if(dr.get()){ fxT=0.5+0.5*Math.sin(t*0.8); fyT=0.5+0.5*Math.sin(t*0.57+1); G.fx.el.value=fxT.toFixed(2); G.fy.el.value=fyT.toFixed(2); }
+    S.fx=approach(S.fx,fxT,12,dt); S.fy=approach(S.fy,fyT,12,dt);
+    const Ls=spr(S.L,L,dt,70,9), Ws=spr(S.W,W,dt,70,9), ls=Math.min(spr(S.l,pl,dt,70,9),Ls-0.4), ws=Math.min(spr(S.w,pw,dt,70,9),Ws-0.4);
+    const u=clamp(spr(S.u,spl.get()?1:0,dt,60,9),-0.1,1.1), g=1.5*u;
+    const V=camV(cam,w,h,{x0:-1.2-g,x1:Ls+1.2+g,y0:-1.4-g,y1:Ws+1.4+g},dt,16);
+    const ex=S.fx*(Ls-ls), ey=S.fy*(Ws-ws);
+    const strips=[ // top, bottom, left, right
+      {x:0,y:ey+ws,w:Ls,h:Ws-ey-ws,dx:0,dy:g},
+      {x:0,y:0,w:Ls,h:ey,dx:0,dy:-g},
+      {x:0,y:ey,w:ex,h:ws,dx:-g,dy:0},
+      {x:ex+ls,y:ey,w:Ls-ex-ls,h:ws,dx:g,dy:0}];
+    if(u<0.03){
+      ctx.save(); ctx.beginPath();
+      ctx.rect(V.X(0),V.Y(Ws),Ls*V.s,Ws*V.s); ctx.rect(V.X(ex),V.Y(ey+ws),ls*V.s,ws*V.s);
+      ctx.fillStyle=FILL.g; ctx.fill('evenodd'); ctx.restore();
+    } else strips.forEach((s,i)=>{
+      const c=mixCol(COL.green,SC[i],clamp(u,0,1)).replace('rgb','rgba').replace(')',',0.28)');
+      if(s.w>0.01&&s.h>0.01){
+        rect(ctx,V.X(s.x+s.dx),V.Y(s.y+s.dy+s.h),s.w*V.s,s.h*V.s,SC[i],c,1.8);
+        if(u>0.5&&s.w>1&&s.h>0.9) label(ctx,fmt(s.w,1)+' × '+fmt(s.h,1),V.X(s.x+s.dx+s.w/2),V.Y(s.y+s.dy+s.h/2),COL.ink,11);
+      }
+    });
+    rect(ctx,V.X(0),V.Y(Ws),Ls*V.s,Ws*V.s,COL.blue,null,3);
+    rect(ctx,V.X(ex),V.Y(ey+ws),ls*V.s,ws*V.s,COL.red,'rgba(217,67,43,0.05)',3);
+    if(u<0.2){
+      ctx.save(); ctx.globalAlpha=1-u*5;
+      [['A',0,0,-12,18],['B',Ls,0,12,18],['C',Ls,Ws,12,-8],['D',0,Ws,-12,-8]].forEach(c=>textAt(ctx,c[0],V.X(c[1])+c[3],V.Y(c[2])+c[4],{align:'center',size:13,weight:700,color:COL.blue}));
+      [['E',ex,ey,-9,15],['F',ex+ls,ey,9,15],['G',ex+ls,ey+ws,9,-6],['H',ex,ey+ws,-9,-6]].forEach(c=>textAt(ctx,c[0],V.X(c[1])+c[3],V.Y(c[2])+c[4],{align:'center',size:12,weight:700,color:COL.red}));
+      ctx.restore();
+    }
+    dim(ctx,V.X(0),V.Y(Ws),V.X(Ls),V.Y(Ws),-20-g*V.s*0.2,fmt(L)+' m',COL.blue);
+    dim(ctx,V.X(0),V.Y(0),V.X(0),V.Y(Ws),-22-g*V.s*0.2,fmt(W)+' m',COL.blue);
+    $('#cO').textContent=L+'×'+W+' = '+L*W; $('#cP').textContent=pl+'×'+pw+' = '+pl*pw; $('#cA').textContent=(L*W)+' − '+(pl*pw)+' = '+(L*W-pl*pw)+' m²';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   7.4 THE CROSSPATH           Area = L·q + W·p − p·q
+   The square where the two paths cross is counted once, not twice.
+   ===================================================================== */
+function buildA4(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML =
+    grp('<span style="color:var(--f-blue)">▬ Plot</span>', sl('L','Length',8,20,1,14)+sl('W','Width',6,16,1,12)) +
+    grp('<span style="color:var(--f-green)">▬ Paths</span>', sl('p','Vertical path width',0.5,4,0.5,2)+sl('q','Horizontal path width',0.5,4,0.5,1.5)+sl('fx','Slide ← →',0,1,0.01,0.5)+sl('fy','Slide ↓ ↑',0,1,0.01,0.5)) +
+    `<div class="control-group">${btns([['dr','Drift crossing',1],['pul','Pull strips out']])}</div>` +
+    cards([['c1','Horizontal L×q'],['c2','Vertical W×p'],['c3','Overlap p×q','yellow'],['c4','Path area','green']])+
+    '<div class="formula">L·q + W·p − <b>p·q</b></div>';
+  const G=ctl(wrap,{L:' m',W:' m',p:' m',q:' m',fx:null,fy:null}), canvas=$('canvas'), cam={};
+  const dr=flag($('#dr'),true), pul=flag($('#pul'),false);
+  drive(G.fx.el,()=>dr.set(false)); drive(G.fy.el,()=>dr.set(false));
+  const S={L:sp(14),W:sp(12),p:sp(2),q:sp(1.5),u:sp(0),fx:0.5,fy:0.5}; let t=0;
+  animLoop(dt=>{
+    t+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const L=G.L(), W=G.W(), p=G.p(), q=G.q();
+    let fxT=G.fx(), fyT=G.fy();
+    if(dr.get()){ fxT=0.5+0.45*Math.sin(t*0.7); fyT=0.5+0.45*Math.sin(t*0.5+1.2); G.fx.el.value=fxT.toFixed(2); G.fy.el.value=fyT.toFixed(2); }
+    S.fx=approach(S.fx,fxT,12,dt); S.fy=approach(S.fy,fyT,12,dt);
+    const Ls=spr(S.L,L,dt,70,9), Ws=spr(S.W,W,dt,70,9), ps=Math.max(0.05,spr(S.p,p,dt,90,9)), qs=Math.max(0.05,spr(S.q,q,dt,90,9));
+    const u=clamp(spr(S.u,pul.get()?1:0,dt,60,9),-0.1,1.1);
+    const V=camV(cam,w,h,{x0:-1.3,x1:Ls+1.3+u*(ps+3.2),y0:-1.3-u*(qs+2.6),y1:Ws+1.3},dt,16);
+    const vx=S.fx*(Ls-ps), hy=S.fy*(Ws-qs);
+    rect(ctx,V.X(0),V.Y(Ws),Ls*V.s,Ws*V.s,COL.blue,'rgba(47,143,224,0.03)',3);
+    // the two strips overlap → darker green; overlap square in yellow
+    rect(ctx,V.X(vx),V.Y(Ws),ps*V.s,Ws*V.s,COL.green,FILL.g,2);
+    rect(ctx,V.X(0),V.Y(hy+qs),Ls*V.s,qs*V.s,COL.green,FILL.g,2);
+    const pulse=0.55+0.25*Math.sin(t*4);
+    rect(ctx,V.X(vx),V.Y(hy+qs),ps*V.s,qs*V.s,COL.yellow,'rgba(217,160,23,'+pulse.toFixed(2)+')',2.4);
+    // detached copies — each one still carries the overlap square
+    if(u>0.02){
+      ctx.save(); ctx.globalAlpha=clamp(u,0,1);
+      const hx=0, hyy=-qs-1.2, vxx=Ls+1.2, vyy=0;
+      rect(ctx,V.X(hx),V.Y(hyy+qs),Ls*V.s,qs*V.s,COL.green,FILL.g,2);
+      rect(ctx,V.X(vx),V.Y(hyy+qs),ps*V.s,qs*V.s,COL.yellow,'rgba(217,160,23,0.6)',2);
+      label(ctx,fmt(L)+' × '+fmt(q)+' = '+fmt(L*q,1),V.X(Ls/2),V.Y(hyy+qs/2),COL.green);
+      rect(ctx,V.X(vxx),V.Y(vyy+Ws),ps*V.s,Ws*V.s,COL.green,FILL.g,2);
+      rect(ctx,V.X(vxx),V.Y(hy+qs),ps*V.s,qs*V.s,COL.yellow,'rgba(217,160,23,0.6)',2);
+      label(ctx,fmt(W)+' × '+fmt(p),V.X(vxx+ps/2),V.Y(Ws/2),COL.green);
+      ctx.restore();
+    }
+    // walkers
+    const tri=(s,len)=>{ const m=((s%(2*len))+2*len)%(2*len); return m<len?m:2*len-m; };
+    dot(ctx,V.X(vx+ps/2),V.Y(tri(t*3.2,Ws)),6,COL.red,COL.yellow);
+    dot(ctx,V.X(tri(t*3.6+4,Ls)),V.Y(hy+qs/2),6,COL.red,COL.yellow);
+    dim(ctx,V.X(0),V.Y(Ws),V.X(Ls),V.Y(Ws),-18,fmt(L)+' m',COL.blue);
+    dim(ctx,V.X(0),V.Y(0),V.X(0),V.Y(Ws),-20,fmt(W)+' m',COL.blue);
+    label(ctx,'p = '+fmt(p),V.X(vx+ps/2),V.Y(Ws)-12,COL.green,11);
+    label(ctx,'q = '+fmt(q),V.X(Ls)+30,V.Y(hy+qs/2),COL.green,11);
+    $('#c1').textContent=fmt(L*q,1); $('#c2').textContent=fmt(W*p,1); $('#c3').textContent=fmt(p*q,2);
+    $('#c4').textContent=fmt(L*q+W*p-p*q,2)+' m²';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   7.5 TRIANGLE = ½ × base × height
+   Slide the apex anywhere along the top — even beyond the rectangle.
+   Base and height never change, so the area never changes.
+   Textbook check: base 5, height 4 → area 10.
+   ===================================================================== */
+function buildA5(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML =
+    grp('<span style="color:var(--f-blue)">▬ Triangle</span>', sl('b','Base',1,10,1,5)+sl('h','Height',1,8,1,4)) +
+    grp('<span style="color:var(--f-yellow)">● Apex</span>', sl('t','Slide apex',-0.8,1.8,0.01,0.35)) +
+    `<div class="control-group">${btns([['sw','Sweep apex',1]])}</div>` +
+    cards([['cR','Rectangle b×h'],['cT','Triangle ½·b·h','green']]) +
+    '<div class="formula">Area = ½ × <b>b</b> × <b>h</b></div>';
+  const G=ctl(wrap,{b:'',h:'',t:null}), canvas=$('canvas'), cam={};
+  const sw=flag($('#sw'),true); drive(G.t.el,()=>sw.set(false));
+  const S={b:sp(5),h:sp(4),t:0.35}; let t=0;
+  animLoop(dt=>{
+    t+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const b=G.b(), hh=G.h(); let tT=G.t();
+    if(sw.get()){ tT=0.5+1.25*Math.sin(t*0.55); G.t.el.value=tT.toFixed(2); }
+    S.t=approach(S.t,tT,9,dt);
+    const bs=spr(S.b,b,dt,70,9), hs=spr(S.h,hh,dt,70,9), ax=S.t*bs, x0=Math.min(0,ax), x1=Math.max(bs,ax);
+    const V=camV(cam,w,h,{x0:x0-2.2,x1:x1+1.4,y0:-1.9,y1:hs+1.7},dt,16);
+    poly(ctx,V,[[x0,0],[x1,0],[x1,hs],[x0,hs]],COL.mid,FILL.y,1.6,[6,5]);
+    poly(ctx,V,[[0,0],[bs,0],[ax,hs]],COL.green,FILL.g,3.2);
+    if(ax<0) seg(ctx,V,[ax,0],[0,0],COL.blue,2.4,[5,5]); if(ax>bs) seg(ctx,V,[bs,0],[ax,0],COL.blue,2.4,[5,5]);
+    seg(ctx,V,[0,0],[bs,0],COL.blue,6);
+    seg(ctx,V,[ax,0],[ax,hs],COL.red,3,[7,5]);
+    rightMark(ctx,V.X(ax),V.Y(0),ax<bs*0.5?1:-1,0,0,-1,10,COL.red);
+    dot(ctx,V.X(ax),V.Y(hs),8,COL.ink,COL.yellow);
+    vtx(ctx,V,[0,0],'B',-12,18); vtx(ctx,V,[bs,0],'C',12,18); vtx(ctx,V,[ax,hs],'A',0,-14);
+    dim(ctx,V.X(0),V.Y(0),V.X(bs),V.Y(0),30,'b = '+fmt(b),COL.blue);
+    dim(ctx,V.X(x0),V.Y(0),V.X(x0),V.Y(hs),-26,'h = '+fmt(hh),COL.red);
+    label(ctx,'½ × '+fmt(b)+' × '+fmt(hh)+' = '+fmt(b*hh/2,1),V.X((x0+x1)/2),V.Y(hs)-20,COL.green,15);
+    $('#cR').textContent=fmt(b*hh,1); $('#cT').textContent=fmt(b*hh/2,1);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   7.6 ANY SIDE CAN BE THE BASE
+   ½ × BC × AX = ½ × AC × BY.  Textbook check: BC=5, AX=3, AC=4 → BY = 3.75.
+   The triangle swings round on its centroid so the chosen side sits on the floor.
+   ===================================================================== */
+function buildA6(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML =
+    grp('<span style="color:var(--f-yellow)">● Shape</span>', sl('bc','BC',3,9,0.5,5)+sl('ha','Height of A',1,6,0.5,3)+sl('xa','A sideways',-2,10,0.05,2.35)) +
+    `<div class="control-group"><div class="grp-t">Stand it on</div>${btns([['sb0','BC'],['sb1','CA'],['sb2','AB']])}<div style="height:6px"></div>${btns([['au','Auto-turn',1]])}</div>` +
+    `<div class="control-group"><table class="log"><tr><th>Base</th><th>Height</th><th>½·b·h</th></tr>
+      <tr id="tr0"><td id="b0"></td><td id="h0"></td><td id="a0"></td></tr>
+      <tr id="tr1"><td id="b1"></td><td id="h1"></td><td id="a1"></td></tr>
+      <tr id="tr2"><td id="b2"></td><td id="h2"></td><td id="a2"></td></tr></table></div>`;
+  const G=ctl(wrap,{bc:'',ha:'',xa:null}), canvas=$('canvas'), cam={};
+  const au=flag($('#au'),true);
+  let idx=0, timer=0; [0,1,2].forEach(i=>$('#sb'+i).onclick=()=>{ idx=i; au.set(false); });
+  const S={a:sp(0),gy:0};
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const bc=G.bc(), ha=G.ha(), xa=G.xa();
+    timer+=dt; if(au.get()&&timer>3.4){ timer=0; idx=(idx+1)%3; }
+    [0,1,2].forEach(i=>$('#sb'+i).classList.toggle('active',i===idx));
+    const B=[0,0], C=[bc,0], A=[xa,ha], names=['B','C','A'], tri=[B,C,A];
+    const order=[[0,1,2],[1,2,0],[2,0,1]][idx];            // P,Q = base, R = opposite vertex
+    const P0=tri[order[0]], Q0=tri[order[1]];
+    let th=-Math.atan2(Q0[1]-P0[1],Q0[0]-P0[0]);
+    th+=2*Math.PI*Math.round((S.a.x-th)/(2*Math.PI));
+    const ang=spr(S.a,th,dt,34,6.5), Gc=centroid(tri);
+    const T=tri.map(p=>rot(p,Gc,ang));
+    const P=T[order[0]], Q=T[order[1]], Rr=T[order[2]];
+    const L=Math.hypot(Q[0]-P[0],Q[1]-P[1]), dx=(Q[0]-P[0])/L, dy=(Q[1]-P[1])/L, tproj=(Rr[0]-P[0])*dx+(Rr[1]-P[1])*dy;
+    const foot=[P[0]+dx*tproj,P[1]+dy*tproj];
+    const gyT=Math.min(T[0][1],T[1][1],T[2][1]); S.gy=approach(S.gy,gyT,10,dt);
+    const rad=Math.max(...tri.map(p=>Math.hypot(p[0]-Gc[0],p[1]-Gc[1])))+1.0;
+    const V=camV(cam,w,h,{x0:Gc[0]-rad*1.45,x1:Gc[0]+rad*1.45,y0:Gc[1]-rad*1.0,y1:Gc[1]+rad*1.0},dt,12);
+    seg(ctx,V,[Gc[0]-rad*1.5,S.gy],[Gc[0]+rad*1.5,S.gy],COL.mid,2);
+    poly(ctx,V,T,COL.green,FILL.g,3.2);
+    if(tproj<0) seg(ctx,V,foot,P,COL.blue,2.4,[5,5]); if(tproj>L) seg(ctx,V,Q,foot,COL.blue,2.4,[5,5]);
+    seg(ctx,V,P,Q,COL.blue,6);
+    seg(ctx,V,Rr,foot,COL.red,3,[7,5]);
+    const sx=V.X(Rr[0])-V.X(foot[0]), sy=V.Y(Rr[1])-V.Y(foot[1]), sl_=Math.hypot(sx,sy)||1;
+    rightMark(ctx,V.X(foot[0]),V.Y(foot[1]),dx,-dy,sx/sl_,sy/sl_,10,COL.red);
+    dot(ctx,V.X(Rr[0]),V.Y(Rr[1]),7,COL.ink,COL.yellow);
+    T.forEach((p,i)=>{ const ox=p[0]-Gc[0], oy=-(p[1]-Gc[1]), n=Math.hypot(ox,oy)||1; textAt(ctx,names[i],V.X(p[0])+ox/n*17,V.Y(p[1])+oy/n*17+4,{align:'center',size:14,weight:700}); });
+    const hT=2*(bc*ha/2)/L;
+    dim(ctx,V.X(P[0]),V.Y(P[1]),V.X(Q[0]),V.Y(Q[1]),26,'base '+fmt(L,2),COL.blue);
+    label(ctx,'height '+fmt(hT,2),(V.X(Rr[0])+V.X(foot[0]))/2+(sx>=0?-1:1)*40,(V.Y(Rr[1])+V.Y(foot[1]))/2,COL.red);
+    // table
+    const area=bc*ha/2, len=[bc,Math.hypot(xa-bc,ha),Math.hypot(xa,ha)];
+    [0,1,2].forEach(i=>{ $('#b'+i).textContent=['BC','CA','AB'][i]+' = '+fmt(len[i],2); $('#h'+i).textContent=fmt(2*area/len[i],2); $('#a'+i).textContent=fmt(area,2);
+      $('#tr'+i).style.cssText=i===idx?'background:#e3ecf7;font-weight:700;color:#132a44':''; });
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   7.7 TRIANGLES BETWEEN PARALLEL LINES, SAME BASE
+   Area = ½·BC·h never changes.  Perimeter is smallest when A sits on the
+   perpendicular bisector — found by reflecting B in the line l.
+   ===================================================================== */
+function buildA7(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML =
+    grp('<span style="color:var(--f-blue)">▬ Base & gap</span>', sl('bc','Base BC',3,10,1,6)+sl('h','Gap to line l',1,6,0.5,3)) +
+    grp('<span style="color:var(--f-yellow)">● Vertex A</span>', sl('x','Slide A along l',-8,8,0.05,-4)) +
+    `<div class="control-group">${btns([['sw','Sweep A',1],['mi','Mirror B'],['sn','Shortest path']])}</div>` +
+    cards([['cA','Area','green'],['cP','Perimeter','red'],['cM','Smallest P','red']]);
+  const G=ctl(wrap,{bc:'',h:'',x:null}), canvas=$('canvas'), cam={};
+  const sw=flag($('#sw'),true), mi=flag($('#mi'),false);
+  drive(G.x.el,()=>sw.set(false));
+  $('#sn').onclick=()=>{ sw.set(false); G.x.el.value=0; mi.set(true); };
+  const S={x:sp(-4),m:0}; let t=0;
+  animLoop(dt=>{
+    t+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const bc=G.bc(), hh=G.h(); let xT=G.x();
+    if(sw.get()){ xT=7.4*Math.sin(t*0.55); G.x.el.value=xT.toFixed(2); }
+    const xA=spr(S.x,xT,dt,45,7); S.m=approach(S.m,mi.get()?1:0,dt*1.0,6);
+    const V=camV(cam,w,h,{x0:-9.4,x1:9.4,y0:-3.9,y1:2*hh+1.5},dt,12);
+    const B=[-bc/2,0], C=[bc/2,0], A=[xA,hh], Bm=[-bc/2,2*hh];
+    const AB=Math.hypot(A[0]-B[0],A[1]-B[1]), AC=Math.hypot(A[0]-C[0],A[1]-C[1]), per=bc+AB+AC, pmin=bc+2*Math.hypot(bc/2,hh);
+    seg(ctx,V,[-9.2,hh],[9.2,hh],COL.ink,2.6); textAt(ctx,'l',V.X(-9.0),V.Y(hh)-8,{size:15,weight:700});
+    seg(ctx,V,[-9.2,0],[9.2,0],COL.mid,1.4,[3,6]);
+    // equal-area ghosts: faint triangles on the same base
+    [-6,-3,3,6].forEach(g=>poly(ctx,V,[B,C,[g,hh]],'rgba(129,149,171,0.35)',null,1.2));
+    poly(ctx,V,[B,C,A],COL.green,FILL.g,3);
+    seg(ctx,V,B,C,COL.blue,6); seg(ctx,V,B,A,COL.red,3.4); seg(ctx,V,A,C,COL.red,3.4);
+    if(S.m>0.02){
+      ctx.save(); ctx.globalAlpha=S.m;
+      seg(ctx,V,B,Bm,COL.mid,1.4,[3,5]);
+      dot(ctx,V.X(Bm[0]),V.Y(Bm[1]),6,COL.blue,'#fff'); vtx(ctx,V,Bm,"B′",-14,-8,COL.blue);
+      seg(ctx,V,Bm,A,COL.red,2.4,[7,5]);
+      seg(ctx,V,Bm,C,COL.blue,2.4,[7,5]);
+      dot(ctx,V.X(0),V.Y(hh),6,COL.green,COL.green); vtx(ctx,V,[0,hh],'A*',0,24,COL.green);
+      ctx.restore();
+    }
+    dot(ctx,V.X(A[0]),V.Y(A[1]),8,COL.ink,COL.yellow);
+    vtx(ctx,V,B,'B',-12,18); vtx(ctx,V,C,'C',12,18); vtx(ctx,V,A,'A',0,-14);
+    dim(ctx,V.X(B[0]),V.Y(0),V.X(C[0]),V.Y(0),28,fmt(bc),COL.blue);
+    // perimeter curve inset
+    const gx=w-236, gy=h-132, gw=216, gh=96, X=u=>-8+16*u;
+    const pf=x=>bc+Math.hypot(x+bc/2,hh)+Math.hypot(x-bc/2,hh), pmax=pf(8), lo=pmin-0.3;
+    ctx.save(); rrect(ctx,gx-10,gy-22,gw+20,gh+36,10); ctx.fillStyle='rgba(255,255,255,0.94)'; ctx.fill(); ctx.strokeStyle='#dbe4f0'; ctx.lineWidth=1.5; ctx.stroke(); ctx.restore();
+    textAt(ctx,'Perimeter as A slides',gx,gy-6,{size:11,weight:700,color:COL.red});
+    ctx.save(); ctx.strokeStyle=COL.red; ctx.lineWidth=2.4; ctx.beginPath();
+    for(let i=0;i<=60;i++){ const x=X(i/60), px=gx+gw*i/60, py=gy+gh-(pf(x)-lo)/(pmax-lo)*gh; i?ctx.lineTo(px,py):ctx.moveTo(px,py); } ctx.stroke(); ctx.restore();
+    dot(ctx,gx+gw/2,gy+gh-(pmin-lo)/(pmax-lo)*gh,4.5,COL.green,COL.green);
+    const cx_=gx+gw*(clamp(xA,-8,8)+8)/16; dot(ctx,cx_,gy+gh-(clamp(per,lo,pmax)-lo)/(pmax-lo)*gh,6,COL.ink,COL.yellow);
+    $('#cA').textContent=fmt(bc*hh/2,1); $('#cP').textContent=fmt(per,2); $('#cM').textContent=fmt(pmin,2);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   7.8 EQUAL HALVES — median of a triangle · diagonals of a rectangle
+   Same height + equal bases → equal areas.
+   ===================================================================== */
+function buildA8(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML =
+    `<div class="control-group">${btns([['m1','Median',1],['m2','Diagonals']])}</div>
+     <div id="gM">${grp('<span style="color:var(--f-blue)">▬ Triangle</span>', sl('bc','Base',4,10,1,8)+sl('hh','Height',2,6,0.5,4)+sl('ax','Apex sideways',-2,12,0.1,2.5))}
+       ${grp('<span style="color:var(--f-yellow)">● Point M</span>', sl('m','Slide M on BC',0,1,0.01,0.3))}
+       <div class="control-group">${btns([['sw','Sweep M',1],['mid','Snap to midpoint']])}</div>
+       ${cards([['aL','Area ABM','red'],['aR','Area AMC','blue']])}</div>
+     <div id="gD" class="hidden">${grp('<span style="color:var(--f-blue)">▬ Rectangle</span>', sl('rl','Length',3,10,1,8)+sl('rw','Width',2,7,1,5))}
+       <div class="control-group">${btns([['ex','Explode'],['ea','Auto',1]])}</div>
+       ${cards([['dT','Each triangle','green'],['dR','Rectangle']])}</div>`;
+  const G=ctl(wrap,{bc:'',hh:'',ax:null,m:null,rl:'',rw:''}), canvas=$('canvas'), cam={};
+  let mode=0; toggleWire([$('#m1'),$('#m2')],b=>{ mode=b.id==='m2'?1:0; $('#gM').classList.toggle('hidden',mode===1); $('#gD').classList.toggle('hidden',mode===0); });
+  const sw=flag($('#sw'),true); drive(G.m.el,()=>sw.set(false));
+  $('#mid').onclick=()=>{ sw.set(false); G.m.el.value=0.5; };
+  let ex=false, ea=flag($('#ea'),true); const exB=flag($('#ex'),false,v=>{ ea.set(false); ex=v; });
+  const S={m:0.3,u:sp(0),bc:sp(8),hh:sp(4),ax:2.5,l:sp(8),w:sp(5)}; let t=0;
+  animLoop(dt=>{
+    t+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    if(mode===0){
+      const bc=spr(S.bc,G.bc(),dt,70,9), hh=spr(S.hh,G.hh(),dt,70,9); S.ax=approach(S.ax,G.ax(),9,dt);
+      let mT=G.m(); if(sw.get()){ mT=0.5+0.46*Math.sin(t*0.7); G.m.el.value=mT.toFixed(2); }
+      S.m=approach(S.m,mT,10,dt);
+      const V=camV(cam,w,h,{x0:Math.min(0,S.ax)-1.4,x1:Math.max(bc,S.ax)+1.4,y0:-2.4,y1:hh+1.6},dt,16);
+      const B=[0,0], C=[bc,0], A=[S.ax,hh], M=[S.m*bc,0], eq=Math.abs(S.m-0.5)<0.012;
+      poly(ctx,V,[A,B,M],eq?COL.green:COL.red,eq?FILL.g:FILL.r,3);
+      poly(ctx,V,[A,M,C],eq?COL.green:COL.blue,eq?FILL.g:FILL.b,3);
+      seg(ctx,V,B,C,COL.ink,2); seg(ctx,V,[S.ax,0],A,COL.red,2.6,[7,5]);
+      dot(ctx,V.X(M[0]),V.Y(0),8,COL.ink,COL.yellow);
+      vtx(ctx,V,B,'B',-12,18); vtx(ctx,V,C,'C',12,18); vtx(ctx,V,A,'A',0,-14); vtx(ctx,V,M,'M',0,26);
+      dim(ctx,V.X(0),V.Y(0),V.X(M[0]),V.Y(0),44,'BM '+fmt(S.m*bc,1),COL.red);
+      dim(ctx,V.X(M[0]),V.Y(0),V.X(bc),V.Y(0),44,'MC '+fmt((1-S.m)*bc,1),COL.blue);
+      const aL=S.m*bc*hh/2, aR=(1-S.m)*bc*hh/2;
+      label(ctx,fmt(aL,1),V.X((A[0]+B[0]+M[0])/3),V.Y(hh/3),eq?COL.green:COL.red,14); label(ctx,fmt(aR,1),V.X((A[0]+M[0]+C[0])/3),V.Y(hh/3),eq?COL.green:COL.blue,14);
+      if(eq) label(ctx,'M is the midpoint — equal areas',V.X(bc/2),V.Y(hh)-24,COL.green,14);
+      $('#aL').textContent=fmt(aL,2); $('#aR').textContent=fmt(aR,2);
+    } else {
+      const l=spr(S.l,G.rl(),dt,70,9), wd=spr(S.w,G.rw(),dt,70,9);
+      if(ea.get()){ const c=t%6.4; ex=c>2.2&&c<5.2; exB.set(ex); }
+      const u=clamp(spr(S.u,ex?1:0,dt,55,7),-0.15,1.15);
+      const V=camV(cam,w,h,{x0:-3.2,x1:l+3.2,y0:-2.4,y1:wd+2.4},dt,16);
+      const O=[l/2,wd/2], BL=[0,0], BR=[l,0], TR=[l,wd], TL=[0,wd];
+      const T=[[BL,BR],[BR,TR],[TR,TL],[TL,BL]], cols=[COL.yellow,COL.blue,COL.red,COL.green], fills=[FILL.y,FILL.b,FILL.r,FILL.g];
+      T.forEach((e,i)=>{
+        const tr=[e[0],e[1],O], c=centroid(tr), k=u*2.2, dir=[c[0]-O[0],c[1]-O[1]], n=Math.hypot(dir[0],dir[1])||1;
+        const off=[dir[0]/n*k,dir[1]/n*k], spin=u*0.18*(i%2?1:-1);
+        const pts=tr.map(p=>{ const q=rot(p,c,spin); return [q[0]+off[0],q[1]+off[1]]; });
+        poly(ctx,V,pts,cols[i],fills[i],3);
+        const cc=centroid(pts); label(ctx,fmt(l*wd/4,1),V.X(cc[0]),V.Y(cc[1]),cols[i]===COL.yellow?'#8a6410':cols[i],14);
+      });
+      if(u<0.05){ seg(ctx,V,BL,TR,COL.ink,1.6); seg(ctx,V,BR,TL,COL.ink,1.6); dot(ctx,V.X(O[0]),V.Y(O[1]),5,COL.ink,COL.ink); }
+      dim(ctx,V.X(0),V.Y(0),V.X(l),V.Y(0),30+u*30,fmt(G.rl()),COL.blue);
+      dim(ctx,V.X(0),V.Y(0),V.X(0),V.Y(wd),-30-u*30,fmt(G.rw()),COL.blue);
+      $('#dT').textContent=fmt(G.rl()*G.rw()/4,2); $('#dR').textContent=fmt(G.rl()*G.rw(),1);
+    }
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   7.9 PARALLELOGRAM → RECTANGLE           Area = base × height
+   Cut the triangle AXD off one end and slide it to the other: a rectangle.
+   Lean the top sideways — area stays, perimeter grows.
+   ===================================================================== */
+function buildA9(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML =
+    grp('<span style="color:var(--f-blue)">▬ Parallelogram</span>', sl('b','Base',3,9,1,6)+sl('h','Height',2,6,0.5,3.5)) +
+    grp('<span style="color:var(--f-yellow)">● Lean</span>', sl('s','Slide top sideways',-9,9,0.1,2)) +
+    `<div class="control-group">${btns([['cut','Cut & slide'],['au','Auto',1],['sy','Sway top']])}</div>` +
+    cards([['cA','Area b×h','green'],['cP','Perimeter','red']]) +
+    '<div class="formula">Area = <b>base</b> × <b>height</b></div>';
+  const G=ctl(wrap,{b:'',h:'',s:null}), canvas=$('canvas'), cam={};
+  let cutOn=false; const au=flag($('#au'),true), sy=flag($('#sy'),false), cut=flag($('#cut'),false,v=>{ au.set(false); cutOn=v; });
+  drive(G.s.el,()=>sy.set(false));
+  const S={b:sp(6),h:sp(3.5),s:sp(2),u:sp(0)}; let t=0;
+  animLoop(dt=>{
+    t+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const b=G.b(), hh=G.h(); G.s.el.min=-b; G.s.el.max=b;
+    let sT=clamp(G.s(),-b,b);
+    if(sy.get()){ sT=0.85*b*Math.sin(t*0.9); G.s.el.value=sT.toFixed(1); }
+    if(au.get()){ const c=t%7.5; cutOn=c>1.6&&c<5; cut.set(cutOn); }
+    const bs=spr(S.b,b,dt,70,9), hs=spr(S.h,hh,dt,70,9), s=spr(S.s,sT,dt,50,7), u=clamp(spr(S.u,cutOn?1:0,dt,38,6),-0.1,1.12);
+    const V=camV(cam,w,h,{x0:Math.min(0,s)-1.8,x1:Math.max(bs,s+bs)+1.8,y0:-2,y1:hs+1.7},dt,16);
+    const D=[0,0], C=[bs,0], A=[s,hs], B=[s+bs,hs];
+    let rem, tri, dx;
+    if(s>=0){ rem=[A,[s,0],C,B]; tri=[D,[s,0],A]; dx=bs*u; } else { rem=[A,B,[s+bs,0],D]; tri=[C,[s+bs,0],B]; dx=-bs*u; }
+    if(u>0.03) poly(ctx,V,[[s,0],[s+bs,0],[s+bs,hs],[s,hs]],COL.green,null,2,[6,5]);
+    poly(ctx,V,rem,COL.green,FILL.g,3.2);
+    poly(ctx,V,tri.map(p=>[p[0]+dx,p[1]]),COL.yellow,'rgba(217,160,23,0.38)',3.2);
+    seg(ctx,V,[s,0],[s,hs],COL.red,3,[7,5]);
+    rightMark(ctx,V.X(s),V.Y(0),s>=0?-1:1,0,0,-1,10,COL.red);
+    seg(ctx,V,D,C,COL.blue,6);
+    vtx(ctx,V,A,'A',-4,-12); vtx(ctx,V,B,'B',4,-12); vtx(ctx,V,C,'C',12,18); vtx(ctx,V,D,'D',-12,18);
+    dim(ctx,V.X(0),V.Y(0),V.X(bs),V.Y(0),30,'base = '+fmt(b),COL.blue);
+    dim(ctx,V.X(Math.min(0,s)),V.Y(0),V.X(Math.min(0,s)),V.Y(hs),-26,'h = '+fmt(hh),COL.red);
+    label(ctx,fmt(b)+' × '+fmt(hh)+' = '+fmt(b*hh,1),V.X(s+bs/2+(s<0?0:0)),V.Y(hs/2),COL.green,15);
+    const slant=Math.hypot(s,hh);
+    $('#cA').textContent=fmt(b*hh,1); $('#cP').textContent=fmt(2*(b+slant),2);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   7.10 RHOMBUS                 Area = ½ × d₁ × d₂
+   Each half-triangle is cut at mid-height; its tip splits in two and the
+   halves swing 180° into the corners → a rectangle d₁ × d₂/2 per half.
+   ===================================================================== */
+function buildA10(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML =
+    grp('<span style="color:var(--f-yellow)">● Diagonals</span>', sl('d1','AC',4,12,1,10)+sl('d2','BD',3,10,1,6)) +
+    `<div class="control-group">${btns([['dis','Dissect'],['au','Auto',1]])}</div>` +
+    cards([['cR','Rhombus ½·d₁·d₂','green'],['cW','Rectangle d₁ × d₂/2','green']]) +
+    '<div class="formula">Area = ½ × <b>d₁</b> × <b>d₂</b></div>';
+  const G=ctl(wrap,{d1:'',d2:''}), canvas=$('canvas'), cam={};
+  let on=false; const au=flag($('#au'),true), dis=flag($('#dis'),false,v=>{ au.set(false); on=v; });
+  const S={d1:sp(10),d2:sp(6),u:sp(0)}; let t=0;
+  animLoop(dt=>{
+    t+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const d1=G.d1(), d2=G.d2();
+    if(au.get()){ const c=t%8; on=c>1.6&&c<5.6; dis.set(on); }
+    const p=spr(S.d1,d1,dt,70,9)/2, q=spr(S.d2,d2,dt,70,9)/2, u=clamp(spr(S.u,on?1:0,dt,26,5),-0.1,1.12), phi=u*Math.PI;
+    const V=camV(cam,w,h,{x0:-p-1.8,x1:p+1.8,y0:-q-2.2,y1:q+1.8},dt,16);
+    if(u>0.04) poly(ctx,V,[[-p,-q/2],[p,-q/2],[p,q/2],[-p,q/2]],COL.green,null,2.4,[7,5]);
+    [1,-1].forEach(sg=>{
+      const trap=[[-p,0],[p,0],[p/2,sg*q/2],[-p/2,sg*q/2]];
+      const L0=[[0,sg*q],[-p/2,sg*q/2],[0,sg*q/2]], R0=[[0,sg*q],[p/2,sg*q/2],[0,sg*q/2]];
+      poly(ctx,V,trap,COL.blue,FILL.b,3);
+      poly(ctx,V,L0.map(v=>rot(v,[-p/2,sg*q/2],sg*phi)),COL.red,'rgba(217,67,43,0.30)',3);
+      poly(ctx,V,R0.map(v=>rot(v,[p/2,sg*q/2],-sg*phi)),COL.yellow,'rgba(217,160,23,0.40)',3);
+    });
+    if(u<0.06){
+      seg(ctx,V,[-p,0],[p,0],COL.blue,3); seg(ctx,V,[0,-q],[0,q],COL.red,3);
+      dot(ctx,V.X(0),V.Y(0),4,COL.ink,COL.ink);
+      vtx(ctx,V,[-p,0],'A',-14,5); vtx(ctx,V,[p,0],'C',14,5); vtx(ctx,V,[0,q],'B',0,-12); vtx(ctx,V,[0,-q],'D',0,22);
+    }
+    dim(ctx,V.X(-p),V.Y(-q),V.X(p),V.Y(-q),22,'d₁ = '+fmt(2*p),COL.blue);
+    if(u<0.5) dim(ctx,V.X(p),V.Y(-q),V.X(p),V.Y(q),-1+34,'d₂ = '+fmt(2*q),COL.red);
+    else dim(ctx,V.X(p),V.Y(-q/2),V.X(p),V.Y(q/2),34,'d₂/2 = '+fmt(q),COL.red);
+    $('#cR').textContent=fmt(d1*d2/2,1); $('#cW').textContent=fmt(d1*(d2/2),1);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   7.11 TRAPEZIUM                 Area = ½ × h × (a + b)
+   A second copy turns 180° about the midpoint of a slanted side; the two
+   fit into a parallelogram of base (a + b) and height h.
+   ===================================================================== */
+function buildA11(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML =
+    grp('<span style="color:var(--f-blue)">▬ Parallel sides</span>', sl('a','Top  a',2,8,1,4)+sl('b','Bottom  b',3,12,1,8)) +
+    grp('<span style="color:var(--f-red)">▬ Height & slant</span>', sl('h','Height h',2,6,0.5,3)+sl('off','Slant of top',-2,8,0.5,1.5)) +
+    `<div class="control-group">${btns([['rt','Turn the copy'],['au','Auto',1]])}</div>` +
+    cards([['cT','Trapezium','green'],['cP','Parallelogram']]) +
+    '<div class="formula">Area = ½ × <b>h</b> × (<b>a</b> + <b>b</b>)</div>';
+  const G=ctl(wrap,{a:'',b:'',h:'',off:''}), canvas=$('canvas'), cam={};
+  let on=false; const au=flag($('#au'),true), rt=flag($('#rt'),false,v=>{ au.set(false); on=v; });
+  const S={a:sp(4),b:sp(8),h:sp(3),o:sp(1.5),u:sp(0)}; let t=0;
+  animLoop(dt=>{
+    t+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const a0=G.a(), b0=G.b(), h0=G.h(), o0=G.off();
+    if(au.get()){ const c=t%8; on=c>1.6&&c<5.6; rt.set(on); }
+    const a=spr(S.a,a0,dt,70,9), b=spr(S.b,b0,dt,70,9), hh=spr(S.h,h0,dt,70,9), off=spr(S.o,o0,dt,70,9);
+    const u=clamp(spr(S.u,on?1:0,dt,26,5),-0.1,1.12), phi=u*Math.PI;
+    const V=camV(cam,w,h,{x0:Math.min(0,off)-2.4,x1:Math.max(a+b,off+a+b)+1.6,y0:-3.6,y1:hh+1.8},dt,16);
+    const D=[0,0], C=[b,0], B=[off+a,hh], A=[off,hh], M=[(b+off+a)/2,hh/2];
+    const copy=[D,C,B,A].map(v=>rot(v,M,phi));
+    if(u>0.05){ const k=clamp(u,0,1); ctx.save(); ctx.globalAlpha=k;
+      poly(ctx,V,[A,[off+a+b,hh],[a+b,0],D],COL.green,'rgba(31,157,85,0.10)',2.4,[7,5]); ctx.restore(); }
+    poly(ctx,V,[D,C,B,A],COL.blue,FILL.b,3.2);
+    poly(ctx,V,copy,COL.yellow,'rgba(217,160,23,0.30)',3.2);
+    seg(ctx,V,[off,0],[off,hh],COL.red,2.6,[7,5]);
+    dot(ctx,V.X(M[0]),V.Y(M[1]),5,COL.ink,COL.yellow);
+    seg(ctx,V,D,C,COL.blue,6); seg(ctx,V,A,B,COL.blue,6);
+    vtx(ctx,V,A,'A',-4,-12); vtx(ctx,V,B,'B',4,-12); vtx(ctx,V,C,'C',12,18); vtx(ctx,V,D,'D',-12,18);
+    dim(ctx,V.X(off),V.Y(hh),V.X(off+a),V.Y(hh),-18,'a = '+fmt(a0),COL.blue);
+    dim(ctx,V.X(0),V.Y(0),V.X(b),V.Y(0),28,'b = '+fmt(b0),COL.blue);
+    dim(ctx,V.X(Math.min(0,off)),V.Y(0),V.X(Math.min(0,off)),V.Y(hh),-26,'h = '+fmt(h0),COL.red);
+    if(u>0.5){ ctx.save(); ctx.globalAlpha=clamp((u-0.5)*2,0,1); dim(ctx,V.X(0),V.Y(0),V.X(a+b),V.Y(0),62,'a + b = '+fmt(a0+b0),COL.green); ctx.restore(); }
+    $('#cT').textContent=fmt(h0*(a0+b0)/2,2); $('#cP').textContent=fmt(h0*(a0+b0),2);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   7.12 ANY POLYGON = TRIANGLES            n sides → n − 2 triangles
+   Vertices ease to their new places when n changes; the triangles fly
+   apart and back together to show they rebuild the polygon exactly.
+   ===================================================================== */
+function buildA12(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML =
+    grp('<span style="color:var(--f-yellow)">● Polygon</span>', sl('n','Sides',3,8,1,5)+sl('irr','Irregular',0,1,0.05,0.5)) +
+    `<div class="control-group">${btns([['spl','Pull triangles apart'],['au','Auto',1]])}</div>` +
+    cards([['cN','Triangles','blue'],['cA','Polygon area','green']]) +
+    '<div class="control-group"><div class="rlabel" style="font-size:9.5px;color:var(--text-3);font-weight:600;text-transform:uppercase">Sum of triangles</div><div class="rval" id="cS" style="font-size:var(--fs-sm);font-weight:700;color:var(--f-green);margin-top:3px">—</div></div>';
+  const G=ctl(wrap,{n:'',irr:null}), canvas=$('canvas'), cam={};
+  let on=false; const au=flag($('#au'),true), spl=flag($('#spl'),false,v=>{ au.set(false); on=v; });
+  const R=rng(11), jit=Array.from({length:8},()=>R()*2-1);
+  const VS=Array.from({length:8},()=>({x:sp(0),y:sp(0)})); let t=0, init=false;
+  const cols=[COL.blue,COL.red,COL.green,COL.yellow,COL.blue,COL.red], fills=[FILL.b,FILL.r,FILL.g,FILL.y,FILL.b,FILL.r];
+  const S={u:sp(0)};
+  animLoop(dt=>{
+    t+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const n=G.n(), irr=G.irr();
+    if(au.get()){ const c=t%8; on=c>2&&c<5.8; spl.set(on); }
+    const tg=[];
+    for(let i=0;i<8;i++){
+      const k=Math.min(i,n-1), th=Math.PI*0.88+2*Math.PI*k/n+jit[k]*irr*0.7*Math.PI/n, rx=5.4, ry=4.7-1.5*irr, br=1+0.05*Math.sin(t*1.1+k*1.7);
+      tg.push([rx*br*Math.cos(th),ry*br*Math.sin(th)]);
+    }
+    if(!init){ VS.forEach((v,i)=>{ v.x.x=tg[i][0]; v.y.x=tg[i][1]; }); init=true; }
+    const P=VS.map((v,i)=>[spr(v.x,tg[i][0],dt,55,8),spr(v.y,tg[i][1],dt,55,8)]);
+    const u=clamp(spr(S.u,on?1:0,dt,40,6),-0.1,1.1);
+    const V=camV(cam,w,h,{x0:-8.6,x1:8.6,y0:-6.8,y1:6.8},dt,14);
+    const cen=centroid(P.slice(0,n)), areas=[];
+    for(let j=1;j<=6;j++){
+      const tr=[P[0],P[j],P[j+1]], ar=triArea(tr[0],tr[1],tr[2]);
+      if(j>n-2) continue;
+      const c=centroid(tr), d=[c[0]-cen[0],c[1]-cen[1]], m=Math.hypot(d[0],d[1])||1, off=[d[0]/m*u*1.5,d[1]/m*u*1.5];
+      const pts=tr.map(p=>[p[0]+off[0],p[1]+off[1]]);
+      poly(ctx,V,pts,cols[j-1],fills[j-1],3);
+      if(u>0.35){ const cc=centroid(pts); ctx.save(); ctx.globalAlpha=clamp(u,0,1); label(ctx,fmt(ar,1),V.X(cc[0]),V.Y(cc[1]),COL.ink,12); ctx.restore(); }
+      pts.forEach((q,ii)=>{ const isV0=ii===0; dot(ctx,V.X(q[0]),V.Y(q[1]),isV0?7:4.5,COL.ink,isV0?COL.yellow:COL.ink); });
+      areas.push(ar);
+    }
+    const total=shoelace(P.slice(0,n));
+    $('#cN').textContent=n-2; $('#cA').textContent=fmt(total,1);
+    $('#cS').textContent=areas.map(a=>fmt(a,1)).join(' + ')+' = '+fmt(areas.reduce((a,b)=>a+b,0),1);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   7.13 UNITS OF AREA               1 in = 2.54 cm → 1 in² = 6.4516 cm²
+   A square of side s inches grows over a centimetre grid.
+   Whole cm² squares fill green; the ragged edge is yellow.
+   ===================================================================== */
+function buildA13(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML =
+    grp('<span style="color:var(--f-yellow)">● Square</span>', sl('s','Side (inches)',0.5,4,0.05,2)) +
+    `<div class="control-group">${btns([['gr','Grow & shrink',1],['one','Exactly 1 in²']])}</div>` +
+    cards([['cS','Side','blue'],['cI','Area in in²','blue'],['cC','Area in cm²','green'],['cW','Whole cm² squares']]) +
+    '<div class="formula">1 in² = 2.54² = <b>6.4516</b> cm²</div>';
+  const G=ctl(wrap,{s:' in'}), canvas=$('canvas'), cam={};
+  const gr=flag($('#gr'),true); drive(G.s.el,()=>gr.set(false));
+  $('#one').onclick=()=>{ gr.set(false); G.s.el.value=1; };
+  const S={s:sp(2)}; let t=0;
+  animLoop(dt=>{
+    t+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    let sT=G.s(); if(gr.get()){ sT=2.25+1.7*Math.sin(t*0.5); G.s.el.value=sT.toFixed(2); }
+    const sIn=spr(S.s,sT,dt,45,7), L=2.54*Math.max(0.01,sIn);
+    const V=camV(cam,w,h,{x0:-2,x1:13.2,y0:-2.8,y1:12.6},dt,14);
+    ctx.save(); ctx.strokeStyle='#c9d6e6'; ctx.lineWidth=1; ctx.beginPath();
+    for(let i=0;i<=12;i++){ ctx.moveTo(V.X(i),V.Y(0)); ctx.lineTo(V.X(i),V.Y(12)); ctx.moveTo(V.X(0),V.Y(i)); ctx.lineTo(V.X(12),V.Y(i)); }
+    ctx.stroke(); ctx.restore();
+    let whole=0;
+    for(let i=0;i<12;i++) for(let j=0;j<12;j++){
+      const fx=clamp(L-i,0,1), fy=clamp(L-j,0,1);
+      if(fx<=0||fy<=0) continue;
+      if(fx>=0.999&&fy>=0.999){ whole++; rect(ctx,V.X(i)+1,V.Y(j+1)+1,V.s-2,V.s-2,null,'rgba(31,157,85,0.38)',0); }
+      else rect(ctx,V.X(i)+1,V.Y(j+fy),fx*V.s-2,fy*V.s-2,null,'rgba(217,160,23,0.5)',0);
+    }
+    ctx.save(); ctx.strokeStyle=COL.blue; ctx.lineWidth=1.6; ctx.setLineDash([6,5]); ctx.beginPath();
+    for(let k=1;k*2.54<L-0.01;k++){ ctx.moveTo(V.X(k*2.54),V.Y(0)); ctx.lineTo(V.X(k*2.54),V.Y(L)); ctx.moveTo(V.X(0),V.Y(k*2.54)); ctx.lineTo(V.X(L),V.Y(k*2.54)); }
+    ctx.stroke(); ctx.restore();
+    rect(ctx,V.X(0),V.Y(L),L*V.s,L*V.s,COL.blue,null,4);
+    rect(ctx,V.X(0),V.Y(12),12*V.s,12*V.s,COL.mid,null,1.5);
+    dim(ctx,V.X(0),V.Y(0),V.X(L),V.Y(0),28,fmt(sIn,2)+' in = '+fmt(L,2)+' cm',COL.blue);
+    label(ctx,fmt(sIn*sIn,2)+' in²  =  '+fmt(sIn*sIn*6.4516,2)+' cm²',V.X(L/2),V.Y(L/2),COL.green,15);
+    const sv=G.s();
+    $('#cS').textContent=fmt(sv*2.54,2)+' cm'; $('#cI').textContent=fmt(sv*sv,2)+' in²'; $('#cC').textContent=fmt(sv*sv*6.4516,2)+' cm²';
+    $('#cW').textContent=whole;
+  });
+  return wrap;
+}
+
+/* ---------------------------------------------------------------------
+   1. ACTIVITIES + ROUTER
+   --------------------------------------------------------------------- */
+const activities = [
+  { num:'7.1',  title:'Counting Unit Squares', desc:'Area = length × width',               build: buildA1 },
+  { num:'7.2',  title:'Perimeter ≠ Area',      desc:'Same boundary, different area',       build: buildA2 },
+  { num:'7.3',  title:'Path Around a Park',    desc:'Move the park — path area stays',     build: buildA3 },
+  { num:'7.4',  title:'The Crosspath',         desc:'Count the crossing once',             build: buildA4 },
+  { num:'7.5',  title:'Triangle = ½ b h',      desc:'Slide the apex — area stays',         build: buildA5 },
+  { num:'7.6',  title:'Any Side as Base',      desc:'Turn the triangle over',              build: buildA6 },
+  { num:'7.7',  title:'Between Parallels',     desc:'Same base, same area, shortest path', build: buildA7 },
+  { num:'7.8',  title:'Equal Halves',          desc:'Medians and diagonals',               build: buildA8 },
+  { num:'7.9',  title:'Parallelogram',         desc:'Cut, slide, rectangle',               build: buildA9 },
+  { num:'7.10', title:'Rhombus',               desc:'Dissect into a rectangle',            build: buildA10 },
+  { num:'7.11', title:'Trapezium',             desc:'Two copies make a parallelogram',     build: buildA11 },
+  { num:'7.12', title:'Any Polygon',           desc:'n sides → n − 2 triangles',           build: buildA12 },
+  { num:'7.13', title:'Units of Area',         desc:'in² to cm²',                          build: buildA13 },
+];
+let currentIndex = 0;
+function buildNav(){
+  const nav = document.getElementById('sideNav');
+  nav.innerHTML='';
+  activities.forEach((a,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'nav-item'+(i===currentIndex?' active':'');
+    btn.innerHTML = `<span class="n-num">${a.num}</span><span class="n-title">${a.title}</span>`;
+    btn.onclick = ()=>{ currentIndex=i; render(); };
+    nav.appendChild(btn);
+  });
+}
+function render(){
+  stopAllLoops();
+  buildNav();
+  const a = activities[currentIndex];
+  document.getElementById('panelBadge').textContent = a.num;
+  document.getElementById('panelTitle').textContent = a.title;
+  document.getElementById('panelDesc').textContent = a.desc||'';
+  const body = document.getElementById('panelBody');
+  body.innerHTML='';
+  body.appendChild(a.build());
+}
+function labShell(){
+  const wrap=document.createElement('div'); wrap.className='lab-view';
+  wrap.innerHTML = `<div class="lab-canvas-wrap"><canvas></canvas></div><div class="lab-side"></div>`;
+  return wrap;
+}
+render();
+</script>
+<script src="../../tracking/activity-tracker.js"></script>
+<script src="../../nav/back-button.js"></script>
+</body>
+</html>

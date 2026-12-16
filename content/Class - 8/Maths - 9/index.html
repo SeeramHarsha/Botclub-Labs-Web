@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 8 · Part 2 · Chapter 2 — The Baudhyana-Pythagoras Theorem | Botclub Labs</title>
+<link href="../../vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --navy-1:#0f2640; --navy-2:#1a3a5c; --navy-3:#234a73;
+  --accent:#2f8fe0; --accent-2:#5cc8ff;
+  --bg:#eef2f8; --surface-0:#ffffff; --surface-1:#f6f9fc; --surface-2:#eef2f8;
+  --border:#dbe4f0; --border-strong:#c2d1e5;
+  --text-1:#132a44; --text-2:#4c6178; --text-3:#8195ab;
+  --f-red:#d9432b; --f-blue:#2f8fe0; --f-green:#1f9d55; --f-yellow:#d9a017;
+  --radius:14px; --radius-sm:9px;
+  --fs-xs:clamp(10px,0.62vw,12px); --fs-sm:clamp(11px,0.72vw,13.5px);
+  --fs-md:clamp(12.5px,0.85vw,15px); --fs-lg:clamp(15px,1.15vw,19px);
+  --fs-xl:clamp(18px,1.5vw,25px);
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px; --sp-6:30px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{ font-family:'Poppins',system-ui,sans-serif; background:var(--bg); color:var(--text-1); overflow:hidden; }
+button, input, select{font-family:inherit;}
+
+.app{height:100vh; display:flex; flex-direction:column; min-height:0;}
+.topbar{
+  flex:0 0 auto; background:linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+  color:#fff; padding:clamp(9px,1vh,16px) clamp(14px,1.6vw,28px);
+  display:flex; align-items:center; gap:var(--sp-4); box-shadow:0 2px 10px rgba(15,38,64,0.25); z-index:5;
+}
+.topbar .brand-badge{
+  width:clamp(32px,2.4vw,40px); height:clamp(32px,2.4vw,40px); border-radius:10px; background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center;
+  font-size:clamp(15px,1.3vw,20px); flex:0 0 auto;
+}
+.topbar .chip{
+  display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28);
+  border-radius:6px; padding:2px 9px; font-size:var(--fs-xs); letter-spacing:0.06em; text-transform:uppercase; font-weight:600; margin-bottom:3px;
+}
+.topbar h1{font-size:var(--fs-lg); font-weight:600; line-height:1.2; white-space:nowrap;}
+.topbar .spacer{flex:1;}
+.topbar .legend{display:flex; gap:14px; font-size:var(--fs-xs); color:rgba(255,255,255,0.85); align-items:center;}
+.topbar .legend span{display:inline-flex; align-items:center; gap:5px;}
+.topbar .legend i{width:12px; height:4px; border-radius:2px; display:inline-block;}
+
+.body-wrap{flex:1; display:flex; min-height:0; overflow:hidden;}
+.sidenav{
+  flex:0 0 clamp(170px,13.5vw,230px); background:var(--surface-0); border-right:1px solid var(--border);
+  overflow-y:auto; padding:var(--sp-2); display:flex; flex-direction:column; gap:4px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:8px; text-align:left; width:100%;
+  border:1px solid var(--border); background:var(--surface-1); border-radius:var(--radius-sm); padding:7px 10px; cursor:pointer; transition:all .15s ease;
+}
+.nav-item:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.nav-item.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.nav-item .n-num{font-size:var(--fs-xs); font-weight:700; color:var(--accent); flex:0 0 auto; min-width:26px;}
+.nav-item.active .n-num{color:var(--accent-2);}
+.nav-item .n-title{font-size:var(--fs-sm); font-weight:600; line-height:1.25;}
+
+.content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden;}
+.panel-head{flex:0 0 auto; padding:var(--sp-3) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface-0); display:flex; align-items:baseline; gap:12px;}
+.panel-badge{background:var(--navy-2); color:#fff; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:6px;}
+.panel-head h2{font-size:var(--fs-lg); font-weight:600; color:var(--text-1);}
+.panel-head p{font-size:var(--fs-sm); color:var(--text-2); flex:1; text-align:right;}
+.panel-body{flex:1; min-height:0; overflow:hidden; padding:var(--sp-3) var(--sp-5); display:flex;}
+
+.lab-view{flex:1; display:flex; gap:var(--sp-4); min-height:0; min-width:0;}
+.lab-canvas-wrap{flex:7 1 0; min-width:0; min-height:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); position:relative; overflow:hidden;}
+.lab-canvas-wrap canvas{width:100%; height:100%; display:block;}
+.lab-side{flex:3 1 0; min-width:230px; display:flex; flex-direction:column; gap:var(--sp-3); min-height:0; overflow-y:auto; padding-right:2px;}
+.side-sub{display:flex; flex-direction:column; gap:var(--sp-3);}
+
+.control-group{background:var(--surface-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+.control-group label{font-size:var(--fs-sm); font-weight:600; color:var(--text-1); display:flex; justify-content:space-between;}
+.control-group label .val{color:var(--accent); font-weight:700;}
+.control-group input[type=range]{width:100%; margin-top:7px; accent-color:var(--navy-2); cursor:pointer;}
+.toggle-group{display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;}
+.toggle-btn{flex:1; min-width:56px; padding:7px 5px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:600; cursor:pointer; text-align:center; color:var(--text-2);}
+.toggle-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.toggle-btn.small{font-size:10.5px; padding:6px 3px;}
+.toggle-btn.play{background:var(--f-green); border-color:var(--f-green); color:#fff;}
+.toggle-btn.navy{background:var(--navy-2); border-color:var(--navy-2); color:#fff; width:100%; margin-top:9px;}
+.toggle-btn:disabled{opacity:.5; cursor:not-allowed;}
+.chip-btn{display:inline-flex; align-items:center; gap:5px; padding:6px 11px; margin:3px 3px 0 0; border:1px solid var(--border-strong); background:var(--surface-1); border-radius:18px; cursor:pointer; font-size:var(--fs-sm); font-weight:600; color:var(--text-2);}
+.chip-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.chip-btn.ok{border-color:var(--f-green);} .chip-btn.bad{border-color:var(--f-red);}
+.chip-wrap{display:flex; flex-wrap:wrap; margin-top:3px;}
+
+.role-row{display:flex; align-items:center; gap:8px; margin-top:7px; font-size:var(--fs-sm); font-weight:600;}
+.role-row .rdot{width:10px; height:10px; border-radius:50%; flex:0 0 auto; display:inline-block;}
+.role-row .rname{width:70px; flex:0 0 auto; color:var(--text-2);}
+.role-row select{flex:1; min-width:0; padding:6px 7px; border:1px solid var(--border-strong); border-radius:7px; font-size:var(--fs-sm); background:var(--surface-1); color:var(--text-1); cursor:pointer;}
+
+.step-row{display:flex; gap:5px;}
+.step-pill{flex:1; padding:6px 4px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:10.5px; font-weight:700; color:var(--text-3); cursor:pointer;}
+.step-pill.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.step-pill.done{border-color:var(--f-green); color:var(--f-green);}
+.step-pill.active.done{color:#fff;}
+.opt-btn{display:block; width:100%; text-align:left; margin-top:6px; padding:7px 9px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:500; color:var(--text-1); cursor:pointer; line-height:1.3;}
+.opt-btn.active{border-color:var(--navy-2); background:#e3ecf7; font-weight:600;}
+.var-row{display:flex; align-items:center; gap:6px; margin-top:7px;}
+.var-row .vname{flex:0 0 88px; font-size:var(--fs-sm); font-weight:600;}
+.var-row .toggle-group{margin-top:0; flex:1;}
+
+.result-cards{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.result-cards.three{grid-template-columns:1fr 1fr 1fr;}
+.rcard{background:var(--surface-0); border:1px solid var(--border); border-radius:9px; padding:7px 9px;}
+.rcard .rlabel{font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); font-weight:600;}
+.rcard .rval{font-size:var(--fs-md); font-weight:700; color:var(--text-1); margin-top:1px;}
+.rcard.wide{grid-column:1/-1;}
+.hint{font-size:var(--fs-xs); color:var(--text-3); margin-top:6px; line-height:1.4;}
+.fb{font-size:var(--fs-xs); font-weight:600; margin-top:6px; padding:5px 8px; border-radius:7px;}
+.fb.ok{background:#e4f7ec; color:#1f6b3d;}
+.fb.bad{background:#fdece7; color:#a4331c;}
+.fb.warn{background:#fdf4dc; color:#8a6410;}
+.log{width:100%; border-collapse:collapse; font-size:10.5px; margin-top:4px;}
+.log th{text-align:left; color:var(--text-3); font-weight:600; text-transform:uppercase; font-size:9px; letter-spacing:.04em; padding:3px 4px; border-bottom:1px solid var(--border);}
+.log td{padding:4px; border-bottom:1px solid var(--surface-2); color:var(--text-2);}
+.log td.r-ok{color:var(--f-green); font-weight:700;} .log td.r-bad{color:var(--f-red); font-weight:700;} .log td.r-warn{color:var(--f-yellow); font-weight:700;}
+.hidden{display:none !important;}
+
+@media (max-width:1000px) and (orientation:portrait), (max-width:1000px) and (min-height:601px){
+  .body-wrap{flex-direction:column;}
+  .sidenav{flex:0 0 auto; width:100%; height:auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); padding:6px;}
+  .nav-item{flex:0 0 auto; width:150px;}
+  .panel-body{overflow-y:auto;}
+  .lab-view{flex-direction:column;}
+  .lab-canvas-wrap{min-height:320px;}
+  .lab-side{min-width:0;}
+  .content{overflow-y:auto;}
+  .topbar .legend{display:none;}
+  .topbar h1{white-space:normal;}
+}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-badge">📐</div>
+    <div>
+      <div class="chip">Grade 8 · Part 2 · Ch 2</div>
+      <h1>The Baudhyana-Pythagoras Theorem</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="legend">
+      <span><i style="background:var(--f-yellow)"></i>What you change</span>
+      <span><i style="background:var(--f-blue)"></i>Side a · Square A</span>
+      <span><i style="background:var(--f-green)"></i>Side b · Square B</span>
+      <span><i style="background:var(--f-red)"></i>Hypotenuse c · Square C</span>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <nav class="sidenav" id="sideNav"></nav>
+    <main class="content">
+      <div class="panel-head">
+        <div class="panel-badge" id="panelBadge">2.1</div>
+        <h2 id="panelTitle">Select an activity</h2>
+        <p id="panelDesc"></p>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   GRADE 8 — CHAPTER 2: THE INVISIBLE LIVING WORLD — BEYOND OUR NAKED EYE
+   Every activity runs a continuous animation loop: sliders/buttons set a
+   TARGET; the drawn object eases, springs or physically integrates toward
+   it every frame. Living things are always moving — cilia beat, amoebae
+   crawl, yeast buds, bacteria divide — never a static picture.
+   ========================================================================= */
+const COL = {red:'#d9432b', blue:'#2f8fe0', green:'#1f9d55', yellow:'#d9a017', ink:'#132a44', muted:'#4c6178', mid:'#8195ab'};
+
+/* ---------------------------------------------------------------------
+   0. CANVAS HELPERS
+   --------------------------------------------------------------------- */
+function fitCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = Math.max(160, r.height);
+  if(canvas._w!==w || canvas._h!==h || canvas._dpr!==dpr){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas._w=w; canvas._h=h; canvas._dpr=dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||2;
+  if(dash) ctx.setLineDash(dash); else ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function arrowHead(ctx,x,y,ang,color,size){
+  size=size||7; ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,size*0.42); ctx.lineTo(-size,-size*0.42); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function vec(ctx,x1,y1,x2,y2,color,width){ line(ctx,x1,y1,x2,y2,color,width||2.6); arrowHead(ctx,x2,y2,Math.atan2(y2-y1,x2-x1),color,7); }
+function dimArrow(ctx,x,y1,y2,color){ line(ctx,x,y1,x,y2,color,1.6); arrowHead(ctx,x,y1,-Math.PI/2,color,5); arrowHead(ctx,x,y2,Math.PI/2,color,5); }
+function textAt(ctx,txt,x,y,opts){
+  opts=opts||{}; ctx.save();
+  ctx.font=(opts.weight||500)+' '+(opts.size||12)+'px Poppins, sans-serif';
+  ctx.fillStyle=opts.color||COL.ink; ctx.textAlign=opts.align||'left'; ctx.textBaseline=opts.baseline||'alphabetic';
+  if(opts.alpha!==undefined) ctx.globalAlpha=opts.alpha;
+  ctx.fillText(txt,x,y); ctx.restore();
+}
+function rect(ctx,x,y,w,h,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw===undefined?2.2:lw; if(fill){ctx.fillStyle=fill; ctx.fillRect(x,y,w,h);} if(lw!==0){ctx.strokeStyle=stroke; ctx.strokeRect(x,y,w,h);} ctx.restore(); }
+function circ(ctx,x,y,r,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; ctx.beginPath(); ctx.arc(x,y,Math.max(0.1,r),0,Math.PI*2); if(fill){ctx.fillStyle=fill; ctx.fill();} ctx.strokeStyle=stroke; ctx.stroke(); ctx.restore(); }
+function rrect(ctx,x,y,w,h,r){ r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function fmt(x,d){ if(!isFinite(x)) return '—'; d=d===undefined?2:d; return Number(x.toFixed(d)).toString(); }
+function gauss(){ return (Math.random()+Math.random()+Math.random()+Math.random()-2)*1.2247; }
+function hexRgb(h){ const n=parseInt(h.slice(1),16); return [n>>16&255, n>>8&255, n&255]; }
+function mixCol(a,b,t){ const A=hexRgb(a),B=hexRgb(b); t=clamp(t,0,1); return 'rgb('+A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')+')'; }
+function rampCol(stops,x){ // stops: [[pos,hex],...]
+  if(x<=stops[0][0]) return mixCol(stops[0][1],stops[0][1],0);
+  for(let i=1;i<stops.length;i++){ if(x<=stops[i][0]){ const a=stops[i-1],b=stops[i]; return mixCol(a[1],b[1],(x-a[0])/(b[0]-a[0])); } }
+  const l=stops[stops.length-1][1]; return mixCol(l,l,0);
+}
+/* ---------------------------------------------------------------------
+   0b. ANIMATION ENGINE
+   --------------------------------------------------------------------- */
+let activeStops = [];
+function stopAllLoops(){ activeStops.forEach(s=>{ try{ s(); }catch(e){} }); activeStops=[]; }
+function animLoop(tick){
+  let last = performance.now();
+  let raf;
+  function frame(now){
+    const dt = Math.max(0, Math.min(0.04, (now-last)/1000));
+    last = now;
+    tick(dt);
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const stop = ()=>cancelAnimationFrame(raf);
+  activeStops.push(stop);
+  return stop;
+}
+/** Exponential ease — frame-rate independent, always smooth. */
+function approach(cur,tgt,rate,dt){ return cur + (tgt-cur)*(1-Math.exp(-rate*dt)); }
+/** Spring-damper — gives natural overshoot and settle. */
+function springTo(state,target,k,damping,dt){
+  const acc = (target-state.x)*k - state.v*damping;
+  state.v += acc*dt;
+  state.x += state.v*dt;
+  return state.x;
+}
+function toggleWire(btns,cb){
+  btns.forEach(b=>b.onclick=()=>{ btns.forEach(x=>x.classList.remove('active')); b.classList.add('active'); cb(b); });
+}
+
+/* ---------------------------------------------------------------------
+   0c. CHAPTER HELPERS — world↔screen mapping, polygons, pills, panels
+   --------------------------------------------------------------------- */
+function smooth01(a,b,x){ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); }
+function rgba(hex,a){ const c=hexRgb(hex); return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'; }
+function gcd(a,b){ return b?gcd(b,a%b):a; }
+/* y-up world box → screen */
+function world(w,h,x0,y0,x1,y1,padX,padY){
+  const sc=Math.min((w-2*padX)/(x1-x0),(h-2*padY)/(y1-y0)), cx=(x0+x1)/2, cy=(y0+y1)/2;
+  return {sc, X:v=>w/2+(v-cx)*sc, Y:v=>h/2-(v-cy)*sc};
+}
+function poly(ctx,pts,stroke,fill,lw,dash){
+  ctx.save(); ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath();
+  if(fill){ ctx.fillStyle=fill; ctx.fill(); }
+  if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw||2.2; ctx.lineJoin='round'; ctx.setLineDash(dash||[]); ctx.stroke(); }
+  ctx.restore();
+}
+function polyW(ctx,M,pts,stroke,fill,lw,dash){ poly(ctx,pts.map(p=>[M.X(p[0]),M.Y(p[1])]),stroke,fill,lw,dash); }
+function segW(ctx,M,a,b,col,lw,dash){ line(ctx,M.X(a[0]),M.Y(a[1]),M.X(b[0]),M.Y(b[1]),col,lw,dash); }
+function clipW(ctx,M,pts){ ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(M.X(p[0]),M.Y(p[1])):ctx.moveTo(M.X(p[0]),M.Y(p[1]))); ctx.closePath(); ctx.clip(); }
+function pill(ctx,txt,x,y,col,size){
+  size=size||12; ctx.save(); ctx.font='700 '+size+'px Poppins, sans-serif'; const tw=ctx.measureText(txt).width;
+  rrect(ctx,x-tw/2-6,y-size*0.85,tw+12,size*1.7,6); ctx.fillStyle='rgba(255,255,255,0.93)'; ctx.fill(); ctx.strokeStyle=col; ctx.lineWidth=1.4; ctx.stroke(); ctx.restore();
+  textAt(ctx,txt,x,y+size*0.34,{align:'center',size,weight:700,color:col});
+}
+function pillW(ctx,M,txt,x,y,col,size){ pill(ctx,txt,M.X(x),M.Y(y),col,size); }
+function dimW(ctx,M,a,b,col,txt,off){ // dimension line with pill
+  const ax=M.X(a[0]),ay=M.Y(a[1]),bx=M.X(b[0]),by=M.Y(b[1]);
+  line(ctx,ax,ay,bx,by,col,1.8); const an=Math.atan2(by-ay,bx-ax); arrowHead(ctx,ax,ay,an+Math.PI,col,6); arrowHead(ctx,bx,by,an,col,6);
+  pill(ctx,txt,(ax+bx)/2+(off?off[0]:0),(ay+by)/2+(off?off[1]:0),col);
+}
+function rightAngle(ctx,M,p,d1,d2,sz,col){ // p corner, d1,d2 unit dirs (world)
+  const q1=[p[0]+d1[0]*sz,p[1]+d1[1]*sz], q2=[p[0]+d2[0]*sz,p[1]+d2[1]*sz], q3=[q1[0]+d2[0]*sz,q1[1]+d2[1]*sz];
+  ctx.save(); ctx.strokeStyle=col||COL.ink; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(M.X(q1[0]),M.Y(q1[1])); ctx.lineTo(M.X(q3[0]),M.Y(q3[1])); ctx.lineTo(M.X(q2[0]),M.Y(q2[1])); ctx.stroke(); ctx.restore();
+}
+function gridW(ctx,M,x0,y0,x1,y1,col){ // unit lines
+  ctx.save(); ctx.strokeStyle=col||'#e6edf5'; ctx.lineWidth=1; ctx.beginPath();
+  for(let x=Math.ceil(x0);x<=x1;x++){ ctx.moveTo(M.X(x),M.Y(y0)); ctx.lineTo(M.X(x),M.Y(y1)); }
+  for(let y=Math.ceil(y0);y<=y1;y++){ ctx.moveTo(M.X(x0),M.Y(y)); ctx.lineTo(M.X(x1),M.Y(y)); }
+  ctx.stroke(); ctx.restore();
+}
+function growSeg(ctx,M,a,b,f,col,lw){ // line drawn on from a toward b
+  if(f<=0) return; const e=[lerp(a[0],b[0],f),lerp(a[1],b[1],f)]; segW(ctx,M,a,e,col,lw); if(f<1) circ(ctx,M.X(e[0]),M.Y(e[1]),4,COL.yellow,COL.yellow,1);
+}
+const H={
+  slider:(id,label,min,max,step,val)=>`<div class="control-group"><label>${label} <span class="val" id="${id}V"></span></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`,
+  toggles:(id,label,items)=>`<div class="control-group">${label?`<label style="margin-bottom:6px">${label}</label>`:''}<div class="toggle-group" id="${id}">${items.map((x,i)=>`<button class="toggle-btn${i?'':' active'}" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>`,
+  play:(id,txt)=>`<div class="control-group"><button class="toggle-btn play" id="${id}" style="width:100%;padding:9px">${txt}</button></div>`,
+  cards:items=>`<div class="control-group"><div class="result-cards">${items.map(i=>`<div class="rcard ${i[2]||''}"><div class="rlabel">${i[1]}</div><div class="rval" id="${i[0]}">—</div></div>`).join('')}</div></div>`
+};
+/* ping-pong a slider by itself; touching the slider hands control back */
+function autoSlider(sl,btn,period,txtOn,txtOff){
+  const st={on:false,ph:0};
+  const paint=()=>{ btn.textContent=st.on?txtOn:txtOff; btn.style.background=st.on?'var(--f-red)':''; btn.style.borderColor=st.on?'var(--f-red)':''; };
+  btn.onclick=()=>{ st.on=!st.on; if(st.on){ const lo=+sl.min,hi=+sl.max; st.ph=Math.acos(1-2*clamp((+sl.value-lo)/(hi-lo),0,1))/Math.PI; } paint(); };
+  sl.addEventListener('input',()=>{ if(st.on){ st.on=false; paint(); } });
+  paint();
+  return dt=>{ if(!st.on) return; st.ph+=dt/period*2; const lo=+sl.min,hi=+sl.max; sl.value=lo+(hi-lo)*(0.5-0.5*Math.cos(st.ph*Math.PI)); };
+}
+function labShell(){
+  const wrap=document.createElement('div'); wrap.className='lab-view';
+  wrap.innerHTML = `<div class="lab-canvas-wrap"><canvas></canvas></div><div class="lab-side"></div>`;
+  return wrap;
+}
+
+/* =====================================================================
+   2.1 DOUBLING A SQUARE
+   Square on the diagonal = 4 small triangles; original = 2. Area ×2.
+   Doubling the side → 4 copies, area ×4.
+   ===================================================================== */
+function buildA1(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    H.toggles('modeB','Build a bigger square',[['diag','On the diagonal'],['dbl','Double the side']]) +
+    H.slider('sR','Side of original',1.5,3,0.1,2.4) + H.slider('xR','Pull apart',0,1,0.01,0) +
+    H.play('go','▶ Build again') +
+    H.cards([['aV','Original area'],['bV','New area'],['rV','New ÷ original','wide']]);
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  let mode='diag',t=0,build=0; const S={x:2.4,v:0}, X={x:0};
+  toggleWire(wrap.querySelectorAll('#modeB button'),b=>{ mode=b.dataset.v; build=0; });
+  $('#go').onclick=()=>{ build=0; };
+  animLoop(dt=>{
+    t+=dt; build=Math.min(1,build+dt/3.4);
+    const sT=+$('#sR').value; $('#sRV').textContent=fmt(sT,1)+' units'; $('#xRV').textContent=Math.round(+$('#xR').value*100)+'%';
+    springTo(S,sT,70,14,dt); X.x=approach(X.x,+$('#xR').value,7,dt);
+    const s=S.x, hh=s/2, e=build;
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const M=world(w,h,-4.5,-1.7,1.5,4.6,26,26);
+    gridW(ctx,M,-4.5,-1.7,1.5,4.6);
+    const A=[-hh,-hh], B=[hh,-hh], C=[hh,hh], O=[-hh,hh], D=[-hh,3*hh], E=[-3*hh,hh];
+    if(mode==='diag'){
+      // triangles
+      const tris=[[O,A,C],[O,C,D],[O,D,E],[O,E,A]];
+      tris.forEach((tr,i)=>{
+        const al=i===0?smooth01(0.02,0.2,e):smooth01(0.64+0.07*i,0.72+0.07*i,e);
+        const cen=[(tr[0][0]+tr[1][0]+tr[2][0])/3,(tr[0][1]+tr[1][1]+tr[2][1])/3];
+        const dx=cen[0]-O[0], dy=cen[1]-O[1], dl=Math.hypot(dx,dy)||1, off=X.x*s*0.55;
+        const ox=dx/dl*off, oy=dy/dl*off;
+        const P=tr.map(p=>[p[0]+ox,p[1]+oy]);
+        const pulse=1+0.04*Math.sin(t*3+i);
+        polyW(ctx,M,P,COL.ink,rgba(i===0?COL.blue:COL.red,(i===0?0.30:0.22)*al*pulse),1.6);
+        if(al>0.5) pill(ctx,String(i+1),M.X(cen[0]+ox),M.Y(cen[1]+oy),i===0?COL.blue:COL.red,12);
+      });
+      // lines through O (east-west / north-south) — the diagonals of the new square
+      const gl=smooth01(0.5,0.64,e);
+      if(gl>0){ ctx.save(); ctx.lineDashOffset=-t*30;
+        segW(ctx,M,E,[lerp(E[0],C[0],gl),lerp(E[1],C[1],gl)],COL.yellow,2,[7,5]);
+        segW(ctx,M,A,[lerp(A[0],D[0],gl),lerp(A[1],D[1],gl)],COL.yellow,2,[7,5]); ctx.restore(); }
+      polyW(ctx,M,[A,B,C,O],COL.blue,rgba(COL.blue,0.08),2.8);
+      segW(ctx,M,A,C,COL.red,3);   // the diagonal
+      const u=clamp(e/0.5,0,1)*3;
+      growSeg(ctx,M,C,D,clamp(u,0,1),COL.red,3.2); growSeg(ctx,M,D,E,clamp(u-1,0,1),COL.red,3.2); growSeg(ctx,M,E,A,clamp(u-2,0,1),COL.red,3.2);
+      pillW(ctx,M,'2 triangles',hh*0.9,-hh-0.38,COL.blue);
+      if(e>0.9) pillW(ctx,M,'4 triangles',-3*hh-0.1,3*hh+0.05,COL.red);
+      dimW(ctx,M,[-hh,-hh-0.9],[hh,-hh-0.9],COL.yellow,'s = '+fmt(s,1));
+      $('#aV').textContent=fmt(s*s,2); $('#bV').textContent=fmt(2*s*s,2); $('#rV').textContent='× 2';
+    } else {
+      const off=[[-s,0],[0,s],[-s,s]];
+      polyW(ctx,M,[A,B,C,O],COL.blue,rgba(COL.blue,0.14),2.8);
+      off.forEach((o,i)=>{
+        const u=smooth01(0.08+0.17*i,0.5+0.17*i,e), arc=Math.sin(Math.PI*u)*0.45*s;
+        const dx=o[0]*u, dy=o[1]*u+arc;
+        polyW(ctx,M,[A,B,C,O].map(p=>[p[0]+dx,p[1]+dy]),COL.red,rgba(COL.red,0.10),2.6);
+        pill(ctx,String(i+2),M.X(0+dx),M.Y(0+dy),COL.red,12);
+      });
+      pill(ctx,'1',M.X(0),M.Y(0),COL.blue,12);
+      const f=smooth01(0.82,0.98,e);
+      if(f>0) polyW(ctx,M,[[-3*hh,-hh],[hh,-hh],[hh,3*hh],[-3*hh,3*hh]],rgba(COL.red,f),null,4);
+      dimW(ctx,M,[-hh,-hh-0.9],[hh,-hh-0.9],COL.yellow,'s = '+fmt(s,1));
+      if(f>0.5) dimW(ctx,M,[-3*hh,-hh-0.9],[-hh,-hh-0.9],COL.yellow,'s');
+      if(f>0.5) pillW(ctx,M,'side 2s → 4 squares',-hh,3*hh+0.5,COL.red);
+      $('#aV').textContent=fmt(s*s,2); $('#bV').textContent=fmt(4*s*s,2); $('#rV').textContent='× 4';
+    }
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.2 HALVING A SQUARE
+   Fold each corner to the centre along the line joining side midpoints.
+   Corner flap folds about its crease: foot + n·d·cos θ.
+   ===================================================================== */
+function buildA2(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    H.slider('fR','Fold the corners',0,1,0.005,0) + H.play('go','▶ Fold & unfold') +
+    H.slider('sR','Side of paper',2,4,0.1,3.4) +
+    H.toggles('ovB','Show',[['none','Fold only'],['dg','Diagonals'],['half','Half the side ✗']]) +
+    H.cards([['aV','Paper'],['bV','Inner square'],['rV','Inner ÷ paper','wide']]);
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  let ov='none',t=0; const F={x:0,v:0}, S={x:3.4,v:0};
+  toggleWire(wrap.querySelectorAll('#ovB button'),b=>ov=b.dataset.v);
+  const au=autoSlider($('#fR'),$('#go'),6,'■ Stop','▶ Fold & unfold');
+  animLoop(dt=>{
+    t+=dt; au(dt);
+    const fT=+$('#fR').value; $('#fRV').textContent=Math.round(fT*100)+'%'; const sT=+$('#sR').value; $('#sRV').textContent=fmt(sT,1)+' units';
+    springTo(F,fT,45,11,dt); springTo(S,sT,70,14,dt);
+    const f=clamp(F.x,0,1.04), th=Math.PI*f, s=S.x, hh=s/2;
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const M=world(w,h,-2.5,-2.5,2.5,2.5,26,26);
+    gridW(ctx,M,-2.5,-2.5,2.5,2.5);
+    const m=[[0,-hh],[hh,0],[0,hh],[-hh,0]];        // P Q R S  (midpoints)
+    const cs=[[hh,-hh],[hh,hh],[-hh,hh],[-hh,-hh]];  // corners
+    polyW(ctx,M,[[-hh,-hh],[hh,-hh],[hh,hh],[-hh,hh]],COL.mid,null,1.4,[5,5]);
+    polyW(ctx,M,m,COL.green,rgba(COL.green,0.16),3);
+    if(ov==='half'){
+      const q=hh; [[-hh,-hh],[0,-hh],[-hh,0],[0,0]].forEach((o,i)=>{ polyW(ctx,M,[[o[0],o[1]],[o[0]+q,o[1]],[o[0]+q,o[1]+q],[o[0],o[1]+q]],COL.blue,rgba(COL.blue,0.1+0.04*Math.sin(t*3+i)),2,[6,4]); });
+      pillW(ctx,M,'4 of these fill it → ¼, not ½',0,hh+0.4,COL.blue);
+    }
+    // flaps
+    cs.forEach((C,i)=>{
+      const Pa=m[i], Pb=m[(i+1)%4];
+      let ux=Pb[0]-Pa[0], uy=Pb[1]-Pa[1]; const ul=Math.hypot(ux,uy); ux/=ul; uy/=ul;
+      let nx=-uy, ny=ux; let d=(C[0]-Pa[0])*nx+(C[1]-Pa[1])*ny; if(d<0){ nx=-nx; ny=-ny; d=-d; }
+      const foot=[C[0]-nx*d,C[1]-ny*d], Cp=[foot[0]+nx*d*Math.cos(th),foot[1]+ny*d*Math.cos(th)];
+      const back=th>Math.PI/2;
+      polyW(ctx,M,[Pa,Pb,Cp],COL.ink,back?'rgba(255,240,196,0.92)':'rgba(214,232,251,0.95)',2);
+      if(f>0.02&&f<0.98) segW(ctx,M,Pa,Pb,COL.yellow,2.4,[6,4]);
+      circ(ctx,M.X(Cp[0]),M.Y(Cp[1]),3.5,COL.red,COL.red,1);
+    });
+    ['P','Q','R','S'].forEach((l,i)=>{ circ(ctx,M.X(m[i][0]),M.Y(m[i][1]),3.5,COL.green,'#fff',2); textAt(ctx,l,M.X(m[i][0])+(i===1?12:i===3?-12:0),M.Y(m[i][1])+(i===0?18:i===2?-9:4),{align:'center',size:13,weight:700,color:COL.green}); });
+    polyW(ctx,M,m,COL.green,null,3.4);
+    if(ov==='dg'){ segW(ctx,M,m[0],m[2],COL.red,2.2,[7,5]); segW(ctx,M,m[1],m[3],COL.red,2.2,[7,5]); }
+    dimW(ctx,M,[-hh,-hh-0.35],[hh,-hh-0.35],COL.yellow,'s = '+fmt(s,1));
+    $('#aV').textContent=fmt(s*s,2); $('#bV').textContent=fmt(s*s/2,2); $('#rV').textContent='½';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.3 HYPOTENUSE OF AN ISOSCELES RIGHT TRIANGLE  &  BOUNDS ON √2
+   c² = 2a²  →  c = a√2.   Textbook check: a = 12 → c = √288, 16 < c < 17.
+   ===================================================================== */
+function buildA3(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    H.slider('aR','Equal sides  a',1,12,1,4) + H.slider('dR','Digits of √2',0,4,1,1) +
+    H.play('go','▶ Zoom in on √2') +
+    H.cards([['cV','c = a√2'],['c2','c² = 2a²'],['bd','c lies between','wide'],['sq','Squares around 2','wide']]);
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  let t=0; const A={x:4,v:0}, V={c:1.5,lw:Math.log(1.9)};
+  const au=autoSlider($('#dR'),$('#go'),9,'■ Stop','▶ Zoom in on √2');
+  animLoop(dt=>{
+    t+=dt; au(dt);
+    const aT=+$('#aR').value, k=Math.round(+$('#dR').value); $('#aRV').textContent=aT; $('#dRV').textContent=k===0?'whole numbers':k+' decimal'+(k>1?'s':'');
+    springTo(A,aT,60,12,dt); const a=Math.max(0.5,A.x);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const hs=h*0.66;
+    // ---- scene: triangle + three squares
+    const M=world(w,hs,-a,-a,2*a,2*a,28,22), sc=M.sc;
+    const P0=[0,0], Pa=[a,0], Pb=[0,a];
+    const sqA=[[0,0],[a,0],[a,-a],[0,-a]], sqB=[[0,0],[0,a],[-a,a],[-a,0]], sqC=[[a,0],[0,a],[a,2*a],[2*a,a]];
+    const drawSq=(pts,col,fill)=>{ polyW(ctx,M,pts,col,fill,2.4); };
+    drawSq(sqA,COL.blue,rgba(COL.blue,0.1)); drawSq(sqB,COL.blue,rgba(COL.blue,0.1)); drawSq(sqC,COL.red,rgba(COL.red,0.1));
+    // unit grid inside squares
+    if(sc>5.5){
+      ctx.save(); ctx.lineWidth=1; ctx.strokeStyle=rgba(COL.blue,0.28); ctx.beginPath();
+      for(let i=1;i<a;i++){ ctx.moveTo(M.X(i),M.Y(0)); ctx.lineTo(M.X(i),M.Y(-a)); ctx.moveTo(M.X(0),M.Y(-i)); ctx.lineTo(M.X(a),M.Y(-i)); ctx.moveTo(M.X(-i),M.Y(0)); ctx.lineTo(M.X(-i),M.Y(a)); ctx.moveTo(M.X(0),M.Y(i)); ctx.lineTo(M.X(-a),M.Y(i)); }
+      ctx.stroke(); ctx.restore();
+      ctx.save(); clipW(ctx,M,sqC); ctx.strokeStyle=rgba(COL.red,0.28); ctx.lineWidth=1; ctx.beginPath();
+      const c0=a*Math.SQRT2, ux=-1/Math.SQRT2, uy=1/Math.SQRT2, nx=1/Math.SQRT2, ny=1/Math.SQRT2;
+      for(let i=0;i<=c0;i++){ // lines along hypotenuse direction and normal, origin at (a,0)
+        ctx.moveTo(M.X(a+nx*i),M.Y(0+ny*i)); ctx.lineTo(M.X(a+nx*i+ux*c0),M.Y(ny*i+uy*c0));
+        ctx.moveTo(M.X(a+ux*i),M.Y(uy*i)); ctx.lineTo(M.X(a+ux*i+nx*c0),M.Y(uy*i+ny*c0)); }
+      ctx.stroke(); ctx.restore();
+    }
+    // triangle
+    polyW(ctx,M,[P0,Pa,Pb],COL.ink,'rgba(217,160,23,0.16)',2.4);
+    segW(ctx,M,P0,Pa,COL.blue,4); segW(ctx,M,P0,Pb,COL.blue,4);
+    ctx.save(); ctx.lineDashOffset=-t*26; segW(ctx,M,Pa,Pb,COL.red,4.4); ctx.restore();
+    ctx.save(); ctx.lineDashOffset=-t*34; clipW(ctx,M,sqC); polyW(ctx,M,sqC,COL.red,null,5,[10,9]); ctx.restore();
+    rightAngle(ctx,M,P0,[1,0],[0,1],Math.min(0.5,a*0.12),COL.ink);
+    const ai=aT; pillW(ctx,M,'a = '+ai,a/2,0.0,COL.blue); pillW(ctx,M,'a = '+ai,0,a/2,COL.blue);
+    pillW(ctx,M,'c',a*0.5+0.17*a,a*0.5+0.17*a,COL.red);
+    pillW(ctx,M,'a² = '+(ai*ai),a/2,-a/2,COL.blue); pillW(ctx,M,'a² = '+(ai*ai),-a/2,a/2,COL.blue);
+    pillW(ctx,M,'c² = '+(2*ai*ai),a,a,COL.red);
+    // ---- number line strip
+    const r2=Math.SQRT2, p10=Math.pow(10,k), lo=Math.floor(r2*p10+1e-9)/p10, hi=lo+1/p10;
+    V.c=approach(V.c,(lo+hi)/2,4.5,dt); V.lw=approach(V.lw,Math.log((hi-lo)*2.1),3.8,dt);
+    const vw=Math.exp(V.lw), v0=V.c-vw/2, x0=w*0.07, x1=w*0.93, ny=h*0.835;
+    const nx=v=>x0+(v-v0)/vw*(x1-x0);
+    line(ctx,x0-14,ny,x1+14,ny,COL.ink,2.4);
+    const sE=Math.floor(Math.log10(vw/6)), step=Math.pow(10,sE), nd=Math.max(0,-sE);
+    for(let i=Math.ceil(v0/step-1e-9); i*step<=v0+vw+1e-12; i++){
+      const v=i*step, x=nx(v), major=(i%5===0);
+      line(ctx,x,ny-(major?9:5),x,ny+(major?9:5),COL.ink,major?1.8:1.2);
+      if(major||nd===0) textAt(ctx,v.toFixed(nd),x,ny+26,{align:'center',size:11.5,weight:600,color:COL.muted});
+    }
+    // bracket [lo,hi]
+    const xl=nx(lo), xh=nx(hi);
+    ctx.save(); ctx.fillStyle='rgba(217,160,23,0.16)'; ctx.fillRect(xl,ny-34,xh-xl,34); ctx.restore();
+    line(ctx,xl,ny-40,xl,ny+2,COL.blue,3); line(ctx,xh,ny-40,xh,ny+2,COL.green,3);
+    textAt(ctx,lo.toFixed(k),xl-6,ny-44,{align:'right',size:13,weight:700,color:COL.blue});
+    textAt(ctx,hi.toFixed(k),xh+6,ny-44,{align:'left',size:13,weight:700,color:COL.green});
+    const rx=nx(r2); line(ctx,rx,ny-52,rx,ny,COL.red,2.4); circ(ctx,rx,ny,6,COL.red,COL.red,1);
+    pill(ctx,'√2 = 1.41421356…',rx,ny-66+Math.sin(t*2.2)*2,COL.red);
+    textAt(ctx,'lower bound',xl-6,ny-62,{align:'right',size:10.5,weight:600,color:COL.blue});
+    textAt(ctx,'upper bound',xh+6,ny-62,{align:'left',size:10.5,weight:600,color:COL.green});
+    // readouts
+    const c=a*r2; $('#cV').textContent=c.toFixed(3); $('#c2').textContent=2*a*a;
+    $('#bd').textContent=Math.floor(c)+' < c < '+(Math.floor(c)+1);
+    $('#sq').textContent=lo.toFixed(k)+'² = '+(lo*lo).toFixed(2*k)+'  <  2  <  '+(hi*hi).toFixed(2*k)+' = '+hi.toFixed(k)+'²';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.4 COMBINING TWO SQUARES  (Baudhyana, Verse 2.1)
+   Squares a (small) and b (big) joined; two cuts of length c = √(a²+b²)
+   give 3 pieces that reassemble into a square of side c.
+   Left triangle turns +90° about (0,a); right triangle turns −90° about (a+b,b).
+   ===================================================================== */
+function buildA4(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    H.slider('mR','Move the pieces',0,1,0.005,0) + H.play('go','▶ Cut & rearrange') +
+    H.slider('aR','Small square  a',1,6,1,3) + H.slider('bR','Big square  b',2,8,1,4) +
+    H.cards([['aV','a² + b²'],['cV','c² (new square)'],['sV','Side  c','wide']]);
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  let t=0; const A={x:3,v:0}, B={x:4,v:0}, T={x:0,v:0};
+  const au=autoSlider($('#mR'),$('#go'),7,'■ Stop','▶ Cut & rearrange');
+  animLoop(dt=>{
+    t+=dt; au(dt);
+    let aT=+$('#aR').value, bT=+$('#bR').value; const lo=Math.min(aT,bT), hi=Math.max(aT,bT);
+    $('#aRV').textContent=aT; $('#bRV').textContent=bT; $('#mRV').textContent=Math.round(+$('#mR').value*100)+'%';
+    springTo(A,lo,60,12,dt); springTo(B,hi,60,12,dt); springTo(T,+$('#mR').value,38,10,dt);
+    const a=A.x, b=B.x, s=clamp(T.x,0,1), W=a+b;
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const M=world(w,h,-0.2,-0.2,W+0.2,W+0.2,34,34);
+    gridW(ctx,M,0,0,W,W,'#edf2f8');
+    const rotP=(p,c,ang)=>{ const dx=p[0]-c[0], dy=p[1]-c[1], co=Math.cos(ang), si=Math.sin(ang); return [c[0]+dx*co-dy*si, c[1]+dx*si+dy*co]; };
+    // target square (red dashed)
+    const V1=[0,a], V2=[b,0], V3=[a+b,b], V4=[a,a+b];
+    ctx.save(); ctx.lineDashOffset=-t*24; polyW(ctx,M,[V1,V2,V3,V4],COL.red,rgba(COL.red,0.05),2.4,[9,7]); ctx.restore();
+    // original squares (ghost)
+    polyW(ctx,M,[[0,0],[a,0],[a,a],[0,a]],COL.blue,null,1.4,[4,4]);
+    polyW(ctx,M,[[a,0],[W,0],[W,b],[a,b]],COL.green,null,1.4,[4,4]);
+    // pieces
+    const Mid=[[0,a],[a,a],[a,b],[W,b],[b,0]];
+    const L=[[0,0],[0,a],[b,0]], R=[[b,0],[W,0],[W,b]];
+    const Lr=L.map(p=>rotP(p,[0,a],s*Math.PI/2)), Rr=R.map(p=>rotP(p,[W,b],-s*Math.PI/2));
+    polyW(ctx,M,Mid,COL.ink,'#f1f5fa',2.2);
+    polyW(ctx,M,Lr,COL.blue,rgba(COL.blue,0.28),2.6);
+    polyW(ctx,M,Rr,COL.green,rgba(COL.green,0.28),2.6);
+    // cuts (both of length c) while apart
+    if(s<0.02){ segW(ctx,M,V1,V2,COL.red,3.4); segW(ctx,M,V2,V3,COL.red,3.4); }
+    // labels
+    if(s<0.5){
+      pillW(ctx,M,'a',a/2,-0.38,COL.blue); pillW(ctx,M,'b',a+b/2,-0.38,COL.green);
+      pillW(ctx,M,'c',(V1[0]+V2[0])/2,(V1[1]+V2[1])/2,COL.red); pillW(ctx,M,'c',(V2[0]+V3[0])/2,(V2[1]+V3[1])/2,COL.red);
+    } else {
+      pillW(ctx,M,'c = '+fmt(Math.hypot(a,b),2),(V1[0]+V2[0])/2,(V1[1]+V2[1])/2,COL.red);
+      pillW(ctx,M,'c × c',(V1[0]+V3[0])/2,(V1[1]+V3[1])/2,COL.red);
+    }
+    $('#aV').textContent=(a*a)+' + '+(b*b)+' = '+(a*a+b*b); $('#cV').textContent=fmt(a*a+b*b,0); $('#sV').textContent=fmt(Math.hypot(a,b),3);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.5 SQUARES ON THE SIDES  —  a² + b² = c²
+   Liquid drains out of squares A and B and fills the square on the
+   hypotenuse. Level = poured fraction; it fills exactly when a²+b² = c².
+   ===================================================================== */
+function buildA5(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    H.slider('pR','Pour into the big square',0,1,0.002,0) + H.play('go','▶ Pour & refill') +
+    H.slider('aR','Side  a',1,12,1,3) + H.slider('bR','Side  b',1,12,1,4) +
+    H.cards([['aV','a²'],['bV','b²'],['eV','a² + b²  =  c²','wide'],['cV','c','wide']]);
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  let t=0, flow=0, prevP=0; const A={x:3,v:0}, B={x:4,v:0}, Pp={x:0,v:0};
+  const au=autoSlider($('#pR'),$('#go'),9,'■ Stop','▶ Pour & refill');
+  animLoop(dt=>{
+    t+=dt; au(dt);
+    const aT=+$('#aR').value, bT=+$('#bR').value; $('#aRV').textContent=aT; $('#bRV').textContent=bT; $('#pRV').textContent=Math.round(+$('#pR').value*100)+'%';
+    springTo(A,aT,60,12,dt); springTo(B,bT,60,12,dt); springTo(Pp,+$('#pR').value,26,9,dt);
+    const a=A.x, b=B.x, p=clamp(Pp.x,0,1), c=Math.hypot(a,b), N=a*a+b*b, Pa=a*a/N;
+    flow=approach(flow,Math.abs(p-prevP)/Math.max(dt,0.001),8,dt); prevP=p;
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const M=world(w,h,-b,-a,a+b,a+b,30,30), sc=M.sc;
+    const O=[0,0], Ea=[a,0], Eb=[0,b];
+    const sqA=[[0,0],[a,0],[a,-a],[0,-a]], sqB=[[0,0],[0,b],[-b,b],[-b,0]];
+    const ux=(Eb[0]-Ea[0])/c, uy=(Eb[1]-Ea[1])/c, nx=b/c, ny=a/c;
+    const Lp=(s,r)=>[Ea[0]+ux*s+nx*r, Ea[1]+uy*s+ny*r];
+    const sqC=[Lp(0,0),Lp(c,0),Lp(c,c),Lp(0,c)];
+    // liquids
+    const rbl=1-clamp(p/Pa,0,1), rgl=1-clamp((p-Pa)/(1-Pa),0,1), wave=(x)=>Math.sin(x*3+t*4)*0.035*Math.min(a,b)*(0.4+flow*0.6);
+    const slab=(x0,x1,y0,y1,col)=>{ if(y1-y0<1e-4) return; ctx.save(); ctx.beginPath(); const n=14; ctx.moveTo(M.X(x0),M.Y(y0)); ctx.lineTo(M.X(x1),M.Y(y0));
+      for(let i=0;i<=n;i++){ const x=x1-(x1-x0)*i/n; ctx.lineTo(M.X(x),M.Y(y1+wave(x))); } ctx.closePath(); ctx.fillStyle=rgba(col,0.42); ctx.fill(); ctx.restore(); };
+    polyW(ctx,M,sqA,null,'#fff',0); polyW(ctx,M,sqB,null,'#fff',0); polyW(ctx,M,sqC,null,'#fff',0);
+    slab(0,a,-a,-a+a*rbl,COL.blue); slab(-b,0,0,b*rgl,COL.green);
+    // fill in big square (blue layer then green layer), measured from the hypotenuse outward
+    ctx.save(); clipW(ctx,M,sqC);
+    const band=(r0,r1,col)=>{ if(r1-r0<1e-4) return; polyW(ctx,M,[Lp(0,r0),Lp(c,r0),Lp(c,r1),Lp(0,r1)],null,rgba(col,0.42),0); };
+    band(0,c*Math.min(p,Pa),COL.blue); band(c*Pa,c*Math.max(p,Pa),COL.green);
+    // unit grids
+    if(sc>6){ ctx.lineWidth=1; ctx.strokeStyle='rgba(19,42,68,0.16)'; ctx.beginPath();
+      for(let i=0;i<=c;i++){ const q1=Lp(i,0),q2=Lp(i,c),q3=Lp(0,i),q4=Lp(c,i); ctx.moveTo(M.X(q1[0]),M.Y(q1[1])); ctx.lineTo(M.X(q2[0]),M.Y(q2[1])); ctx.moveTo(M.X(q3[0]),M.Y(q3[1])); ctx.lineTo(M.X(q4[0]),M.Y(q4[1])); } ctx.stroke(); }
+    ctx.restore();
+    if(sc>6){ ctx.save(); ctx.lineWidth=1; ctx.strokeStyle='rgba(19,42,68,0.16)'; ctx.beginPath();
+      for(let i=1;i<a;i++){ ctx.moveTo(M.X(i),M.Y(0)); ctx.lineTo(M.X(i),M.Y(-a)); ctx.moveTo(M.X(0),M.Y(-i)); ctx.lineTo(M.X(a),M.Y(-i)); }
+      for(let i=1;i<b;i++){ ctx.moveTo(M.X(-i),M.Y(0)); ctx.lineTo(M.X(-i),M.Y(b)); ctx.moveTo(M.X(0),M.Y(i)); ctx.lineTo(M.X(-b),M.Y(i)); }
+      ctx.stroke(); ctx.restore(); }
+    polyW(ctx,M,sqA,COL.blue,null,3); polyW(ctx,M,sqB,COL.green,null,3); polyW(ctx,M,sqC,COL.red,null,3.2);
+    // triangle
+    polyW(ctx,M,[O,Ea,Eb],COL.ink,'rgba(217,160,23,0.2)',2.4);
+    segW(ctx,M,O,Ea,COL.blue,4.4); segW(ctx,M,O,Eb,COL.green,4.4); segW(ctx,M,Ea,Eb,COL.red,4.4);
+    rightAngle(ctx,M,O,[1,0],[0,1],Math.min(0.5,a*0.14),COL.ink);
+    // stream of chips from the draining square to the big one
+    if(flow>0.01 && p>0.002 && p<0.998){
+      const src=p<Pa?[a/2,-a/2]:[-b/2,b/2], col=p<Pa?COL.blue:COL.green, dst=Lp(c/2,c/2), top=[(src[0]+dst[0])/2-0.15*c,(src[1]+dst[1])/2+0.35*c];
+      for(let i=0;i<9;i++){ const u=((t*1.1+i/9)%1), q=1-u;
+        const x=q*q*src[0]+2*q*u*top[0]+u*u*dst[0], y=q*q*src[1]+2*q*u*top[1]+u*u*dst[1];
+        ctx.save(); ctx.globalAlpha=Math.min(1,flow*5); poly(ctx,[[M.X(x)-4,M.Y(y)-4],[M.X(x)+4,M.Y(y)-4],[M.X(x)+4,M.Y(y)+4],[M.X(x)-4,M.Y(y)+4]],col,'#fff',1.6); ctx.restore(); }
+    }
+    pillW(ctx,M,'a² = '+(a*a),a/2,-a/2,COL.blue); pillW(ctx,M,'b² = '+(b*b),-b/2,b/2,COL.green);
+    const cc=Lp(c/2,c/2); pillW(ctx,M,'c² = '+(a*a+b*b),cc[0],cc[1],COL.red);
+    pillW(ctx,M,'a',a/2,0.0,COL.blue); pillW(ctx,M,'b',0,b/2,COL.green);
+    const hm=Lp(c/2,0); pillW(ctx,M,'c',hm[0]-ux*0.0-nx*0.0-0.0,hm[1]-0.0,COL.red);
+    const tri=Number.isInteger(Math.round(c*1e6)/1e6);
+    $('#aV').textContent=a*a; $('#bV').textContent=b*b; $('#eV').textContent=(a*a)+' + '+(b*b)+' = '+N;
+    $('#cV').textContent=(tri?fmt(c,0)+'  ✓ Baudhyana triple':'√'+N+' ≈ '+fmt(c,3));
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.6 SCALING A TRIPLE  —  (ka, kb, kc)
+   (ka)² + (kb)² = k²(a²+b²) = (kc)².  All similar triangles share a corner.
+   ===================================================================== */
+function buildA6(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    H.toggles('famB','Start from a primitive triple',[['3,4,5','3 4 5'],['5,12,13','5 12 13'],['8,15,17','8 15 17'],['7,24,25','7 24 25']]) +
+    H.slider('kR','Scale factor  k',1,6,1,1) + H.play('go','▶ Grow k') +
+    H.cards([['tV','Triple','wide'],['eV','a² + b² = c²','wide'],['gV','Common factor'],['pV','Type']]);
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  let fam=[3,4,5], t=0; const K={x:1,v:0}, Ap={x:0,v:0};
+  toggleWire(wrap.querySelectorAll('#famB button'),b=>fam=b.dataset.v.split(',').map(Number));
+  const au=autoSlider($('#kR'),$('#go'),10,'■ Stop','▶ Grow k');
+  animLoop(dt=>{
+    t+=dt; au(dt);
+    const kT=Math.round(+$('#kR').value); $('#kRV').textContent=kT;
+    springTo(K,kT,50,10,dt); const k=Math.max(0.2,K.x);
+    const [a,b,c]=fam, KM=6;
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const wl=w*0.64;
+    const M=world(wl,h,-0.06*a*KM,-0.1*b*KM,a*KM*1.04,b*KM*1.1,38,34), sc=M.sc;
+    const O=[0,0];
+    // ghost triangles k = 1 .. K
+    for(let j=1;j<=KM;j++){ if(j>k+0.4) break; const g=smooth01(j-0.6,j,k+0.3);
+      polyW(ctx,M,[O,[a*j,0],[0,b*j]],rgba(COL.mid,0.9*g),j<=Math.round(k)?rgba(COL.yellow,0.05):null,1.2,[5,4]); }
+    // unit ticks along legs
+    const tk=sc>7?1:sc>3?5:10; ctx.save(); ctx.strokeStyle=COL.mid; ctx.lineWidth=1;
+    for(let i=tk;i<=a*k;i+=tk){ ctx.beginPath(); ctx.moveTo(M.X(i),M.Y(0)); ctx.lineTo(M.X(i),M.Y(0)+5); ctx.stroke(); }
+    for(let i=tk;i<=b*k;i+=tk){ ctx.beginPath(); ctx.moveTo(M.X(0),M.Y(i)); ctx.lineTo(M.X(0)-5,M.Y(i)); ctx.stroke(); }
+    ctx.restore();
+    // current triangle
+    const ka=a*k, kb=b*k;
+    polyW(ctx,M,[O,[ka,0],[0,kb]],COL.ink,rgba(COL.yellow,0.14),2.2);
+    segW(ctx,M,O,[ka,0],COL.blue,4.6); segW(ctx,M,O,[0,kb],COL.green,4.6);
+    ctx.save(); ctx.lineDashOffset=-t*22; segW(ctx,M,[ka,0],[0,kb],COL.red,4.8); ctx.restore();
+    rightAngle(ctx,M,O,[1,0],[0,1],Math.min(ka,kb)*0.07,COL.ink);
+    const ki=Math.round(k);
+    pillW(ctx,M,String(a*ki),ka/2,0,COL.blue); pillW(ctx,M,String(b*ki),0,kb/2,COL.green); pillW(ctx,M,String(c*ki),ka/2+kb*0.06,kb/2+ka*0.06*0+0,COL.red);
+    // area bars:  a²+b²  vs  c²
+    const bx0=wl+w*0.05, bw=w*0.075, by1=h-52, bh=h-120, cmax=Math.pow(c*KM,2);
+    const hA=bh*Math.pow(a*k,2)/cmax, hB=bh*Math.pow(b*k,2)/cmax, hC=bh*Math.pow(c*k,2)/cmax;
+    ctx.save(); line(ctx,bx0-14,by1,bx0+bw*2+w*0.05+14,by1,COL.ink,2);
+    ctx.fillStyle=rgba(COL.blue,0.35); ctx.fillRect(bx0,by1-hA,bw,hA); ctx.fillStyle=rgba(COL.green,0.35); ctx.fillRect(bx0,by1-hA-hB,bw,hB);
+    ctx.fillStyle=rgba(COL.red,0.35); ctx.fillRect(bx0+bw+w*0.05,by1-hC,bw,hC); ctx.lineWidth=2.4;
+    ctx.strokeStyle=COL.blue; ctx.strokeRect(bx0,by1-hA,bw,hA); ctx.strokeStyle=COL.green; ctx.strokeRect(bx0,by1-hA-hB,bw,hB); ctx.strokeStyle=COL.red; ctx.strokeRect(bx0+bw+w*0.05,by1-hC,bw,hC);
+    ctx.restore();
+    line(ctx,bx0-6,by1-hC,bx0+bw*2+w*0.05+6,by1-hC,COL.yellow,1.6,[5,4]);
+    textAt(ctx,'a² + b²',bx0+bw/2,by1+20,{align:'center',size:12,weight:700}); textAt(ctx,'c²',bx0+bw*1.5+w*0.05,by1+20,{align:'center',size:12,weight:700});
+    if(hA>26) textAt(ctx,String(Math.pow(a*ki,2)),bx0+bw/2,by1-hA/2+4,{align:'center',size:11,weight:700,color:COL.blue});
+    if(hB>26) textAt(ctx,String(Math.pow(b*ki,2)),bx0+bw/2,by1-hA-hB/2+4,{align:'center',size:11,weight:700,color:COL.green});
+    if(hC>26) textAt(ctx,String(Math.pow(c*ki,2)),bx0+bw*1.5+w*0.05,by1-hC/2+4,{align:'center',size:11,weight:700,color:COL.red});
+    const g=gcd(gcd(a*ki,b*ki),c*ki);
+    $('#tV').textContent='('+a*ki+', '+b*ki+', '+c*ki+')'; $('#eV').textContent=Math.pow(a*ki,2)+' + '+Math.pow(b*ki,2)+' = '+Math.pow(c*ki,2);
+    $('#gV').textContent=g; $('#pV').textContent=g===1?'Primitive ✓':'Scaled ×'+g;
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.7 ODD-NUMBER STAIRCASE
+   1+3+5+…+(2n−1) = n²   →   (n−1)² + (2n−1) = n².
+   If 2n−1 = m² the L-shaped layer folds into an m×m square → triple (n−1, m, n).
+   ===================================================================== */
+function buildA7(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    H.slider('nR','Number of odd layers  n',2,41,1,5) + H.play('go','▶ Count layers') +
+    `<div class="control-group"><label style="margin-bottom:4px">Jump to an odd square</label><div class="chip-wrap" id="jmp">
+       <button class="chip-btn" data-n="5">9 → n=5</button><button class="chip-btn" data-n="13">25 → n=13</button>
+       <button class="chip-btn" data-n="25">49 → n=25</button><button class="chip-btn" data-n="41">81 → n=41</button></div></div>` +
+    H.cards([['lV','nth odd number  2n − 1','wide'],['eV','(n−1)² + (2n−1) = n²','wide'],['tV','Triple','wide']]);
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  let t=0; const NS={x:5,v:0}, G={x:0};
+  const au=autoSlider($('#nR'),$('#go'),22,'■ Stop','▶ Count layers');
+  wrap.querySelectorAll('#jmp button').forEach(b=>b.onclick=()=>{ $('#nR').value=b.dataset.n; $('#nR').dispatchEvent(new Event('input')); });
+  animLoop(dt=>{
+    t+=dt; au(dt);
+    const n=Math.round(+$('#nR').value); $('#nRV').textContent=n;
+    NS.x=approach(NS.x,n,7,dt); const ns=Math.max(1.5,NS.x);
+    const m=Math.sqrt(2*n-1), isSq=Math.abs(m-Math.round(m))<1e-9, mi=Math.round(m);
+    G.x=approach(G.x,isSq?1:0,2.4,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const mS=Math.sqrt(2*ns-1);
+    const cs=Math.min((w-70)/(ns+mS+1.6),(h-90)/ns,46);
+    const gx=36, gy=(h-ns*cs)/2+8;
+    // layers (gnomons)
+    for(let j=1;j<=n;j++){
+      const grow=smooth01(j-1.2,j,NS.x+0.2); if(grow<=0.01) continue;
+      const last=j===n, cnt=2*j-1;
+      for(let i=0;i<cnt;i++){
+        let r,c; if(i<j){ r=j-1; c=i; } else { c=j-1; r=2*j-2-i; }   // bottom row then right column
+        let x=gx+c*cs, y=gy+r*cs, sz=cs*grow;
+        let col=(j%2)?'#d6e7f9':'#b9d6f3', ec=rgba(COL.blue,0.55);
+        if(last){ col=isSq?rgba(COL.green,0.45):rgba(COL.yellow,0.5); ec=isSq?COL.green:COL.yellow;
+          if(G.x>0.003){ const st=smooth01(i/cnt*0.55,i/cnt*0.55+0.45,G.x), tx=gx+(ns+0.9)*cs+(i%mi)*cs, ty=gy+(ns-mi)*cs/2+Math.floor(i/mi)*cs;
+            const arc=-Math.sin(Math.PI*st)*cs*3.2; x=lerp(x,tx,st); y=lerp(y,ty,st)+arc; } }
+        const o=(cs-sz)/2;
+        ctx.fillStyle=col; ctx.fillRect(x+o,y+o,sz,sz);
+        if(cs>5){ ctx.strokeStyle=ec; ctx.lineWidth=1; ctx.strokeRect(x+o+0.5,y+o+0.5,sz-1,sz-1); }
+      }
+    }
+    // outlines & labels
+    rect(ctx,gx,gy,ns*cs,ns*cs,COL.red,null,3);
+    if(ns>2){ rect(ctx,gx,gy,(ns-1)*cs,(ns-1)*cs,COL.blue,null,3);
+      pill(ctx,'n − 1 = '+(n-1),gx+(ns-1)*cs/2,gy-14,COL.blue); }
+    pill(ctx,'n = '+n,gx+ns*cs+34,gy+ns*cs/2,COL.red);
+    if(G.x>0.02){
+      const sx=gx+(ns+0.9)*cs, sy=gy+(ns-mi)*cs/2;
+      ctx.save(); ctx.globalAlpha=G.x; rect(ctx,sx,sy,mi*cs,mi*cs,COL.green,null,3); ctx.restore();
+      if(G.x>0.8) pill(ctx,'m = '+mi+'   (m² = '+(2*n-1)+')',sx+mi*cs/2,sy-14,COL.green);
+    } else {
+      pill(ctx,'2n − 1 = '+(2*n-1)+(isSq?'':'  not a square'),gx+ns*cs/2,gy+ns*cs+22,COL.yellow);
+    }
+    $('#lV').textContent=(2*n-1)+(isSq?'  = '+mi+'²':'');
+    $('#eV').textContent=(n-1)*(n-1)+' + '+(2*n-1)+' = '+n*n;
+    $('#tV').textContent=isSq?'('+(n-1)+', '+mi+', '+n+')  ✓':'2n−1 is not a square';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.8 BHASKARA'S LOTUS  —  d² + x² = (x + h)²   →   x = (d² − h²) / 2h
+   Textbook check: h = 1, d = 3  →  x = 4.
+   ===================================================================== */
+function buildA8(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    H.slider('bR','Breeze',0,1,0.005,0) + H.play('go','▶ Let the wind blow') +
+    H.slider('hR','Lotus above water  h',1,2,0.5,1) + H.slider('dR','Tip lands this far away  d',2.5,6,0.5,3) +
+    H.cards([['xV','Depth  x','wide'],['eV','d² + x² = (x + h)²','wide'],['lV','Stem  x + h']]);
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  let t=0, ripT=0; const SW={x:0,v:0}, Hh={x:1,v:0}, Dd={x:3,v:0}; const rip=[];
+  const au=autoSlider($('#bR'),$('#go'),7,'■ Calm','▶ Let the wind blow');
+  animLoop(dt=>{
+    t+=dt; au(dt);
+    const hT=+$('#hR').value, dT=+$('#dR').value; $('#hRV').textContent=fmt(hT,1); $('#dRV').textContent=fmt(dT,1); $('#bRV').textContent=Math.round(+$('#bR').value*100)+'%';
+    springTo(Hh,hT,50,11,dt); springTo(Dd,dT,50,11,dt); springTo(SW,+$('#bR').value,26,8.5,dt);
+    const hh=Hh.x, d=Dd.x, x=(d*d-hh*hh)/(2*hh), L=x+hh, phiF=Math.atan2(d,x);
+    const S=clamp(SW.x,0,1);
+    const idle=(1-S)*0.05*Math.sin(t*1.7)*Math.min(1,3/L*1.2);
+    const phi=phiF*S+idle;
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const M=world(w,h,-1.6,-x-0.8,d+1.6,hh+2.2,24,24);
+    // water body
+    ctx.save(); ctx.fillStyle=rgba(COL.blue,0.07); ctx.fillRect(0,M.Y(0),w,M.Y(-x-0.6)-M.Y(0)); ctx.restore();
+    // lake bed
+    ctx.save(); ctx.strokeStyle=COL.mid; ctx.lineWidth=2; ctx.beginPath(); const by=-x-0.6;
+    for(let i=0;i<=60;i++){ const u=i/60, xx=-1.6+(d+3.2)*u, yy=by+0.12*Math.sin(u*20)*Math.min(1,x/3); i?ctx.lineTo(M.X(xx),M.Y(yy)):ctx.moveTo(M.X(xx),M.Y(yy)); } ctx.stroke(); ctx.restore();
+    // wind streaks
+    const wv=0.25+S*0.4+Math.abs(SW.v)*0.6;
+    ctx.save(); ctx.strokeStyle=rgba(COL.blue,0.35); ctx.lineWidth=1.6; ctx.lineCap='round';
+    for(let i=0;i<7;i++){ const ph=((t*wv*1.4+i*0.37)%1), xx=-1.6+(d+3.2)*ph, yy=hh+0.5+(i%4)*0.4+Math.sin(i*2.3)*0.1;
+      ctx.globalAlpha=Math.sin(ph*Math.PI)*(0.25+S*0.75); ctx.beginPath(); ctx.moveTo(M.X(xx),M.Y(yy)); ctx.quadraticCurveTo(M.X(xx+0.3),M.Y(yy+0.12),M.X(xx+0.6),M.Y(yy)); ctx.stroke(); }
+    ctx.restore();
+    // leaves on the water
+    [[-0.9,0.6],[d+0.8,0.7],[1.2,0.45]].forEach(([lx,lr],i)=>{ ctx.save(); ctx.strokeStyle=COL.green; ctx.lineWidth=2; ctx.fillStyle=rgba(COL.green,0.1);
+      ctx.beginPath(); ctx.ellipse(M.X(lx),M.Y(-0.04+0.03*Math.sin(t*1.4+i)),lr*M.sc,lr*M.sc*0.17,0,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.restore(); });
+    // stem
+    const R=[0,-x], T=[R[0]+L*Math.sin(phi),R[1]+L*Math.cos(phi)];
+    const bow=Math.sin(Math.PI*S)*0.05*L, cx=(R[0]+T[0])/2+bow*Math.cos(phi), cy=(R[1]+T[1])/2-bow*Math.sin(phi);
+    ctx.save(); ctx.strokeStyle=COL.green; ctx.lineWidth=4.6; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(M.X(R[0]),M.Y(R[1])); ctx.quadraticCurveTo(M.X(cx),M.Y(cy),M.X(T[0]),M.Y(T[1])); ctx.stroke();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=1.6; ctx.stroke(); ctx.restore();
+    // flower
+    ctx.save(); ctx.translate(M.X(T[0]),M.Y(T[1])); ctx.rotate(phi); const pr=Math.max(14,M.sc*0.42);
+    for(let i=-2;i<=2;i++){ ctx.save(); ctx.rotate(i*0.42); ctx.beginPath(); ctx.moveTo(0,0); ctx.quadraticCurveTo(-pr*0.5,-pr*0.9,0,-pr*1.5); ctx.quadraticCurveTo(pr*0.5,-pr*0.9,0,0);
+      ctx.fillStyle=rgba(COL.red,0.12); ctx.fill(); ctx.strokeStyle=COL.red; ctx.lineWidth=2; ctx.stroke(); ctx.restore(); }
+    circ(ctx,0,-pr*0.12,pr*0.16,COL.yellow,'#fff6d6',2); ctx.restore();
+    // surface line with waves over everything below
+    ctx.save(); ctx.strokeStyle=COL.blue; ctx.lineWidth=3; ctx.beginPath();
+    for(let i=0;i<=80;i++){ const u=i/80, xx=-1.6+(d+3.2)*u; let yy=0.045*Math.sin(xx*5-t*2.4); rip.forEach(r=>{ const dd=Math.abs(xx-d); yy+=0.09*Math.sin((dd-r.r)*10)*Math.exp(-Math.pow((dd-r.r)*2.6,2))*(1-r.r/2.2); });
+      i?ctx.lineTo(M.X(xx),M.Y(yy)):ctx.moveTo(M.X(xx),M.Y(yy)); } ctx.stroke(); ctx.restore();
+    // ripples where the tip touches
+    if(S>0.985){ ripT-=dt; if(ripT<=0){ rip.push({r:0}); ripT=1.1; } }
+    for(let i=rip.length-1;i>=0;i--){ rip[i].r+=dt*1.1; if(rip[i].r>2.2) rip.splice(i,1); }
+    rip.forEach(r=>{ ctx.save(); ctx.strokeStyle=rgba(COL.blue,0.6*(1-r.r/2.2)); ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(M.X(d),M.Y(0),r.r*M.sc,r.r*M.sc*0.2,0,0,Math.PI*2); ctx.stroke(); ctx.restore(); });
+    // original position + triangle when it has swayed
+    const sh=smooth01(0.35,0.9,S);
+    ctx.save(); ctx.globalAlpha=0.35+0.65*sh;
+    segW(ctx,M,R,[0,hh],COL.green,1.6,[6,5]);
+    circ(ctx,M.X(0),M.Y(hh),4,COL.green,'#fff',2);
+    if(sh>0.02){
+      ctx.globalAlpha=sh; segW(ctx,M,[0,0],[d,0],COL.green,3.2,[0,0]); segW(ctx,M,R,[0,0],COL.blue,3.2); segW(ctx,M,R,[d,0],COL.red,3.2);
+      rightAngle(ctx,M,[0,0],[0,-1],[1,0],0.35,COL.ink);
+      pillW(ctx,M,'d = '+fmt(d,1),d/2,0.55,COL.green); pillW(ctx,M,'x = '+fmt(x,2),0.7,-x/2,COL.blue); pillW(ctx,M,'x + h = '+fmt(L,2),d*0.5+0.5,-x/2,COL.red);
+    }
+    ctx.restore();
+    dimW(ctx,M,[-0.8,0],[-0.8,hh],COL.yellow,'h = '+fmt(hh,1),[-4,0]);
+    $('#xV').textContent=fmt(x,2)+' units'; $('#eV').textContent=fmt(d,1)+'² + x² = (x + '+fmt(hh,1)+')²';
+    $('#lV').textContent=fmt(L,2);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.9 SQUARES ON A DOT GRID
+   Edge vector (p, q) → square of area p² + q² = (p+q)² − 4·(½pq).
+   ===================================================================== */
+function buildA9(){
+  const wrap=labShell();
+  const chips=[]; for(let n=1;n<=50;n++) chips.push(n);
+  const rep=n=>{ for(let q=1;q<=7;q++) for(let p=0;p<=7;p++) if(p*p+q*q===n) return [p,q]; return null; };
+  wrap.querySelector('.lab-side').innerHTML =
+    H.slider('pR','Across  p',0,7,1,1) + H.slider('qR','Up  q',1,7,1,1) + H.slider('xR','Cut out the 4 corners',0,1,0.01,0) +
+    H.cards([['vV','Edge vector (p, q)'],['aV','Area  p² + q²'],['eV','(p+q)² − 4·½·p·q','wide']]) +
+    `<div class="control-group"><label style="margin-bottom:2px">Can a square have this area?</label><div class="chip-wrap" id="chips">${chips.map(n=>`<button class="chip-btn${rep(n)?'':' bad'}" data-n="${n}" style="padding:3px 7px;margin:2px">${n}</button>`).join('')}</div>
+     <div class="fb ok hidden" id="fb"></div></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  let t=0; const Pp={x:1,v:0}, Qq={x:1,v:0}, X={x:0};
+  const setSl=(id,v)=>{ $(id).value=v; };
+  wrap.querySelectorAll('#chips .chip-btn').forEach(b=>b.onclick=()=>{
+    const n=+b.dataset.n, r=rep(n), fb=$('#fb'); fb.classList.remove('hidden');
+    if(r){ setSl('#pR',r[0]); setSl('#qR',r[1]); fb.className='fb ok'; fb.textContent=n+' = '+r[0]+'² + '+r[1]+'²  ✓'; }
+    else { fb.className='fb bad'; fb.textContent='No whole p, q give '+n+' (no sum of two squares).'; }
+  });
+  animLoop(dt=>{
+    t+=dt;
+    const pT=+$('#pR').value, qT=+$('#qR').value; $('#pRV').textContent=pT; $('#qRV').textContent=qT; $('#xRV').textContent=Math.round(+$('#xR').value*100)+'%';
+    springTo(Pp,pT,55,11,dt); springTo(Qq,qT,55,11,dt); X.x=approach(X.x,+$('#xR').value,6,dt);
+    const p=Math.max(0,Pp.x), q=Math.max(0.01,Qq.x), N=14;
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const M=world(w,h,-0.8,-0.8,N+0.8,N+0.8,20,20), sc=M.sc;
+    // dots
+    ctx.save(); ctx.fillStyle=COL.mid; for(let i=0;i<=N;i++) for(let j=0;j<=N;j++){ ctx.beginPath(); ctx.arc(M.X(i),M.Y(j),Math.max(1.6,sc*0.045),0,Math.PI*2); ctx.fill(); } ctx.restore();
+    const o=(N-(p+q))/2, ox=o, oy=o;
+    const V=[[ox+q,oy],[ox+p+q,oy+q],[ox+p,oy+p+q],[ox,oy+p]];
+    const bound=[[ox,oy],[ox+p+q,oy],[ox+p+q,oy+p+q],[ox,oy+p+q]];
+    polyW(ctx,M,bound,COL.blue,null,1.6,[6,5]);
+    // four corner triangles (legs p, q) — slide away when cut out
+    const cen=[ox+(p+q)/2,oy+(p+q)/2], sl=X.x*0.55*(p+q);
+    const tri=[[bound[0],V[0],V[3]],[bound[1],V[1],V[0]],[bound[2],V[2],V[1]],[bound[3],V[3],V[2]]];
+    tri.forEach((tr,i)=>{ const g=[(tr[0][0]+tr[1][0]+tr[2][0])/3,(tr[0][1]+tr[1][1]+tr[2][1])/3];
+      let dx=g[0]-cen[0], dy=g[1]-cen[1]; const dl=Math.hypot(dx,dy)||1; dx=dx/dl*sl; dy=dy/dl*sl;
+      polyW(ctx,M,tr.map(pt=>[pt[0]+dx,pt[1]+dy]),COL.green,rgba(COL.green,0.2+0.06*Math.sin(t*3+i)),2.2); });
+    polyW(ctx,M,V,COL.red,rgba(COL.red,0.14),3.6);
+    V.forEach(v=>circ(ctx,M.X(v[0]),M.Y(v[1]),6,COL.red,'#fff',2.6));
+    // edge vector (yellow)
+    vec(ctx,M.X(V[0][0]),M.Y(V[0][1]),M.X(V[1][0]),M.Y(V[1][1]),COL.yellow,3.6);
+    if(p>0.3) segW(ctx,M,V[0],[V[1][0],V[0][1]],COL.yellow,1.6,[4,4]);
+    segW(ctx,M,[V[1][0],V[0][1]],V[1],COL.yellow,1.6,[4,4]);
+    if(p>0.3) pillW(ctx,M,'p = '+Math.round(pT),(V[0][0]+V[1][0])/2,V[0][1]-0.45,COL.yellow);
+    pillW(ctx,M,'q = '+Math.round(qT),V[1][0]+0.6,(V[0][1]+V[1][1])/2,COL.yellow);
+    const area=p*p+q*q; pillW(ctx,M,'area = '+fmt(area,1),(V[0][0]+V[2][0])/2,(V[0][1]+V[2][1])/2,COL.red,13);
+    $('#vV').textContent='('+Math.round(pT)+', '+Math.round(qT)+')'; $('#aV').textContent=pT*pT+qT*qT;
+    $('#eV').textContent=(pT+qT)+'² − '+(2*pT*qT)+' = '+(pT*pT+qT*qT);
+  });
+  return wrap;
+}
+
+/* ---------------------------------------------------------------------
+   1. ACTIVITIES + ROUTER
+   --------------------------------------------------------------------- */
+const activities = [
+  { num:'2.1', title:'Doubling a Square',   desc:'Build on the diagonal · or double the side', build: buildA1 },
+  { num:'2.2', title:'Halving a Square',    desc:'Fold the corners to the centre',            build: buildA2 },
+  { num:'2.3', title:'Hypotenuse & √2',     desc:'c = a√2 · squeeze √2 between bounds',       build: buildA3 },
+  { num:'2.4', title:'Combining Two Squares', desc:'Two cuts · three pieces · one square',    build: buildA4 },
+  { num:'2.5', title:'Squares on the Sides', desc:'a² + b² = c² · pour it across',            build: buildA5 },
+  { num:'2.6', title:'Scaling a Triple',    desc:'(a, b, c) → (ka, kb, kc)',                  build: buildA6 },
+  { num:'2.7', title:'Odd-Number Staircase', desc:'1+3+5+… = n² · make new triples',          build: buildA7 },
+  { num:'2.8', title:'The Lotus in the Lake', desc:'Bhaskaracharya\'s problem · find the depth', build: buildA8 },
+  { num:'2.9', title:'Squares on a Dot Grid', desc:'Tilt the edge · find the area',           build: buildA9 },
+];
+let currentIndex = 0;
+function buildNav(){
+  const nav = document.getElementById('sideNav'); nav.innerHTML='';
+  activities.forEach((a,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'nav-item'+(i===currentIndex?' active':'');
+    btn.innerHTML = `<span class="n-num">${a.num}</span><span class="n-title">${a.title}</span>`;
+    btn.onclick = ()=>{ currentIndex=i; render(); };
+    nav.appendChild(btn);
+  });
+}
+function render(){
+  stopAllLoops(); buildNav();
+  const a = activities[currentIndex];
+  document.getElementById('panelBadge').textContent = a.num;
+  document.getElementById('panelTitle').textContent = a.title;
+  document.getElementById('panelDesc').textContent = a.desc||'';
+  const body = document.getElementById('panelBody'); body.innerHTML='';
+  body.appendChild(a.build());
+}
+render();
+</script>
+<script src="../../tracking/activity-tracker.js"></script>
+<script src="../../nav/back-button.js"></script>
+</body>
+</html>

@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 8 · Chapter 2 — Power Play | Botclub Labs</title>
+<link href="../../vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --navy-1:#0f2640; --navy-2:#1a3a5c; --navy-3:#234a73;
+  --accent:#2f8fe0; --accent-2:#5cc8ff;
+  --bg:#eef2f8; --surface-0:#ffffff; --surface-1:#f6f9fc; --surface-2:#eef2f8;
+  --border:#dbe4f0; --border-strong:#c2d1e5;
+  --text-1:#132a44; --text-2:#4c6178; --text-3:#8195ab;
+  --f-red:#d9432b; --f-blue:#2f8fe0; --f-green:#1f9d55; --f-yellow:#d9a017;
+  --radius:14px; --radius-sm:9px;
+  --fs-xs:clamp(10px,0.62vw,12px); --fs-sm:clamp(11px,0.72vw,13.5px);
+  --fs-md:clamp(12.5px,0.85vw,15px); --fs-lg:clamp(15px,1.15vw,19px);
+  --fs-xl:clamp(18px,1.5vw,25px);
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px; --sp-6:30px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{ font-family:'Poppins',system-ui,sans-serif; background:var(--bg); color:var(--text-1); overflow:hidden; }
+button, input, select{font-family:inherit;}
+
+.app{height:100vh; display:flex; flex-direction:column; min-height:0;}
+.topbar{
+  flex:0 0 auto; background:linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+  color:#fff; padding:clamp(9px,1vh,16px) clamp(14px,1.6vw,28px);
+  display:flex; align-items:center; gap:var(--sp-4); box-shadow:0 2px 10px rgba(15,38,64,0.25); z-index:5;
+}
+.topbar .brand-badge{
+  width:clamp(32px,2.4vw,40px); height:clamp(32px,2.4vw,40px); border-radius:10px; background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center;
+  font-size:clamp(15px,1.3vw,20px); flex:0 0 auto;
+}
+.topbar .chip{
+  display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28);
+  border-radius:6px; padding:2px 9px; font-size:var(--fs-xs); letter-spacing:0.06em; text-transform:uppercase; font-weight:600; margin-bottom:3px;
+}
+.topbar h1{font-size:var(--fs-lg); font-weight:600; line-height:1.2; white-space:nowrap;}
+.topbar .spacer{flex:1;}
+.topbar .legend{display:flex; gap:14px; font-size:var(--fs-xs); color:rgba(255,255,255,0.85); align-items:center;}
+.topbar .legend span{display:inline-flex; align-items:center; gap:5px;}
+.topbar .legend i{width:12px; height:4px; border-radius:2px; display:inline-block;}
+
+.body-wrap{flex:1; display:flex; min-height:0; overflow:hidden;}
+.sidenav{
+  flex:0 0 clamp(170px,13.5vw,230px); background:var(--surface-0); border-right:1px solid var(--border);
+  overflow-y:auto; padding:var(--sp-2); display:flex; flex-direction:column; gap:4px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:8px; text-align:left; width:100%;
+  border:1px solid var(--border); background:var(--surface-1); border-radius:var(--radius-sm); padding:7px 10px; cursor:pointer; transition:all .15s ease;
+}
+.nav-item:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.nav-item.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.nav-item .n-num{font-size:var(--fs-xs); font-weight:700; color:var(--accent); flex:0 0 auto; min-width:26px;}
+.nav-item.active .n-num{color:var(--accent-2);}
+.nav-item .n-title{font-size:var(--fs-sm); font-weight:600; line-height:1.25;}
+
+.content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden;}
+.panel-head{flex:0 0 auto; padding:var(--sp-3) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface-0); display:flex; align-items:baseline; gap:12px;}
+.panel-badge{background:var(--navy-2); color:#fff; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:6px;}
+.panel-head h2{font-size:var(--fs-lg); font-weight:600; color:var(--text-1);}
+.panel-head p{font-size:var(--fs-sm); color:var(--text-2); flex:1; text-align:right;}
+.panel-body{flex:1; min-height:0; overflow:hidden; padding:var(--sp-3) var(--sp-5); display:flex;}
+
+.lab-view{flex:1; display:flex; gap:var(--sp-4); min-height:0; min-width:0;}
+.lab-canvas-wrap{flex:7 1 0; min-width:0; min-height:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); position:relative; overflow:hidden;}
+.lab-canvas-wrap canvas{width:100%; height:100%; display:block;}
+.lab-side{flex:3 1 0; min-width:230px; display:flex; flex-direction:column; gap:var(--sp-3); min-height:0; overflow-y:auto; padding-right:2px;}
+.side-sub{display:flex; flex-direction:column; gap:var(--sp-3);}
+
+.control-group{background:var(--surface-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+.control-group label{font-size:var(--fs-sm); font-weight:600; color:var(--text-1); display:flex; justify-content:space-between;}
+.control-group label .val{color:var(--accent); font-weight:700;}
+.control-group input[type=range]{width:100%; margin-top:7px; accent-color:var(--navy-2); cursor:pointer;}
+.toggle-group{display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;}
+.toggle-btn{flex:1; min-width:56px; padding:7px 5px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:600; cursor:pointer; text-align:center; color:var(--text-2);}
+.toggle-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.toggle-btn.small{font-size:10.5px; padding:6px 3px;}
+.toggle-btn.play{background:var(--f-green); border-color:var(--f-green); color:#fff;}
+.toggle-btn.navy{background:var(--navy-2); border-color:var(--navy-2); color:#fff; width:100%; margin-top:9px;}
+.toggle-btn:disabled{opacity:.5; cursor:not-allowed;}
+.chip-btn{display:inline-flex; align-items:center; gap:5px; padding:6px 11px; margin:3px 3px 0 0; border:1px solid var(--border-strong); background:var(--surface-1); border-radius:18px; cursor:pointer; font-size:var(--fs-sm); font-weight:600; color:var(--text-2);}
+.chip-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.chip-btn.ok{border-color:var(--f-green);} .chip-btn.bad{border-color:var(--f-red);}
+.chip-wrap{display:flex; flex-wrap:wrap; margin-top:3px;}
+
+.role-row{display:flex; align-items:center; gap:8px; margin-top:7px; font-size:var(--fs-sm); font-weight:600;}
+.role-row .rdot{width:10px; height:10px; border-radius:50%; flex:0 0 auto; display:inline-block;}
+.role-row .rname{width:70px; flex:0 0 auto; color:var(--text-2);}
+.role-row select{flex:1; min-width:0; padding:6px 7px; border:1px solid var(--border-strong); border-radius:7px; font-size:var(--fs-sm); background:var(--surface-1); color:var(--text-1); cursor:pointer;}
+
+.step-row{display:flex; gap:5px;}
+.step-pill{flex:1; padding:6px 4px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:10.5px; font-weight:700; color:var(--text-3); cursor:pointer;}
+.step-pill.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.step-pill.done{border-color:var(--f-green); color:var(--f-green);}
+.step-pill.active.done{color:#fff;}
+.opt-btn{display:block; width:100%; text-align:left; margin-top:6px; padding:7px 9px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:500; color:var(--text-1); cursor:pointer; line-height:1.3;}
+.opt-btn.active{border-color:var(--navy-2); background:#e3ecf7; font-weight:600;}
+.var-row{display:flex; align-items:center; gap:6px; margin-top:7px;}
+.var-row .vname{flex:0 0 88px; font-size:var(--fs-sm); font-weight:600;}
+.var-row .toggle-group{margin-top:0; flex:1;}
+
+.result-cards{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.result-cards.three{grid-template-columns:1fr 1fr 1fr;}
+.rcard{background:var(--surface-0); border:1px solid var(--border); border-radius:9px; padding:7px 9px;}
+.rcard .rlabel{font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); font-weight:600;}
+.rcard .rval{font-size:var(--fs-md); font-weight:700; color:var(--text-1); margin-top:1px;}
+.rcard.wide{grid-column:1/-1;}
+.hint{font-size:var(--fs-xs); color:var(--text-3); margin-top:6px; line-height:1.4;}
+.fb{font-size:var(--fs-xs); font-weight:600; margin-top:6px; padding:5px 8px; border-radius:7px;}
+.fb.ok{background:#e4f7ec; color:#1f6b3d;}
+.fb.bad{background:#fdece7; color:#a4331c;}
+.fb.warn{background:#fdf4dc; color:#8a6410;}
+.log{width:100%; border-collapse:collapse; font-size:10.5px; margin-top:4px;}
+.log th{text-align:left; color:var(--text-3); font-weight:600; text-transform:uppercase; font-size:9px; letter-spacing:.04em; padding:3px 4px; border-bottom:1px solid var(--border);}
+.log td{padding:4px; border-bottom:1px solid var(--surface-2); color:var(--text-2);}
+.log td.r-ok{color:var(--f-green); font-weight:700;} .log td.r-bad{color:var(--f-red); font-weight:700;} .log td.r-warn{color:var(--f-yellow); font-weight:700;}
+.hidden{display:none !important;}
+
+@media (max-width:1000px) and (orientation:portrait), (max-width:1000px) and (min-height:601px){
+  .body-wrap{flex-direction:column;}
+  .sidenav{flex:0 0 auto; width:100%; height:auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); padding:6px;}
+  .nav-item{flex:0 0 auto; width:150px;}
+  .panel-body{overflow-y:auto;}
+  .lab-view{flex-direction:column;}
+  .lab-canvas-wrap{min-height:320px;}
+  .lab-side{min-width:0;}
+  .content{overflow-y:auto;}
+  .topbar .legend{display:none;}
+  .topbar h1{white-space:normal;}
+}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-badge">🔢</div>
+    <div>
+      <div class="chip">Grade 8 · Maths · Ch 2</div>
+      <h1>Power Play</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="legend">
+      <span><i style="background:var(--f-yellow)"></i>What you change</span>
+      <span><i style="background:var(--f-blue)"></i>Base · Measured</span>
+      <span><i style="background:var(--f-green)"></i>Result · Fractions</span>
+      <span><i style="background:var(--f-red)"></i>Exponent · Power</span>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <nav class="sidenav" id="sideNav"></nav>
+    <main class="content">
+      <div class="panel-head">
+        <div class="panel-badge" id="panelBadge">2.1</div>
+        <h2 id="panelTitle">Select an activity</h2>
+        <p id="panelDesc"></p>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* GRADE 8 — CHAPTER 2: POWER PLAY. Sliders and buttons set a TARGET; every drawn object eases, springs or is integrated toward it each frame. */
+const COL = {red:'#d9432b', blue:'#2f8fe0', green:'#1f9d55', yellow:'#d9a017', ink:'#132a44', muted:'#4c6178', mid:'#8195ab'};
+
+/* ---------------------------------------------------------------------
+   0. CANVAS HELPERS
+   --------------------------------------------------------------------- */
+function fitCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = Math.max(160, r.height);
+  if(canvas._w!==w || canvas._h!==h || canvas._dpr!==dpr){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas._w=w; canvas._h=h; canvas._dpr=dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||2;
+  if(dash) ctx.setLineDash(dash); else ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function arrowHead(ctx,x,y,ang,color,size){
+  size=size||7; ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,size*0.42); ctx.lineTo(-size,-size*0.42); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function vec(ctx,x1,y1,x2,y2,color,width){ line(ctx,x1,y1,x2,y2,color,width||2.6); arrowHead(ctx,x2,y2,Math.atan2(y2-y1,x2-x1),color,7); }
+function dimArrow(ctx,x,y1,y2,color){ line(ctx,x,y1,x,y2,color,1.6); arrowHead(ctx,x,y1,-Math.PI/2,color,5); arrowHead(ctx,x,y2,Math.PI/2,color,5); }
+function textAt(ctx,txt,x,y,opts){
+  opts=opts||{}; ctx.save();
+  ctx.font=(opts.weight||500)+' '+(opts.size||12)+'px Poppins, sans-serif';
+  ctx.fillStyle=opts.color||COL.ink; ctx.textAlign=opts.align||'left'; ctx.textBaseline=opts.baseline||'alphabetic';
+  if(opts.alpha!==undefined) ctx.globalAlpha=opts.alpha;
+  ctx.fillText(txt,x,y); ctx.restore();
+}
+function rect(ctx,x,y,w,h,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw===undefined?2.2:lw; if(fill){ctx.fillStyle=fill; ctx.fillRect(x,y,w,h);} if(lw!==0){ctx.strokeStyle=stroke; ctx.strokeRect(x,y,w,h);} ctx.restore(); }
+function circ(ctx,x,y,r,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; ctx.beginPath(); ctx.arc(x,y,Math.max(0.1,r),0,Math.PI*2); if(fill){ctx.fillStyle=fill; ctx.fill();} ctx.strokeStyle=stroke; ctx.stroke(); ctx.restore(); }
+function rrect(ctx,x,y,w,h,r){ r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function fmt(x,d){ if(!isFinite(x)) return '—'; d=d===undefined?2:d; return Number(x.toFixed(d)).toString(); }
+function gauss(){ return (Math.random()+Math.random()+Math.random()+Math.random()-2)*1.2247; }
+function hexRgb(h){ const n=parseInt(h.slice(1),16); return [n>>16&255, n>>8&255, n&255]; }
+function mixCol(a,b,t){ const A=hexRgb(a),B=hexRgb(b); t=clamp(t,0,1); return 'rgb('+A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')+')'; }
+function rampCol(stops,x){ // stops: [[pos,hex],...]
+  if(x<=stops[0][0]) return mixCol(stops[0][1],stops[0][1],0);
+  for(let i=1;i<stops.length;i++){ if(x<=stops[i][0]){ const a=stops[i-1],b=stops[i]; return mixCol(a[1],b[1],(x-a[0])/(b[0]-a[0])); } }
+  const l=stops[stops.length-1][1]; return mixCol(l,l,0);
+}
+/* ---------------------------------------------------------------------
+   0b. ANIMATION ENGINE
+   --------------------------------------------------------------------- */
+let activeStops = [];
+function stopAllLoops(){ activeStops.forEach(s=>{ try{ s(); }catch(e){} }); activeStops=[]; }
+function animLoop(tick){
+  let last = performance.now();
+  let raf;
+  function frame(now){
+    const dt = Math.max(0, Math.min(0.04, (now-last)/1000));
+    last = now;
+    tick(dt);
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const stop = ()=>cancelAnimationFrame(raf);
+  activeStops.push(stop);
+  return stop;
+}
+/** Exponential ease — frame-rate independent, always smooth. */
+function approach(cur,tgt,rate,dt){ return cur + (tgt-cur)*(1-Math.exp(-rate*dt)); }
+/** Spring-damper — gives natural overshoot and settle. */
+function springTo(state,target,k,damping,dt){
+  const acc = (target-state.x)*k - state.v*damping;
+  state.v += acc*dt;
+  state.x += state.v*dt;
+  return state.x;
+}
+function toggleWire(btns,cb){
+  btns.forEach(b=>b.onclick=()=>{ btns.forEach(x=>x.classList.remove('active')); b.classList.add('active'); cb(b); });
+}
+
+
+/* ---------------------------------------------------------------------
+   CHAPTER-2 HELPERS — superscripts, scientific format, control builders
+   --------------------------------------------------------------------- */
+const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function sup(n){ return String(n).split('').map(c=>SUP[c]||c).join(''); }
+function pw(b,e){ return Math.pow(b,e); }
+function sci(lg){ let e=Math.floor(lg+1e-9), m=Math.pow(10,lg-e); if(m>=9.995){m=1;e++;} return fmt(m,2)+' × 10'+sup(e); }
+function fmtBig(x){ if(!isFinite(x)) return '—'; if(Math.abs(x)<1e12) return (Math.round(x*1000)/1000).toLocaleString('en-IN'); return sci(Math.log10(Math.abs(x))); }
+function fmtVal(b,e){ // b^e exact-ish text
+  if(e>=0){ const v=pw(b,e); return v<1e12?Math.round(v).toLocaleString('en-IN'):sci(e*Math.log10(b)); }
+  const d=pw(b,-e); return d<1e7?'1/'+Math.round(d).toLocaleString('en-IN'):'1/'+sci(-e*Math.log10(b));
+}
+function fmtLenCm(cm){ if(cm<1) return fmt(cm,3)+' cm'; if(cm<1000) return fmt(cm,2)+' cm'; if(cm<1e5) return fmt(cm/100,1)+' m'; const km=cm/1e5; return km<1000?fmt(km,2)+' km':fmtBig(Math.round(km))+' km'; }
+function fmtM(m){ return fmtLenCm(m*100); }
+function sl(id,label,min,max,step,val){ return `<div class="control-group"><label>${label} <span class="val" id="${id}V"></span></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`; }
+function rc(list){ return `<div class="control-group"><div class="result-cards">${list.map(([id,l,wide])=>`<div class="rcard${wide?' wide':''}"><div class="rlabel">${l}</div><div class="rval" id="${id}">—</div></div>`).join('')}</div></div>`; }
+function bt(id,items,active){ return `<div class="toggle-group" id="${id}">${items.map((it,i)=>`<button class="toggle-btn${i===active?' active':''}" data-v="${it[0]}">${it[1]}</button>`).join('')}</div>`; }
+function ground(ctx,x1,x2,y){ line(ctx,x1,y,x2,y,COL.ink,2.4); }
+function stickman(ctx,x,y,s,col,ph,reach){
+  ctx.save(); ctx.translate(x,y); ctx.lineCap='round'; ctx.lineJoin='round';
+  const a=Math.sin(ph)*0.55, b=Math.sin(ph+Math.PI)*0.55;
+  ctx.beginPath(); ctx.arc(0,-s*1.62,s*0.2,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle=col; ctx.lineWidth=2.4; ctx.stroke();
+  line(ctx,0,-s*1.42,0,-s*0.78,col,2.6);
+  line(ctx,0,-s*0.78,Math.sin(a)*s*0.45,-s*0.78+Math.cos(a)*s*0.78,col,2.6);
+  line(ctx,0,-s*0.78,Math.sin(b)*s*0.45,-s*0.78+Math.cos(b)*s*0.78,col,2.6);
+  line(ctx,0,-s*1.3,Math.sin(a+1)*s*0.5,-s*1.3-(reach?s*0.35:-s*0.1)+Math.cos(a)*s*0.1,col,2.6);
+  line(ctx,0,-s*1.3,Math.sin(b-1)*s*0.5,-s*1.3-(reach?s*0.35:-s*0.1)+Math.cos(b)*s*0.1,col,2.6);
+  ctx.restore();
+}
+function rng(seed){ let s=(seed>>>0)||1; return ()=>{ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/4294967296; }; }
+function smooth01(a,b,x){ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); }
+function easeIO(p){ return p<0.5?2*p*p:1-Math.pow(-2*p+2,2)/2; }
+
+/* ---------------------------------------------------------------------
+   1. ACTIVITIES + ROUTER
+   --------------------------------------------------------------------- */
+const activities = [
+  { num:'2.1',  title:'Fold the Paper',        desc:'Each fold doubles the thickness',        build: buildA1 },
+  { num:'2.2a', title:'Stones that Shine',     desc:'Repeated multiplying grows a tree',      build: buildA2 },
+  { num:'2.2b', title:'Magical Pond',          desc:'Doubling every day · which day is half?', build: buildA3 },
+  { num:'2.2c', title:'Combination Lock',      desc:'Every slot multiplies the choices',      build: buildA4 },
+  { num:'2.2d', title:'Laws of Exponents',     desc:'Combine · regroup · cancel the factors', build: buildA5 },
+  { num:'2.3',  title:'Power Lines',           desc:'Climb up ×base · down ÷base',            build: buildA6 },
+  { num:'2.4a', title:'Powers of 10',          desc:'Place value as powers of 10',            build: buildA7 },
+  { num:'2.4b', title:'Scientific Notation',   desc:'Slide the point · the exponent follows', build: buildA8 },
+  { num:'2.5a', title:'Linear vs Exponential', desc:'+20 cm a step vs ×2 a fold',             build: buildA9 },
+  { num:'2.5b', title:'Powers of 10 Ruler',    desc:'Slide along times and counts',           build: buildA10 },
+  { num:'Game', title:'Tremendous in Ten',     desc:'Which power is greater?',                build: buildA11 },
+];
+let currentIndex = 0;
+
+function buildNav(){
+  const nav = document.getElementById('sideNav');
+  nav.innerHTML='';
+  activities.forEach((a,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'nav-item'+(i===currentIndex?' active':'');
+    btn.innerHTML = `<span class="n-num">${a.num}</span><span class="n-title">${a.title}</span>`;
+    btn.onclick = ()=>{ currentIndex=i; render(); };
+    nav.appendChild(btn);
+  });
+}
+function render(){
+  stopAllLoops();
+  buildNav();
+  const a = activities[currentIndex];
+  document.getElementById('panelBadge').textContent = a.num;
+  document.getElementById('panelTitle').textContent = a.title;
+  document.getElementById('panelDesc').textContent = a.desc||'';
+  const body = document.getElementById('panelBody');
+  body.innerHTML='';
+  body.appendChild(a.build());
+}
+function labShell(){
+  const wrap=document.createElement('div'); wrap.className='lab-view';
+  wrap.innerHTML = `<div class="lab-canvas-wrap"><canvas></canvas></div><div class="lab-side"></div>`;
+  return wrap;
+}
+
+/* =====================================================================
+   2.1 FOLD THE PAPER
+   thickness = 0.001 cm × 2ⁿ   (check: n=10 → 1.024 cm, n=30 → 10.7 km,
+   n=46 → 7.04 × 10⁵ km).  Each fold is a real hinged flap (180° swing)
+   on a camera that zooms out as the stack becomes a tower.
+   ===================================================================== */
+function buildA1(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML = sl('fR','Folds',0,46,1,0)+
+    `<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="foldB">Fold once</button><button class="toggle-btn" id="rstB">Reset</button></div></div>`+
+    rc([['rN','Folds'],['rX','Times thicker'],['rT','Thickness',1],['rL','Reached',1]])+
+    `<p class="hint">0.001 cm × 2ⁿ</p>`;
+  const canvas=$('canvas'), fR=$('#fR');
+  let n=0,p=0,target=0,folding=false,dir=1,t=0;
+  const LV={x:-3,v:0}, CAM={x:1};
+  fR.oninput=()=>{ target=+fR.value; };
+  $('#foldB').onclick=()=>{ target=Math.min(46,Math.max(target,n)+1); fR.value=target; };
+  $('#rstB').onclick=()=>{ target=0; fR.value=0; };
+  const LM=[[1,'finger  1 cm'],[200,'door  2 m'],[8.3e4,'Burj Khalifa  830 m'],[1.07e6,'plane  10.7 km'],[3.844e10,'Moon  3,84,400 km']];
+  function layers(ctx,x,y,wd,ht,L,s){
+    ctx.save(); ctx.fillStyle='#fff'; ctx.fillRect(x,y,wd,ht);
+    if(L<=64 && ht*s/L>2.2){ ctx.strokeStyle=COL.mid; ctx.lineWidth=0.8/s; ctx.beginPath(); for(let i=1;i<L;i++){ ctx.moveTo(x,y+i*ht/L); ctx.lineTo(x+wd,y+i*ht/L); } ctx.stroke(); }
+    else { ctx.fillStyle='#e6f1fc'; ctx.fillRect(x,y,wd,ht); }
+    ctx.strokeStyle=COL.ink; ctx.lineWidth=1.8/s; ctx.strokeRect(x,y,wd,ht); ctx.restore();
+  }
+  animLoop(dt=>{
+    t+=dt;
+    if(!folding){
+      if(n<target){ dir=1; folding=true; }
+      else if(n>target){ n--; p=1; dir=-1; folding=true; }
+    }
+    if(folding){
+      const dur=clamp(0.75/(1+Math.abs(target-n)*0.6),0.07,0.7);
+      p+=dir*dt/dur;
+      if(dir>0&&p>=1){ n++; p=0; folding=false; }
+      else if(dir<0&&p<=0){ p=0; folding=false; }
+    }
+    const e=easeIO(clamp(p,0,1)), u=n+e, nShow=p>=0.5?n+1:n;
+    const logT=-3+u*Math.log10(2); springTo(LV,logT,55,9,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const tableY=h*0.84, xl=w*0.05, Lpx=Math.min(w*0.4,420), t0=4;
+    const ln=Lpx/pw(2,n), hn=t0*pw(2,n);
+    CAM.x=approach(CAM.x,Math.min(1,(h*0.6)/(2*hn)),6,dt);
+    const s=CAM.x;
+    // ---- paper on the table (hinged flap) ----
+    ctx.save(); ctx.translate(xl,tableY); ctx.scale(s,s);
+    const half=Math.max(ln/2,7/s), Ln=pw(2,n);
+    layers(ctx,0,-hn,half,hn,Ln,s);
+    ctx.save(); ctx.translate(ln/2,-hn); ctx.rotate(-Math.PI*e); layers(ctx,0,0,half,hn,Ln,s); ctx.restore();
+    ctx.restore();
+    ground(ctx,xl-10,w*0.52,tableY);
+    circ(ctx,xl+ln*s/2,tableY-hn*s,4,COL.red,COL.red,1);
+    const thick=hn*(e>0.9?2:1)*s;
+    dimArrow(ctx,xl+Math.max(ln*s,10)+24,tableY-thick,tableY,COL.yellow);
+    textAt(ctx,'2'+sup(nShow)+' layers',xl,tableY+26,{size:13,weight:700,color:COL.blue});
+    textAt(ctx,fmtBig(pw(2,nShow)),xl,tableY+44,{size:12,weight:600,color:COL.muted});
+    if(folding&&n<46) textAt(ctx,'fold!',xl+ln*s/2,tableY-hn*2*s-30,{size:13,weight:700,color:COL.red,align:'center',alpha:0.8});
+    // ---- log gauge ----
+    const gx=w*0.64, top=h*0.07, bot=h*0.9, Yc=lg=>bot-(lg+3)/14*(bot-top);
+    line(ctx,gx,top,gx,bot,COL.ink,2);
+    for(let d=-3;d<=11;d++){ const y=Yc(d); line(ctx,gx-5,y,gx+5,y,COL.ink,1.4); if(d%2===0||d===11) textAt(ctx,'10'+sup(d)+' cm',gx-10,y+4,{size:10.5,align:'right',color:COL.muted,weight:600}); }
+    const my=Yc(LV.x);
+    ctx.save(); ctx.fillStyle='rgba(47,143,224,0.22)'; ctx.fillRect(gx-9,my,18,bot-my); ctx.strokeStyle=COL.blue; ctx.lineWidth=2; ctx.strokeRect(gx-9,my,18,bot-my); ctx.restore();
+    LM.forEach(([cm,nm])=>{ const y=Yc(Math.log10(cm)), hit=LV.x>=Math.log10(cm)-0.02; line(ctx,gx+9,y,gx+30,y,hit?COL.green:COL.mid,hit?2.4:1.4,hit?null:[4,4]); textAt(ctx,nm,gx+34,y+4,{size:12,weight:hit?700:500,color:hit?COL.green:COL.muted}); });
+    vec(ctx,gx+34,my,gx+10,my,COL.yellow,3); circ(ctx,gx,my,6,COL.yellow,'#fff',3);
+    // ---- readouts ----
+    const cm=0.001*pw(2,nShow);
+    $('#fRV').textContent=nShow; $('#rN').textContent=nShow; $('#rX').textContent='2'+sup(nShow)+' = '+fmtBig(pw(2,nShow));
+    $('#rT').textContent=fmtLenCm(cm);
+    let rl='—'; LM.forEach(([c,nm])=>{ if(cm>=c) rl=nm.replace(/\s+/g,' '); }); $('#rL').textContent=rl;
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.2a STONES THAT SHINE — b × b × … × b  (L times)  =  bᴸ
+   Cut at level m: bᴸ = bᵐ × b^(L−m)
+   ===================================================================== */
+function buildA2(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML = `<div class="control-group"><label style="margin-bottom:4px">Branches at each split</label>${bt('bB',[[2,'2'],[3,'3'],[4,'4']],1)}</div>`+
+    sl('lR','Levels',1,6,1,4)+sl('cR','Cut at level',0,6,1,2)+
+    rc([['rE','Repeated multiplying',1],['rC','Total at the last level',1],['rS','Split at the cut',1]]);
+  const canvas=$('canvas'), lR=$('#lR'), cR=$('#cR');
+  let base=3, t=0; const GS=[0,1,2,3,4,5,6].map(()=>({x:0,v:0}));
+  toggleWire(wrap.querySelectorAll('#bB button'),b=>{ base=+b.dataset.v; });
+  const LC=[COL.ink,COL.blue,COL.green,COL.red,COL.blue,COL.green,COL.red];
+  animLoop(dt=>{
+    t+=dt;
+    const L=+lR.value; if(+cR.value>L){ cR.value=L; } cR.max=L; const m=+cR.value;
+    $('#lRV').textContent=L; $('#cRV').textContent=m;
+    GS.forEach((g,i)=>springTo(g,i<=L?1:0,55,8.5,dt));
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const mx=w*0.2, W=w*0.76, top=h*0.1, dy=(h*0.8)/6;
+    const fx=(i,k)=>mx+(k+0.5)/pw(base,i)*W, fy=i=>top+i*dy;
+    // level rails + labels
+    for(let i=0;i<=6;i++){ const on=i<=L; line(ctx,w*0.02,fy(i),w*0.985,fy(i),'#eef2f8',1);
+      textAt(ctx,base+sup(i)+' = '+fmtBig(pw(base,i)),w*0.02,fy(i)-5,{size:12,weight:700,color:on?LC[i]:'#c2d1e5'}); }
+    // cut line
+    if(m<=L){ line(ctx,w*0.02,fy(m)+dy*0.0,w*0.985,fy(m),COL.yellow,2.4,[8,5]); textAt(ctx,'cut',w*0.96,fy(m)-6,{size:12,weight:700,color:COL.yellow,align:'right'}); }
+    for(let i=1;i<=6;i++){
+      const g=GS[i].x; if(g<0.01) continue; const N=pw(base,i), a=clamp(g,0,1), blk=pw(base,Math.max(0,i-m));
+      for(const red of [false,true]){
+        ctx.save(); ctx.globalAlpha=a; ctx.strokeStyle=red?COL.red:LC[i]; ctx.lineWidth=red?2:(N>500?0.7:1.4); ctx.beginPath();
+        for(let k=0;k<N;k++){ const inSub=(i>m)&&Math.floor(k/blk)===0; if(inSub!==red) continue;
+          const par=Math.floor(k/base), px=fx(i-1,par), py=fy(i-1), x=lerp(px,fx(i,k),g), y=lerp(py,fy(i),g); ctx.moveTo(px,py); ctx.lineTo(x,y); }
+        ctx.stroke(); ctx.restore();
+      }
+    }
+    for(let i=0;i<=6;i++){
+      const g=i===0?(GS[0].x):GS[i].x; if(g<0.01) continue; const N=pw(base,i), r=clamp(W/N*0.36,1.4,i===0?11:9);
+      ctx.save(); ctx.globalAlpha=clamp(g,0,1);
+      for(let k=0;k<N;k++){
+        const par=i?Math.floor(k/base):0, x=i?lerp(fx(i-1,par),fx(i,k),g):fx(0,0), y=i?lerp(fy(i-1),fy(i),g):fy(0);
+        const leaf=(i===L), sp=leaf?1+0.25*Math.sin(t*4+k*1.7):1;
+        ctx.beginPath(); ctx.arc(x,y,r*sp,0,Math.PI*2); ctx.fillStyle=leaf?'#fff6dc':'#fff'; ctx.fill(); ctx.strokeStyle=leaf?COL.yellow:LC[i]; ctx.lineWidth=leaf?1.8:1.4; ctx.stroke();
+        if(i===m&&m<L){ ctx.beginPath(); ctx.arc(x,y,r+3,0,Math.PI*2); ctx.strokeStyle=COL.yellow; ctx.lineWidth=2; ctx.stroke(); }
+      }
+      ctx.restore();
+    }
+    const parts=[]; for(let i=0;i<L;i++) parts.push(base);
+    $('#rE').textContent=(L<=5?parts.join(' × '):base+' × … × '+base+' ('+L+' times)');
+    $('#rC').textContent=base+sup(L)+' = '+fmtBig(pw(base,L));
+    $('#rS').textContent=(m===0||m===L)?base+sup(L)+' × '+base+'⁰ = '+fmtBig(pw(base,L)):base+sup(m)+' × '+base+sup(L-m)+' = '+fmtBig(pw(base,m))+' × '+fmtBig(pw(base,L-m));
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.2b MAGICAL POND — coverage on day d = 2^(d−30)
+   ===================================================================== */
+function buildA3(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML = sl('dR','Day',0,30,1,0)+
+    `<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="plB">▶ Play days</button><button class="toggle-btn" id="hB">Day 29</button><button class="toggle-btn" id="rB">Reset</button></div></div>`+
+    rc([['rL','Lotuses'],['rP','Covered'],['rH','Half covered on',1]])+`<p class="hint">Coverage = 2ᵈ ⁻ ³⁰</p>`;
+  const canvas=$('canvas'), dR=$('#dR'); let dd=0,target=0,playing=false,acc=0,t=0;
+  const R=rng(11), PAD=[]; for(let i=0;i<500;i++){ const a=R()*Math.PI*2, r=Math.sqrt(R()); PAD.push({a,r,ph:R()*6.28,s:{x:0,v:0},pink:R()<0.12,rot:R()*6.28}); }
+  PAD.sort((p,q)=>p.r-q.r); PAD[0].pink=true;
+  const bars=[]; dR.oninput=()=>{ target=+dR.value; playing=false; $('#plB').textContent='▶ Play days'; };
+  $('#plB').onclick=()=>{ if(target>=30){ target=0; dR.value=0; } playing=!playing; $('#plB').textContent=playing?'❚❚ Pause':'▶ Play days'; };
+  $('#hB').onclick=()=>{ target=29; dR.value=29; playing=false; };
+  $('#rB').onclick=()=>{ target=0; dR.value=0; playing=false; $('#plB').textContent='▶ Play days'; };
+  animLoop(dt=>{
+    t+=dt;
+    if(playing){ acc+=dt; if(acc>0.42){ acc=0; if(target<30){ target++; dR.value=target; } else { playing=false; $('#plB').textContent='▶ Play days'; } } }
+    dd=approach(dd,target,6,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const cx=w*0.5, cy=h*0.36, rx=w*0.42, ry=h*0.27;
+    ctx.save(); ctx.beginPath(); ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2); ctx.fillStyle='rgba(47,143,224,0.1)'; ctx.fill(); ctx.strokeStyle=COL.blue; ctx.lineWidth=3; ctx.stroke(); ctx.clip();
+    ctx.strokeStyle='rgba(47,143,224,0.35)'; ctx.lineWidth=1.2;
+    for(let k=0;k<6;k++){ ctx.beginPath(); for(let x=-rx;x<=rx;x+=14){ const y=cy-ry+ (k+0.6)*ry/3+Math.sin(x*0.03+t*1.6+k)*4; x===-rx?ctx.moveTo(cx+x,y):ctx.lineTo(cx+x,y); } ctx.stroke(); }
+    const day=Math.round(dd), cover=pw(2,dd-30), cnt=Math.max(1,500*cover);
+    const pr=Math.min(rx,ry)*0.115;
+    PAD.forEach((pd,i)=>{
+      springTo(pd.s,i<cnt?1:0,70,9,dt); const sc=pd.s.x; if(sc<0.02) return;
+      const x=cx+Math.cos(pd.a)*pd.r*rx*0.93, y=cy+Math.sin(pd.a)*pd.r*ry*0.93+Math.sin(t*1.8+pd.ph)*2;
+      ctx.save(); ctx.translate(x,y); ctx.scale(sc,sc*0.78); ctx.rotate(pd.rot+Math.sin(t+pd.ph)*0.1);
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,pr,0.35,Math.PI*2-0.35); ctx.closePath(); ctx.fillStyle='#e6f6ec'; ctx.fill(); ctx.strokeStyle=COL.green; ctx.lineWidth=1.8; ctx.stroke();
+      ctx.restore();
+      if(pd.pink){ ctx.save(); ctx.translate(x,y-pr*0.15); ctx.scale(sc,sc);
+        for(let q=0;q<6;q++){ ctx.rotate(Math.PI/3); ctx.beginPath(); ctx.ellipse(0,-pr*0.38,pr*0.17,pr*0.38,0,0,Math.PI*2); ctx.fillStyle='#fde7ee'; ctx.fill(); ctx.strokeStyle=COL.red; ctx.lineWidth=1.4; ctx.stroke(); }
+        circ(ctx,0,0,pr*0.16,COL.yellow,'#fff6dc',1.4); ctx.restore(); }
+    });
+    ctx.restore();
+    textAt(ctx,'Day '+day,cx,cy+ry+22,{size:15,weight:700,align:'center'});
+    // coverage bars
+    const bx0=w*0.07, bx1=w*0.95, by=h*0.95, bh=h*0.2, bw=(bx1-bx0)/31;
+    line(ctx,bx0,by,bx1,by,COL.ink,2);
+    for(let d=0;d<=30;d++){ const c=pw(2,d-30), hh=Math.max(1.5,c*bh), cur=d===Math.round(dd), past=d<=Math.round(dd);
+      ctx.fillStyle=cur?COL.yellow:past?'rgba(47,143,224,0.8)':'#eef2f8'; ctx.fillRect(bx0+d*bw+1.5,by-hh,bw-3,hh); }
+    line(ctx,bx0,by-bh/2,bx1,by-bh/2,COL.red,1.2,[5,4]); textAt(ctx,'½',bx0-6,by-bh/2+4,{size:13,weight:700,color:COL.red,align:'right'});
+    textAt(ctx,'full',bx0-6,by-bh+4,{size:11,weight:700,color:COL.muted,align:'right'});
+    textAt(ctx,'covered each day',bx1,by-bh-8,{size:11,weight:600,color:COL.muted,align:'right'});
+    $('#dRV').textContent=day; $('#rL').textContent='2'+sup(day)+' = '+fmtBig(pw(2,day));
+    $('#rP').textContent=(cover>=0.01?fmt(cover*100,1):cover*100<0.0001?'≈ 0':fmt(cover*100,5))+' %';
+    $('#rH').textContent='Day 29  (2²⁹ lotuses)';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.2c COMBINATION LOCK — b^k passwords.  Mechanical odometer: the right
+   wheel turns continuously; each wheel to its left only steps while the
+   wheel to its right carries over.
+   ===================================================================== */
+function buildA4(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML = sl('kR','Slots',1,6,1,3)+
+    `<div class="control-group"><label style="margin-bottom:4px">Each slot holds</label>${bt('sB',[[10,'0–9'],[26,'A–Z'],[36,'Both']],0)}</div>`+
+    sl('sR','Speed (tries / s)',0,9,1,4)+
+    `<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="goB">▶ Try all</button><button class="toggle-btn" id="rsB">Reset</button></div></div>`+
+    rc([['rE','Choices',1],['rT','Tried so far'],['rW','At 1 try / s']]);
+  const canvas=$('canvas'), kR=$('#kR'), sR=$('#sR'); let base=10,P=0,run=false,t=0,done=0;
+  toggleWire(wrap.querySelectorAll('#sB button'),b=>{ base=+b.dataset.v; P=0; });
+  $('#goB').onclick=()=>{ run=!run; if(P>=pw(base,+kR.value)-1){ P=0; done=0; } };
+  $('#rsB').onclick=()=>{ P=0; run=false; done=0; };
+  kR.oninput=()=>{ P=0; };
+  const sym=i=>{ i=((i%base)+base)%base; if(base===10) return String(i); if(base===26) return String.fromCharCode(65+i); return i<10?String(i):String.fromCharCode(55+i); };
+  function timeStr(sec){ if(sec<60) return fmt(sec,0)+' s'; if(sec<3600) return fmt(sec/60,1)+' min'; if(sec<86400) return fmt(sec/3600,1)+' h'; if(sec<3.156e7) return fmt(sec/86400,1)+' days'; return fmt(sec/3.156e7,1)+' years'; }
+  animLoop(dt=>{
+    t+=dt; const k=+kR.value, total=pw(base,k), rate=pw(2,+sR.value);
+    if(run){ P+=rate*dt; if(P>=total-1){ P=total-1; run=false; done=1; } }
+    $('#kRV').textContent=k; $('#sRV').textContent=rate;
+    $('#goB').textContent=run?'❚❚ Pause':'▶ Try all';
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const ww=Math.min(110,(w*0.84)/k-12), ch=Math.min(78,ww*0.95), gap=12, rowW=k*ww+(k-1)*gap, x0=(w-rowW)/2, cy=h*0.4;
+    // padlock body + shackle
+    ctx.save(); ctx.lineWidth=7; ctx.strokeStyle=COL.mid; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(x0+rowW*0.28,cy-ch*0.95); ctx.lineTo(x0+rowW*0.28,cy-ch*1.55); ctx.arc(x0+rowW*0.5,cy-ch*1.55,rowW*0.22,Math.PI,0); ctx.lineTo(x0+rowW*0.72,cy-ch*0.95); ctx.stroke(); ctx.restore();
+    rrect(ctx,x0-18,cy-ch*0.95,rowW+36,ch*1.9,16); ctx.fillStyle='#f6f9fc'; ctx.fill(); ctx.strokeStyle=COL.ink; ctx.lineWidth=3; ctx.stroke();
+    for(let j=0;j<k;j++){
+      const q=P/pw(base,k-1-j), idx=Math.floor(q), f=q-idx, ff=j===k-1?f:smooth01(0.82,1,f), pos=idx+ff, x=x0+j*(ww+gap);
+      ctx.save(); rrect(ctx,x,cy-ch/2,ww,ch,10); ctx.fillStyle='#fff'; ctx.fill(); ctx.clip();
+      for(let m=Math.floor(pos)-1;m<=Math.floor(pos)+2;m++){ const off=(m-pos)*ch, a=1-Math.min(1,Math.abs(m-pos)*0.75);
+        textAt(ctx,sym(m),x+ww/2,cy+off+ch*0.27,{size:ch*0.78,weight:700,color:j%2?COL.blue:COL.red,align:'center',alpha:Math.max(0.1,a)}); }
+      ctx.restore(); rrect(ctx,x,cy-ch/2,ww,ch,10); ctx.strokeStyle=COL.ink; ctx.lineWidth=2.4; ctx.stroke();
+      line(ctx,x+4,cy,x+10,cy,COL.yellow,3); line(ctx,x+ww-4,cy,x+ww-10,cy,COL.yellow,3);
+    }
+    // big product
+    const fs=Math.min(24,w*0.032), expr=Array(k).fill(base).join(' × ');
+    textAt(ctx,expr+'  =  '+base+sup(k),w/2,h*0.72,{size:fs,weight:700,align:'center',color:COL.ink});
+    textAt(ctx,fmtBig(total)+' passwords',w/2,h*0.72+fs*1.5,{size:fs*1.1,weight:700,align:'center',color:COL.blue});
+    const bx0=w*0.1,bx1=w*0.9,by=h*0.9; rect(ctx,bx0,by,bx1-bx0,12,COL.ink,'#eef2f8',1.6); ctx.fillStyle=done?COL.green:COL.yellow; ctx.fillRect(bx0,by,(bx1-bx0)*P/Math.max(1,total-1),12);
+    if(done&&!run) textAt(ctx,'Last password reached — it opens!',w/2,by-10,{size:14,weight:700,color:COL.green,align:'center'});
+    $('#rE').textContent=base+sup(k)+' = '+fmtBig(total);
+    $('#rT').textContent=fmtBig(Math.floor(P)+1); $('#rW').textContent=timeStr(total);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.2d LAWS OF EXPONENTS — factor tokens fly together, regroup or cancel
+   nᵃ × nᵇ = nᵃ⁺ᵇ · (nᵃ)ᵇ = nᵃᵇ · nᵃ ÷ nᵇ = nᵃ⁻ᵇ
+   ===================================================================== */
+function buildA5(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML = `<div class="control-group"><label style="margin-bottom:4px">Law</label>${bt('mB',[['prod','nᵃ × nᵇ'],['pow','(nᵃ)ᵇ'],['quo','nᵃ ÷ nᵇ']],0)}</div>`+
+    sl('nR','Base n',2,9,1,2)+sl('aR','a',1,6,1,4)+sl('bR','b',1,6,1,3)+
+    `<div class="control-group"><button class="toggle-btn navy" id="cB" style="margin-top:0">Combine ▸</button></div>`+
+    rc([['rL','Left side',1],['rR','Right side',1]]);
+  const canvas=$('canvas'), nR=$('#nR'), aR=$('#aR'), bR=$('#bR'); let mode='prod', merged=false, t=0;
+  const TK=[]; for(let i=0;i<48;i++) TK.push({x:{x:0,v:0},y:{x:0,v:0},a:{x:0,v:0},init:false});
+  toggleWire(wrap.querySelectorAll('#mB button'),b=>{ mode=b.dataset.v; bR.max=mode==='quo'?8:6; merged=false; $('#cB').textContent='Combine ▸'; });
+  $('#cB').onclick=()=>{ merged=!merged; $('#cB').textContent=merged?'◂ Separate':(mode==='quo'?'Cancel ▸':'Combine ▸'); };
+  animLoop(dt=>{
+    t+=dt; const n=+nR.value, a=+aR.value, b=+bR.value;
+    $('#nRV').textContent=n; $('#aRV').textContent=a; $('#bRV').textContent=b;
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const T=[]; // targets {x,y,col,al,lab}
+    let r=16, sp=0;
+    const add=(x,y,col,al)=>T.push({x,y,col,al});
+    let caption='', result='', lhs='', rhs='', bracket=null, groups=[];
+    if(mode==='prod'){
+      sp=Math.min(70,(w*0.84)/(a+b+0.5)); r=sp*0.4;
+      if(!merged){ const wa=(a-1)*sp, wb=(b-1)*sp;
+        for(let i=0;i<a;i++) add(w/2-wa/2+i*sp,h*0.27,COL.blue,1);
+        for(let j=0;j<b;j++) add(w/2-wb/2+j*sp,h*0.5,COL.red,1);
+        textAt(ctx,n+sup(a),w*0.04,h*0.27+5,{size:20,weight:700,color:COL.blue}); textAt(ctx,n+sup(b),w*0.04,h*0.5+5,{size:20,weight:700,color:COL.red});
+        textAt(ctx,'×',w/2,h*0.385+8,{size:26,weight:700,align:'center',color:COL.mid});
+      } else { const wt=(a+b-1)*sp;
+        for(let i=0;i<a+b;i++) add(w/2-wt/2+i*sp,h*0.38,i<a?COL.blue:COL.red,1);
+        bracket={x1:w/2-wt/2-r,x2:w/2+wt/2+r,y:h*0.38+r+10,text:n+sup(a+b)+'  (a + b = '+(a+b)+' factors)'};
+      }
+      lhs=n+sup(a)+' × '+n+sup(b)+' = '+fmtBig(pw(n,a))+' × '+fmtBig(pw(n,b))+' = '+fmtBig(pw(n,a)*pw(n,b));
+      rhs=n+sup(a+b)+' = '+fmtBig(pw(n,a+b));
+    } else if(mode==='pow'){
+      const per=a, tot=a*b, wrapRow=merged&&tot>18, rowN=wrapRow?Math.ceil(tot/2):tot;
+      sp=Math.min(60,(w*0.88)/((merged?rowN:tot+(b-1)*1.2)+0.5)); r=sp*0.4;
+      if(!merged){ const gw=(a-1)*sp, totalW=b*gw+(b-1)*sp*1.5+b*0; let gx=w/2-(b*(a)*sp+(b-1)*sp*0.8)/2+sp/2;
+        for(let g=0;g<b;g++){ for(let i=0;i<a;i++) add(gx+i*sp,h*0.4,g%2?COL.green:COL.blue,1); groups.push({x1:gx-r,x2:gx+(a-1)*sp+r,y:h*0.4-r-10,text:n+sup(a)}); gx+=a*sp+sp*0.8; }
+      } else {
+        for(let i=0;i<tot;i++){ const row=wrapRow?Math.floor(i/rowN):0, col=wrapRow?i%rowN:i, cnt=wrapRow?Math.min(rowN,tot-row*rowN):tot;
+          add(w/2-(cnt-1)*sp/2+col*sp,h*(wrapRow?0.3+row*0.18:0.4),Math.floor(i/a)%2?COL.green:COL.blue,1); }
+        bracket={x1:w/2-(rowN-1)*sp/2-r,x2:w/2+(rowN-1)*sp/2+r,y:h*(wrapRow?0.3+0.18:0.4)+r+10,text:n+sup(a*b)+'  (a × b = '+(a*b)+' factors)'};
+      }
+      lhs='('+n+sup(a)+')'+sup(b)+' = '+fmtBig(pw(n,a))+' multiplied '+b+' times = '+fmtBig(pw(pw(n,a),b));
+      rhs=n+sup(a*b)+' = '+fmtBig(pw(n,a*b));
+    } else {
+      const cols=Math.max(a,b); sp=Math.min(70,(w*0.84)/(cols+0.5)); r=sp*0.4; const m=Math.min(a,b);
+      line(ctx,w*0.08,h*0.4,w*0.92,h*0.4,COL.ink,3);
+      const x0=w/2-(cols-1)*sp/2;
+      for(let i=0;i<a;i++){ const cancel=merged&&i<b; const left=a-b; // leftover numerators recentre
+        const x=cancel?x0+i*sp:(merged&&a>b?w/2-(a-b-1)*sp/2+(i-b)*sp:x0+i*sp);
+        add(x,cancel?h*0.4:h*0.25,COL.blue,cancel?0:1); }
+      for(let j=0;j<b;j++){ const cancel=merged&&j<a;
+        const x=cancel?x0+j*sp:(merged&&b>a?w/2-(b-a-1)*sp/2+(j-a)*sp:x0+j*sp);
+        add(x,cancel?h*0.4:h*0.55,COL.red,cancel?0:1); }
+      if(merged){ bracket={x1:w*0.3,x2:w*0.7,y:h*(a>b?0.25:0.55)+r+10+(a>b?0:0),text:a===b?n+'⁰ = 1':(a>b?n+sup(a-b)+'  ('+a+' − '+b+' = '+(a-b)+' left)':n+sup(a-b)+' = 1 / '+n+sup(b-a))}; }
+      textAt(ctx,n+sup(a),w*0.04,h*0.25+5,{size:20,weight:700,color:COL.blue}); textAt(ctx,n+sup(b),w*0.04,h*0.55+5,{size:20,weight:700,color:COL.red});
+      lhs=n+sup(a)+' ÷ '+n+sup(b)+' = '+fmtBig(pw(n,a))+' ÷ '+fmtBig(pw(n,b))+' = '+fmtBig(pw(n,a-b));
+      rhs=n+sup(a-b)+' = '+fmtVal(n,a-b);
+    }
+    // move tokens (spring-damper)
+    TK.forEach((tk,i)=>{ const g=T[i];
+      if(g){ if(!tk.init){ tk.x.x=w/2; tk.y.x=h*0.4; tk.init=true; } springTo(tk.x,g.x,95,13,dt); springTo(tk.y,g.y,95,13,dt); springTo(tk.a,g.al,70,11,dt); tk.col=g.col; }
+      else springTo(tk.a,0,70,11,dt);
+      const al=clamp(tk.a.x,0,1); if(al<0.02) return;
+      ctx.save(); ctx.globalAlpha=al; circ(ctx,tk.x.x,tk.y.x,r*(0.6+0.4*al),tk.col,'#fff',2.4);
+      textAt(ctx,String(n),tk.x.x,tk.y.x+r*0.38,{size:r*1.05,weight:700,align:'center',color:tk.col}); ctx.restore();
+    });
+    groups.forEach(g=>{ line(ctx,g.x1,g.y,g.x2,g.y,COL.green,2); line(ctx,g.x1,g.y,g.x1,g.y+6,COL.green,2); line(ctx,g.x2,g.y,g.x2,g.y+6,COL.green,2); textAt(ctx,g.text,(g.x1+g.x2)/2,g.y-6,{size:13,weight:700,color:COL.ink,align:'center'}); });
+    if(bracket){ line(ctx,bracket.x1,bracket.y,bracket.x2,bracket.y,COL.green,3); line(ctx,bracket.x1,bracket.y,bracket.x1,bracket.y-7,COL.green,3); line(ctx,bracket.x2,bracket.y,bracket.x2,bracket.y-7,COL.green,3); textAt(ctx,bracket.text,(bracket.x1+bracket.x2)/2,bracket.y+24,{size:17,weight:700,color:COL.green,align:'center'}); }
+    // result strip
+    const fs=Math.min(22,w*0.03);
+    textAt(ctx,lhs,w/2,h*0.84,{size:fs,weight:600,align:'center',color:COL.ink});
+    textAt(ctx,'= '+rhs,w/2,h*0.84+fs*1.5,{size:fs,weight:700,align:'center',color:merged?COL.green:COL.mid});
+    $('#rL').textContent=lhs.split(' = ').slice(0,1)[0]; $('#rR').textContent=rhs;
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.3 POWER LINES — one rung up ×base, one rung down ÷base.
+   Two climbers (A, B): B ÷ A = base^(B−A)
+   ===================================================================== */
+function buildA6(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML = `<div class="control-group"><label style="margin-bottom:4px">Base</label>${bt('bB',[[2,'2'],[4,'4'],[7,'7'],[10,'10']],1)}</div>`+
+    sl('aR','Climber A (exponent)',-4,7,1,-2)+sl('bR','Climber B (exponent)',-4,7,1,2)+
+    rc([['rQ','B ÷ A',1],['rV','Value',1]]);
+  const canvas=$('canvas'), aR=$('#aR'), bR=$('#bR'); let base=4,t=0;
+  const A={x:-2,v:0}, B={x:2,v:0}; let phA=0, phB=0;
+  toggleWire(wrap.querySelectorAll('#bB button'),b=>{ base=+b.dataset.v; });
+  animLoop(dt=>{
+    t+=dt; const ea=+aR.value, eb=+bR.value; $('#aRV').textContent=ea; $('#bRV').textContent=eb;
+    const pa=A.x, pb=B.x; springTo(A,ea,38,8,dt); springTo(B,eb,38,8,dt); phA+=Math.abs(A.x-pa)*14+0.02; phB+=Math.abs(B.x-pb)*14+0.02;
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const lx=w*0.42, top=h*0.07, bot=h*0.93, dy=(bot-top)/11, Y=e=>top+(7-e)*dy;
+    line(ctx,lx-46,top-14,lx-46,bot+8,COL.ink,3.4); line(ctx,lx+46,top-14,lx+46,bot+8,COL.ink,3.4);
+    for(let e=7;e>=-4;e--){ const y=Y(e), on=e===ea||e===eb;
+      if(e===ea) ctx.fillStyle='rgba(217,160,23,0.18)'; else if(e===eb) ctx.fillStyle='rgba(47,143,224,0.16)';
+      if(on) ctx.fillRect(lx-46,y-dy*0.45,92,dy*0.9);
+      line(ctx,lx-46,y,lx+46,y,e===0?COL.red:COL.mid,e===0?3:2);
+      textAt(ctx,base+sup(e),lx-58,y+5,{size:14,weight:700,align:'right',color:e<0?COL.green:e===0?COL.red:COL.ink});
+      textAt(ctx,fmtVal(base,e),lx+58,y+5,{size:13,weight:600,color:COL.muted}); }
+    // ×base / ÷base arrows between climbers
+    const lo=Math.min(ea,eb), hi=Math.max(ea,eb), up=eb>ea;
+    for(let e=lo;e<hi;e++){ const ym=(Y(e)+Y(e+1))/2, ax=lx+w*0.22; vec(ctx,ax,up?ym+dy*0.35:ym-dy*0.35,ax,up?ym-dy*0.35:ym+dy*0.35,COL.green,2);
+      textAt(ctx,(up?'×':'÷')+base,ax+10,ym+4,{size:12,weight:700,color:COL.green}); }
+    // climbers
+    const ya=Y(A.x), yb=Y(B.x);
+    stickman(ctx,lx-14,ya+dy*0.1,dy*1.05,COL.yellow,phA,true); textAt(ctx,'A',lx-14,ya-dy*1.9,{size:14,weight:700,color:COL.yellow,align:'center'});
+    stickman(ctx,lx+14,yb+dy*0.1,dy*1.05,COL.blue,phB,true); textAt(ctx,'B',lx+14,yb-dy*1.9,{size:14,weight:700,color:COL.blue,align:'center'});
+    // big answer
+    const d=eb-ea, bx=w*0.74, fs=Math.min(22,w*0.03);
+    textAt(ctx,'B ÷ A',bx,h*0.34,{size:fs*0.8,weight:600,color:COL.muted,align:'center'});
+    textAt(ctx,base+sup(eb)+' ÷ '+base+sup(ea),bx,h*0.34+fs*1.5,{size:fs,weight:700,align:'center'});
+    textAt(ctx,'= '+base+sup(d),bx,h*0.34+fs*3.1,{size:fs*1.25,weight:700,align:'center',color:COL.red});
+    textAt(ctx,fmtVal(base,d),bx,h*0.34+fs*4.7,{size:fs*1.1,weight:700,align:'center',color:COL.green});
+    textAt(ctx,d>0?'times larger':d<0?'of the size':'same size',bx,h*0.34+fs*6,{size:fs*0.8,weight:600,color:COL.muted,align:'center'});
+    $('#rQ').textContent=base+sup(eb)+' ÷ '+base+sup(ea)+' = '+base+sup(d);
+    $('#rV').textContent=fmtVal(base,eb)+' ÷ '+fmtVal(base,ea)+' = '+fmtVal(base,d);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.4a POWERS OF 10 — a soroban: each rod holds the digit of 10ᵉ
+   ===================================================================== */
+function buildA7(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML = `<div class="control-group"><label style="margin-bottom:4px">Number</label><div class="chip-wrap" id="cW">${['47561','172','5642','6374','561.903'].map((s,i)=>`<button class="chip-btn${i===4?' active':''}" data-v="${s}">${s}</button>`).join('')}</div></div>`+
+    `<div class="control-group"><label style="margin-bottom:4px">Digits (10⁴ … 10⁻³)</label><div id="spn" style="display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-top:6px">${[4,3,2,1,0,-1,-2,-3].map((e,i)=>`<div style="text-align:center"><button class="toggle-btn small" data-i="${i}" data-d="1" style="width:100%;min-width:0">▲</button><div style="font-size:10px;font-weight:700;color:var(--text-3);margin:2px 0">10${sup(e)}</div><button class="toggle-btn small" data-i="${i}" data-d="-1" style="width:100%;min-width:0">▼</button></div>`).join('')}</div></div>`+
+    rc([['rV','Value',1],['rX','Expanded',1]]);
+  const canvas=$('canvas'); let t=0; const digits=[0,0,5,6,1,9,0,3];
+  const EXP=[4,3,2,1,0,-1,-2,-3];
+  const setNum=s=>{ const [ip,fp='']=s.split('.'); const I=ip.padStart(5,'0').slice(-5), F=fp.padEnd(3,'0').slice(0,3); (I+F).split('').forEach((c,i)=>digits[i]=+c); };
+  setNum('561.903');
+  const BS=[]; for(let i=0;i<8;i++){ BS.push([]); for(let k=0;k<9;k++) BS[i].push({x:0,v:0,init:false}); }
+  toggleWire(wrap.querySelectorAll('#cW button'),b=>setNum(b.dataset.v));
+  wrap.querySelectorAll('#spn button').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; digits[i]=(digits[i]+ +b.dataset.d+10)%10; wrap.querySelectorAll('#cW button').forEach(x=>x.classList.remove('active')); });
+  animLoop(dt=>{
+    t+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const cw=Math.min(w*0.105,80), gapPt=cw*0.7, tw=8*cw+gapPt, x0=(w-tw)/2+cw/2, rt=h*0.2, rb=h*0.66, bh=Math.min(22,(rb-rt)/9.6);
+    const cx=i=>x0+i*cw+(i>=5?gapPt:0);
+    line(ctx,x0-cw*0.6,rt-6,cx(7)+cw*0.6,rt-6,COL.ink,3); line(ctx,x0-cw*0.6,rb+6,cx(7)+cw*0.6,rb+6,COL.ink,3);
+    for(let i=0;i<8;i++){
+      const col=EXP[i]>0?COL.blue:EXP[i]===0?COL.yellow:COL.green, x=cx(i);
+      line(ctx,x,rt-6,x,rb+6,COL.mid,2.2);
+      textAt(ctx,'10'+sup(EXP[i]),x,rt-18,{size:14,weight:700,align:'center',color:col});
+      for(let k=0;k<9;k++){ const bd=BS[i][k], ty=k<digits[i]?rb-(k+0.5)*bh:rt+(8-k+0.5)*bh; if(!bd.init){ bd.x=ty; bd.init=true; }
+        springTo(bd,ty,150,11,dt); const y=bd.x;
+        ctx.beginPath(); ctx.ellipse(x,y,cw*0.36,bh*0.45,0,0,Math.PI*2); ctx.fillStyle=k<digits[i]?col:'#fff'; ctx.globalAlpha=k<digits[i]?0.9:1; ctx.fill(); ctx.globalAlpha=1; ctx.strokeStyle=col; ctx.lineWidth=2; ctx.stroke(); }
+      textAt(ctx,String(digits[i]),x,rb+40,{size:26,weight:700,align:'center',color:col});
+      textAt(ctx,digits[i]+'×'+(EXP[i]>=0?fmtBig(pw(10,EXP[i])):'1/'+pw(10,-EXP[i])),x,rb+62,{size:11,weight:600,align:'center',color:COL.muted});
+    }
+    circ(ctx,x0+4*cw+gapPt/2+cw/2*0,rb+34,5,COL.red,COL.red,1);
+    // expanded form
+    const first=digits.findIndex(d=>d>0); let last=-1; digits.forEach((d,i)=>{ if(d>0) last=i; });
+    const parts=[]; if(first>=0){ const lo=Math.max(last,4); for(let i=first;i<=lo;i++){ parts.push([ '('+digits[i]+' × 10'+sup(EXP[i])+')', EXP[i]>0?COL.blue:EXP[i]===0?COL.yellow:COL.green ]); } }
+    let fs=Math.min(19,w*0.027); ctx.font='700 '+fs+'px Poppins'; let tot=0; const sep=' + '; parts.forEach((p,i)=>tot+=ctx.measureText(p[0]+(i?sep:'')).width);
+    if(tot>w*0.94){ fs*=w*0.94/tot; }
+    ctx.font='700 '+fs+'px Poppins'; tot=0; parts.forEach((p,i)=>tot+=ctx.measureText(p[0]+(i?sep:'')).width);
+    let px=(w-tot)/2; parts.forEach((p,i)=>{ if(i){ textAt(ctx,sep,px,h*0.93,{size:fs,weight:700,color:COL.ink}); px+=ctx.measureText(sep).width; } textAt(ctx,p[0],px,h*0.93,{size:fs,weight:700,color:p[1]}); px+=ctx.measureText(p[0]).width; });
+    let v=0; digits.forEach((d,i)=>v+=d*pw(10,EXP[i]));
+    const ip=digits.slice(0,5).join('').replace(/^0+(?=\d)/,''), fp=digits.slice(5).join('').replace(/0+$/,'');
+    $('#rV').textContent=ip+(fp?'.'+fp:''); $('#rX').textContent=parts.map(p=>p[0]).join(' + ')||'0';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.4b SCIENTIFIC NOTATION — number = x × 10ʸ with 1 ≤ x < 10.
+   Moving the point p places left of its true spot raises y by p.
+   ===================================================================== */
+function buildA8(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  const PRE=[['5900','5900',4],['59,853','59853',5],['65,950','65950',5],['34,30,000','3430000',7],['70,04,00,00,000','70040000000',11],['Sun–Earth (m)','149600000000',12],['Sun–Saturn (m)','1433500000000',13]];
+  $('.lab-side').innerHTML = `<div class="control-group"><label style="margin-bottom:4px">Number</label><div class="chip-wrap" id="cW">${PRE.map((p,i)=>`<button class="chip-btn${i===0?' active':''}" data-i="${i}">${p[0]}</button>`).join('')}</div></div>`+
+    sl('pR','Decimal point',0,4,1,1)+
+    `<div class="control-group"><button class="toggle-btn navy" id="snB" style="margin-top:0">Snap to standard form</button></div>`+
+    rc([['rC','Coefficient x'],['rY','Exponent y'],['rS','Standard form?',1]]);
+  const canvas=$('canvas'), pR=$('#pR'); let cur=0, D='5900', pT=4, t=0; const DOT={x:1,v:0}, EA={x:0,v:0}, EP={x:0,v:0};
+  const setP=()=>{ pR.max=D.length; };
+  toggleWire(wrap.querySelectorAll('#cW button'),b=>{ cur=+b.dataset.i; D=PRE[cur][1]; pT=PRE[cur][2]; pR.max=D.length; pR.value=1; EA.x=0; });
+  $('#snB').onclick=()=>{ pR.value=1; };
+  function coefStr(p){ let s=p===0?'0.'+D:(p>=D.length?D:D.slice(0,p)+'.'+D.slice(p)); if(s.includes('.')) s=s.replace(/0+$/,'').replace(/\.$/,''); return s; }
+  animLoop(dt=>{
+    t+=dt; const p=+pR.value, y=pT-p; $('#pRV').textContent=p;
+    springTo(DOT,p,70,10,dt); springTo(EA,1,30,7,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const tw=Math.min(60,(w*0.9)/(D.length+0.6)), x0=(w-D.length*tw)/2, ty=h*0.3, th=tw*1.25;
+    for(let i=0;i<D.length;i++){ const left=i<DOT.x-0.5, x=x0+i*tw;
+      rrect(ctx,x+2,ty-th/2,tw-4,th,8); ctx.fillStyle=left?'#e6f1fc':'#e4f7ec'; ctx.fill(); ctx.strokeStyle=left?COL.blue:COL.green; ctx.lineWidth=2.2; ctx.stroke();
+      textAt(ctx,D[i],x+tw/2,ty+th*0.2,{size:th*0.62,weight:700,align:'center',color:left?COL.blue:COL.green}); }
+    // the point (glides, bobs)
+    const dx=x0+DOT.x*tw, bob=Math.abs(Math.sin(t*5))*4;
+    circ(ctx,dx,ty+th/2+16-bob,8,COL.red,COL.red,1); textAt(ctx,'point',dx,ty+th/2+42,{size:12,weight:700,color:COL.red,align:'center'});
+    vec(ctx,dx+(p<pT?30:-30)*0,ty-th/2-26,dx,ty-th/2-4,COL.red,2.4);
+    // brace under the digits left of point
+    line(ctx,x0+3,ty-th/2-10,dx-3,ty-th/2-10,COL.blue,2.4); line(ctx,dx+3,ty-th/2-10,x0+D.length*tw-3,ty-th/2-10,COL.green,2.4);
+    // big result  x × 10^y
+    const cs=coefStr(p), fs=Math.min(44,w*0.06); ctx.save(); ctx.font='700 '+fs+'px Poppins'; const wc=ctx.measureText(cs).width, wm=ctx.measureText(' × 10').width; ctx.font='700 '+fs*0.62+'px Poppins'; const we=ctx.measureText(String(y)).width; ctx.restore();
+    const tot=wc+wm+we, bx=(w-tot)/2, by=h*0.62;
+    textAt(ctx,cs,bx,by,{size:fs,weight:700,color:COL.blue}); textAt(ctx,' × 10',bx+wc,by,{size:fs,weight:700,color:COL.ink}); textAt(ctx,String(y),bx+wc+wm,by-fs*0.42,{size:fs*0.62,weight:700,color:COL.red});
+    const ok=p===1; textAt(ctx,ok?'standard form  ✓   1 ≤ x < 10':'x is not between 1 and 10',w/2,by+fs*0.95,{size:15,weight:700,align:'center',color:ok?COL.green:COL.red});
+    // Sun – Earth – Saturn strip
+    const sy=h*0.9, sx0=w*0.1, sx1=w*0.9; line(ctx,sx0,sy,sx1,sy,COL.mid,2.2);
+    const ef=1.496e11/1.4335e12, ex=sx0+(sx1-sx0)*ef;
+    circ(ctx,sx0,sy,11,COL.yellow,'#fff6dc',3); textAt(ctx,'Sun',sx0,sy+30,{size:12,weight:700,align:'center'});
+    circ(ctx,sx1,sy,8,COL.red,'#fdece7',2.4); textAt(ctx,'Saturn 1.4335 × 10¹²',sx1,sy+30,{size:12,weight:700,align:'center',color:COL.red});
+    circ(ctx,ex,sy,6,COL.blue,'#e6f1fc',2.4); textAt(ctx,'Earth 1.496 × 10¹¹',ex,sy-14,{size:12,weight:700,align:'center',color:COL.blue});
+    $('#rC').textContent=cs; $('#rY').textContent=y; const r=$('#rS'); r.textContent=ok?'Yes — x × 10'+sup(y):'No — move the point'; r.style.color=ok?'var(--f-green)':'var(--f-red)';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.5a LINEAR vs EXPONENTIAL — ladder: 0.2 m × n   paper: 0.00001 m × 2ⁿ
+   ===================================================================== */
+function buildA9(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML = sl('nR','Steps / folds',0,46,1,0)+
+    `<div class="control-group"><label style="margin-bottom:4px">Chart axis</label>${bt('aB',[['lin','Linear'],['log','Log']],0)}</div>`+
+    `<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="plB">▶ Play</button><button class="toggle-btn" id="rsB">Reset</button></div></div>`+
+    rc([['rL','Ladder (+20 cm)',1],['rP','Paper (×2)',1],['rR','Paper ÷ ladder',1]]);
+  const canvas=$('canvas'), nR=$('#nR'); let nn=0,target=0,axis='lin',playing=false,acc=0,t=0,YM=1;
+  const LH={x:-0.7,v:0}, PH={x:-5,v:0}, ph={x:0};
+  const hL=n=>0.2*n, hE=n=>1e-5*pw(2,n);
+  nR.oninput=()=>{ target=+nR.value; playing=false; $('#plB').textContent='▶ Play'; };
+  toggleWire(wrap.querySelectorAll('#aB button'),b=>axis=b.dataset.v);
+  $('#plB').onclick=()=>{ if(target>=46){ target=0; nR.value=0; } playing=!playing; $('#plB').textContent=playing?'❚❚ Pause':'▶ Play'; };
+  $('#rsB').onclick=()=>{ target=0; nR.value=0; playing=false; $('#plB').textContent='▶ Play'; };
+  animLoop(dt=>{
+    t+=dt;
+    if(playing){ acc+=dt; if(acc>0.22){ acc=0; if(target<46){ target++; nR.value=target; } else { playing=false; $('#plB').textContent='▶ Play'; } } }
+    nn=approach(nn,target,5,dt); const ni=Math.round(nn); $('#nRV').textContent=ni;
+    springTo(LH,Math.log10(Math.max(1e-5,hL(nn)+1e-5)),45,9,dt); springTo(PH,Math.log10(hE(nn)),45,9,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    // ---- chart ----
+    const cx0=w*0.11, cx1=w*0.57, cy0=h*0.88, cy1=h*0.1, X=n=>cx0+n/46*(cx1-cx0);
+    YM=approach(YM,Math.max(1,Math.max(hL(nn),hE(nn))*1.15),5,dt);
+    const Y=v=>axis==='lin'?cy0-v/YM*(cy0-cy1):cy0-(Math.log10(Math.max(v,1e-5))+5)/14*(cy0-cy1);
+    line(ctx,cx0,cy0,cx1,cy0,COL.ink,2.4); line(ctx,cx0,cy0,cx0,cy1,COL.ink,2.4);
+    if(axis==='lin'){ for(let i=1;i<=4;i++){ const v=YM*i/4, y=Y(v); line(ctx,cx0,y,cx1,y,'#eef2f8',1.2); textAt(ctx,fmtM(v),cx0-6,y+4,{size:10.5,align:'right',color:COL.muted,weight:600}); } }
+    else { for(let d=-5;d<=9;d+=2){ const y=Y(pw(10,d)); line(ctx,cx0,y,cx1,y,'#eef2f8',1.2); textAt(ctx,'10'+sup(d)+' m',cx0-6,y+4,{size:10.5,align:'right',color:COL.muted,weight:600}); } }
+    for(let k=0;k<=46;k+=10) { line(ctx,X(k),cy0,X(k),cy0+5,COL.ink,1.6); textAt(ctx,String(k),X(k),cy0+19,{size:11,align:'center',weight:600,color:COL.muted}); }
+    textAt(ctx,'steps / folds',(cx0+cx1)/2,cy0+36,{size:12,weight:600,color:COL.muted,align:'center'});
+    for(const [f,col] of [[hL,COL.blue],[hE,COL.red]]){ ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=3.2; ctx.beginPath(); const K=Math.floor(nn); for(let k=0;k<=K;k++){ const x=X(k),y=Y(f(k)); k?ctx.lineTo(x,y):ctx.moveTo(x,y); } if(nn>K) ctx.lineTo(X(nn),Y(f(nn))); ctx.stroke(); ctx.restore(); circ(ctx,X(nn),Y(f(nn)),6,col,'#fff',3); }
+    if(axis==='log'){ const my=Y(3.844e8); line(ctx,cx0,my,cx1,my,COL.yellow,2,[7,5]); textAt(ctx,'Moon',cx1,my-6,{size:12,weight:700,color:COL.yellow,align:'right'}); }
+    textAt(ctx,'Paper ×2',cx0+8,cy1+4,{size:12,weight:700,color:COL.red}); textAt(ctx,'Ladder +20 cm',cx0+8,cy1+22,{size:12,weight:700,color:COL.blue});
+    // ---- race track (log height) ----
+    const gx1=w*0.70, gx2=w*0.88, tb=h*0.9, tt=h*0.08, T=lg=>tb-(lg+5)/14*(tb-tt);
+    ground(ctx,w*0.62,w*0.97,tb);
+    for(let d=-4;d<=8;d+=4){ const y=T(d); line(ctx,w*0.62,y,w*0.97,y,'#eef2f8',1.2); textAt(ctx,'10'+sup(d)+' m',w*0.62,y-4,{size:10.5,weight:600,color:COL.muted}); }
+    const my=T(8.585); line(ctx,w*0.62,my,w*0.97,my,COL.yellow,2,[7,5]);
+    circ(ctx,w*0.935,my-22,17,COL.yellow,'#fff6dc',3); textAt(ctx,'Moon',w*0.935,my+3-22,{size:11,weight:700,align:'center'});
+    // ladder
+    const ly=T(LH.x); line(ctx,gx1-14,tb,gx1-14,ly,COL.blue,3); line(ctx,gx1+14,tb,gx1+14,ly,COL.blue,3);
+    for(let y=tb-9;y>ly;y-=9) line(ctx,gx1-14,y,gx1+14,y,COL.blue,1.6);
+    ph.x+=Math.abs(nn-target)*dt*6+Math.abs(LH.v)*dt*2; stickman(ctx,gx1,ly,Math.min(30,h*0.06),COL.blue,ph.x*3,true);
+    textAt(ctx,'ladder',gx1,tb+20,{size:12,weight:700,color:COL.blue,align:'center'});
+    // paper tower
+    const py=T(PH.x); ctx.fillStyle='rgba(217,67,43,0.22)'; ctx.fillRect(gx2-14,py,28,tb-py); ctx.strokeStyle=COL.red; ctx.lineWidth=2.6; ctx.strokeRect(gx2-14,py,28,tb-py);
+    vec(ctx,gx2,py-22,gx2,py-3,COL.red,2.6); textAt(ctx,'paper',gx2,tb+20,{size:12,weight:700,color:COL.red,align:'center'});
+    const a=hL(ni), b=hE(ni);
+    $('#rL').textContent=fmtM(a); $('#rP').textContent=fmtM(b); $('#rR').textContent=ni===0?'—':(b/a<1e3?fmt(b/a,3)+' ×':sci(Math.log10(b/a)));
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   2.5b POWERS OF 10 RULER — sliding along a log ruler of times / counts
+   ===================================================================== */
+function buildA10(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  $('.lab-side').innerHTML = `<div class="control-group"><label style="margin-bottom:4px">Ruler of</label>${bt('mB',[['sec','Seconds'],['cnt','Numbers']],0)}</div>`+
+    sl('eR','Power of 10',0,18,0.1,0)+
+    rc([['rV','10ᵉ',1],['rU','That is',1],['rN','Nearest fact',1]]);
+  const canvas=$('canvas'), eR=$('#eR'); let mode='sec', t=0; const E={x:0,v:0};
+  const SEC=[[10,'ball falls back'],[500,'sunlight → Earth'],[5.5e3,'satellite orbit'],[9e4,'mayfly lives'],[2.65e7,'Mangalyaan → Mars'],[6e7,'Mars year'],[2.5e9,'human lifespan'],[3e10,'Chola dynasty'],[1.57e11,'oldest tree'],[8e12,'Homo sapiens'],[2e15,'dinosaurs gone'],[1.2e17,'first bacteria'],[4.4e17,'universe formed']];
+  const CNT=[[2,'white rhino'],[42,'Hainan gibbon'],[242,'kakapo'],[3000,'Komodo dragons'],[1.7e4,'maned wolf'],[4e5,'African elephants'],[5e6,'alligators'],[3.5e7,'camels'],[8.2e9,'humans'],[3.3e10,'chickens'],[3e12,'trees'],[1.1e14,'mosquitoes'],[2e16,'ants'],[2e23,'stars'],[2e25,'water drops']];
+  toggleWire(wrap.querySelectorAll('#mB button'),b=>{ mode=b.dataset.v; eR.max=mode==='sec'?18:26; if(+eR.value>+eR.max) eR.value=eR.max; });
+  const dots=[]; for(let i=0;i<300;i++) dots.push({x:Math.random(),y:Math.random(),a:Math.random()*6.28});
+  function unit(s){ if(s<60) return fmt(s,0)+' seconds'; if(s<3600) return fmt(s/60,1)+' minutes'; if(s<86400) return fmt(s/3600,1)+' hours'; if(s<3.156e7) return fmt(s/86400,1)+' days'; return (s/3.156e7<1e6?fmt(s/3.156e7,1):fmtBig(s/3.156e7))+' years'; }
+  animLoop(dt=>{
+    t+=dt; const e=+eR.value, maxE=+eR.max, pins=mode==='sec'?SEC:CNT; $('#eRV').textContent='10'+sup(fmt(e,1));
+    springTo(E,e,40,8,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const rx0=w*0.05, rx1=w*0.95, ry=h*0.5, X=lg=>rx0+lg/maxE*(rx1-rx0);
+    line(ctx,rx0,ry,rx1,ry,COL.ink,3);
+    for(let d=0;d<=maxE;d++){ const x=X(d); line(ctx,x,ry-7,x,ry+7,COL.ink,2); if(d%2===0||maxE<=18) textAt(ctx,'10'+sup(d),x,ry+26,{size:11,weight:700,align:'center',color:COL.muted}); }
+    // pins, staggered
+    let near=null, nd=9;
+    pins.forEach(([v,nm],i)=>{ const lg=Math.log10(v), x=X(lg), lvl=i%3, ty=ry-48-lvl*34, d=Math.abs(lg-E.x), hit=d<0.45; if(d<nd){ nd=d; near=[v,nm]; }
+      line(ctx,x,ry,x,ty+4,hit?COL.red:COL.mid,hit?2:1.2,hit?null:[3,3]); circ(ctx,x,ry,hit?6:3.5,hit?COL.red:COL.mid,hit?COL.red:'#fff',1.5);
+      textAt(ctx,nm,x,ty,{size:hit?13:11.5,weight:hit?700:500,color:hit?COL.red:COL.muted,align:i===pins.length-1&&x>w*0.8?'right':'center'}); });
+    // marker
+    const mx=X(E.x); vec(ctx,mx,ry+64,mx,ry+10,COL.yellow,3.6); circ(ctx,mx,ry,8,COL.yellow,'#fff6dc',3.4);
+    // readout card
+    const val=pw(10,e), fs=Math.min(40,w*0.055);
+    textAt(ctx,'10'+sup(fmt(e,1)),w/2,h*0.1+fs*0.4,{size:fs,weight:700,align:'center',color:COL.red});
+    if(mode==='sec'){
+      textAt(ctx,'= '+unit(val),w/2,h*0.1+fs*1.5,{size:fs*0.5,weight:700,align:'center',color:COL.blue});
+      // linear lifespan bar — what a straight ruler would show
+      const bx0=w*0.08, bx1=w*0.92, by=h*0.82, frac=val/2.5e9; rect(ctx,bx0,by,bx1-bx0,18,COL.ink,'#eef2f8',1.8);
+      ctx.fillStyle=frac>=1?COL.red:COL.blue; ctx.fillRect(bx0,by,(bx1-bx0)*Math.min(1,frac),18);
+      textAt(ctx,'on an ordinary ruler: one human lifetime (2.5 × 10⁹ s) = the whole bar',w/2,by-10,{size:12,weight:600,color:COL.muted,align:'center'});
+      textAt(ctx,frac>=1?'off the bar!  ×'+(frac<1e4?fmt(frac,0):sci(Math.log10(frac))):fmt(Math.min(frac,1)*100,frac<0.01?5:2)+' % of a lifetime',w/2,by+38,{size:14,weight:700,color:frac>=1?COL.red:COL.blue,align:'center'});
+    } else {
+      textAt(ctx,'= '+fmtBig(val),w/2,h*0.1+fs*1.5,{size:fs*0.5,weight:700,align:'center',color:COL.blue});
+      const n=Math.min(300,Math.max(1,Math.round(val))), per=val/n, by0=h*0.7, bh=h*0.24;
+      ctx.save(); rrect(ctx,w*0.08,by0,w*0.84,bh,12); ctx.strokeStyle=COL.ink; ctx.lineWidth=2; ctx.stroke(); ctx.clip();
+      for(let i=0;i<n;i++){ const d=dots[i]; d.a+=(Math.random()-0.5)*0.6; d.x+=Math.cos(d.a)*0.05*dt*3; d.y+=Math.sin(d.a)*0.08*dt*3; d.x=(d.x+1)%1; d.y=(d.y+1)%1;
+        circ(ctx,w*0.1+d.x*w*0.8,by0+8+d.y*(bh-16),3.2,[COL.blue,COL.green,COL.red,COL.yellow][i%4],'#fff',1.6); }
+      ctx.restore();
+      textAt(ctx,per>1.5?'each dot = '+fmtBig(per):'one dot each',w/2,by0-8,{size:12,weight:600,color:COL.muted,align:'center'});
+    }
+    $('#rV').textContent='10'+sup(fmt(e,1))+' = '+fmtBig(val);
+    $('#rU').textContent=mode==='sec'?unit(val):(val>=1e9?fmtBig(val/1e9)+' billion':val>=1e7?fmtBig(val/1e7)+' crore':val>=1e5?fmtBig(val/1e5)+' lakh':fmtBig(val));
+    $('#rN').textContent=near?near[1]+'  ('+sci(Math.log10(near[0]))+')':'—';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   GAME: TREMENDOUS IN TEN — balance of aˣ and cʸ.  Tilt follows the real
+   gap in log10, the beam rocks like a spring.  Block tower = digit count.
+   ===================================================================== */
+function buildA11(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  const PRE=[['4³ vs 3⁴',4,3,3,4],['2⁸ vs 8²',2,8,8,2],['100² vs 2¹⁰⁰',100,2,2,100],['9⁵ vs 5⁹',9,5,5,9]];
+  $('.lab-side').innerHTML = `<div class="control-group"><label style="margin-bottom:4px">Try</label><div class="chip-wrap" id="cW">${PRE.map((p,i)=>`<button class="chip-btn${i===0?' active':''}" data-i="${i}">${p[0]}</button>`).join('')}</div></div>`+
+    sl('aR','Left base',2,100,1,4)+sl('xR','Left power',1,100,1,3)+sl('cR','Right base',2,100,1,3)+sl('yR','Right power',1,100,1,4)+
+    rc([['rL','Left',1],['rR','Right',1]]);
+  const canvas=$('canvas'), aR=$('#aR'), xR=$('#xR'), cR=$('#cR'), yR=$('#yR'); let t=0; const TH={x:0,v:0};
+  toggleWire(wrap.querySelectorAll('#cW button'),b=>{ const p=PRE[+b.dataset.i]; aR.value=p[1]; xR.value=p[2]; cR.value=p[3]; yR.value=p[4]; });
+  [aR,xR,cR,yR].forEach(el=>el.addEventListener('input',()=>wrap.querySelectorAll('#cW button').forEach(x=>x.classList.remove('active'))));
+  animLoop(dt=>{
+    t+=dt; const a=+aR.value,x=+xR.value,c=+cR.value,y=+yR.value; $('#aRV').textContent=a; $('#xRV').textContent=x; $('#cRV').textContent=c; $('#yRV').textContent=y;
+    const lgL=x*Math.log10(a), lgR=y*Math.log10(c), diff=lgL-lgR;
+    springTo(TH,Math.tanh(diff*1.3)*0.3,30,2.6,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const cx=w/2, py=h*0.3, B=Math.min(w*0.36,380), th=TH.x, S=h*0.2;
+    // stand
+    line(ctx,cx,py,cx,h*0.93,COL.ink,5); line(ctx,cx-w*0.1,h*0.93,cx+w*0.1,h*0.93,COL.ink,5);
+    // beam (left end down when left is heavier)
+    const lx=cx-B*Math.cos(th), ly=py+B*Math.sin(th), rx=cx+B*Math.cos(th), ry=py-B*Math.sin(th);
+    line(ctx,lx,ly,rx,ry,COL.ink,6); circ(ctx,cx,py,9,COL.red,'#fff',3.4);
+    function pan(px,pyy,lg,expr,col){
+      const pw2=Math.min(150,B*0.8), y0=pyy+S;
+      line(ctx,px,pyy,px-pw2/2,y0,COL.mid,1.8); line(ctx,px,pyy,px+pw2/2,y0,COL.mid,1.8);
+      line(ctx,px-pw2/2-4,y0,px+pw2/2+4,y0,col,5);
+      const nd=Math.min(36,Math.floor(lg)+1), bs=Math.min(15,pw2/8), cols=6;
+      for(let i=0;i<nd;i++){ const r=Math.floor(i/cols), c2=i%cols; ctx.fillStyle=col; ctx.globalAlpha=0.22; ctx.fillRect(px-cols*bs/2+c2*bs+1,y0-3-(r+1)*bs,bs-2,bs-2); ctx.globalAlpha=1; ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.strokeRect(px-cols*bs/2+c2*bs+1,y0-3-(r+1)*bs,bs-2,bs-2); }
+      textAt(ctx,expr,px,y0+30,{size:Math.min(24,w*0.032),weight:700,align:'center',color:col});
+      textAt(ctx,lg<12?fmtBig(Math.pow(10,lg)):sci(lg),px,y0+54,{size:Math.min(15,w*0.02),weight:700,align:'center',color:COL.ink});
+      textAt(ctx,(Math.floor(lg)+1)+' digits',px,y0+74,{size:12,weight:600,align:'center',color:COL.muted});
+    }
+    pan(lx,ly,lgL,a+sup(x),COL.blue); pan(rx,ry,lgR,c+sup(y),COL.red);
+    const sign=Math.abs(diff)<1e-9?'=':diff>0?'>':'<';
+    textAt(ctx,a+sup(x)+'  '+sign+'  '+c+sup(y),cx,h*0.09,{size:Math.min(34,w*0.045),weight:700,align:'center',color:sign==='='?COL.green:COL.ink});
+    $('#rL').textContent=a+sup(x)+' = '+(lgL<12?fmtBig(Math.pow(10,lgL)):sci(lgL)); $('#rR').textContent=c+sup(y)+' = '+(lgR<12?fmtBig(Math.pow(10,lgR)):sci(lgR));
+  });
+  return wrap;
+}
+
+/* ---------------------------------------------------------------------
+   INIT
+   --------------------------------------------------------------------- */
+render();
+</script><script src="../../tracking/activity-tracker.js"></script>
+<script src="../../nav/back-button.js"></script>
+</body></html>

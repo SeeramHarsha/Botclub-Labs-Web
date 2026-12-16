@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 10 · Chapter 14 — Probability | Botclub Labs</title>
+<link href="../../vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --navy-1:#0f2640; --navy-2:#1a3a5c; --navy-3:#234a73;
+  --accent:#2f8fe0; --accent-2:#5cc8ff;
+  --bg:#eef2f8; --surface-0:#ffffff; --surface-1:#f6f9fc; --surface-2:#eef2f8;
+  --border:#dbe4f0; --border-strong:#c2d1e5;
+  --text-1:#132a44; --text-2:#4c6178; --text-3:#8195ab;
+  --f-red:#d9432b; --f-blue:#2f8fe0; --f-green:#1f9d55; --f-yellow:#d9a017;
+  --radius:14px; --radius-sm:9px;
+  --fs-xs:clamp(10px,0.62vw,12px); --fs-sm:clamp(11px,0.72vw,13.5px);
+  --fs-md:clamp(12.5px,0.85vw,15px); --fs-lg:clamp(15px,1.15vw,19px);
+  --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{ font-family:'Poppins',system-ui,sans-serif; background:var(--bg); color:var(--text-1); overflow:hidden; }
+button, input, select{font-family:inherit;}
+.app{height:100vh; display:flex; flex-direction:column; min-height:0;}
+.topbar{
+  flex:0 0 auto; background:linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+  color:#fff; padding:clamp(9px,1vh,16px) clamp(14px,1.6vw,28px);
+  display:flex; align-items:center; gap:var(--sp-4); box-shadow:0 2px 10px rgba(15,38,64,0.25); z-index:5;
+}
+.topbar .brand-badge{
+  width:clamp(32px,2.4vw,40px); height:clamp(32px,2.4vw,40px); border-radius:10px; background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center; font-size:clamp(15px,1.3vw,20px); flex:0 0 auto;
+}
+.topbar .chip{
+  display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28);
+  border-radius:6px; padding:2px 9px; font-size:var(--fs-xs); letter-spacing:0.06em; text-transform:uppercase; font-weight:600; margin-bottom:3px;
+}
+.topbar h1{font-size:var(--fs-lg); font-weight:600; line-height:1.2; white-space:nowrap;}
+.topbar .spacer{flex:1;}
+.topbar .legend{display:flex; gap:14px; font-size:var(--fs-xs); color:rgba(255,255,255,0.85); align-items:center;}
+.topbar .legend span{display:inline-flex; align-items:center; gap:5px;}
+.topbar .legend i{width:12px; height:4px; border-radius:2px; display:inline-block;}
+
+.body-wrap{flex:1; display:flex; min-height:0; overflow:hidden;}
+.sidenav{
+  flex:0 0 clamp(170px,13.5vw,230px); background:var(--surface-0); border-right:1px solid var(--border);
+  overflow-y:auto; padding:var(--sp-2); display:flex; flex-direction:column; gap:4px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:8px; text-align:left; width:100%;
+  border:1px solid var(--border); background:var(--surface-1); border-radius:var(--radius-sm); padding:8px 10px; cursor:pointer; transition:all .15s ease;
+}
+.nav-item:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.nav-item.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.nav-item .n-num{font-size:var(--fs-xs); font-weight:700; color:var(--accent); flex:0 0 auto; min-width:26px;}
+.nav-item.active .n-num{color:var(--accent-2);}
+.nav-item .n-title{font-size:var(--fs-sm); font-weight:600; line-height:1.25;}
+
+.content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden;}
+.panel-head{flex:0 0 auto; padding:var(--sp-3) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface-0); display:flex; align-items:baseline; gap:12px;}
+.panel-badge{background:var(--navy-2); color:#fff; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:6px;}
+.panel-head h2{font-size:var(--fs-lg); font-weight:600; color:var(--text-1);}
+.panel-head p{font-size:var(--fs-sm); color:var(--text-2); flex:1; text-align:right;}
+.panel-body{flex:1; min-height:0; overflow:hidden; padding:var(--sp-3) var(--sp-5); display:flex;}
+
+.lab-view{flex:1; display:flex; gap:var(--sp-4); min-height:0; min-width:0;}
+.lab-canvas-wrap{flex:7 1 0; min-width:0; min-height:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); position:relative; overflow:hidden;}
+.lab-canvas-wrap canvas{width:100%; height:100%; display:block;}
+.lab-side{flex:3 1 0; min-width:230px; display:flex; flex-direction:column; gap:var(--sp-3); min-height:0; overflow-y:auto; padding-right:2px;}
+
+.control-group{background:var(--surface-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+.control-group label{font-size:var(--fs-sm); font-weight:600; color:var(--text-1); display:flex; justify-content:space-between;}
+.control-group label .val{color:var(--accent); font-weight:700;}
+.control-group input[type=range]{width:100%; margin-top:7px; accent-color:var(--navy-2); cursor:pointer;}
+.control-group input[type=range]:disabled{opacity:.35; cursor:not-allowed;}
+.toggle-group{display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;}
+.toggle-btn{flex:1; min-width:56px; padding:7px 5px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:600; cursor:pointer; text-align:center; color:var(--text-2);}
+.toggle-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.toggle-btn.play{background:var(--f-green); border-color:var(--f-green); color:#fff;}
+.toggle-btn.navy{background:var(--navy-2); border-color:var(--navy-2); color:#fff; width:100%;}
+.chip-btn{display:inline-flex; align-items:center; gap:5px; padding:6px 11px; margin:3px 3px 0 0; border:1px solid var(--border-strong); background:var(--surface-1); border-radius:18px; cursor:pointer; font-size:var(--fs-sm); font-weight:600; color:var(--text-2);}
+.chip-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.chip-btn.ok{border-color:var(--f-green); color:var(--f-green);}
+.chip-btn.ok.active{color:#fff;}
+.chip-wrap{display:flex; flex-wrap:wrap; margin-top:5px;}
+.result-cards{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.result-cards.three{grid-template-columns:1fr 1fr 1fr;}
+.rcard{background:var(--surface-0); border:1px solid var(--border); border-radius:9px; padding:7px 9px; transition:border-color .2s, background .2s;}
+.rcard .rlabel{font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); font-weight:600;}
+.rcard .rval{font-size:var(--fs-md); font-weight:700; color:var(--text-1); margin-top:1px;}
+.rcard.on{border-color:var(--f-green); background:#f1faf5;}
+.rcard.wide{grid-column:1/-1;}
+@media (max-width:1000px) and (orientation:portrait), (max-width:1000px) and (min-height:601px){
+  .body-wrap{flex-direction:column;}
+  .sidenav{flex:0 0 auto; width:100%; height:auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); padding:6px;}
+  .nav-item{flex:0 0 auto; width:170px;}
+  .panel-body{overflow-y:auto;}
+  .lab-view{flex-direction:column;}
+  .lab-canvas-wrap{min-height:340px;}
+  .lab-side{min-width:0;}
+  .content{overflow-y:auto;}
+  .topbar .legend{display:none;}
+  .topbar h1{white-space:normal;}
+  .panel-head p{display:none;}
+}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-badge">🎲</div>
+    <div>
+      <div class="chip">Grade 10 · Ch 14</div>
+      <h1>Probability</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="legend">
+      <span><i style="background:var(--f-yellow)"></i>What you change</span>
+      <span><i style="background:var(--f-blue)"></i>Favourable · E</span>
+      <span><i style="background:var(--f-green)"></i>Probability P(E)</span>
+      <span><i style="background:var(--f-red)"></i>Not E · Complement</span>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <nav class="sidenav" id="sideNav"></nav>
+    <main class="content">
+      <div class="panel-head">
+        <div class="panel-badge" id="panelBadge">14.1</div>
+        <h2 id="panelTitle"></h2>
+        <p id="panelDesc"></p>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+const COL = {red:'#d9432b', blue:'#2f8fe0', green:'#1f9d55', yellow:'#d9a017', ink:'#132a44', muted:'#4c6178', mid:'#8195ab', grid:'#e6edf6'};
+
+/* ---------- canvas + drawing helpers ---------- */
+function fitCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = Math.max(160, r.height);
+  if(canvas._w!==w || canvas._h!==h || canvas._dpr!==dpr){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas._w=w; canvas._h=h; canvas._dpr=dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||2; ctx.setLineDash(dash||[]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function arrowHead(ctx,x,y,ang,color,size){
+  size=size||7; ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,size*0.42); ctx.lineTo(-size,-size*0.42); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function vec(ctx,x1,y1,x2,y2,color,width){ line(ctx,x1,y1,x2,y2,color,width||2.4); arrowHead(ctx,x2,y2,Math.atan2(y2-y1,x2-x1),color,7); }
+function textAt(ctx,txt,x,y,o){
+  o=o||{}; ctx.save();
+  ctx.font=(o.weight||500)+' '+(o.size||12)+'px Poppins, sans-serif';
+  ctx.fillStyle=o.color||COL.ink; ctx.textAlign=o.align||'left'; ctx.textBaseline=o.baseline||'alphabetic';
+  if(o.alpha!==undefined) ctx.globalAlpha=o.alpha;
+  ctx.fillText(txt,x,y); ctx.restore();
+}
+function circ(ctx,x,y,r,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; ctx.beginPath(); ctx.arc(x,y,Math.max(0.1,r),0,Math.PI*2); if(fill){ctx.fillStyle=fill; ctx.fill();} if(stroke){ctx.strokeStyle=stroke; ctx.stroke();} ctx.restore(); }
+function rrect(ctx,x,y,w,h,r){ r=Math.min(r,Math.abs(w)/2,Math.abs(h)/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function fmt(x,d){ if(!isFinite(x)) return '—'; d=d===undefined?2:d; return Number(x.toFixed(d)).toString(); }
+function rng(seed){ let s=(seed>>>0)||1; return ()=>{ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/4294967296; }; }
+function flag(ctx,x,topY,botY,txt,col,side,alpha){
+  ctx.save(); if(alpha!==undefined) ctx.globalAlpha=alpha;
+  line(ctx,x,botY,x,topY,col,2.4,[7,5]);
+  ctx.font='700 12px Poppins, sans-serif'; const tw=ctx.measureText(txt).width+14;
+  const bx=side<0?x-tw-3:x+3;
+  rrect(ctx,bx,topY-2,tw,22,6); ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle=col; ctx.lineWidth=1.8; ctx.stroke();
+  ctx.restore();
+  textAt(ctx,txt,bx+7,topY+13,{size:12,weight:700,color:col,alpha:alpha});
+}
+
+/* ---------- animation engine ---------- */
+let activeStops = [];
+function stopAllLoops(){ activeStops.forEach(s=>{ try{ s(); }catch(e){} }); activeStops=[]; }
+function animLoop(tick){
+  let last = performance.now(), raf;
+  function frame(now){
+    const dt = Math.max(0, Math.min(0.04, (now-last)/1000)); last = now;
+    tick(dt); raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const stop = ()=>cancelAnimationFrame(raf);
+  activeStops.push(stop); return stop;
+}
+function approach(cur,tgt,rate,dt){ return cur + (tgt-cur)*(1-Math.exp(-rate*dt)); }
+function springTo(s,target,k,damping,dt){
+  const n=Math.max(1,Math.ceil(dt/0.008)), h=dt/n;
+  for(let i=0;i<n;i++){ s.v += ((target-s.x)*k - s.v*damping)*h; s.x += s.v*h; }
+  return s.x;
+}
+function wire(btns,cb){ btns.forEach(b=>b.onclick=()=>{ btns.forEach(x=>x.classList.remove('active')); b.classList.add('active'); cb(b); }); }
+function shell(body,sideHTML){
+  body.innerHTML='<div class="lab-view"><div class="lab-canvas-wrap"><canvas></canvas></div><div class="lab-side">'+sideHTML+'</div></div>';
+  return {canvas:body.querySelector('canvas'), q:s=>body.querySelector(s)};
+}
+function card(id,label,cls){ return '<div class="rcard '+(cls||'')+'"><div class="rlabel">'+label+'</div><div class="rval" id="'+id+'">—</div></div>'; }
+
+/* =========================================================================
+   GRADE 10 — CHAPTER 14: PROBABILITY
+   Sliders and buttons only set a TARGET or queue a trial. The drawn objects
+   are moved every frame by real physics: tossed coins/dice follow a parabola
+   and bounce with restitution e = 0.45 (flight time ∝ √height, bounce time
+   scales by e, bounce height by e²), the spinner slows under constant
+   friction torque, marbles pile up under gravity, bars settle on springs.
+   ========================================================================= */
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ const t=a%b; a=b; b=t; } return a; }
+function frac(n,d){ if(!d) return '—'; if(n===0) return '0'; const g=gcd(n,d), a=n/g, b=d/g; return b===1?String(a):a+'/'+b; }
+function pTxt(n,d){ return d? frac(n,d)+' = '+fmt(n/d,3) : '—'; }
+function easeOut(x){ x=clamp(x,0,1); return 1-(1-x)*(1-x); }
+function mod(a,m){ return ((a%m)+m)%m; }
+function dcard(id,cls){ return '<div class="rcard '+(cls||'')+'"><div class="rlabel" id="'+id+'L">—</div><div class="rval" id="'+id+'">—</div></div>'; }
+function mkBtns(host,labels,activeIdx,cb,cls){
+  host.innerHTML=''; const out=[];
+  labels.forEach((t,i)=>{ const b=document.createElement('button'); b.className=(cls||'toggle-btn')+(i===activeIdx?' active':''); b.textContent=t;
+    b.onclick=()=>{ out.forEach(x=>x.classList.remove('active')); b.classList.add('active'); cb(i); }; host.appendChild(b); out.push(b); });
+  return out;
+}
+
+/* ---------- shared physics: a thrown object that bounces ---------- */
+const REST_E=0.45;
+function flight(tr,t){
+  const T=tr.T, e=REST_E;
+  if(t<T){ const s=t/T; return {h:4*tr.H*s*(1-s), ph:0, s, tl:0}; }
+  let tt=t-T, Tb=T*e;
+  if(tt<Tb){ const s=tt/Tb; return {h:4*tr.H*e*e*s*(1-s), ph:1, s, tl:t-T}; }
+  tt-=Tb; Tb=T*e*e;
+  if(tt<Tb){ const s=tt/Tb; return {h:4*tr.H*Math.pow(e,4)*s*(1-s), ph:2, s, tl:t-T}; }
+  return {h:0, ph:3, s:1, tl:t-T};
+}
+function flightDur(T){ return T*(1+REST_E+REST_E*REST_E)+0.45; }
+
+const PIPS={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
+function drawDie(ctx,x,y,s,rot,face,col,flat,alpha){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot); if(alpha!==undefined) ctx.globalAlpha=alpha;
+  const o=flat?0:s*0.2, r=s*0.16; ctx.lineJoin='round'; ctx.strokeStyle=col;
+  ctx.translate(-o/2,o/2);
+  if(!flat){
+    rrect(ctx,-s/2+o,-s/2-o,s,s,r); ctx.fillStyle='#eef5fc'; ctx.fill(); ctx.lineWidth=1.6; ctx.stroke();
+    [[-1,-1],[1,-1],[1,1]].forEach(a=>line(ctx,a[0]*s/2,a[1]*s/2,a[0]*s/2+o,a[1]*s/2-o,col,1.6));
+  }
+  rrect(ctx,-s/2,-s/2,s,s,r); ctx.fillStyle='#fff'; ctx.fill(); ctx.lineWidth=flat?2:2.4; ctx.stroke();
+  (PIPS[face]||[]).forEach(p=>circ(ctx,p[0]*s*0.26,p[1]*s*0.26,s*0.075,col,col,1));
+  ctx.restore();
+}
+function drawCoin(ctx,x,y,R,phi,col){
+  const c=Math.cos(phi), ry=R*(0.16+0.58*Math.abs(c)), th=R*0.18;
+  ctx.save(); ctx.lineWidth=2.4; ctx.strokeStyle=col;
+  ctx.beginPath(); ctx.ellipse(x,y+th,R,ry,0,0,Math.PI*2); ctx.fillStyle='#e6ecf4'; ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#e6ecf4'; ctx.fillRect(x-R,y,2*R,th);
+  line(ctx,x-R,y,x-R,y+th,col,2.4); line(ctx,x+R,y,x+R,y+th,col,2.4);
+  ctx.beginPath(); ctx.ellipse(x,y,R,ry,0,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(x,y,R*0.78,ry*0.78,0,0,Math.PI*2); ctx.lineWidth=1.2; ctx.stroke();
+  ctx.translate(x,y); ctx.scale(1,ry/R);
+  ctx.font='700 '+(R*0.95)+'px Poppins, sans-serif'; ctx.fillStyle=col; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(c>=0?'H':'T',0,R*0.04);
+  ctx.restore();
+}
+function shadow(ctx,x,y,rx,k){ ctx.save(); ctx.globalAlpha=0.16*k; ctx.fillStyle=COL.ink; ctx.beginPath(); ctx.ellipse(x,y,rx,rx*0.22,0,0,Math.PI*2); ctx.fill(); ctx.restore(); }
+function pulseRing(ctx,x,y,r,col,age){ if(age<0||age>0.9) return; const k=age/0.9; circ(ctx,x,y,r+k*r*0.9,col,null,3*(1-k)+0.5); }
+
+/* =========================================================================
+   ACTIVITY 1 — a fair toss: coin, two coins, die   (Examples 1, 3, 9)
+   P(E) = favourable ÷ possible.  Observed share creeps toward it.
+   ========================================================================= */
+function mountA1(body){
+  const MODES={
+    coin:{name:'1 coin',outs:['H','T'],ev:[['Head',[0]],['Tail',[1]]]},
+    two:{name:'2 coins',outs:['HH','HT','TH','TT'],ev:[['≥ 1 head',[0,1,2]],['2 heads',[0]],['No head',[3]],['Exactly 1',[1,2]]]},
+    die:{name:'Die',outs:['1','2','3','4','5','6'],ev:[['> 4',[4,5]],['≤ 4',[0,1,2,3]],['Prime',[1,2,4]],['Even',[1,3,5]],['= 8',[]],['< 7',[0,1,2,3,4,5]]]}
+  };
+  const KEYS=['coin','two','die'];
+  const sh=shell(body,
+    '<div class="control-group"><label>Object</label><div class="toggle-group" id="mG"></div></div>'+
+    '<div class="control-group"><label>Event E</label><div class="chip-wrap" id="eG"></div></div>'+
+    '<div class="control-group"><label>Throw strength <span class="val" id="fV">60%</span></label><input type="range" id="fS" min="0" max="1" step="0.01" value="0.6"></div>'+
+    '<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="go">▶ Throw</button><button class="toggle-btn navy" id="go20" style="width:auto">×20 fast</button><button class="toggle-btn" id="rs">Reset</button></div></div>'+
+    '<div class="result-cards"><div class="rcard wide on"><div class="rlabel">P(E) = favourable ÷ possible</div><div class="rval" id="rP">—</div></div>'+card('rN','Throws')+card('rE','Observed share')+'</div>');
+  const cv=sh.canvas, fS=sh.q('#fS');
+  let mode='coin', evI=0, tally=[], n=0, cur=null, q=0, fastQ=false, last=-1, lastT=-9, clock=0;
+  let rest={bits:[0,0],die:1,col:COL.ink}; const bars=[];
+  function resetT(){ tally=MODES[mode].outs.map(()=>0); n=0; bars.length=0; MODES[mode].outs.forEach(()=>bars.push({x:0,v:0})); last=-1; cur=null; q=0; rest={bits:[0,0],die:1,col:COL.ink}; }
+  function buildChips(){ evI=0; mkBtns(sh.q('#eG'),MODES[mode].ev.map(e=>e[0]),0,i=>{ evI=i; },'chip-btn'); }
+  mkBtns(sh.q('#mG'),KEYS.map(k=>MODES[k].name),0,i=>{ mode=KEYS[i]; resetT(); buildChips(); });
+  buildChips(); resetT();
+  fS.oninput=()=>{ sh.q('#fV').textContent=Math.round(fS.value*100)+'%'; };
+  function startTrial(fast){
+    const f=+fS.value, tot=MODES[mode].outs.length, out=Math.floor(Math.random()*tot);
+    const T=0.62+0.7*f;
+    const tr={T,hf:0.3+0.62*f,out,sp:fast?2.6:1,t:0,dur:flightDur(T),counted:false,drift:(Math.random()-0.5)*60,seed:Math.random()*6};
+    if(mode==='die'){ tr.spins=2+Math.floor(f*3); tr.dir=Math.random()<0.5?1:-1; }
+    else{ const bits=mode==='coin'?[out]:[out>>1,out&1]; tr.k=bits.map(b=>2*(3+Math.floor(f*4+Math.random()*2))+b); }
+    cur=tr;
+  }
+  sh.q('#go').onclick=()=>{ if(cur){ q=Math.min(q+1,1); fastQ=false; } else startTrial(false); };
+  sh.q('#go20').onclick=()=>{ q=20; fastQ=true; };
+  sh.q('#rs').onclick=()=>{ resetT(); };
+
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(cv); ctx.clearRect(0,0,w,h); clock+=dt;
+    const M=MODES[mode], tot=M.outs.length, fav=M.ev[evI][1];
+    if(!cur && q>0){ q--; startTrial(fastQ); }
+    if(cur){ cur.t+=dt*cur.sp;
+      if(!cur.counted && cur.t>=cur.T){ cur.counted=true; tally[cur.out]++; n++; last=cur.out; lastT=clock;
+        rest.col=fav.includes(cur.out)?COL.blue:COL.red;
+        if(mode==='die') rest.die=cur.out+1; else rest.bits=mode==='coin'?[cur.out,0]:[cur.out>>1,cur.out&1];
+        }
+      if(cur.t>=cur.dur) cur=null; }
+
+    // ---- scene ----
+    const groundY=h*0.44, cx=w*0.5, R=clamp(h*0.07,20,46), ds=clamp(h*0.13,46,88);
+    line(ctx,w*0.07,groundY,w*0.93,groundY,COL.ink,2.6);
+    for(let x=w*0.07;x<w*0.93;x+=26) line(ctx,x,groundY,x-8,groundY+9,COL.grid,1.6);
+    const offs = mode==='two'?[-0.1,0.1]:[0];
+    offs.forEach((o,i)=>{
+      const x0=cx+o*w; let x=x0, hh=0, col=cur&&cur.counted?rest.col:(cur?COL.ink:rest.col), phi=0, rot=0, face=1;
+      if(cur){
+        const Hpx=cur.hf*(groundY-110), fl=flight({T:cur.T,H:Hpx},cur.t); hh=fl.h;
+        x=x0+cur.drift*(i?-0.6:0.6)*easeOut(cur.t/(cur.T*1.6));
+        if(mode==='die'){ rot=cur.dir*(fl.ph===0?2*Math.PI*cur.spins*fl.s:2*Math.PI*cur.spins)+ (fl.ph>0?0.35*Math.exp(-fl.tl*5)*Math.sin(fl.tl*22):0);
+          face=fl.ph===0?1+Math.floor(mod(cur.t*18+cur.seed,6)):cur.out+1; }
+        else{ const k=cur.k[i]; phi=fl.ph===0?Math.PI*k*fl.s:Math.PI*k+0.9*Math.exp(-fl.tl*6)*Math.sin(fl.tl*26); }
+      }else{ if(mode==='die'){ face=rest.die; } else phi=Math.PI*rest.bits[i]; }
+      const rad=mode==='die'?ds*0.6:R;
+      shadow(ctx,x+4,groundY+5,rad*(1-Math.min(0.5,hh/(groundY*0.9))),1-Math.min(0.8,hh/(groundY*0.8)));
+      if(mode==='die') drawDie(ctx,x,groundY-hh-ds/2-3,ds,rot,face,col);
+      else drawCoin(ctx,x,groundY-hh-R*0.74-R*0.18,R,phi,col);
+    });
+    textAt(ctx,mode==='die'?'Fair die':(mode==='coin'?'Fair coin':'Two fair coins'),w*0.07,groundY-14,{size:12,weight:600,color:COL.mid});
+
+    // ---- sample space tiles + observed-share bars ----
+    const gap=10, tw=Math.min(190,(w-70)/tot-gap), th=clamp(h*0.1,38,54), tx0=(w-(tot*(tw+gap)-gap))/2, tileY=h*0.8;
+    const baseY=tileY-10, topY=h*0.56, barMax=baseY-topY, cap=Math.min(1,2/tot);
+    textAt(ctx,'Observed share of throws',tx0,topY-26,{size:11.5,weight:600,color:COL.mid});
+    line(ctx,tx0-6,baseY,tx0+tot*(tw+gap)-gap+6,baseY,COL.ink,2);
+    const thY=baseY-(1/tot)/cap*barMax;
+    line(ctx,tx0-6,thY,tx0+tot*(tw+gap)-gap+6,thY,COL.green,2.4,[7,5]);
+    textAt(ctx,'1/'+tot,tx0+tot*(tw+gap)-gap+8,thY+4,{size:11.5,weight:700,color:COL.green});
+    M.outs.forEach((lb,i)=>{
+      const x=tx0+i*(tw+gap), isF=fav.includes(i), c=isF?COL.blue:COL.red;
+      const tgt=n? tally[i]/n/cap*barMax : 0; springTo(bars[i],tgt,70,7.5,dt);
+      const bh=Math.max(0,bars[i].x);
+      ctx.save(); ctx.globalAlpha=0.85; rrect(ctx,x+tw*0.2,baseY-bh,tw*0.6,bh,3); ctx.fillStyle=isF?'#cfe4f8':'#f6d6d0'; ctx.fill(); ctx.strokeStyle=c; ctx.lineWidth=2; ctx.stroke(); ctx.restore();
+      textAt(ctx,tally[i],x+tw/2,baseY-bh-6,{size:11.5,weight:700,color:c,align:'center'});
+      rrect(ctx,x,tileY,tw,th,9); ctx.fillStyle=isF?'#eaf4ff':'#fdf1ef'; ctx.fill(); ctx.strokeStyle=c; ctx.lineWidth=isF?2.6:1.6; ctx.stroke();
+      textAt(ctx,lb,x+tw/2,tileY+th/2,{size:Math.min(22,th*0.46),weight:700,color:c,align:'center',baseline:'middle'});
+      if(last===i) pulseRing(ctx,x+tw/2,tileY+th/2,Math.min(th*0.55,24),COL.green,clock-lastT);
+    });
+    textAt(ctx,'All possible outcomes',tx0,tileY+th+20,{size:11.5,weight:600,color:COL.mid});
+
+    const nf=fav.length;
+    sh.q('#rP').textContent=pTxt(nf,tot)+(nf===0?'  · impossible':(nf===tot?'  · sure':''));
+    sh.q('#rN').textContent=n;
+    const hits=fav.reduce((s,i)=>s+tally[i],0);
+    sh.q('#rE').textContent=n?fmt(hits/n,3):'—';
+  });
+}
+
+/* =========================================================================
+   ACTIVITY 2 — a bag of marbles   (Examples 2, 8;  P(E) + P(not E) = 1)
+   Marbles tumble and pile up under gravity. A claw picks one at random,
+   carries it out and drops it onto a bar that records the observed share.
+   ========================================================================= */
+function mountA2(body){
+  const KEYS=['red','blue','green','yellow'], NAMES={red:'Red',blue:'Blue',green:'Green',yellow:'Yellow'};
+  const CL={red:COL.red,blue:COL.blue,green:COL.green,yellow:COL.yellow};
+  const TINT={red:'#fbe0db',blue:'#dcecfb',green:'#d8f0e2',yellow:'#faedc4'};
+  const cnt={red:4,blue:3,green:2,yellow:0}, sel={red:true,blue:false,green:false,yellow:false};
+  let side='';
+  KEYS.forEach(k=>{ side+='<div class="control-group" style="padding:8px 12px"><label>'+NAMES[k]+' marbles <span class="val" id="v_'+k+'" style="color:'+CL[k]+'">'+cnt[k]+'</span></label><input type="range" id="s_'+k+'" min="0" max="8" step="1" value="'+cnt[k]+'"></div>'; });
+  side+='<div class="control-group"><label>Event E = “marble is …”</label><div class="chip-wrap" id="eG"></div></div>'+
+    '<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="dr">✋ Draw</button><button class="toggle-btn navy" id="dr10" style="width:auto">×10 fast</button><button class="toggle-btn" id="shk">Shake</button></div></div>'+
+    '<div class="result-cards"><div class="rcard wide on"><div class="rlabel">P(E)</div><div class="rval" id="rP">—</div></div>'+
+    '<div class="rcard"><div class="rlabel">P(not E)</div><div class="rval" id="rQ" style="color:var(--f-red)">—</div></div>'+card('rS','P(E) + P(not E)')+card('rN','Draws')+card('rO','Observed E')+'</div>';
+  const sh=shell(body,side), cv=sh.canvas;
+  const EC={};
+  KEYS.forEach(k=>{ const s=sh.q('#s_'+k); s.oninput=()=>{ cnt[k]=+s.value; sh.q('#v_'+k).textContent=cnt[k]; };
+    const b=document.createElement('button'); b.className='chip-btn'+(sel[k]?' active':''); b.textContent=NAMES[k]; b.style.borderColor=CL[k];
+    b.onclick=()=>{ sel[k]=!sel[k]; b.classList.toggle('active',sel[k]); }; sh.q('#eG').appendChild(b); EC[k]=b; });
+  let balls=[], fallers=[], claw=null, q=0, fastQ=false, spawnCd=0, clock=0, nDraw=0;
+  const tally={red:0,blue:0,green:0,yellow:0}, barS={}, segS={}, E2={x:0,v:0};
+  KEYS.forEach(k=>{ barS[k]={x:0,v:0}; segS[k]={x:0,v:0}; });
+  sh.q('#dr').onclick=()=>{ if(claw||fallers.length){ q=Math.min(q+1,1); fastQ=false; } else { if(startDraw(false)) {} } };
+  sh.q('#dr10').onclick=()=>{ q=10; fastQ=true; };
+  sh.q('#shk').onclick=()=>{ balls.forEach(b=>{ if(!b.held){ b.vy=-(520+Math.random()*420); b.vx=(Math.random()-0.5)*520; } }); };
+
+  const G=(w,h)=>({x0:w*0.06,x1:w*0.45,y0:h*0.12,y1:h*0.66});
+  function startDraw(fast){
+    const cand=balls.filter(b=>!b.dying&&!b.held); if(!cand.length) return false;
+    const t=cand[Math.floor(Math.random()*cand.length)];
+    claw={ph:'down',target:t,ball:null,x:t.x,y:-30,open:1,fast};
+    return true;
+  }
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(cv); ctx.clearRect(0,0,w,h); clock+=dt;
+    const g=G(w,h), N=KEYS.reduce((s,k)=>s+cnt[k],0);
+    const r=clamp(Math.sqrt(0.5*(g.x1-g.x0)*(g.y1-g.y0)/(Math.PI*Math.max(N,6))),8,34);
+    const baseY=h*0.66, topBar=h*0.2, barMax=baseY-topBar;
+    const colX={}; KEYS.forEach((k,i)=>{ colX[k]=w*0.52+(i+0.5)*(w*0.43/4); });
+    if(!claw && q>0 && !fallers.length){ if(startDraw(fastQ)) q--; else q=0; }
+
+    // ---- keep marble counts in step with the sliders ----
+    spawnCd-=dt;
+    KEYS.forEach(k=>{
+      const have=balls.filter(b=>b.c===k&&!b.dying).length+(claw&&claw.ball&&claw.ball.c===k?1:0)+fallers.filter(f=>f.c===k).length;
+      if(have<cnt[k]){ if(spawnCd<=0){ balls.push({c:k,x:g.x0+r+Math.random()*(g.x1-g.x0-2*r),y:g.y0-r-10,vx:(Math.random()-0.5)*80,vy:0,r:r,dying:0}); spawnCd=0.07; } }
+      else if(have>cnt[k]){ const c=balls.filter(b=>b.c===k&&!b.dying&&!(claw&&claw.target===b)); if(c.length) c[Math.floor(Math.random()*c.length)].dying=0.0001; }
+    });
+    // ---- physics ----
+    const sub=3, hs=dt/sub;
+    for(let s=0;s<sub;s++){
+      balls.forEach(b=>{
+        b.r+=(r-b.r)*Math.min(1,6*hs);
+        b.vy+=1500*hs; b.x+=b.vx*hs; b.y+=b.vy*hs;
+        if(b.x<g.x0+b.r){ b.x=g.x0+b.r; b.vx=Math.abs(b.vx)*0.35; }
+        if(b.x>g.x1-b.r){ b.x=g.x1-b.r; b.vx=-Math.abs(b.vx)*0.35; }
+        if(b.y>g.y1-b.r){ b.y=g.y1-b.r; b.vy=b.vy>40?-b.vy*0.3:0; b.vx*=0.97; }
+      });
+      for(let pass=0;pass<2;pass++) for(let i=0;i<balls.length;i++) for(let j=i+1;j<balls.length;j++){
+        const a=balls[i], b=balls[j]; if(a.dying||b.dying) continue;
+        const dx=b.x-a.x, dy=b.y-a.y, d2=dx*dx+dy*dy, rr=a.r+b.r;
+        if(d2<rr*rr && d2>0.0001){ const d=Math.sqrt(d2), nx=dx/d, ny=dy/d, ov=(rr-d)/2;
+          a.x-=nx*ov; a.y-=ny*ov; b.x+=nx*ov; b.y+=ny*ov;
+          const vn=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+          if(vn<0){ const jn=-(1+0.2)*vn/2; a.vx-=jn*nx; a.vy-=jn*ny; b.vx+=jn*nx; b.vy+=jn*ny; a.vx*=0.995; b.vx*=0.995; } }
+      }
+    }
+    balls.forEach(b=>{ if(b.dying) b.dying+=dt; });
+    balls=balls.filter(b=>b.dying<0.28);
+
+    // ---- jar ----
+    ctx.save(); ctx.strokeStyle=COL.ink; ctx.lineWidth=3; ctx.lineJoin='round'; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(g.x0-10,g.y0); ctx.lineTo(g.x0,g.y0); ctx.lineTo(g.x0,g.y1-14); ctx.quadraticCurveTo(g.x0,g.y1,g.x0+14,g.y1);
+    ctx.lineTo(g.x1-14,g.y1); ctx.quadraticCurveTo(g.x1,g.y1,g.x1,g.y1-14); ctx.lineTo(g.x1,g.y0); ctx.lineTo(g.x1+10,g.y0); ctx.stroke(); ctx.restore();
+    textAt(ctx,'Bag of '+N+' marbles',(g.x0+g.x1)/2,g.y1+24,{size:12.5,weight:600,color:COL.muted,align:'center'});
+    const anySel=KEYS.some(k=>sel[k]);
+    function drawBall(b){
+      const sc=b.dying?Math.max(0,1-b.dying/0.28):1, c=CL[b.c], fv=sel[b.c], rr=b.r*sc;
+      ctx.save(); ctx.globalAlpha=(anySel&&!fv)?0.5:1;
+      circ(ctx,b.x,b.y,rr-1,c,fv?TINT[b.c]:'#fff',fv?3.2:2);
+      ctx.beginPath(); ctx.arc(b.x,b.y,rr*0.55,Math.PI*1.1,Math.PI*1.65); ctx.strokeStyle=c; ctx.lineWidth=1.6; ctx.stroke(); ctx.restore();
+    }
+    balls.forEach(drawBall);
+
+    // ---- claw ----
+    if(claw){
+      const sp=claw.fast?3:1, t=claw.target;
+      if(claw.ph==='down'){
+        claw.x=approach(claw.x,t.x,9*sp,dt); const want=t.y-t.r*0.7;
+        if(claw.y<want) claw.y=Math.min(want,claw.y+560*sp*dt); else claw.y=want;
+        if(claw.y>=want-1 && Math.abs(claw.x-t.x)<5 && !t.dying){ claw.ball=t; balls.splice(balls.indexOf(t),1); claw.open=0; claw.ph='up'; }
+        if(t.dying && !claw.ball){ claw.ph='retreat'; }
+      }
+      if(claw.ph==='up'){ claw.y-=560*sp*dt; if(claw.y<=g.y0-70){ claw.ph='move'; } }
+      if(claw.ph==='move'){ claw.x=approach(claw.x,colX[claw.ball.c],4.5*sp,dt); if(Math.abs(claw.x-colX[claw.ball.c])<3){ claw.ph='drop'; } }
+      if(claw.ph==='drop'){ const b=claw.ball; fallers.push({c:b.c,x:b.x,y:b.y,vy:0,r:b.r,bounced:false}); claw.ball=null; claw.open=1; claw.ph='retreat'; }
+      if(claw.ph==='retreat'){ claw.y-=640*sp*dt; if(claw.y<-40) claw=null; }
+      if(claw){
+        if(claw.ball){ claw.ball.x=claw.x; claw.ball.y=claw.y+claw.ball.r*0.7; }
+        const o=claw.open, cx=claw.x, cy=claw.y, pr=(claw.ball?claw.ball.r:r)*(0.8+0.45*o);
+        line(ctx,cx,-4,cx,cy-12,COL.ink,2.6);
+        line(ctx,cx-9,cy-12,cx+9,cy-12,COL.ink,3.4);
+        ctx.save(); ctx.strokeStyle=COL.ink; ctx.lineWidth=2.8; ctx.lineCap='round';
+        [-1,1].forEach(sd=>{ ctx.beginPath(); ctx.moveTo(cx+sd*9,cy-12); ctx.quadraticCurveTo(cx+sd*(pr+6),cy-4,cx+sd*pr*0.9,cy+r*0.9); ctx.stroke(); });
+        ctx.restore();
+        if(claw.ball) drawBall(claw.ball);
+      }
+    }
+    // ---- falling marbles land on their bar ----
+    fallers.forEach(f=>{
+      f.vy+=1500*dt; f.y+=f.vy*dt;
+      const topY=baseY-Math.max(0,barS[f.c].x);
+      if(f.y+f.r>=topY){ if(!f.bounced){ f.y=topY-f.r; f.vy=-f.vy*0.35; f.bounced=true; barS[f.c].v-=140; } else{ f.done=true; tally[f.c]++; nDraw++; barS[f.c].v+=160; } }
+      drawBall({c:f.c,x:f.x,y:f.y,r:f.r,dying:0});
+    });
+    fallers=fallers.filter(f=>!f.done);
+
+    // ---- observed-share bars vs theory ----
+    textAt(ctx,'Observed share of draws',w*0.52,topBar-14,{size:11.5,weight:600,color:COL.mid});
+    line(ctx,w*0.5,baseY,w*0.97,baseY,COL.ink,2.4);
+    KEYS.forEach(k=>{
+      const tgt=nDraw?tally[k]/nDraw*barMax:0; springTo(barS[k],tgt,70,7,dt);
+      const bh=Math.max(0,barS[k].x), bw=w*0.43/4*0.5, x=colX[k]-bw/2, fv=sel[k];
+      ctx.save(); rrect(ctx,x,baseY-bh,bw,Math.max(0,bh),3); ctx.fillStyle=TINT[k]; ctx.fill(); ctx.strokeStyle=CL[k]; ctx.lineWidth=fv?3:1.8; ctx.stroke(); ctx.restore();
+      const p=N?cnt[k]/N:0, ty=baseY-p*barMax;
+      line(ctx,x-8,ty,x+bw+8,ty,COL.green,2.4,[6,4]);
+      textAt(ctx,frac(cnt[k],N),colX[k],ty-6,{size:11.5,weight:700,color:COL.green,align:'center'});
+      textAt(ctx,NAMES[k],colX[k],baseY+17,{size:11,weight:600,color:CL[k],align:'center'});
+    });
+
+    // ---- probability strip: marbles by colour, then E vs not E ----
+    const sx=w*0.06, sw=w*0.88, sy=h*0.8, shh=24;
+    let acc=0;
+    KEYS.forEach(k=>{
+      const tgt=N?cnt[k]/N*sw:0; springTo(segS[k],tgt,90,10,dt);
+      const ww=Math.max(0,segS[k].x), fv=sel[k];
+      if(ww>0.5){ ctx.save(); rrect(ctx,sx+acc,sy,ww,shh,4); ctx.fillStyle=fv?CL[k]:TINT[k]; ctx.globalAlpha=fv?0.9:1; ctx.fill(); ctx.globalAlpha=1; ctx.strokeStyle=CL[k]; ctx.lineWidth=2; ctx.stroke(); ctx.restore();
+        if(ww>30) textAt(ctx,cnt[k]+'/'+N,sx+acc+ww/2,sy+shh/2,{size:11.5,weight:700,color:fv?'#fff':CL[k],align:'center',baseline:'middle'}); }
+      acc+=ww;
+    });
+    const fav=KEYS.reduce((s,k)=>s+(sel[k]?cnt[k]:0),0);
+    springTo(E2,N?fav/N*sw:0,80,9,dt);
+    const ew=clamp(E2.x,0,sw), y2=sy+shh+30;
+    textAt(ctx,'Marbles in the bag',sx,sy-8,{size:11.5,weight:600,color:COL.mid});
+    if(N){
+      rrect(ctx,sx,y2,Math.max(0,ew),shh,5); ctx.fillStyle='#cfe4f8'; ctx.fill(); ctx.strokeStyle=COL.blue; ctx.lineWidth=2.2; ctx.stroke();
+      rrect(ctx,sx+ew,y2,Math.max(0,sw-ew),shh,5); ctx.fillStyle='#f6d6d0'; ctx.fill(); ctx.strokeStyle=COL.red; ctx.lineWidth=2.2; ctx.stroke();
+      if(ew>60) textAt(ctx,'E  '+frac(fav,N),sx+ew/2,y2+shh/2,{size:12,weight:700,color:COL.blue,align:'center',baseline:'middle'});
+      if(sw-ew>90) textAt(ctx,'not E  '+frac(N-fav,N),sx+ew+(sw-ew)/2,y2+shh/2,{size:12,weight:700,color:COL.red,align:'center',baseline:'middle'});
+      textAt(ctx,'whole bar = 1',sx+sw,y2+shh+16,{size:11.5,weight:600,color:COL.green,align:'right'});
+    }
+
+    // ---- readouts ----
+    sh.q('#rP').textContent=N?pTxt(fav,N)+(fav===0?'  · impossible':(fav===N?'  · sure':'')):'—';
+    sh.q('#rQ').textContent=N?pTxt(N-fav,N):'—';
+    sh.q('#rS').textContent=N?'1':'—';
+    sh.q('#rN').textContent=nDraw;
+    const hits=KEYS.reduce((s,k)=>s+(sel[k]?tally[k]:0),0);
+    sh.q('#rO').textContent=nDraw?fmt(hits/nDraw,3):'—';
+  });
+}
+
+/* =========================================================================
+   ACTIVITY 3 — spinner: impossible, sure, and everything between (Ex 12)
+   Constant friction torque: ω falls linearly to zero, so the angle follows
+   θ(t) = θ0 + Δ·(1 − (1 − t/T)²). A flexible pointer is flicked by each peg.
+   ========================================================================= */
+function mountA3(body){
+  const TYPES=['eq','odd','even','gt','lt'];
+  const sh=shell(body,
+    '<div class="control-group"><label>Sections <span class="val" id="nV">8</span></label><input type="range" id="nS" min="3" max="12" step="1" value="8"></div>'+
+    '<div class="control-group"><label>Event E</label><div class="chip-wrap" id="eG"></div>'+
+    '<label style="margin-top:10px">k <span class="val" id="kV">8</span></label><input type="range" id="kS" min="0" max="14" step="1" value="8"></div>'+
+    '<div class="control-group"><label>Spin strength <span class="val" id="pV">60%</span></label><input type="range" id="pS" min="0" max="1" step="0.01" value="0.6"></div>'+
+    '<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="go">⟳ Spin</button><button class="toggle-btn navy" id="go10" style="width:auto">×10 fast</button><button class="toggle-btn" id="rs">Reset</button></div></div>'+
+    '<div class="result-cards"><div class="rcard wide on"><div class="rlabel">P(E) = favourable ÷ sections</div><div class="rval" id="rP">—</div></div>'+
+    '<div class="rcard"><div class="rlabel">P(not E)</div><div class="rval" id="rQ" style="color:var(--f-red)">—</div></div>'+card('rN','Spins')+card('rO','Observed E')+'</div>');
+  const cv=sh.canvas, nS=sh.q('#nS'), kS=sh.q('#kS'), pS=sh.q('#pS');
+  let n=8, k=8, type='eq', th=0.3, spin=null, q=0, fastQ=false, tally=[], total=0, lastIdx=-1, lastT=-9, clock=0, prevRaw=0;
+  const ptr={x:0,v:0}, mP={x:0,v:0}, mO={x:0,v:0};
+  const label=t=>({eq:'= k',odd:'Odd',even:'Even',gt:'> k',lt:'< k'})[t];
+  const isFav=v=>type==='eq'?v===k:type==='odd'?v%2===1:type==='even'?v%2===0:type==='gt'?v>k:v<k;
+  let chips=[];
+  function chipText(){ chips.forEach((b,i)=>b.textContent=label(TYPES[i]).replace('k',k)); }
+  function resetT(){ tally=Array(n).fill(0); total=0; lastIdx=-1; }
+  chips=mkBtns(sh.q('#eG'),TYPES.map(label),0,i=>{ type=TYPES[i]; },'chip-btn'); chipText(); resetT();
+  nS.oninput=()=>{ n=+nS.value; sh.q('#nV').textContent=n; resetT(); prevRaw=rawAt(th); };
+  kS.oninput=()=>{ k=+kS.value; sh.q('#kV').textContent=k; chipText(); };
+  pS.oninput=()=>{ sh.q('#pV').textContent=Math.round(pS.value*100)+'%'; };
+  const sec=()=>2*Math.PI/n;
+  const rawAt=t=>Math.floor((-Math.PI/2-t)/sec()); prevRaw=rawAt(th);
+  function startSpin(fast){
+    const p=+pS.value, s=Math.floor(Math.random()*n), off=0.12+Math.random()*0.76;
+    const want=-Math.PI/2-(s+off)*sec(), turns=2+Math.floor(p*4);
+    const d=turns*2*Math.PI+mod(want-th,2*Math.PI), T=2.6+2.4*p;
+    spin={t:0,T,d,th0:th,sp:fast?3.2:1,idx:s,done:false};
+  }
+  sh.q('#go').onclick=()=>{ if(spin){ q=Math.min(q+1,1); fastQ=false; } else startSpin(false); };
+  sh.q('#go10').onclick=()=>{ q=10; fastQ=true; };
+  sh.q('#rs').onclick=()=>{ resetT(); };
+
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(cv); ctx.clearRect(0,0,w,h); clock+=dt;
+    if(!spin && q>0){ q--; startSpin(fastQ); }
+    let omega=0;
+    if(spin){ spin.t+=dt*spin.sp; const s=clamp(spin.t/spin.T,0,1);
+      th=spin.th0+spin.d*(1-(1-s)*(1-s)); omega=2*spin.d/spin.T*(1-s)*spin.sp;
+      if(s>=1 && !spin.done){ spin.done=true; const idx=mod(rawAt(th),n); tally[idx]++; total++; lastIdx=idx; lastT=clock; }
+      if(s>=1 && spin.t>spin.T+0.5) spin=null; }
+    const raw=rawAt(th); if(raw!==prevRaw){ ptr.v+= -Math.sign(raw-prevRaw)*clamp(omega*0.9,2,12); prevRaw=raw; }
+    springTo(ptr,0,520,16,dt); ptr.x=clamp(ptr.x,-0.7,0.7);
+
+    const cx=w*0.5, cy=h*0.45, R=Math.min(w*0.34,h*0.36);
+    // wheel base + sectors
+    circ(ctx,cx,cy,R+8,COL.ink,null,2.4);
+    const favs=[]; for(let v=1;v<=n;v++) if(isFav(v)) favs.push(v);
+    for(let i=0;i<n;i++){
+      const a0=th+i*sec(), a1=a0+sec(), v=i+1, f=isFav(v);
+      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,R,a0,a1); ctx.closePath();
+      ctx.fillStyle=f?'#dcecfb':'#fdf1ef'; ctx.fill(); ctx.strokeStyle=f?COL.blue:COL.red; ctx.lineWidth=f?2.6:1.8; ctx.stroke();
+      const am=(a0+a1)/2, tr=R*0.72;
+      textAt(ctx,v,cx+Math.cos(am)*tr,cy+Math.sin(am)*tr,{size:clamp(R*0.13,14,26),weight:700,color:f?COL.blue:COL.red,align:'center',baseline:'middle'});
+      circ(ctx,cx+Math.cos(a0)*(R+2),cy+Math.sin(a0)*(R+2),3.4,COL.ink,'#fff',1.8);
+    }
+    if(lastIdx>=0 && !spin){ const a0=th+lastIdx*sec(), a1=a0+sec(); const c=isFav(lastIdx+1)?COL.green:COL.mid;
+      ctx.beginPath(); ctx.arc(cx,cy,R-4,a0+0.02,a1-0.02); ctx.strokeStyle=c; ctx.lineWidth=7; ctx.stroke(); }
+    circ(ctx,cx,cy,R*0.1,COL.yellow,'#fff8e6',3);
+    // pointer (flexible, hinged just above the rim)
+    const hx=cx, hy=cy-R-26;
+    ctx.save(); ctx.translate(hx,hy); ctx.rotate(ptr.x);
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-11,-18); ctx.lineTo(11,-18); ctx.closePath(); ctx.fillStyle='#fff'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-11,-18); ctx.lineTo(0,34); ctx.lineTo(11,-18); ctx.closePath(); ctx.fillStyle=COL.yellow; ctx.fill(); ctx.strokeStyle=COL.ink; ctx.lineWidth=2.4; ctx.lineJoin='round'; ctx.stroke();
+    ctx.restore(); circ(ctx,hx,hy-10,3.4,COL.ink,'#fff',2);
+    if(lastIdx>=0 && !spin) pulseRing(ctx,cx,cy,R*0.55,isFav(lastIdx+1)?COL.green:COL.red,clock-lastT-0.0);
+
+    // probability meter  0 … 1
+    const mx0=w*0.08, mx1=w*0.92, my=h*0.9, mw=mx1-mx0;
+    const nf=favs.length, p=nf/n, po=total? tally.reduce((s,t,i)=>s+(isFav(i+1)?t:0),0)/total : 0;
+    springTo(mP,p,80,10,dt); springTo(mO,po,40,8,dt);
+    ctx.save(); rrect(ctx,mx0,my-6,mw,12,6); ctx.fillStyle=COL.grid; ctx.fill(); ctx.restore();
+    ctx.save(); rrect(ctx,mx0,my-6,Math.max(6,mP.x*mw),12,6); ctx.fillStyle=COL.green; ctx.globalAlpha=0.85; ctx.fill(); ctx.restore();
+    [0,0.5,1].forEach(t=>{ line(ctx,mx0+t*mw,my+10,mx0+t*mw,my+17,COL.ink,2); textAt(ctx,t,mx0+t*mw,my+31,{size:12,weight:700,color:COL.muted,align:'center'}); });
+    const imp=nf===0, sure=nf===n;
+    textAt(ctx,'Impossible',mx0,my-18,{size:12,weight:700,color:imp?COL.red:COL.mid});
+    textAt(ctx,'Sure',mx1,my-18,{size:12,weight:700,color:sure?COL.green:COL.mid,align:'right'});
+    if(total){ const ox=mx0+clamp(mO.x,0,1)*mw; circ(ctx,ox,my,8,COL.blue,'#fff',3); }
+    const gx=mx0+clamp(mP.x,0,1)*mw; ctx.save(); ctx.fillStyle=COL.green; ctx.beginPath(); ctx.moveTo(gx,my+8); ctx.lineTo(gx-7,my+21); ctx.lineTo(gx+7,my+21); ctx.closePath(); ctx.fill(); ctx.restore();
+    textAt(ctx,'P(E) = '+frac(nf,n),clamp(gx,mx0+40,mx1-40),my+49,{size:12.5,weight:700,color:COL.green,align:'center'});
+
+    sh.q('#rP').textContent=pTxt(nf,n)+(imp?'  · impossible':(sure?'  · sure':''));
+    sh.q('#rQ').textContent=pTxt(n-nf,n);
+    sh.q('#rN').textContent=total;
+    sh.q('#rO').textContent=total?fmt(po,3):'—';
+  });
+}
+
+/* =========================================================================
+   ACTIVITY 4 — a pack of 52 cards   (Example 4, Exercise 14.1 Q14)
+   Cards gather, riffle in two halves, spread; one is drawn at random.
+   ========================================================================= */
+function mountA4(body){
+  const SUITS=['♠','♥','♦','♣'], RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+  const red=c=>c.s===1||c.s===2;
+  const EV=[
+    ['Ace',c=>c.r===0],['Not an ace',c=>c.r!==0],['Red king',c=>c.r===12&&red(c)],['Face card',c=>c.r>=10],
+    ['Red face card',c=>c.r>=10&&red(c)],['Jack of hearts',c=>c.r===10&&c.s===1],['Queen of diamonds',c=>c.r===11&&c.s===2],['Spade',c=>c.s===0]
+  ];
+  const sh=shell(body,
+    '<div class="control-group"><label>Event E</label><div class="chip-wrap" id="eG"></div></div>'+
+    '<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="dr">🂠 Shuffle &amp; draw</button><button class="toggle-btn" id="shf">Shuffle</button></div>'+
+    '<div class="toggle-group"><button class="toggle-btn navy" id="dr10">Draw ×10 fast</button><button class="toggle-btn" id="rs">Reset</button></div></div>'+
+    '<div class="result-cards"><div class="rcard wide on"><div class="rlabel">P(E) = favourable ÷ 52</div><div class="rval" id="rP">—</div></div>'+
+    '<div class="rcard"><div class="rlabel">P(not E)</div><div class="rval" id="rQ" style="color:var(--f-red)">—</div></div>'+card('rN','Draws')+card('rO','Observed E')+'</div>');
+  const cv=sh.canvas;
+  let evI=0, ph='idle', pt=0, chosen=-1, q=0, fastQ=false, wantDraw=false, fastF=false, clock=0, drawn=[], lastFav=null, shownT=0;
+  const cards=[]; for(let s=0;s<4;s++) for(let r=0;r<13;r++){ const c={s,r,x:0,y:0,rot:0,up:1,init:false,jx:(Math.random()-0.5)*14,jy:(Math.random()-0.5)*14,jr:(Math.random()-0.5)*0.35,pop:{x:0,v:0},popD:-1}; cards.push(c); }
+  const obsB={x:0,v:0}, thB={x:0,v:0};
+  function setEv(i){ evI=i; const f=EV[i][1]; cards.forEach((c,idx)=>{ if(f(c)) c.popD=0.012*idx; else c.popD=-1; }); }
+  mkBtns(sh.q('#eG'),EV.map(e=>e[0]),0,setEv,'chip-btn'); setEv(0);
+  function begin(draw,fast){ ph='gather'; pt=0; wantDraw=draw; fastF=fast; chosen=-1; }
+  sh.q('#dr').onclick=()=>{ if(ph==='idle') begin(true,false); else { q=Math.min(q+1,1); fastQ=false; } };
+  sh.q('#shf').onclick=()=>{ if(ph==='idle') begin(false,false); };
+  sh.q('#dr10').onclick=()=>{ q=10; fastQ=true; };
+  sh.q('#rs').onclick=()=>{ drawn=[]; };
+  function drawCard(ctx,c,cw,ch,fav,alpha,sc){
+    const sx=Math.abs(2*c.up-1), up=c.up>0.5, pop=1+c.pop.x*0.3;
+    ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(c.rot); ctx.scale(sc*pop*Math.max(0.02,sx),sc*pop); ctx.globalAlpha=alpha;
+    rrect(ctx,-cw/2,-ch/2,cw,ch,cw*0.1);
+    ctx.fillStyle=up?(fav?'#eaf4ff':'#fff'):'#dfeaf7'; ctx.fill();
+    ctx.strokeStyle=up?(fav?COL.blue:COL.ink):COL.navy||'#234a73'; ctx.lineWidth=(up&&fav?3:1.8)/sc; ctx.stroke();
+    if(up){
+      const col=(c.s===1||c.s===2)?COL.red:COL.ink;
+      textAt(ctx,RANKS[c.r],-cw/2+cw*0.1,-ch/2+cw*0.34,{size:cw*0.3,weight:700,color:col});
+      textAt(ctx,SUITS[c.s],-cw/2+cw*0.1,-ch/2+cw*0.62,{size:cw*0.26,weight:500,color:col});
+      if(c.r>=10){ textAt(ctx,RANKS[c.r],0,ch*0.12,{size:cw*0.62,weight:700,color:col,align:'center',baseline:'middle',alpha:0.9});
+        rrect(ctx,-cw*0.3,-ch*0.2,cw*0.6,ch*0.42,4); ctx.strokeStyle=col; ctx.lineWidth=1.2/sc; ctx.stroke(); }
+      else textAt(ctx,SUITS[c.s],cw*0.05,ch*0.12,{size:cw*0.62,weight:500,color:col,align:'center',baseline:'middle'});
+    }else{
+      ctx.save(); rrect(ctx,-cw/2+4,-ch/2+4,cw-8,ch-8,cw*0.07); ctx.clip();
+      for(let x=-ch;x<cw+ch;x+=7) line(ctx,-cw/2+x,-ch/2,-cw/2+x-ch,ch/2,'#7fa7d1',1.2);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(cv); ctx.clearRect(0,0,w,h); clock+=dt;
+    const fav=EV[evI][1];
+    // layout
+    const gx0=w*0.03, gw=w*0.94, colW=gw/13;
+    let cw=Math.min(colW-6,74), ch=cw*1.42; const maxGridH=h*0.56; if(ch*4+3*8>maxGridH){ ch=(maxGridH-24)/4; cw=ch/1.42; }
+    const gy0=h*0.04+ch/2, rowH=ch+9;
+    const slot=c=>({x:gx0+colW*(c.r+0.5),y:gy0+c.s*rowH});
+    const pile={x:w*0.5,y:gy0+1.5*rowH}, hero={x:w*0.2,y:h*0.8-ch*0.05}, heroSc=clamp((h*0.27)/ch,1.2,2.3);
+
+    // ---- sequencer ----
+    const spd=fastF?3.4:1; pt+=dt*spd;
+    if(ph==='idle' && q>0){ q--; if(fastQ){ ph='fly'; pt=0; fastF=true; chosen=Math.floor(Math.random()*52); wantDraw=true; cards[chosen].up=0; } else begin(true,false); }
+    else if(ph==='gather' && pt>=0.45){ ph='riffle'; pt=0; }
+    else if(ph==='riffle' && pt>=0.6){ if(wantDraw){ chosen=Math.floor(Math.random()*52); ph='fly'; pt=0; } else { ph='spread'; pt=0; } }
+    else if(ph==='spread' && pt>=0.7){ ph='idle'; pt=0; }
+    if(ph==='fly'){ const c=cards[chosen]; if(Math.hypot(c.x-hero.x,c.y-hero.y)<8 && Math.abs(c.up-1)<0.05){ drawn.push(chosen); lastFav=fav(c); shownT=clock; ph='show'; pt=0; } }
+    if(ph==='show' && pt>=2.0){ ph='ret'; pt=0; }
+    if(ph==='ret'){ const c=cards[chosen], s=slot(c); if(Math.hypot(c.x-s.x,c.y-s.y)<4 && Math.abs(c.sc-1)<0.03){ ph='idle'; pt=0; } }
+
+    // ---- per-card motion ----
+    cards.forEach((c,i)=>{
+      const s=slot(c); let tx=s.x, ty=s.y, tr=0, tup=1, rate=9, tsc=1;
+      if(!c.init){ c.x=s.x; c.y=s.y; c.sc=1; c.init=true; }
+      if(ph==='gather'){ tx=pile.x+c.jx; ty=pile.y+c.jy; tr=c.jr; tup=0; rate=11; }
+      else if(ph==='riffle'){ const sd=i%2?-1:1; tx=pile.x+sd*cw*0.9*Math.abs(Math.sin(pt*7+i*0.05))+c.jx*0.3; ty=pile.y+c.jy*0.5-(i%13)*0.6; tr=sd*0.22*Math.sin(pt*9+i*0.2); tup=0; rate=16; }
+      if(i===chosen && (ph==='fly'||ph==='show')){ tx=hero.x; ty=hero.y; tsc=heroSc; rate=7; tup=(Math.hypot(c.x-hero.x,c.y-hero.y)<cw*2.2||ph==='show')?1:0; tr=ph==='show'?0:0; }
+      if(i===chosen && ph==='ret'){ tsc=1; tup=1; rate=7; }
+      const k=1-Math.exp(-rate*spd*dt);
+      c.x+=(tx-c.x)*k; c.y+=(ty-c.y)*k; c.rot+=(tr-c.rot)*k; c.up=approach(c.up,tup,12*spd,dt); c.sc+=(tsc-c.sc)*(1-Math.exp(-8*spd*dt));
+      if(c.popD>=0){ c.popD-=dt; if(c.popD<0){ c.pop.v=7; c.popD=-1; } }
+      springTo(c.pop,0,200,9,dt);
+    });
+    // ---- draw: everything but the chosen card first ----
+    const order=cards.map((c,i)=>i).filter(i=>i!==chosen).concat(chosen>=0?[chosen]:[]);
+    order.forEach(i=>{ const c=cards[i], f=fav(c); const away=(i===chosen&&(ph==='fly'||ph==='show'));
+      drawCard(ctx,c,cw,ch,f,(f||away||ph==='gather'||ph==='riffle')?1:0.42,c.sc); });
+    // lifted outline for favourable cards
+
+    // ---- result panel ----
+    const nF=cards.filter(fav).length, drawnFav=drawn.reduce((s,i)=>s+(fav(cards[i])?1:0),0);
+    const px0=w*0.4, pw=w*0.55, by=h*0.74;
+    if(ph==='show'||ph==='ret'||ph==='idle'){ if(lastFav!==null && clock-shownT<3.4){ textAt(ctx,lastFav?'✓ favourable':'✗ not favourable',hero.x,hero.y+ch*heroSc*0.5+22,{size:14,weight:700,color:lastFav?COL.blue:COL.red,align:'center'}); } }
+    springTo(thB,nF/52*pw,80,10,dt); springTo(obsB,drawn.length?drawnFav/drawn.length*pw:0,50,8,dt);
+    textAt(ctx,'Theory  P(E)',px0,by-10,{size:11.5,weight:600,color:COL.mid});
+    rrect(ctx,px0,by,pw,22,5); ctx.fillStyle='#f6d6d0'; ctx.fill(); ctx.strokeStyle=COL.red; ctx.lineWidth=1.8; ctx.stroke();
+    rrect(ctx,px0,by,Math.max(0,thB.x),22,5); ctx.fillStyle='#cfe4f8'; ctx.fill(); ctx.strokeStyle=COL.blue; ctx.lineWidth=2; ctx.stroke();
+    textAt(ctx,frac(nF,52),px0+Math.max(30,thB.x/2),by+11,{size:12,weight:700,color:COL.blue,align:'center',baseline:'middle'});
+    textAt(ctx,'Observed',px0,by+48,{size:11.5,weight:600,color:COL.mid});
+    rrect(ctx,px0,by+58,pw,22,5); ctx.fillStyle=drawn.length?'#f6d6d0':'#f3f6fa'; ctx.fill(); ctx.strokeStyle=drawn.length?COL.red:COL.border; ctx.lineWidth=1.8; ctx.stroke();
+    if(drawn.length){ rrect(ctx,px0,by+58,Math.max(0,obsB.x),22,5); ctx.fillStyle='#cfe4f8'; ctx.fill(); ctx.strokeStyle=COL.blue; ctx.lineWidth=2; ctx.stroke(); }
+    line(ctx,px0+nF/52*pw,by-4,px0+nF/52*pw,by+86,COL.green,2.4,[6,4]);
+
+    sh.q('#rP').textContent=pTxt(nF,52)+(nF===0?'  · impossible':(nF===52?'  · sure':''));
+    sh.q('#rQ').textContent=pTxt(52-nF,52);
+    sh.q('#rN').textContent=drawn.length;
+    sh.q('#rO').textContent=drawn.length?fmt(drawnFav/drawn.length,3):'—';
+  });
+}
+
+/* =========================================================================
+   ACTIVITY 5 — two dice   (Example 13)
+   The 6 × 6 sample space lights up the favourable pairs. Two dice tumble and
+   bounce; the histogram of sums fills in and settles onto the theory outline.
+   ========================================================================= */
+function mountA5(body){
+  const sh=shell(body,
+    '<div class="control-group"><label>Event: sum of the two dice</label><div class="toggle-group" id="mG"></div>'+
+    '<label style="margin-top:10px">S <span class="val" id="sV">8</span></label><input type="range" id="sS" min="1" max="14" step="1" value="8"></div>'+
+    '<div class="control-group"><label>Throw strength <span class="val" id="fV">60%</span></label><input type="range" id="fS" min="0" max="1" step="0.01" value="0.6"></div>'+
+    '<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="go">🎲 Roll</button><button class="toggle-btn navy" id="go36" style="width:auto">×36 fast</button><button class="toggle-btn" id="rs">Reset</button></div></div>'+
+    '<div class="result-cards"><div class="rcard wide on"><div class="rlabel">P(E) = favourable ÷ 36</div><div class="rval" id="rP">—</div></div>'+
+    card('rF','Favourable pairs')+card('rN','Rolls')+card('rO','Observed E')+'</div>');
+  const cv=sh.canvas, sS=sh.q('#sS'), fS=sh.q('#fS');
+  let op='eq', S=8, cur=null, q=0, fastQ=false, clock=0, n=0, last=null, lastT=-9;
+  const sums=Array(13).fill(0), hist=[]; for(let i=0;i<13;i++) hist.push({x:0,v:0});
+  const cellP=[]; for(let i=0;i<6;i++){ cellP.push([]); for(let j=0;j<6;j++) cellP[i].push({x:0,v:0,d:-1}); }
+  let rest={a:1,b:1}, restCol=COL.ink;
+  const isFav=s=>op==='eq'?s===S:op==='le'?s<=S:s>=S;
+  function kick(){ for(let i=0;i<6;i++) for(let j=0;j<6;j++){ if(isFav(i+j+2)) cellP[i][j].d=0.015*(i*6+j); } }
+  const mb=mkBtns(sh.q('#mG'),['= S','≤ S','≥ S'],0,i=>{ op=['eq','le','ge'][i]; kick(); });
+  sS.oninput=()=>{ S=+sS.value; sh.q('#sV').textContent=S; kick(); };
+  fS.oninput=()=>{ sh.q('#fV').textContent=Math.round(fS.value*100)+'%'; };
+  kick();
+  function startRoll(fast){
+    const f=+fS.value, T=0.6+0.65*f;
+    cur={T,hf:0.3+0.6*f,sp:fast?7:1,t:0,dur:flightDur(T),a:1+Math.floor(Math.random()*6),b:1+Math.floor(Math.random()*6),counted:false,
+      sa:2+Math.floor(f*3),sb:2+Math.floor(f*3),da:Math.random()<0.5?1:-1,db:Math.random()<0.5?1:-1,dr:(Math.random()-0.5)*40,seed:Math.random()*6};
+  }
+  sh.q('#go').onclick=()=>{ if(cur){ q=Math.min(q+1,1); fastQ=false; } else startRoll(false); };
+  sh.q('#go36').onclick=()=>{ q=36; fastQ=true; };
+  sh.q('#rs').onclick=()=>{ sums.fill(0); n=0; last=null; cur=null; q=0; };
+
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(cv); ctx.clearRect(0,0,w,h); clock+=dt;
+    if(!cur && q>0){ q--; startRoll(fastQ); }
+    if(cur){ cur.t+=dt*cur.sp;
+      if(!cur.counted && cur.t>=cur.T){ cur.counted=true; sums[cur.a+cur.b]++; n++; last={a:cur.a,b:cur.b}; lastT=clock; rest={a:cur.a,b:cur.b}; restCol=isFav(cur.a+cur.b)?COL.blue:COL.red; }
+      if(cur.t>=cur.dur) cur=null; }
+
+    // ---- sample-space grid ----
+    const gridW=Math.min(w*0.47,h*0.84), cell=gridW/7, gx=w*0.03, gy=(h-gridW)/2;
+    textAt(ctx,'Grey die →',gx+cell,gy-6,{size:11,weight:600,color:COL.muted});
+    for(let k=1;k<=6;k++){
+      drawDie(ctx,gx+cell*(k+0.5),gy+cell*0.5,cell*0.62,0,k,COL.muted,true);
+      drawDie(ctx,gx+cell*0.5,gy+cell*(k+0.5),cell*0.62,0,k,COL.blue,true);
+    }
+    for(let a=1;a<=6;a++) for(let b=1;b<=6;b++){
+      const cp=cellP[a-1][b-1]; if(cp.d>=0){ cp.d-=dt; if(cp.d<0){ cp.v=9; cp.d=-1; } } springTo(cp,0,260,10,dt);
+      const f=isFav(a+b), x=gx+cell*b, y=gy+cell*a, sc=1+cp.x*0.22, pad=2.5;
+      ctx.save(); ctx.translate(x+cell/2,y+cell/2); ctx.scale(sc,sc);
+      rrect(ctx,-cell/2+pad,-cell/2+pad,cell-2*pad,cell-2*pad,6); ctx.fillStyle=f?'#dcecfb':'#fff'; ctx.fill(); ctx.strokeStyle=f?COL.blue:COL.border; ctx.lineWidth=f?2.6:1.4; ctx.stroke();
+      textAt(ctx,a+','+b,0,0,{size:Math.max(9,cell*0.27),weight:f?700:500,color:f?COL.blue:COL.text3||COL.mid,align:'center',baseline:'middle'});
+      ctx.restore();
+      if(last && last.a===a && last.b===b){ const age=clock-lastT; pulseRing(ctx,x+cell/2,y+cell/2,cell*0.4,COL.green,age); if(age<4){ rrect(ctx,x+pad,y+pad,cell-2*pad,cell-2*pad,6); ctx.strokeStyle=COL.green; ctx.lineWidth=3; ctx.stroke(); } }
+    }
+    textAt(ctx,'Blue die ↓',gx+4,gy+cell*7+16,{size:11,weight:600,color:COL.blue});
+
+    // ---- dice arena ----
+    const ax0=gx+gridW+w*0.05, aw=w-ax0-w*0.03, gnd=h*0.34;
+    line(ctx,ax0,gnd,ax0+aw,gnd,COL.ink,2.6);
+    const ds=clamp(aw*0.13,34,62);
+    [['b',0.3,COL.blue,1],['g',0.7,COL.muted,2]].forEach(([id,fx,col0,which])=>{
+      const x0=ax0+aw*fx; let x=x0, hh=0, rot=0, face=which===1?rest.a:rest.b, col=col0;
+      if(cur){ const Hpx=cur.hf*(gnd-ds*1.8)*(which===1?1:0.9), tt=Math.max(0,cur.t-(which===1?0:0.05)), fl=flight({T:cur.T,H:Hpx},tt); hh=fl.h;
+        x=x0+cur.dr*(which===1?1:-1)*easeOut(tt/(cur.T*1.6));
+        const sp=which===1?cur.sa*cur.da:cur.sb*cur.db;
+        rot=fl.ph===0?2*Math.PI*sp*fl.s:2*Math.PI*sp+(fl.ph>0?0.35*Math.exp(-fl.tl*5)*Math.sin(fl.tl*22):0);
+        face=fl.ph===0?1+Math.floor(mod(tt*18+cur.seed+which*2,6)):(which===1?cur.a:cur.b); }
+      shadow(ctx,x+4,gnd+5,ds*0.6*(1-Math.min(0.5,hh/gnd)),1-Math.min(0.8,hh/gnd));
+      drawDie(ctx,x,gnd-hh-ds/2-3,ds,rot,face,col);
+    });
+    if(cur&&cur.counted||(!cur&&n>0)) textAt(ctx,'Sum = '+(rest.a+rest.b),ax0+aw*0.5,gnd+30,{size:14,weight:700,color:restCol,align:'center'});
+
+    // ---- histogram of sums ----
+    const hb=h*0.9, ht=h*0.5, hbm=hb-ht, bw=aw/11, cap=0.2;
+    textAt(ctx,'Share of rolls for each sum',ax0,ht-14,{size:11.5,weight:600,color:COL.mid});
+    line(ctx,ax0,hb,ax0+aw,hb,COL.ink,2.4);
+    for(let s=2;s<=12;s++){
+      const cnt=6-Math.abs(s-7), x=ax0+(s-2)*bw, f=isFav(s);
+      const tgt=n?sums[s]/n/cap*hbm:0; springTo(hist[s],tgt,70,7.5,dt); const bh=Math.max(0,hist[s].x);
+      ctx.save(); rrect(ctx,x+bw*0.15,hb-bh,bw*0.7,bh,3); ctx.fillStyle=f?'#cfe4f8':'#f6d6d0'; ctx.fill(); ctx.strokeStyle=f?COL.blue:COL.red; ctx.lineWidth=2; ctx.stroke(); ctx.restore();
+      const ty=hb-cnt/36/cap*hbm; line(ctx,x+bw*0.08,ty,x+bw*0.92,ty,COL.green,2.4,[6,4]);
+      textAt(ctx,s,x+bw/2,hb+17,{size:11.5,weight:700,color:f?COL.blue:COL.muted,align:'center'});
+      textAt(ctx,cnt+'/36',x+bw/2,ty-5,{size:Math.max(8.5,Math.min(10.5,bw*0.26)),weight:600,color:COL.green,align:'center'});
+    }
+    textAt(ctx,'sum',ax0+aw+2,hb+17,{size:10.5,weight:600,color:COL.mid,align:'right'});
+
+    let nf=0; for(let a=1;a<=6;a++) for(let b=1;b<=6;b++) if(isFav(a+b)) nf++;
+    let hits=0; for(let s=2;s<=12;s++) if(isFav(s)) hits+=sums[s];
+    sh.q('#rP').textContent=pTxt(nf,36)+(nf===0?'  · impossible':(nf===36?'  · sure':''));
+    sh.q('#rF').textContent=nf; sh.q('#rN').textContent=n; sh.q('#rO').textContent=n?fmt(hits/n,3):'—';
+  });
+}
+
+/* =========================================================================
+   ACTIVITY 6 — infinitely many outcomes: length and area   (Examples 10, 11)
+   P(E) = favourable length ÷ total length   or   favourable area ÷ total area.
+   ========================================================================= */
+function mountA6(body){
+  const sh=shell(body,
+    '<div class="control-group"><label>Situation</label><div class="toggle-group" id="mG"></div></div>'+
+    '<div class="control-group" id="cM"><label>Music stops within first <span class="val" id="aV">0.5</span> min</label><input type="range" id="aS" min="0" max="2" step="0.05" value="0.5"></div>'+
+    '<div class="control-group" id="cH" style="display:none"><label>Lake width <span class="val" id="wV">3</span> km</label><input type="range" id="wS" min="0.5" max="9" step="0.5" value="3">'+
+    '<label style="margin-top:10px">Lake height <span class="val" id="hV">2.5</span> km</label><input type="range" id="hS" min="0.5" max="4.5" step="0.5" value="2.5"></div>'+
+    '<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="go">▶ Go</button><button class="toggle-btn navy" id="go50" style="width:auto">×50 fast</button><button class="toggle-btn" id="rs">Reset</button></div></div>'+
+    '<div class="result-cards"><div class="rcard wide on"><div class="rlabel" id="pL">P(E)</div><div class="rval" id="rP">—</div></div>'+
+    dcard('rA')+dcard('rB')+card('rN','Trials')+card('rO','Observed E')+'</div>');
+  const cv=sh.canvas, aS=sh.q('#aS'), wS=sh.q('#wS'), hS=sh.q('#hS');
+  let mode='music', a=0.5, lw=3, lh=2.5, clock=0, q=0, fastQ=false, cur=null;
+  const pts=[];            // music: {t,x,y,vy,rest,k}   heli: {x,y} in km
+  const fx=[];             // impact effects
+  const prog={x:0,v:0}, obs={x:0,v:0}, wave={x:0};
+  const ph0=Math.random()*6;
+  mkBtns(sh.q('#mG'),['Musical chair','Helicopter'],0,i=>{ mode=i?'heli':'music'; sh.q('#cM').style.display=i?'none':''; sh.q('#cH').style.display=i?'':'none'; pts.length=0; fx.length=0; cur=null; q=0; });
+  aS.oninput=()=>{ a=+aS.value; sh.q('#aV').textContent=fmt(a,2); };
+  wS.oninput=()=>{ lw=+wS.value; sh.q('#wV').textContent=lw; };
+  hS.oninput=()=>{ lh=+hS.value; sh.q('#hV').textContent=lh; };
+  sh.q('#rs').onclick=()=>{ pts.length=0; fx.length=0; cur=null; q=0; };
+  function go(fast){
+    if(mode==='music') cur={t:0,T:Math.random()*2,fast,sp:fast?5:1,ph:'play'};
+    else cur={t:0,x:Math.random()*9,y:Math.random()*4.5,sp:fast?6:1,ph:'in'};
+  }
+  sh.q('#go').onclick=()=>{ if(cur){ q=Math.min(q+1,1); fastQ=false; } else go(false); };
+  sh.q('#go50').onclick=()=>{ q=50; fastQ=true; };
+
+  function heli(ctx,x,y,s,rot,t,col){
+    ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.scale(s/30,s/30); ctx.strokeStyle=col; ctx.lineWidth=2.6; ctx.lineCap='round'; ctx.lineJoin='round';
+    ctx.beginPath(); ctx.ellipse(0,0,22,12,0,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(-8,-2,8,6,0,Math.PI,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(20,-3); ctx.lineTo(48,-8); ctx.stroke(); ctx.beginPath(); ctx.moveTo(48,-16); ctx.lineTo(48,0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,-12); ctx.lineTo(0,-20); ctx.stroke();
+    const bl=36*Math.abs(Math.cos(t*22))+4; ctx.beginPath(); ctx.moveTo(-bl,-21); ctx.lineTo(bl,-21); ctx.lineWidth=3.2; ctx.stroke();
+    ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(-14,12); ctx.lineTo(-18,19); ctx.lineTo(16,19); ctx.moveTo(8,12); ctx.lineTo(12,19); ctx.stroke();
+    ctx.restore();
+  }
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(cv); ctx.clearRect(0,0,w,h); clock+=dt;
+    if(!cur && q>0){ q--; go(fastQ); }
+    let N=pts.length, hits=0, pNum=0, pDen=1, lblA='', lblB='', vA='', vB='';
+
+    if(mode==='music'){
+      // ---------------- Example 10 ----------------
+      const x0=w*0.1, x1=w*0.9, L=x1-x0, ly=h*0.62, X=m=>x0+m/2*L, binW=L/20;
+      const sw=Math.sin(clock*3+ph0);
+      // process the playhead
+      let headX=X(0), playing=false;
+      if(cur){ cur.t+=dt*cur.sp;
+        if(cur.ph==='play'){ const mm=Math.min(cur.T,(cur.t)*1.5); headX=X(mm); playing=true;
+          if(mm>=cur.T){ cur.ph='stop'; cur.t=0; cur.m=cur.T; } }
+        else if(cur.ph==='stop'){ headX=X(cur.m); if(!cur.dropped){ cur.dropped=true; pts.push({m:cur.m,x:X(cur.m),y:ly-120,vy:0,rest:false,k:0}); fx.push({x:X(cur.m),y:ly-190,age:0,kind:'stop'}); }
+          if(cur.t>(cur.fast?0.15:0.8)) cur=null; } }
+      // line + ticks
+      line(ctx,x0-14,ly,x1+14,ly,COL.ink,3);
+      for(let m=0;m<=2;m+=0.5){ line(ctx,X(m),ly,X(m),ly+9,COL.ink,2); textAt(ctx,fmt(m,1),X(m),ly+27,{size:12,weight:700,color:COL.muted,align:'center'}); }
+      textAt(ctx,'minutes',x1+14,ly+27,{size:11,weight:600,color:COL.mid,align:'right'});
+      // favourable stretch
+      const ax=X(a);
+      ctx.save(); rrect(ctx,x0,ly+36,Math.max(0.1,ax-x0),11,5); ctx.fillStyle=COL.green; ctx.globalAlpha=0.85; ctx.fill(); ctx.restore();
+      rrect(ctx,x0,ly+36,L,11,5); ctx.strokeStyle=COL.red; ctx.lineWidth=1.8; ctx.stroke();
+      line(ctx,ax,ly-14,ax,ly+52,COL.yellow,3.2);
+      textAt(ctx,'a = '+fmt(a,2),ax,ly-20,{size:12,weight:700,color:COL.yellow,align:'center'});
+      textAt(ctx,'favourable length '+fmt(a,2),x0,ly+68,{size:11.5,weight:700,color:COL.green});
+      textAt(ctx,'total length 2',x1,ly+68,{size:11.5,weight:700,color:COL.red,align:'right'});
+      // player + moving needle
+      const py=ly-190;
+      rrect(ctx,x0-14,py-26,L+28,52,12); ctx.fillStyle='#f6f9fc'; ctx.fill(); ctx.strokeStyle=COL.ink; ctx.lineWidth=2.4; ctx.stroke();
+      line(ctx,x0,py,x1,py,COL.border,6);
+      line(ctx,x0,py,headX,py,COL.blue,6);
+      circ(ctx,headX,py,9,COL.blue,'#fff',3.2);
+      if(playing){ for(let i=0;i<3;i++){ const r=12+((clock*40+i*14)%40); ctx.save(); ctx.globalAlpha=Math.max(0,1-r/52); circ(ctx,headX,py,r,COL.blue,null,2); ctx.restore(); }
+        textAt(ctx,'♪',headX+16,py-14+Math.sin(clock*9)*3,{size:20,weight:700,color:COL.blue}); }
+      else if(cur && cur.ph==='stop'){ textAt(ctx,'STOP',headX,py-34,{size:13,weight:700,color:COL.red,align:'center'}); }
+      line(ctx,headX,py+9,headX,ly-4,COL.border,1.6,[4,4]);
+      // dots stack
+      const bins=Array(20).fill(0), maxBin=Math.max(1,...pts.map(p=>0));
+      pts.forEach(p=>{ p.b=Math.min(19,Math.floor(p.m/2*20)); bins[p.b]++; });
+      const mb=Math.max(1,...bins), avail=ly-py-60, d=Math.min(binW*0.8,avail/mb,30);
+      const slot=Array(20).fill(0);
+      pts.forEach(p=>{ const k=slot[p.b]++, tx=x0+(p.b+0.5)*binW, ty=ly-(k+0.5)*d-2;
+        p.x=approach(p.x,tx,10,dt);
+        if(!p.rest){ p.vy+=1800*dt; p.y+=p.vy*dt; if(p.y>=ty && p.vy>0){ p.y=ty; if(p.vy>180) p.vy=-p.vy*0.4; else{ p.vy=0; p.rest=true; } } }
+        else p.y=approach(p.y,ty,14,dt);
+        const f=p.m<=a; circ(ctx,p.x,p.y,d*0.4,f?COL.green:COL.red,f?'#d8f0e2':'#fbe0db',2); if(f) hits++; });
+      pNum=Math.round(a*20); pDen=40;
+      lblA='Favourable length'; vA=fmt(a,2)+' min'; lblB='Total length'; vB='2 min';
+      sh.q('#pL').textContent='P(E) = favourable length ÷ total length';
+    }else{
+      // ---------------- Example 11 ----------------
+      const mw=Math.min(w*0.84,(h*0.62)*2), mh=mw/2, mx=(w-mw)/2, my=h*0.15, kx=mw/9;
+      const lx=mx+(9-lw)/2*kx, ly2=my+(4.5-lh)/2*kx, lwp=lw*kx, lhp=lh*kx;
+      // map
+      rrect(ctx,mx,my,mw,mh,8); ctx.fillStyle='#f7fbf3'; ctx.fill(); ctx.strokeStyle=COL.red; ctx.lineWidth=3; ctx.stroke();
+      textAt(ctx,'9 km',mx+mw/2,my-10,{size:12,weight:700,color:COL.red,align:'center'});
+      textAt(ctx,'4.5 km',mx-10,my+mh/2,{size:12,weight:700,color:COL.red,align:'right',baseline:'middle'});
+      // lake
+      rrect(ctx,lx,ly2,lwp,lhp,Math.min(18,lhp/3)); ctx.fillStyle='#e3f1fd'; ctx.fill(); ctx.strokeStyle=COL.blue; ctx.lineWidth=3; ctx.stroke();
+      ctx.save(); rrect(ctx,lx,ly2,lwp,lhp,Math.min(18,lhp/3)); ctx.clip();
+      for(let r=0;r<Math.floor(lhp/22);r++){ ctx.beginPath(); for(let x=0;x<=lwp;x+=6){ const yy=ly2+14+r*22+Math.sin(x/12+clock*2+r)*3; x?ctx.lineTo(lx+x,yy):ctx.moveTo(lx,yy); } ctx.strokeStyle='#9cc8ee'; ctx.lineWidth=1.6; ctx.stroke(); }
+      ctx.restore();
+      textAt(ctx,lw+' km',lx+lwp/2,ly2+lhp+16,{size:11.5,weight:700,color:COL.blue,align:'center'});
+      textAt(ctx,lh+' km',lx-8,ly2+lhp/2,{size:11.5,weight:700,color:COL.blue,align:'right',baseline:'middle'});
+      const inLake=p=>p.x>=(9-lw)/2&&p.x<=(9+lw)/2&&p.y>=(4.5-lh)/2&&p.y<=(4.5+lh)/2;
+      // helicopter flight
+      if(cur){ cur.t+=dt*cur.sp; const tx=mx+cur.x*kx, ty=my+cur.y*kx, hov=Math.min(120,ty-my+80);
+        const T1=1.5;
+        let hx,hy,rot=0,sc=clamp(mw*0.05,24,44);
+        if(cur.ph==='in'){ const s=easeOut(cur.t/T1); hx=lerp(mx-70,tx,s); hy=lerp(my-60,ty-hov,s)+Math.sin(cur.t*6)*4; rot=0.12*(1-s);
+          if(cur.t>=T1){ cur.ph='fall'; cur.t=0; cur.vy=0; cur.hy=ty-hov; } }
+        if(cur.ph==='fall'){ cur.vy+=1100*dt*cur.sp; cur.hy+=cur.vy*dt*cur.sp; hx=tx+Math.sin(cur.t*9)*3; rot=Math.min(1.6,cur.t*cur.sp*4); hy=cur.hy;
+          if(cur.hy>=ty){ const p={x:cur.x,y:cur.y}; pts.push(p); fx.push({x:tx,y:ty,age:0,kind:inLake(p)?'splash':'burst'}); cur=null; } }
+        if(cur){ shadow(ctx,tx,ty,sc*0.8,0.8); heli(ctx,hx,hy,sc,rot,clock,COL.ink); } }
+      // crash sites
+      pts.forEach(p=>{ const f=inLake(p), c=f?COL.blue:COL.red, sx=mx+p.x*kx, sy=my+p.y*kx;
+        circ(ctx,sx,sy,4.2,c,f?'#cfe4f8':'#f6d6d0',2); if(f) hits++; });
+      pNum=Math.round(lw*2)*Math.round(lh*2); pDen=162;
+      // area bars
+      const by=my+mh+44, bw=mw;
+      springTo(prog,pNum/pDen*bw,80,10,dt);
+      textAt(ctx,'Lake area ÷ region area',mx,by-8,{size:11.5,weight:600,color:COL.mid});
+      rrect(ctx,mx,by,bw,20,5); ctx.fillStyle='#f6d6d0'; ctx.fill(); ctx.strokeStyle=COL.red; ctx.lineWidth=1.8; ctx.stroke();
+      rrect(ctx,mx,by,Math.max(2,prog.x),20,5); ctx.fillStyle='#cfe4f8'; ctx.fill(); ctx.strokeStyle=COL.blue; ctx.lineWidth=2; ctx.stroke();
+      textAt(ctx,fmt(lw*lh,2)+' km²',mx+Math.max(4,prog.x)+8,by+10,{size:11.5,weight:700,color:COL.blue,baseline:'middle'});
+      textAt(ctx,'40.5 km²',mx+bw-8,by+10,{size:11.5,weight:700,color:COL.red,align:'right',baseline:'middle'});
+      N=pts.length;
+      lblA='Lake area'; vA=fmt(lw*lh,2)+' km²'; lblB='Region area'; vB='40.5 km²';
+      sh.q('#pL').textContent='P(E) = lake area ÷ region area';
+    }
+    // impacts
+    for(let i=fx.length-1;i>=0;i--){ const e=fx[i]; e.age+=dt; if(e.age>1){ fx.splice(i,1); continue; }
+      const k=e.age;
+      if(e.kind==='splash'){ for(let j=0;j<3;j++){ const r=(k*40+j*9)%46; circ(ctx,e.x,e.y,r,COL.blue,null,2.2*(1-k)); }
+        for(let j=0;j<6;j++){ const an=j*1.05, rr=k*34; line(ctx,e.x+Math.cos(an)*rr*0.5,e.y-k*20*Math.abs(Math.sin(an))+k*k*30,e.x+Math.cos(an)*rr,e.y-k*26*Math.abs(Math.sin(an))+k*k*34,COL.blue,2); } }
+      else if(e.kind==='burst'){ for(let j=0;j<8;j++){ const an=j*Math.PI/4, r0=6+k*10, r1=14+k*34; ctx.save(); ctx.globalAlpha=1-k; line(ctx,e.x+Math.cos(an)*r0,e.y+Math.sin(an)*r0,e.x+Math.cos(an)*r1,e.y+Math.sin(an)*r1,COL.red,2.6); ctx.restore(); } }
+      else if(e.kind==='stop'){ circ(ctx,e.x,e.y,12+k*34,COL.red,null,3.5*(1-k)+0.4); }
+    }
+    const po=N?hits/N:0; springTo(obs,po,40,8,dt);
+    sh.q('#rP').textContent=pTxt(pNum,pDen)+(pNum===0?'  · impossible':(pNum===pDen?'  · sure':''));
+    sh.q('#rAL').textContent=lblA; sh.q('#rA').textContent=vA; sh.q('#rBL').textContent=lblB; sh.q('#rB').textContent=vB;
+    sh.q('#rN').textContent=N; sh.q('#rO').textContent=N?fmt(po,3):'—';
+  });
+}
+
+/* ---------- navigation ---------- */
+const ACTS=[
+  {n:1,sec:'14.1',title:'Fair toss',desc:'Coin, two coins, die — P(E) = favourable ÷ possible.',mount:mountA1},
+  {n:2,sec:'14.1',title:'Bag of marbles',desc:'Draw at random; P(E) + P(not E) = 1.',mount:mountA2},
+  {n:3,sec:'14.1',title:'Spinner',desc:'Impossible = 0, sure = 1, everything else between.',mount:mountA3},
+  {n:4,sec:'14.1',title:'Pack of 52 cards',desc:'Shuffle, draw and count favourable cards.',mount:mountA4},
+  {n:5,sec:'14.1',title:'Two dice',desc:'The 36 equally likely pairs and the sums.',mount:mountA5},
+  {n:6,sec:'14.1',title:'Length & area',desc:'Infinitely many outcomes: use length or area ratio.',mount:mountA6}
+];
+const nav=document.getElementById('sideNav');
+function select(i){
+  stopAllLoops();
+  const a=ACTS[i];
+  [...nav.children].forEach((b,j)=>b.classList.toggle('active',j===i));
+  document.getElementById('panelBadge').textContent=a.sec;
+  document.getElementById('panelTitle').textContent='Activity '+a.n+' — '+a.title;
+  document.getElementById('panelDesc').textContent=a.desc;
+  const body=document.getElementById('panelBody'); body.innerHTML='';
+  a.mount(body);
+}
+ACTS.forEach((a,i)=>{
+  const b=document.createElement('button'); b.className='nav-item';
+  b.innerHTML='<span class="n-num">A'+a.n+'</span><span class="n-title">'+a.title+'</span>';
+  b.onclick=()=>select(i); nav.appendChild(b);
+});
+select(0);
+</script>
+<script src="../../tracking/activity-tracker.js"></script>
+<script src="../../nav/back-button.js"></script>
+</body>
+</html>

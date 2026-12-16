@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Class 10 · Chapter 7 — Coordinate Geometry | Botclub Labs</title>
+<link href="../../vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --navy-1:#0f2640; --navy-2:#1a3a5c; --navy-3:#234a73;
+  --accent:#2f8fe0; --accent-2:#5cc8ff;
+  --bg:#eef2f8; --surface-0:#ffffff; --surface-1:#f6f9fc; --surface-2:#eef2f8;
+  --border:#dbe4f0; --border-strong:#c2d1e5;
+  --text-1:#132a44; --text-2:#4c6178; --text-3:#8195ab;
+  --f-red:#d9432b; --f-blue:#2f8fe0; --f-green:#1f9d55; --f-yellow:#d9a017;
+  --radius:14px; --radius-sm:9px;
+  --fs-xs:clamp(10px,0.62vw,12px); --fs-sm:clamp(11px,0.72vw,13.5px);
+  --fs-md:clamp(12.5px,0.85vw,15px); --fs-lg:clamp(15px,1.15vw,19px);
+  --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{ font-family:'Poppins',system-ui,sans-serif; background:var(--bg); color:var(--text-1); overflow:hidden; }
+button, input, select{font-family:inherit;}
+
+.app{height:100vh; display:flex; flex-direction:column; min-height:0;}
+.topbar{
+  flex:0 0 auto; background:linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+  color:#fff; padding:clamp(9px,1vh,16px) clamp(14px,1.6vw,28px);
+  display:flex; align-items:center; gap:var(--sp-4); box-shadow:0 2px 10px rgba(15,38,64,0.25); z-index:5;
+}
+.topbar .brand-badge{
+  width:clamp(32px,2.4vw,40px); height:clamp(32px,2.4vw,40px); border-radius:10px; background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center;
+  font-size:clamp(15px,1.3vw,20px); flex:0 0 auto;
+}
+.topbar .chip{
+  display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28);
+  border-radius:6px; padding:2px 9px; font-size:var(--fs-xs); letter-spacing:0.06em; text-transform:uppercase; font-weight:600; margin-bottom:3px;
+}
+.topbar h1{font-size:var(--fs-lg); font-weight:600; line-height:1.2; white-space:nowrap;}
+.topbar .spacer{flex:1;}
+.topbar .legend{display:flex; gap:14px; font-size:var(--fs-xs); color:rgba(255,255,255,0.85); align-items:center; flex-wrap:wrap; justify-content:flex-end;}
+.topbar .legend span{display:inline-flex; align-items:center; gap:5px;}
+.topbar .legend i{width:12px; height:4px; border-radius:2px; display:inline-block;}
+
+.body-wrap{flex:1; display:flex; min-height:0; overflow:hidden;}
+.sidenav{
+  flex:0 0 clamp(170px,13.5vw,230px); background:var(--surface-0); border-right:1px solid var(--border);
+  overflow-y:auto; padding:var(--sp-2); display:flex; flex-direction:column; gap:4px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:8px; text-align:left; width:100%;
+  border:1px solid var(--border); background:var(--surface-1); border-radius:var(--radius-sm); padding:7px 10px; cursor:pointer; transition:all .15s ease;
+}
+.nav-item:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.nav-item.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.nav-item .n-num{font-size:var(--fs-xs); font-weight:700; color:var(--accent); flex:0 0 auto; min-width:26px;}
+.nav-item.active .n-num{color:var(--accent-2);}
+.nav-item .n-title{font-size:var(--fs-sm); font-weight:600; line-height:1.25;}
+
+.content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden;}
+.panel-head{flex:0 0 auto; padding:var(--sp-3) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface-0); display:flex; align-items:baseline; gap:12px;}
+.panel-badge{background:var(--navy-2); color:#fff; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:6px;}
+.panel-head h2{font-size:var(--fs-lg); font-weight:600; color:var(--text-1);}
+.panel-head p{font-size:var(--fs-sm); color:var(--text-2); flex:1; text-align:right;}
+.panel-body{flex:1; min-height:0; overflow:hidden; padding:var(--sp-3) var(--sp-5); display:flex;}
+
+.lab-view{flex:1; display:flex; gap:var(--sp-4); min-height:0; min-width:0;}
+.lab-canvas-wrap{flex:7 1 0; min-width:0; min-height:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); position:relative; overflow:hidden;}
+.lab-canvas-wrap canvas{width:100%; height:100%; display:block;}
+.lab-side{flex:3 1 0; min-width:230px; display:flex; flex-direction:column; gap:var(--sp-3); min-height:0; overflow-y:auto; padding-right:2px;}
+
+.control-group{background:var(--surface-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+.control-group label{font-size:var(--fs-sm); font-weight:600; color:var(--text-1); display:flex; justify-content:space-between;}
+.control-group label .val{color:var(--accent); font-weight:700;}
+.control-group input[type=range]{width:100%; margin-top:7px; accent-color:var(--navy-2); cursor:pointer;}
+.toggle-group{display:flex; gap:6px; flex-wrap:wrap;}
+.toggle-btn{flex:1; min-width:56px; padding:7px 5px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:600; cursor:pointer; text-align:center; color:var(--text-2);}
+.toggle-btn:hover{border-color:var(--navy-2);}
+.toggle-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.toggle-btn.go{background:var(--f-green); border-color:var(--f-green); color:#fff;}
+.chip-btn{display:inline-flex; align-items:center; gap:5px; padding:6px 11px; margin:3px 3px 0 0; border:1px solid var(--border-strong); background:var(--surface-1); border-radius:18px; cursor:pointer; font-size:var(--fs-sm); font-weight:600; color:var(--text-2);}
+.chip-btn:hover{border-color:var(--navy-2);}
+.chip-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.chip-wrap{display:flex; flex-wrap:wrap; margin-top:3px;}
+.step-row{display:flex; gap:5px; margin-top:7px;}
+.step-pill{flex:1; padding:6px 4px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:700; color:var(--text-3); cursor:pointer;}
+.step-pill.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+
+.result-cards{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.rcard{background:var(--surface-0); border:1px solid var(--border); border-radius:9px; padding:7px 9px;}
+.rcard .rlabel{font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); font-weight:600;}
+.rcard .rval{font-size:var(--fs-md); font-weight:700; color:var(--text-1); margin-top:1px; white-space:pre-line;}
+.rcard.wide{grid-column:1/-1;}
+.fb{font-size:var(--fs-sm); font-weight:600; padding:8px 10px; border-radius:9px; line-height:1.35;}
+.fb.ok{background:#e4f7ec; color:#1f6b3d;}
+.fb.bad{background:#fdece7; color:#a4331c;}
+.fb.warn{background:#fdf4dc; color:#8a6410;}
+.hidden{display:none !important;}
+
+@media (max-width:1000px) and (orientation:portrait), (max-width:1000px) and (min-height:601px){
+  .body-wrap{flex-direction:column;}
+  .sidenav{flex:0 0 auto; width:100%; height:auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); padding:6px;}
+  .nav-item{flex:0 0 auto; width:150px;}
+  .panel-body{overflow-y:auto;}
+  .lab-view{flex-direction:column;}
+  .lab-canvas-wrap{min-height:320px;}
+  .lab-side{min-width:0;}
+  .content{overflow-y:auto;}
+  .topbar .legend{display:none;}
+  .topbar h1{white-space:normal;}
+}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-badge">📐</div>
+    <div>
+      <div class="chip">Class 10 · Ch 7</div>
+      <h1>Coordinate Geometry</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div class="body-wrap">
+    <nav class="sidenav" id="sideNav"></nav>
+    <main class="content">
+      <div class="panel-head">
+        <div class="panel-badge" id="panelBadge">7.1</div>
+        <h2 id="panelTitle"></h2>
+        <p id="panelDesc"></p>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   CLASS 10 — CHAPTER 7: COORDINATE GEOMETRY
+   Every activity runs a continuous animation loop. Sliders and buttons only
+   set a TARGET; points, pens, vehicles and runners are driven toward it every
+   frame by spring-dampers or by the real equation (never an instant jump).
+   ========================================================================= */
+const COL = {red:'#d9432b', blue:'#2f8fe0', green:'#1f9d55', yellow:'#d9a017', ink:'#132a44', muted:'#4c6178', mid:'#8195ab'};
+const TAU = Math.PI*2;
+const PAL = [COL.blue, COL.green, COL.red, COL.yellow];
+
+/* ---------- pure maths used by the activities (also unit-checked) ---------- */
+const M = {
+  dist:(a,b)=>Math.hypot(b[0]-a[0], b[1]-a[1]),
+  section:(a,b,m1,m2)=>[(m1*b[0]+m2*a[0])/(m1+m2), (m1*b[1]+m2*a[1])/(m1+m2)],
+  mid:(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],
+  cutParam:(a,b,axis)=>{ const p=axis==='y'?a[0]:a[1], q=axis==='y'?b[0]:b[1]; return Math.abs(p-q)<1e-9?null:p/(p-q); }
+};
+
+/* ---------------------------------------------------------------------
+   0. GENERIC HELPERS
+   --------------------------------------------------------------------- */
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function nf(x,d){ if(!isFinite(x)) return '—'; d=d===undefined?2:d; let s=(+x).toFixed(d); if(s.indexOf('.')>=0) s=s.replace(/\.?0+$/,''); if(s==='-0') s='0'; return s.replace('-','−'); }
+function rootStr(d2){ const r=Math.sqrt(Math.max(0,d2)); if(Math.abs(r-Math.round(r))<1e-3) return String(Math.round(r)); if(Math.abs(d2-Math.round(d2))<2e-3) return '√'+Math.round(d2); return nf(r); }
+function rootFull(d2){ const r=Math.sqrt(Math.max(0,d2)); const s=rootStr(d2); return s.charAt(0)==='√'? s+' ≈ '+nf(r) : s; }
+function ptStr(p){ return '('+nf(p[0])+', '+nf(p[1])+')'; }
+function fracStr(v){ for(let d=1;d<=12;d++){ const n=Math.round(v*d); if(Math.abs(n/d-v)<1e-6){ return d===1?nf(n,0):nf(n,0)+'/'+d; } } return nf(v); }
+function ratioStr(k){ for(let d=1;d<=12;d++){ const n=Math.round(k*d); if(n>0&&Math.abs(n/d-k)<1e-6) return n+' : '+d; } return nf(k)+' : 1'; }
+function ease(x){ return (1-Math.cos(Math.PI*clamp(x,0,1)))/2; }
+function rgba(hex,a){ const n=parseInt(hex.slice(1),16); return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'; }
+function approach(cur,tgt,rate,dt){ return cur + (tgt-cur)*(1-Math.exp(-rate*dt)); }
+
+function fitCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = Math.max(160, r.height);
+  if(canvas._w!==w || canvas._h!==h || canvas._dpr!==dpr){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas._w=w; canvas._h=h; canvas._dpr=dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||2; ctx.lineCap='round';
+  ctx.setLineDash(dash||[]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function arrowHead(ctx,x,y,ang,color,size){
+  size=size||7; ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,size*0.42); ctx.lineTo(-size,-size*0.42); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function circ(ctx,x,y,r,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; ctx.beginPath(); ctx.arc(x,y,Math.max(0.1,r),0,TAU); if(fill){ctx.fillStyle=fill; ctx.fill();} if(stroke){ctx.strokeStyle=stroke; ctx.stroke();} ctx.restore(); }
+function rrect(ctx,x,y,w,h,r){ r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function lbl(ctx,txt,x,y,o){
+  o=o||{}; ctx.save();
+  ctx.font=(o.weight||600)+' '+(o.size||12)+'px Poppins, sans-serif';
+  ctx.textAlign=o.align||'center'; ctx.textBaseline=o.base||'middle'; ctx.lineJoin='round';
+  if(o.alpha!==undefined) ctx.globalAlpha=o.alpha;
+  const hw=o.halo===undefined?4:o.halo;
+  if(hw>0){ ctx.lineWidth=hw; ctx.strokeStyle='rgba(255,255,255,0.93)'; ctx.strokeText(txt,x,y); }
+  ctx.fillStyle=o.color||COL.ink; ctx.fillText(txt,x,y); ctx.restore();
+}
+/* label pushed away from a centre point (all px) */
+function outLbl(ctx,txt,x,y,cx,cy,dist,o){
+  let dx=x-cx, dy=y-cy; const l=Math.hypot(dx,dy)||1; dx/=l; dy/=l;
+  lbl(ctx,txt,x+dx*dist,y+dy*dist,o);
+}
+function dotAt(ctx,x,y,o){
+  o=o||{}; const r=o.r||6;
+  circ(ctx,x,y,r,o.col||COL.ink,o.fill||'#fff',o.lw||2.6);
+  if(o.name){ const dx=o.dx===undefined?12:o.dx, dy=o.dy===undefined?-12:o.dy;
+    lbl(ctx,o.name,x+dx,y+dy,{color:o.tcol||o.col||COL.ink,size:o.size||13,weight:700,align:dx<-2?'right':(dx>2?'left':'center')}); }
+}
+
+/* ---------------------------------------------------------------------
+   1. ANIMATION ENGINE
+   --------------------------------------------------------------------- */
+let activeStops = [];
+function stopAllLoops(){ activeStops.forEach(s=>{ try{ s(); }catch(e){} }); activeStops=[]; }
+function animLoop(tick){
+  let last = performance.now(), raf;
+  function frame(now){
+    const dt = Math.max(0, Math.min(0.04, (now-last)/1000));
+    last = now; tick(dt); raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const stop = ()=>cancelAnimationFrame(raf);
+  activeStops.push(stop); return stop;
+}
+/** Spring-damper: slightly under-damped, so a point visibly overshoots and settles. */
+class Spring{
+  constructor(x,k,d){ this.x=x; this.t=x; this.v=0; this.k=k||120; this.d=d||14; }
+  step(dt){
+    const n=Math.max(1,Math.ceil(dt/0.006)), h=dt/n;
+    for(let i=0;i<n;i++){ const a=(this.t-this.x)*this.k-this.v*this.d; this.v+=a*h; this.x+=this.v*h; }
+    if(Math.abs(this.t-this.x)<1e-4 && Math.abs(this.v)<1e-3){ this.x=this.t; this.v=0; }
+    return this.x;
+  }
+  snap(v){ this.x=this.t=v; this.v=0; }
+}
+
+/* ---------------------------------------------------------------------
+   2. COORDINATE PLANE (eased zoom/pan, grid, axes)
+   --------------------------------------------------------------------- */
+class View{
+  constructor(ar){ this.ar=ar||1; this.b=null; this.t=null; }
+  to(x0,x1,y0,y1,snap){ this.t=[x0,x1,y0,y1]; if(!this.b||snap) this.b=this.t.slice(); }
+  step(dt){ if(!this.b) return; for(let i=0;i<4;i++) this.b[i]=approach(this.b[i],this.t[i],4.5,dt); }
+  frame(w,h){
+    const m={l:46,r:22,t:22,b:36};
+    const aw=w-m.l-m.r, ah=h-m.t-m.b; const [x0,x1,y0,y1]=this.b;
+    const sy=Math.min(ah/(y1-y0), aw/((x1-x0)*this.ar)), sx=sy*this.ar;
+    const cx=(x0+x1)/2, cy=(y0+y1)/2, ox=m.l+aw/2, oy=m.t+ah/2;
+    return {w,h,sx,sy,s:sy, X:x=>ox+(x-cx)*sx, Y:y=>oy-(y-cy)*sy,
+      wx0:cx-ox/sx, wx1:cx+(w-ox)/sx, wy0:cy-(h-oy)/sy, wy1:cy+oy/sy};
+  }
+}
+function bbox(pts,pad,minSpan){
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  pts.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});
+  const cx=(x0+x1)/2, cy=(y0+y1)/2, ms=minSpan||6;
+  const hx=Math.max(x1-x0,ms)/2*(1+2*pad), hy=Math.max(y1-y0,ms)/2*(1+2*pad);
+  return [cx-hx,cx+hx,cy-hy,cy+hy];
+}
+function drawGrid(ctx,P,o){
+  o=o||{}; const w=P.w, h=P.h;
+  const stepFor=s=>{ for(const st of [1,2,5,10,20,50,100,200,500]) if(st*s>=34) return st; return 1000; };
+  const gx=stepFor(P.sx), gy=stepFor(P.sy);
+  ctx.save(); ctx.lineWidth=1;
+  ctx.strokeStyle='#edf2f8'; ctx.beginPath();
+  if(gx>1&&P.sx>=12) for(let x=Math.ceil(P.wx0);x<=P.wx1;x++){ if(x%gx===0) continue; ctx.moveTo(P.X(x),0); ctx.lineTo(P.X(x),h); }
+  if(gy>1&&P.sy>=12) for(let y=Math.ceil(P.wy0);y<=P.wy1;y++){ if(y%gy===0) continue; ctx.moveTo(0,P.Y(y)); ctx.lineTo(w,P.Y(y)); }
+  ctx.stroke();
+  ctx.strokeStyle='#dbe4f0'; ctx.beginPath();
+  for(let i=Math.ceil(P.wx0/gx);i*gx<=P.wx1;i++){ const x=i*gx; ctx.moveTo(P.X(x),0); ctx.lineTo(P.X(x),h); }
+  for(let i=Math.ceil(P.wy0/gy);i*gy<=P.wy1;i++){ const y=i*gy; ctx.moveTo(0,P.Y(y)); ctx.lineTo(w,P.Y(y)); }
+  ctx.stroke(); ctx.restore();
+  const ay=clamp(P.Y(0),12,h-12), ax=clamp(P.X(0),12,w-12);
+  line(ctx,0,ay,w-6,ay,COL.ink,1.8); arrowHead(ctx,w-3,ay,0,COL.ink,8);
+  line(ctx,ax,h,ax,6,COL.ink,1.8); arrowHead(ctx,ax,3,-Math.PI/2,COL.ink,8);
+  const fo={size:10.5,weight:600,color:COL.mid,halo:3};
+  const ly=ay+15<h-3?ay+15:ay-9;
+  for(let i=Math.ceil(P.wx0/gx);i*gx<=P.wx1;i++){ const x=i*gx; if(x===0) continue; line(ctx,P.X(x),ay-3,P.X(x),ay+3,COL.ink,1.2); lbl(ctx,nf(x),P.X(x),ly,fo); }
+  const left=ax>34;
+  for(let i=Math.ceil(P.wy0/gy);i*gy<=P.wy1;i++){ const y=i*gy; if(y===0) continue; line(ctx,ax-3,P.Y(y),ax+3,P.Y(y),COL.ink,1.2); lbl(ctx,nf(y),left?ax-9:ax+9,P.Y(y),Object.assign({align:left?'right':'left'},fo)); }
+  lbl(ctx,'O',left?ax-9:ax+9,ly,Object.assign({align:left?'right':'left'},fo));
+  lbl(ctx,'x',w-16,ay-11,{size:12,weight:700,color:COL.ink,halo:3}); lbl(ctx,'y',ax+12,13,{size:12,weight:700,color:COL.ink,halo:3});
+}
+function segW(ctx,P,a,b,col,lw,dash){ line(ctx,P.X(a[0]),P.Y(a[1]),P.X(b[0]),P.Y(b[1]),col,lw||2.4,dash); }
+function polyW(ctx,P,pts,fill,stroke,lw){
+  ctx.save(); ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(P.X(p[0]),P.Y(p[1])):ctx.moveTo(P.X(p[0]),P.Y(p[1]))); ctx.closePath();
+  if(fill){ctx.fillStyle=fill; ctx.fill();} if(stroke){ctx.lineWidth=lw||2; ctx.strokeStyle=stroke; ctx.lineJoin='round'; ctx.stroke();} ctx.restore();
+}
+function rightMark(ctx,P,v,a,b,col,sz){
+  sz=sz||11; const vx=P.X(v[0]),vy=P.Y(v[1]);
+  let ax=P.X(a[0])-vx, ay=P.Y(a[1])-vy, bx=P.X(b[0])-vx, by=P.Y(b[1])-vy;
+  const la=Math.hypot(ax,ay), lb=Math.hypot(bx,by); if(la<1||lb<1) return;
+  ax/=la;ay/=la;bx/=lb;by/=lb; sz=Math.min(sz,la*0.45,lb*0.45);
+  ctx.save(); ctx.strokeStyle=col||COL.ink; ctx.lineWidth=1.7; ctx.lineJoin='miter';
+  ctx.beginPath(); ctx.moveTo(vx+ax*sz,vy+ay*sz); ctx.lineTo(vx+(ax+bx)*sz,vy+(ay+by)*sz); ctx.lineTo(vx+bx*sz,vy+by*sz); ctx.stroke(); ctx.restore();
+}
+function pill(ctx,txt,x,y,col,o){
+  o=o||{}; ctx.save(); ctx.font='700 '+(o.size||14)+'px Poppins, sans-serif'; const tw=ctx.measureText(txt).width; ctx.restore();
+  const wd=tw+22, hh=(o.size||14)+14;
+  ctx.save(); rrect(ctx,x,y,wd,hh,hh/2); ctx.fillStyle='rgba(255,255,255,0.96)'; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=col; ctx.stroke(); ctx.restore();
+  lbl(ctx,txt,x+wd/2,y+hh/2+0.5,{color:col,size:o.size||14,weight:700,halo:0});
+  return wd;
+}
+
+/* ---------------------------------------------------------------------
+   3. CONTROL BUILDERS (right-hand 30% column)
+   --------------------------------------------------------------------- */
+function mk(html){ const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstElementChild; }
+function addSlider(side,o){
+  const g=mk('<div class="control-group"><label><span class="lab"></span><span class="val"></span></label><input type="range"></div>');
+  const inp=g.querySelector('input'), val=g.querySelector('.val'), lab=g.querySelector('.lab');
+  lab.textContent=o.label; inp.min=o.min; inp.max=o.max; inp.step=o.step||1; inp.value=o.value;
+  if(o.color){ inp.style.accentColor=o.color; val.style.color=o.color; }
+  const show=()=>{ val.textContent=o.fmt?o.fmt(+inp.value):nf(+inp.value); };
+  show();
+  inp.addEventListener('input',()=>{ show(); if(o.on) o.on(+inp.value); });
+  side.appendChild(g);
+  return {el:g, get:()=>+inp.value,
+    set(v,fire){ inp.value=v; show(); if(fire&&o.on) o.on(+inp.value); },
+    range(a,b,s){ inp.min=a; inp.max=b; if(s) inp.step=s; },
+    label(t){ lab.textContent=t; }, hide(b){ g.classList.toggle('hidden',!!b); }};
+}
+function addChips(side,o){
+  const g=mk('<div class="control-group">'+(o.title?'<label><span>'+o.title+'</span></label>':'')+'<div class="chip-wrap"></div></div>');
+  const wrap=g.querySelector('.chip-wrap'), btns={};
+  function set(k){ Object.keys(btns).forEach(x=>btns[x].classList.toggle('active',x==k)); }
+  o.items.forEach(it=>{ const b=mk('<button class="chip-btn"></button>'); b.textContent=it.label; b.onclick=()=>{ set(it.k); o.on(it.k); }; wrap.appendChild(b); btns[it.k]=b; });
+  if(o.active!==undefined) set(o.active);
+  side.appendChild(g); return {set, el:g};
+}
+function addRow(side,items){
+  const g=mk('<div class="control-group"><div class="toggle-group"></div></div>'); const wrap=g.querySelector('.toggle-group');
+  const out=items.map(it=>{
+    const b=mk('<button class="toggle-btn"></button>'); b.textContent=it.label; let v=!!it.init;
+    const ref=()=>{ if(it.toggle) b.classList.toggle('active',v); };
+    ref();
+    b.onclick=()=>{ if(it.toggle){ v=!v; ref(); it.on(v); } else it.on(); };
+    wrap.appendChild(b);
+    return {get:()=>v, set(x){ v=!!x; ref(); }, text(t){ b.textContent=t; }};
+  });
+  side.appendChild(g); return out;
+}
+function addCards(side,defs){
+  const g=mk('<div class="result-cards"></div>'); const map={};
+  defs.forEach(d=>{
+    const c=mk('<div class="rcard'+(d.wide?' wide':'')+'"><div class="rlabel"></div><div class="rval">—</div></div>');
+    c.querySelector('.rlabel').textContent=d.label; const v=c.querySelector('.rval'); if(d.color) v.style.color=d.color;
+    g.appendChild(c); map[d.id]=v;
+  });
+  side.appendChild(g);
+  return {set(id,txt){ if(map[id]&&map[id].textContent!==txt) map[id].textContent=txt; }, el:g};
+}
+function addFb(side){ const f=mk('<div class="fb warn">—</div>'); side.appendChild(f); return {set(txt,cls){ if(f.textContent!==txt) f.textContent=txt; const c='fb '+cls; if(f.className!==c) f.className=c; }, el:f}; }
+function addPills(side,labels,on,active){
+  const g=mk('<div class="control-group"><div class="step-row"></div></div>'); const row=g.querySelector('.step-row'); const bs=[];
+  labels.forEach((l,i)=>{ const b=mk('<button class="step-pill"></button>'); b.textContent=l; b.onclick=()=>{ set(i); on(i); }; row.appendChild(b); bs.push(b); });
+  function set(i){ bs.forEach((b,j)=>b.classList.toggle('active',j===i)); }
+  if(active!==undefined) set(active);
+  side.appendChild(g); return {set};
+}
+
+/* ---------------------------------------------------------------------
+   4. ACTIVITIES
+   Each build(side) wires the controls and returns frame(ctx,w,h,dt,t).
+   ===================================================================== */
+
+/* ===== 7.1  PLOT AND JOIN — the cat ================================== */
+function actPlot(side){
+  const polys=[
+    {c:COL.blue, pts:[['A',4,8],['B',3,9],['C',3,8],['D',1,6],['E',1,5],['F',3,3],['G',6,3],['H',8,5],['I',8,6],['J',6,8],['K',6,9],['L',5,8],['A',4,8]]},
+    {c:COL.green,pts:[['P',3.5,7],['Q',3,6],['R',4,6],['P',3.5,7]]},
+    {c:COL.green,pts:[['X',5.5,7],['Y',5,6],['Z',6,6],['X',5.5,7]]},
+    {c:COL.red,  pts:[['S',4,5],['T',4.5,4],['U',5,5],['S',4,5]]},
+    {c:COL.yellow,pts:[['S',4,5],['',0,5]]},{c:COL.yellow,pts:[['S',4,5],['',0,6]]},
+    {c:COL.yellow,pts:[['U',5,5],['',9,5]]},{c:COL.yellow,pts:[['U',5,5],['',9,6]]}
+  ];
+  const segs=[]; polys.forEach(pl=>{ for(let i=0;i<pl.pts.length-1;i++) segs.push({a:pl.pts[i],b:pl.pts[i+1],c:pl.c}); });
+  const N=segs.length, st={p:0,target:0,auto:false,speed:2.2};
+  const view=new View(); view.to(-1.2,10.4,1.2,10.6,true);
+  const sl=addSlider(side,{label:'Segments drawn',min:0,max:N,value:0,color:COL.yellow,fmt:v=>v+' / '+N,
+    on:v=>{ st.target=v; st.auto=false; btn[0].set(false); }});
+  const sp=addSlider(side,{label:'Pen speed',min:0.5,max:6,step:0.5,value:2.2,color:COL.yellow,fmt:v=>nf(v)+' /s',on:v=>st.speed=v});
+  const btn=addRow(side,[
+    {label:'▶ Auto-draw',toggle:true,on:v=>{ st.auto=v; if(v&&st.target>=N){ st.target=0; st.p=0; } }},
+    {label:'↺ Reset',on:()=>{ st.auto=false; btn[0].set(false); st.target=0; st.p=0; sl.set(0); }}]);
+  const cards=addCards(side,[{id:'pt',label:'Latest point',wide:true},{id:'x',label:'Abscissa  x',color:COL.blue},{id:'y',label:'Ordinate  y',color:COL.green}]);
+  return (ctx,w,h,dt)=>{
+    if(st.auto){ st.target=Math.min(N,st.target+dt*st.speed); sl.set(Math.floor(st.target+1e-6)); if(st.target>=N){ st.auto=false; btn[0].set(false); } }
+    st.p=approach(st.p,st.target,st.auto?14:6,dt);
+    view.step(dt); const P=view.frame(w,h); drawGrid(ctx,P);
+    const p=st.p, k=Math.min(N-1,Math.floor(p-1e-9)), full=Math.floor(p+1e-6);
+    // finished segments
+    for(let i=0;i<N;i++){
+      const s=segs[i]; let f=clamp(p-i,0,1); if(f<=0) continue;
+      const bx=s.a[1]+(s.b[1]-s.a[1])*f, by=s.a[2]+(s.b[2]-s.a[2])*f;
+      line(ctx,P.X(s.a[1]),P.Y(s.a[2]),P.X(bx),P.Y(by),s.c,3.4);
+    }
+    // vertices reached
+    const seen={};
+    for(let i=0;i<N;i++){
+      const s=segs[i];
+      [[s.a,i+0.02],[s.b,i+0.97]].forEach(([q,th])=>{ if(p>=th){ const key=q[1]+','+q[2]; if(seen[key]) return; seen[key]=1;
+        const x=P.X(q[1]), y=P.Y(q[2]); circ(ctx,x,y,4,s.c,'#fff',2.2);
+        if(q[0]) outLbl(ctx,q[0],x,y,P.X(5),P.Y(6),15,{size:13,weight:700,color:s.c}); } });
+    }
+    // pen tip + live drop-lines (abscissa blue, ordinate green)
+    const i=clamp(Math.floor(p-1e-9),0,N-1), f=clamp(p-i,0,1), s=segs[i];
+    const tx=s.a[1]+(s.b[1]-s.a[1])*f, ty=s.a[2]+(s.b[2]-s.a[2])*f;
+    if(p>0.01){
+      const X=P.X(tx), Y=P.Y(ty);
+      line(ctx,X,Y,P.X(0),Y,COL.blue,1.8,[5,4]); line(ctx,X,Y,X,P.Y(0),COL.green,1.8,[5,4]);
+      lbl(ctx,'x = '+nf(tx,1),X,P.Y(0)+(P.Y(0)>P.h-30?-26:26),{color:COL.blue,size:11.5,weight:700});
+      lbl(ctx,'y = '+nf(ty,1),P.X(0)+(P.X(0)<50?44:-30),Y,{color:COL.green,size:11.5,weight:700});
+      // pencil
+      const bob=Math.sin(performance.now()/90)*(st.auto?1.5:0.6);
+      ctx.save(); ctx.translate(X,Y+bob); ctx.rotate(-0.85); ctx.lineJoin='round'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(11,-4.5); ctx.lineTo(11,4.5); ctx.closePath(); ctx.fillStyle=COL.red; ctx.fill(); ctx.strokeStyle=COL.ink; ctx.stroke();
+      ctx.beginPath(); ctx.rect(11,-4.5,34,9); ctx.fillStyle=COL.yellow; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.rect(45,-4.5,8,9); ctx.fillStyle='#fff'; ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    const lastIdx=Math.min(N,Math.max(0,full));
+    if(lastIdx>0){ const q=segs[lastIdx-1].b; cards.set('pt',(q[0]?q[0]+'  ':'')+ptStr([q[1],q[2]])); cards.set('x',nf(q[1])); cards.set('y',nf(q[2])); }
+    else { cards.set('pt','—'); cards.set('x','—'); cards.set('y','—'); }
+    if(full>=N) lbl(ctx,'Meow! A cat 🐱',P.X(4.5),P.Y(10.3),{size:16,weight:700,color:COL.ink});
+  };
+}
+
+/* ===== 7.2  TWO TOWNS — Pythagoras ================================== */
+function drawHouse(ctx,x,y,s,col){
+  ctx.save(); ctx.lineJoin='round'; ctx.lineWidth=2; ctx.strokeStyle=col; ctx.fillStyle='#fff';
+  ctx.beginPath(); ctx.rect(x-8*s,y-9*s,16*s,11*s); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x-10*s,y-9*s); ctx.lineTo(x,y-18*s); ctx.lineTo(x+10*s,y-9*s); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.rect(x-2.5*s,y-5*s,5*s,7*s); ctx.stroke(); ctx.restore();
+}
+function drawCar(ctx,x,y,ang,t,col){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(ang); ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.fillStyle=COL.ink; [[-10,-10],[8,-10],[-10,6],[8,6]].forEach(([a,b])=>ctx.fillRect(a,b,6,4));
+  ctx.lineWidth=2.2; ctx.strokeStyle=col; ctx.fillStyle='#fff'; rrect(ctx,-18,-8,36,16,6); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle=COL.ink; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(2,-6); ctx.lineTo(9,-5); ctx.lineTo(9,5); ctx.lineTo(2,6); ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-9,-5); ctx.lineTo(-9,5); ctx.stroke();
+  circ(ctx,17,-4.5,2.2,null,COL.yellow,1); circ(ctx,17,4.5,2.2,null,COL.yellow,1);
+  ctx.restore();
+}
+function drawPlane(ctx,x,y,ang,t,col){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(ang); ctx.lineJoin='round'; ctx.lineWidth=2.2; ctx.strokeStyle=col; ctx.fillStyle='#fff';
+  ctx.beginPath(); ctx.moveTo(20,0); ctx.quadraticCurveTo(12,-5,-14,-3); ctx.lineTo(-14,3); ctx.quadraticCurveTo(12,5,20,0); ctx.fill(); ctx.stroke();
+  [-1,1].forEach(sg=>{
+    ctx.beginPath(); ctx.moveTo(6,sg*3); ctx.lineTo(-6,sg*20); ctx.lineTo(-11,sg*20); ctx.lineTo(-4,sg*3); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-11,sg*2.5); ctx.lineTo(-18,sg*8); ctx.lineTo(-21,sg*8); ctx.lineTo(-15,sg*2.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+  });
+  const pr=8*Math.abs(Math.cos(t*38)); line(ctx,20,-pr,20,pr,COL.ink,2.4);
+  ctx.restore();
+}
+function actTowns(side){
+  const E=new Spring(36), Nn=new Spring(15), view=new View();
+  const st={rt:0,sq:0,sqT:0,v:14};
+  addSlider(side,{label:'East of A (km)',min:1,max:50,value:36,color:COL.blue,on:v=>{ E.t=v; st.rt=0; }});
+  addSlider(side,{label:'North of A (km)',min:1,max:50,value:15,color:COL.green,on:v=>{ Nn.t=v; st.rt=0; }});
+  addRow(side,[{label:'Squares on the sides',toggle:true,on:v=>{ st.sqT=v?1:0; }},{label:'↺ Race again',on:()=>{ st.rt=0; }}]);
+  const cards=addCards(side,[{id:'e',label:'East',color:COL.blue},{id:'n',label:'North',color:COL.green},
+    {id:'d',label:'Straight line AB',color:COL.red},{id:'r',label:'By road  (E + N)'},{id:'eq',label:'Pythagoras',wide:true}]);
+  return (ctx,w,h,dt,t)=>{
+    const e=E.step(dt), n=Nn.step(dt), d=Math.hypot(e,n);
+    st.sq=approach(st.sq,st.sqT,4,dt);
+    const pts=[[0,0],[e,n],[e,0]];
+    if(st.sqT){ pts.push([0,-e],[e,-e],[e+n,0],[e+n,n],[-n,e],[e-n,n+e]); }
+    view.to.apply(view,bbox(pts,0.13,10).concat([!view.b])); view.step(dt);
+    const P=view.frame(w,h); drawGrid(ctx,P);
+    const A=[0,0],B=[e,n],Ec=[e,0];
+    if(st.sq>0.01){
+      const al=st.sq;
+      polyW(ctx,P,[[0,0],[e,0],[e,-e],[0,-e]],rgba(COL.blue,0.10*al),rgba(COL.blue,0.7*al),1.6);
+      polyW(ctx,P,[[e,0],[e,n],[e+n,n],[e+n,0]],rgba(COL.green,0.10*al),rgba(COL.green,0.7*al),1.6);
+      polyW(ctx,P,[[0,0],[e,n],[e-n,n+e],[-n,e]],rgba(COL.red,0.10*al),rgba(COL.red,0.7*al),1.6);
+      lbl(ctx,'E² = '+nf(e*e,0),P.X(e/2),P.Y(-e/2),{color:COL.blue,alpha:al,size:13,weight:700});
+      lbl(ctx,'N² = '+nf(n*n,0),P.X(e+n/2),P.Y(n/2),{color:COL.green,alpha:al,size:13,weight:700});
+      lbl(ctx,'d² = '+nf(d*d,0),P.X((e-n)/2),P.Y((n+e)/2),{color:COL.red,alpha:al,size:13,weight:700});
+    }
+    // roads (faint) and straight air-route (faint)
+    segW(ctx,P,A,Ec,rgba(COL.blue,0.28),5); segW(ctx,P,Ec,B,rgba(COL.green,0.28),5); segW(ctx,P,A,B,rgba(COL.red,0.30),3,[8,6]);
+    // race
+    const tot=Math.max(e+n,d)/st.v+1.8; st.rt+=dt; if(st.rt>tot) st.rt=0;
+    const s=st.rt*st.v;
+    const cx=s<=e?s:e, cy=s<=e?0:Math.min(s-e,n), cang=s<=e?0:-Math.PI/2;
+    segW(ctx,P,A,[Math.min(s,e),0],COL.blue,4.5); if(s>e) segW(ctx,P,Ec,[e,cy],COL.green,4.5);
+    const u=Math.min(s,d)/d, px=e*u, py=n*u;
+    segW(ctx,P,A,[px,py],COL.red,3.4);
+    // dimension labels
+    lbl(ctx,nf(e,1)+' km',P.X(e/2),P.Y(0)+(st.sqT?-16:20),{color:COL.blue,size:13,weight:700});
+    lbl(ctx,nf(n,1)+' km',P.X(e)+(st.sqT?-34:34),P.Y(n/2),{color:COL.green,size:13,weight:700});
+    { const mx=P.X(e/2), my=P.Y(n/2); let nx=-(P.Y(n)-P.Y(0)), ny=(P.X(e)-P.X(0)); const l=Math.hypot(nx,ny)||1; nx/=l; ny/=l; if(ny>0){nx=-nx;ny=-ny;}
+      lbl(ctx,'d = '+nf(d,1)+' km',mx+nx*22,my+ny*22,{color:COL.red,size:13,weight:700}); }
+    rightMark(ctx,P,Ec,A,B,COL.ink,12);
+    // towns
+    drawHouse(ctx,P.X(0)-14,P.Y(0)-4,1,COL.ink); drawHouse(ctx,P.X(0)+14,P.Y(0)-4,0.8,COL.ink);
+    drawHouse(ctx,P.X(e)-14,P.Y(n)-4,1,COL.ink); drawHouse(ctx,P.X(e)+14,P.Y(n)-4,0.8,COL.ink);
+    lbl(ctx,'A',P.X(0)-22,P.Y(0)+14,{size:15,weight:700}); lbl(ctx,'B',P.X(e)+24,P.Y(n)+14,{size:15,weight:700});
+    // vehicles
+    drawCar(ctx,P.X(cx),P.Y(cy),cang,t,COL.blue);
+    drawPlane(ctx,P.X(px),P.Y(py),Math.atan2(-(P.Y(n)-P.Y(0)),P.X(e)-P.X(0)),t,COL.red);
+    const E0=Math.round(E.t), N0=Math.round(Nn.t);
+    cards.set('e',nf(e,1)+' km'); cards.set('n',nf(n,1)+' km'); cards.set('d',nf(d,2)+' km'); cards.set('r',nf(e+n,1)+' km');
+    cards.set('eq',E0+'² + '+N0+'² = '+(E0*E0+N0*N0)+'  →  d = '+nf(Math.hypot(E0,N0),2));
+  };
+}
+
+/* ===== 7.3  DISTANCE FORMULA ======================================= */
+function actDistance(side){
+  const S=[new Spring(4),new Spring(6),new Spring(6),new Spring(8)];
+  const view=new View(); const st={sd:3,tgt:3};
+  const sl=[];
+  const defs=[['x₁  (P)',COL.blue],['y₁  (P)',COL.green],['x₂  (Q)',COL.blue],['y₂  (Q)',COL.green]];
+  const PRE={f73:[4,6,6,8],f74:[6,4,-5,-3],orig:[0,0,3,4]};
+  const chips=addChips(side,{title:'Textbook figure',active:'f73',items:[{k:'f73',label:'Fig 7.3'},{k:'f74',label:'Fig 7.4'},{k:'orig',label:'Origin to Q'}],
+    on:k=>{ PRE[k].forEach((v,i)=>{ S[i].t=v; sl[i].set(v); }); }});
+  defs.forEach((d,i)=>sl.push(addSlider(side,{label:d[0],min:-8,max:10,value:S[i].t,color:d[1],on:v=>{ S[i].t=v; chips.set(''); }})));
+  addPills(side,['Δx','Δy','PQ'],i=>{ st.tgt=i+1; },2);
+  addRow(side,[{label:'▶ Build it step by step',on:()=>{ st.sd=0; st.tgt=3; }}]);
+  const cards=addCards(side,[{id:'dx',label:'x₂ − x₁',color:COL.blue},{id:'dy',label:'y₂ − y₁',color:COL.green},{id:'pq',label:'PQ = √(Δx² + Δy²)',wide:true,color:COL.red}]);
+  return (ctx,w,h,dt)=>{
+    const [x1,y1,x2,y2]=S.map(s=>s.step(dt));
+    st.sd+=clamp(st.tgt-st.sd,-1.2*dt,1.2*dt);
+    view.to.apply(view,bbox([[S[0].t,S[1].t],[S[2].t,S[3].t],[0,0]],0.2,8).concat([!view.b])); view.step(dt);
+    const P=view.frame(w,h); drawGrid(ctx,P);
+    const Pp=[x1,y1],Q=[x2,y2],T=[x2,y1];
+    const dx=x2-x1, dy=y2-y1, d=Math.hypot(dx,dy);
+    const g1=clamp(st.sd,0,1), g2=clamp(st.sd-1,0,1), g3=clamp(st.sd-2,0,1);
+    // perpendiculars from P, Q to the axes
+    segW(ctx,P,Pp,[x1,0],'#b9c7d9',1.4,[4,4]); segW(ctx,P,Pp,[0,y1],'#b9c7d9',1.4,[4,4]);
+    segW(ctx,P,Q,[x2,0],'#b9c7d9',1.4,[4,4]); segW(ctx,P,Q,[0,y2],'#b9c7d9',1.4,[4,4]);
+    const head=(a,b,g,col)=>{ if(g>0.001&&g<0.999){ const hx=a[0]+(b[0]-a[0])*g, hy=a[1]+(b[1]-a[1])*g; circ(ctx,P.X(hx),P.Y(hy),5,col,'#fff',2.2); } };
+    const grow=(a,b,g,col,lw)=>{ if(g>0.001) segW(ctx,P,a,[a[0]+(b[0]-a[0])*g,a[1]+(b[1]-a[1])*g],col,lw); head(a,b,g,col); };
+    grow(Pp,T,g1,COL.blue,4); grow(T,Q,g2,COL.green,4); grow(Pp,Q,g3,COL.red,4.4);
+    if(g2>0.97) rightMark(ctx,P,T,Pp,Q,COL.ink,12);
+    // labels
+    if(g1>0.9) lbl(ctx,nf(Math.abs(dx),2),P.X((x1+x2)/2),P.Y(y1)+(y2>=y1?18:-18),{color:COL.blue,size:13,weight:700,alpha:clamp((g1-0.9)*10,0,1)});
+    if(g2>0.9) lbl(ctx,nf(Math.abs(dy),2),P.X(x2)+(x2>=x1?22:-22),P.Y((y1+y2)/2),{color:COL.green,size:13,weight:700,alpha:clamp((g2-0.9)*10,0,1)});
+    if(g3>0.9){ const mx=P.X((x1+x2)/2), my=P.Y((y1+y2)/2); let vx=mx-P.X(x2), vy=my-P.Y(y1); const l=Math.hypot(vx,vy);
+      if(l<2){ vx=0; vy=-1; } else { vx/=l; vy/=l; }
+      lbl(ctx,'PQ = '+nf(d,2),mx+vx*24,my+vy*24,{color:COL.red,size:14,weight:700,alpha:clamp((g3-0.9)*10,0,1)}); }
+    if(g1>0.02) dotAt(ctx,P.X(x2),P.Y(y1),{r:3.5,col:COL.ink,fill:COL.ink});
+    dotAt(ctx,P.X(x1),P.Y(y1),{col:COL.yellow,name:'P '+ptStr(Pp),dx:x1<=x2?-12:12,dy:y1<=y2?16:-16});
+    dotAt(ctx,P.X(x2),P.Y(y2),{col:COL.yellow,name:'Q '+ptStr(Q),dx:x1<=x2?12:-12,dy:y2>=y1?-16:16});
+    cards.set('dx',nf(dx)); cards.set('dy',nf(dy));
+    cards.set('pq','√('+nf(dx*dx)+' + '+nf(dy*dy)+') = '+nf(d));
+  };
+}
+
+/* ===== 7.4  SHAPE DETECTIVE — Examples 1-3, Exercise 7.1 =========== */
+const SHAPES=[
+  {k:'e1', label:'Ex 1 △', names:'PQR', pts:[[3,2],[-2,-3],[2,3]]},
+  {k:'q4', label:'7.1 Q4 △',names:'ABC', pts:[[5,-2],[6,4],[7,-2]]},
+  {k:'q3', label:'7.1 Q3 △',names:'ABC', pts:[[1,5],[2,3],[-2,-11]]},
+  {k:'e3', label:'Ex 3 desks',names:'ABC', pts:[[3,1],[6,4],[8,6]]},
+  {k:'e2', label:'Ex 2 ▭', names:'ABCD',pts:[[1,7],[4,2],[-1,-1],[-4,4]]},
+  {k:'q6a',label:'7.1 Q6(i)',names:'ABCD',pts:[[-1,-2],[1,0],[-1,2],[-3,0]]},
+  {k:'q6b',label:'7.1 Q6(ii)',names:'ABCD',pts:[[-3,5],[3,1],[0,3],[-1,-4]]},
+  {k:'q6c',label:'7.1 Q6(iii)',names:'ABCD',pts:[[4,5],[7,6],[4,3],[1,2]]}
+];
+function analyzeShape(names,p){
+  const n=p.length, d2=(a,b)=>Math.pow(p[a][0]-p[b][0],2)+Math.pow(p[a][1]-p[b][1],2);
+  const E=n===3?[[0,1],[1,2],[2,0]]:[[0,1],[1,2],[2,3],[3,0]], D=n===4?[[0,2],[1,3]]:[];
+  const eq=(a,b)=>Math.abs(a-b)<1e-6*Math.max(1,a,b);
+  const cross=(a,b,c)=>(p[b][0]-p[a][0])*(p[c][1]-p[a][1])-(p[b][1]-p[a][1])*(p[c][0]-p[a][0]);
+  const r={n,E,D,e2:E.map(([a,b])=>d2(a,b)),dg2:D.map(([a,b])=>d2(a,b)),ok:true,right:[],title:'',why:'',diagEq:false};
+  const reps=[]; r.grp=r.e2.map(v=>{ let g=reps.findIndex(x=>eq(x,v)); if(g<0){ reps.push(v); g=reps.length-1; } return g; });
+  const triples=n===3?[[0,1,2]]:[[0,1,2],[0,1,3],[0,2,3],[1,2,3]];
+  const col=triples.find(t=>Math.abs(cross(t[0],t[1],t[2]))<1e-9);
+  if(col){ r.ok=false; r.title=n===3?'Collinear — no triangle':'No quadrilateral'; r.why=names[col[0]]+', '+names[col[1]]+', '+names[col[2]]+' lie on one straight line'; return r; }
+  if(n===3){
+    const s=r.e2, ne=(eq(s[0],s[1])?1:0)+(eq(s[1],s[2])?1:0)+(eq(s[2],s[0])?1:0);
+    const kind=ne===3?'Equilateral':ne>=1?'Isosceles':'Scalene';
+    [[0,1,2,1],[1,2,0,2],[2,0,1,0]].forEach(([i,j,k,v])=>{ if(eq(s[i]+s[j],s[k])) r.right.push(v); });
+    if(r.right.length){ r.title=kind==='Isosceles'?'Right isosceles triangle':'Right-angled triangle'; r.why='∠'+names[r.right[0]]+' = 90°  (Pythagoras holds)'; }
+    else { r.title=kind+' triangle'; r.why=kind==='Scalene'?'All three sides differ':kind==='Isosceles'?'Two sides are equal':'All sides equal'; }
+    return r;
+  }
+  const s=r.e2, g=r.dg2; r.diagEq=eq(g[0],g[1]);
+  const allEq=eq(s[0],s[1])&&eq(s[1],s[2])&&eq(s[2],s[3]), opp=eq(s[0],s[2])&&eq(s[1],s[3]);
+  if(allEq&&r.diagEq){ r.title='Square'; r.right=[0,1,2,3]; r.why='4 equal sides and equal diagonals'; }
+  else if(allEq){ r.title='Rhombus'; r.why='4 equal sides, diagonals differ'; }
+  else if(opp&&r.diagEq){ r.title='Rectangle'; r.right=[0,1,2,3]; r.why='Opposite sides equal, diagonals equal'; }
+  else if(opp){ r.title='Parallelogram'; r.why='Opposite sides equal, diagonals differ'; }
+  else if((eq(s[0],s[1])&&eq(s[2],s[3]))||(eq(s[1],s[2])&&eq(s[3],s[0]))){ r.title='Kite'; r.why='Two pairs of adjacent sides equal'; }
+  else { r.title='Irregular quadrilateral'; r.why='No pair of equal sides'; }
+  return r;
+}
+function actShapes(side){
+  let cur=SHAPES[0], n=3, sel=2;
+  const V=[0,1,2,3].map(()=>[new Spring(0),new Spring(0)]);
+  const view=new View();
+  SHAPES[0].pts.forEach((q,i)=>{ V[i][0].snap(q[0]); V[i][1].snap(q[1]); });
+  const chips=addChips(side,{title:'Example',active:'e1',items:SHAPES.map(s=>({k:s.k,label:s.label})),on:k=>load(SHAPES.find(s=>s.k===k))});
+  const vg=mk('<div class="control-group"><label><span>Move vertex</span></label><div class="chip-wrap"></div></div>'); side.appendChild(vg);
+  const slx=addSlider(side,{label:'x',min:-12,max:12,step:0.5,value:2,color:COL.blue,on:v=>{ V[sel][0].t=v; }});
+  const sly=addSlider(side,{label:'y',min:-12,max:12,step:0.5,value:3,color:COL.green,on:v=>{ V[sel][1].t=v; }});
+  const fb=addFb(side);
+  const cardBox=mk('<div></div>'); side.appendChild(cardBox); let cards;
+  function renderVerts(){
+    const wrap=vg.querySelector('.chip-wrap'); wrap.innerHTML='';
+    for(let i=0;i<n;i++){ const b=mk('<button class="chip-btn"></button>'); b.textContent=cur.names[i]; b.classList.toggle('active',i===sel);
+      b.onclick=()=>{ sel=i; renderVerts(); slx.set(V[i][0].t); sly.set(V[i][1].t); }; wrap.appendChild(b); }
+  }
+  function renderCards(){
+    cardBox.innerHTML=''; const nm=cur.names, defs=[];
+    const E=n===3?[[0,1],[1,2],[2,0]]:[[0,1],[1,2],[2,3],[3,0]];
+    E.forEach(([a,b],i)=>defs.push({id:'e'+i,label:nm[a]+nm[b]}));
+    if(n===4){ defs.push({id:'g0',label:'Diagonal '+nm[0]+nm[2]}); defs.push({id:'g1',label:'Diagonal '+nm[1]+nm[3]}); }
+    cards=addCards(cardBox,defs);
+  }
+  function load(s){
+    const old=cur; cur=s; const cx=old.pts.reduce((a,q)=>a+q[0],0)/old.pts.length, cy=old.pts.reduce((a,q)=>a+q[1],0)/old.pts.length;
+    const prevN=n; n=s.pts.length;
+    for(let i=0;i<n;i++){ if(i>=prevN){ V[i][0].snap(cx); V[i][1].snap(cy); } V[i][0].t=s.pts[i][0]; V[i][1].t=s.pts[i][1]; }
+    sel=n-1; renderVerts(); renderCards(); slx.set(s.pts[sel][0]); sly.set(s.pts[sel][1]);
+  }
+  load(SHAPES[0]);
+  return (ctx,w,h,dt,t)=>{
+    const D=V.slice(0,n).map(v=>[v[0].step(dt),v[1].step(dt)]), T=V.slice(0,n).map(v=>[v[0].t,v[1].t]);
+    const an=analyzeShape(cur.names,T);
+    view.to.apply(view,bbox(T.concat([[0,0]]),0.22,8).concat([!view.b])); view.step(dt);
+    const P=view.frame(w,h); drawGrid(ctx,P);
+    const cxw=D.reduce((a,q)=>a+q[0],0)/n, cyw=D.reduce((a,q)=>a+q[1],0)/n, cX=P.X(cxw), cY=P.Y(cyw);
+    if(an.ok) polyW(ctx,P,D,rgba(COL.blue,0.07));
+    // diagonals
+    an.D.forEach(([a,b],i)=>{ segW(ctx,P,D[a],D[b],an.diagEq?rgba(COL.red,0.85):rgba(COL.muted,0.55),2,[7,5]);
+      const mx=(P.X(D[a][0])+P.X(D[b][0]))/2, my=(P.Y(D[a][1])+P.Y(D[b][1]))/2;
+      lbl(ctx,rootStr(Math.pow(D[a][0]-D[b][0],2)+Math.pow(D[a][1]-D[b][1],2)),mx+(i?12:-12),my+(i?-10:10),{size:11,color:an.diagEq?COL.red:COL.muted,weight:700}); });
+    // edges coloured by length class
+    an.E.forEach(([a,b],i)=>{ const col=PAL[an.grp[i]%4]; segW(ctx,P,D[a],D[b],col,4);
+      const mx=(P.X(D[a][0])+P.X(D[b][0]))/2, my=(P.Y(D[a][1])+P.Y(D[b][1]))/2;
+      outLbl(ctx,rootStr(Math.pow(D[a][0]-D[b][0],2)+Math.pow(D[a][1]-D[b][1],2)),mx,my,cX,cY,17,{size:12.5,color:col,weight:700}); });
+    an.right.forEach(v=>{ const a=D[(v+n-1)%n], b=D[(v+1)%n]; rightMark(ctx,P,D[v],a,b,COL.ink,12); });
+    D.forEach((q,i)=>{
+      const x=P.X(q[0]), y=P.Y(q[1]);
+      if(i===sel){ const pr=(t*1.4)%1; circ(ctx,x,y,9+pr*14,rgba(COL.yellow,0.6*(1-pr)),null,2); }
+      circ(ctx,x,y,6.5,i===sel?COL.yellow:COL.ink,'#fff',2.8);
+      outLbl(ctx,cur.names[i]+' '+ptStr([V[i][0].t,V[i][1].t]),x,y,cX,cY,30,{size:13,weight:700});
+    });
+    pill(ctx,an.title,14,12,an.ok?COL.green:COL.red,{size:15});
+    fb.set(an.why,an.ok?'ok':'bad');
+    an.E.forEach(([a,b],i)=>cards.set('e'+i,rootFull(an.e2[i])));
+    an.D.forEach((x,i)=>cards.set('g'+i,rootFull(an.dg2[i])));
+  };
+}
+
+/* ===== 7.5  EQUIDISTANT POINT — Examples 4, 5; Ex 7.1 Q7 ========== */
+function actEquidistant(side){
+  const MODES={
+    e5:{label:'Ex 5 · P on y-axis',A:[6,5],B:[-4,3],mode:'y',ans:[0,9],view:[-9,10,-4,14],r:[-3,13,0.5],init:2},
+    q7:{label:'7.1 Q7 · P on x-axis',A:[2,-5],B:[-2,9],mode:'x',ans:[-7,0],view:[-13,8,-8,12],r:[-12,6,0.5],init:3},
+    e4:{label:'Ex 4 · P anywhere',A:[7,1],B:[3,5],mode:'free',ans:null,view:[-2,10,-3,9],rel:'x − y = 2',init:[6,-1]}
+  };
+  let cm=MODES.e5, key='e5';
+  const Ax=new Spring(6),Ay=new Spring(5),Bx=new Spring(-4),By=new Spring(3),Px=new Spring(0),Py=new Spring(2);
+  const beam=new Spring(0,48,3.4), view=new View(); const st={reveal:false};
+  const chips=addChips(side,{title:'Problem',active:'e5',items:Object.keys(MODES).map(k=>({k,label:MODES[k].label})),on:k=>load(k)});
+  const s1=addSlider(side,{label:'y of P',min:-3,max:13,step:0.5,value:2,color:COL.yellow,on:v=>{ if(cm.mode==='y') Py.t=v; else if(cm.mode==='x') Px.t=v; else Px.t=v; }});
+  const s2=addSlider(side,{label:'y of P',min:-2,max:8,step:1,value:-1,color:COL.yellow,on:v=>{ Py.t=v; }});
+  const tg=addRow(side,[{label:'Reveal the answer',toggle:true,on:v=>{ st.reveal=v; }}]);
+  const cards=addCards(side,[{id:'ap',label:'AP',color:COL.red},{id:'bp',label:'BP',color:COL.blue},{id:'df',label:'AP − BP',wide:true},{id:'rel',label:'Relation',wide:true}]);
+  function load(k){
+    key=k; cm=MODES[k]; chips.set(k);
+    Ax.t=cm.A[0];Ay.t=cm.A[1];Bx.t=cm.B[0];By.t=cm.B[1];
+    view.to(cm.view[0],cm.view[1],cm.view[2],cm.view[3]);
+    if(cm.mode==='y'){ s1.label('y of P  →  P(0, y)'); s1.range(cm.r[0],cm.r[1],cm.r[2]); s1.set(cm.init); Px.t=0; Py.t=cm.init; s2.hide(true); }
+    else if(cm.mode==='x'){ s1.label('x of P  →  P(x, 0)'); s1.range(cm.r[0],cm.r[1],cm.r[2]); s1.set(cm.init); Px.t=cm.init; Py.t=0; s2.hide(true); }
+    else { s1.label('x of P'); s1.range(-1,9,1); s1.set(cm.init[0]); s2.label('y of P'); s2.hide(false); s2.set(cm.init[1]); Px.t=cm.init[0]; Py.t=cm.init[1]; }
+    s1.el.querySelector('input').style.accentColor=COL.yellow;
+  }
+  Ax.snap(6);Ay.snap(5);Bx.snap(-4);By.snap(3); view.to(-9,10,-4,14,true); load('e5'); Px.snap(0); Py.snap(2);
+  return (ctx,w,h,dt,t)=>{
+    const a=[Ax.step(dt),Ay.step(dt)], b=[Bx.step(dt),By.step(dt)], p=[Px.step(dt),Py.step(dt)];
+    view.step(dt); const P=view.frame(w,h); drawGrid(ctx,P);
+    const AP=M.dist(a,p), BP=M.dist(b,p), diff=AP-BP;
+    const tA=[Ax.t,Ay.t],tB=[Bx.t,By.t],tP=[Px.t,Py.t];
+    const same=Math.abs(Math.pow(M.dist(tA,tP),2)-Math.pow(M.dist(tB,tP),2))<1e-6;
+    // perpendicular bisector of AB
+    const m=M.mid(a,b); let dx=-(b[1]-a[1]), dy=b[0]-a[0]; const dl=Math.hypot(dx,dy)||1; dx/=dl; dy/=dl;
+    segW(ctx,P,[m[0]-dx*80,m[1]-dy*80],[m[0]+dx*80,m[1]+dy*80],rgba(COL.green,0.55),3,[10,6]);
+    lbl(ctx,'perpendicular bisector',P.X(m[0]+dx*4.2),P.Y(m[1]+dy*4.2),{size:11,color:COL.green,weight:700});
+    segW(ctx,P,a,b,'#b9c7d9',1.6,[3,5]);
+    // circles about A and B through P
+    ctx.save(); ctx.lineWidth=1.8; ctx.setLineDash([6,6]);
+    ctx.strokeStyle=rgba(COL.red,0.4); ctx.beginPath(); ctx.arc(P.X(a[0]),P.Y(a[1]),AP*P.s,0,TAU); ctx.stroke();
+    ctx.strokeStyle=rgba(COL.blue,0.4); ctx.beginPath(); ctx.arc(P.X(b[0]),P.Y(b[1]),BP*P.s,0,TAU); ctx.stroke(); ctx.restore();
+    segW(ctx,P,a,p,COL.red,4); segW(ctx,P,b,p,COL.blue,4);
+    lbl(ctx,'AP = '+nf(AP,2),(P.X(a[0])+P.X(p[0]))/2,(P.Y(a[1])+P.Y(p[1]))/2-14,{color:COL.red,size:12.5,weight:700});
+    lbl(ctx,'BP = '+nf(BP,2),(P.X(b[0])+P.X(p[0]))/2,(P.Y(b[1])+P.Y(p[1]))/2+14,{color:COL.blue,size:12.5,weight:700});
+    if(st.reveal&&cm.ans){ circ(ctx,P.X(cm.ans[0]),P.Y(cm.ans[1]),9,COL.green,null,2.6); lbl(ctx,ptStr(cm.ans),P.X(cm.ans[0])+14,P.Y(cm.ans[1])-14,{color:COL.green,size:12,weight:700,align:'left'}); }
+    if(same){ const pr=(t*1.2)%1; circ(ctx,P.X(p[0]),P.Y(p[1]),10+pr*22,rgba(COL.green,0.7*(1-pr)),null,3); }
+    dotAt(ctx,P.X(a[0]),P.Y(a[1]),{col:COL.red,fill:'#fff',name:'A '+ptStr(tA),dx:14,dy:-14});
+    dotAt(ctx,P.X(b[0]),P.Y(b[1]),{col:COL.blue,fill:'#fff',name:'B '+ptStr(tB),dx:-14,dy:-14});
+    dotAt(ctx,P.X(p[0]),P.Y(p[1]),{r:7.5,col:same?COL.green:COL.yellow,fill:same?COL.green:'#fff',name:'P '+ptStr([Math.round(p[0]*10)/10,Math.round(p[1]*10)/10]),dx:14,dy:16});
+    // balance
+    beam.t=-clamp(diff*0.09,-0.5,0.5); const th=beam.step(dt);
+    const bx=w-112, by=64, L=78;
+    ctx.save(); ctx.fillStyle='rgba(255,255,255,0.9)'; rrect(ctx,bx-L-34,by-34,2*L+68,152,12); ctx.fill(); ctx.restore();
+    line(ctx,bx,by,bx,by+84,COL.ink,2.4); line(ctx,bx-22,by+86,bx+22,by+86,COL.ink,3);
+    const lx=bx-L*Math.cos(th), ly=by-L*Math.sin(th), rx=bx+L*Math.cos(th), ry=by+L*Math.sin(th);
+    line(ctx,lx,ly,rx,ry,same?COL.green:COL.ink,4.5);
+    [[lx,ly,COL.red,'AP',AP],[rx,ry,COL.blue,'BP',BP]].forEach(([x,y,c,n,v])=>{
+      line(ctx,x,y,x,y+30,COL.mid,1.6); circ(ctx,x,y+40,12,c,rgba(c,0.15),2.6);
+      lbl(ctx,n,x,y+40,{size:10.5,color:c,weight:700,halo:0}); lbl(ctx,nf(v,2),x,y+62,{size:11.5,color:c,weight:700,halo:0}); });
+    circ(ctx,bx,by,5,COL.ink,'#fff',2.4);
+    if(same) lbl(ctx,'AP = BP ✓',bx,by-24,{color:COL.green,size:13,weight:700});
+    cards.set('ap',nf(AP,2)); cards.set('bp',nf(BP,2));
+    cards.set('df',same?'0  ✓  equidistant':nf(diff,2));
+    cards.set('rel',cm.mode==='free'?'x − y = '+nf(tP[0]-tP[1])+'   (need '+cm.rel.split('= ')[1]+')':'P(0,y)'.replace('0,y',cm.mode==='y'?'0, y':'x, 0')+' on the '+cm.mode+'-axis');
+  };
+}
+
+/* ===== 7.6  SECTION FORMULA ======================================= */
+function actSection(side){
+  const A=[new Spring(0),new Spring(0)], B=[new Spring(36),new Spring(15)], F=new Spring(1/3,90,11);
+  const view=new View(); const st={m1:1,m2:2,sweep:false};
+  const PRE={tower:{a:[0,0],b:[36,15],m:[1,2],l:'Fig 7.9 tower'},e6:{a:[4,-3],b:[8,5],m:[3,1],l:'Ex 6'},e7:{a:[-6,10],b:[3,-8],m:[2,7],l:'Ex 7'}};
+  const chips=addChips(side,{title:'Textbook case',active:'tower',items:Object.keys(PRE).map(k=>({k,label:PRE[k].l})),on:k=>apply(k)});
+  const sM1=addSlider(side,{label:'m₁   (PA)',min:1,max:9,value:1,color:COL.red,on:v=>{ st.m1=v; chips.set(''); }});
+  const sM2=addSlider(side,{label:'m₂   (PB)',min:1,max:9,value:2,color:COL.yellow,on:v=>{ st.m2=v; chips.set(''); }});
+  const sl=[['x₁',COL.blue,0],['y₁',COL.green,0],['x₂',COL.blue,36],['y₂',COL.green,15]].map((d,i)=>addSlider(side,{label:d[0],min:-10,max:40,value:d[2],color:d[1],
+    on:v=>{ (i<2?A[i]:B[i-2]).t=v; chips.set(''); }}));
+  const sw=addRow(side,[{label:'Slide P from A to B',toggle:true,on:v=>{ st.sweep=v; }}]);
+  const cards=addCards(side,[{id:'p',label:'P (x, y)',wide:true,color:COL.ink},{id:'fx',label:'x = (m₁x₂ + m₂x₁)/(m₁+m₂)',wide:true,color:COL.blue},{id:'fy',label:'y = (m₁y₂ + m₂y₁)/(m₁+m₂)',wide:true,color:COL.green}]);
+  function apply(k){ const p=PRE[k]; chips.set(k); A[0].t=p.a[0];A[1].t=p.a[1];B[0].t=p.b[0];B[1].t=p.b[1]; st.m1=p.m[0];st.m2=p.m[1];
+    sM1.set(p.m[0]); sM2.set(p.m[1]); sl[0].set(p.a[0]);sl[1].set(p.a[1]);sl[2].set(p.b[0]);sl[3].set(p.b[1]); }
+  return (ctx,w,h,dt,t)=>{
+    F.t=st.sweep?0.5+0.46*Math.sin(t*0.7):st.m1/(st.m1+st.m2);
+    const f=F.step(dt), a=[A[0].step(dt),A[1].step(dt)], b=[B[0].step(dt),B[1].step(dt)];
+    view.to.apply(view,bbox([[A[0].t,A[1].t],[B[0].t,B[1].t],[0,0]],0.2,8).concat([!view.b])); view.step(dt);
+    const P=view.frame(w,h); drawGrid(ctx,P);
+    const p=[a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f], Q=[p[0],a[1]], C=[b[0],p[1]];
+    // similar triangles PAQ ~ BPC
+    polyW(ctx,P,[a,Q,p],rgba(COL.red,0.07)); polyW(ctx,P,[p,C,b],rgba(COL.yellow,0.08));
+    segW(ctx,P,a,Q,COL.blue,3.2); segW(ctx,P,Q,p,COL.green,3.2); segW(ctx,P,p,C,COL.blue,3.2); segW(ctx,P,C,b,COL.green,3.2);
+    rightMark(ctx,P,Q,a,p,COL.ink,10); rightMark(ctx,P,C,p,b,COL.ink,10);
+    segW(ctx,P,a,p,COL.red,5); segW(ctx,P,p,b,COL.yellow,5);
+    // ratio ticks
+    if(!st.sweep){ const tot=st.m1+st.m2; for(let j=1;j<tot;j++){ const u=j/tot, x=P.X(a[0]+(b[0]-a[0])*u), y=P.Y(a[1]+(b[1]-a[1])*u);
+      let nx=-(P.Y(b[1])-P.Y(a[1])), ny=P.X(b[0])-P.X(a[0]); const l=Math.hypot(nx,ny)||1; nx/=l; ny/=l; line(ctx,x-nx*6,y-ny*6,x+nx*6,y+ny*6,COL.ink,1.8); } }
+    // leg labels
+    const dxa=p[0]-a[0], dya=p[1]-a[1], dxb=b[0]-p[0], dyb=b[1]-p[1], sgx=(b[0]>=a[0])?1:-1, sgy=(b[1]>=a[1])?1:-1;
+    lbl(ctx,'x − x₁',P.X((a[0]+p[0])/2),P.Y(a[1])+(sgy>0?17:-17),{color:COL.blue,size:11.5,weight:700});
+    lbl(ctx,'y − y₁',P.X(p[0])-sgx*24,P.Y((a[1]+p[1])/2),{color:COL.green,size:11.5,weight:700});
+    lbl(ctx,'x₂ − x',P.X((p[0]+b[0])/2),P.Y(p[1])+(sgy>0?17:-17),{color:COL.blue,size:11.5,weight:700});
+    lbl(ctx,'y₂ − y',P.X(b[0])+sgx*24,P.Y((p[1]+b[1])/2),{color:COL.green,size:11.5,weight:700});
+    const PA=M.dist(a,p), PB=M.dist(p,b);
+    const ratioTxt=st.sweep?'PA : PB = '+nf(PB>1e-9?PA/PB:0,2)+' : 1':'PA : PB = '+st.m1+' : '+st.m2;
+    pill(ctx,ratioTxt,14,12,COL.ink,{size:15});
+    dotAt(ctx,P.X(a[0]),P.Y(a[1]),{col:COL.red,name:'A '+ptStr([A[0].t,A[1].t]),dx:-12,dy:-14});
+    dotAt(ctx,P.X(b[0]),P.Y(b[1]),{col:COL.yellow,name:'B '+ptStr([B[0].t,B[1].t]),dx:12,dy:-14});
+    dotAt(ctx,P.X(p[0]),P.Y(p[1]),{r:8,col:COL.ink,fill:COL.ink,name:'P '+ptStr([Math.round(p[0]*100)/100,Math.round(p[1]*100)/100]),dx:sgx*16,dy:sgy>0?20:-20});
+    const a0=[A[0].t,A[1].t], b0=[B[0].t,B[1].t], pt=M.section(a0,b0,st.m1,st.m2);
+    if(st.sweep){ cards.set('p',ptStr([Math.round(p[0]*100)/100,Math.round(p[1]*100)/100])); cards.set('fx','k = PA/PB = '+nf(PB>1e-9?PA/PB:0,2)); cards.set('fy','P = ((k·x₂+x₁)/(k+1), (k·y₂+y₁)/(k+1))'); }
+    else { cards.set('p',ptStr(pt));
+      cards.set('fx','('+st.m1+'·'+nf(b0[0])+' + '+st.m2+'·'+nf(a0[0])+') / '+(st.m1+st.m2)+' = '+nf(pt[0]));
+      cards.set('fy','('+st.m1+'·'+nf(b0[1])+' + '+st.m2+'·'+nf(a0[1])+') / '+(st.m1+st.m2)+' = '+nf(pt[1])); }
+  };
+}
+
+/* ===== 7.7  EQUAL PARTS — mid-point and trisection ================= */
+function actParts(side){
+  const A=[new Spring(2),new Spring(-2)], B=[new Spring(-7),new Spring(4)];
+  const D=[]; for(let j=0;j<8;j++) D.push([new Spring(2,150,15),new Spring(-2,150,15)]);
+  const view=new View(); const st={n:3};
+  const PRE={mid:{a:[-2,2],b:[2,8],n:2,l:'Mid-point'},e8:{a:[2,-2],b:[-7,4],n:3,l:'Ex 8 · trisect'},q2:{a:[4,-1],b:[-2,-3],n:3,l:'7.2 Q2'},q9:{a:[-2,2],b:[2,8],n:4,l:'7.2 Q9 · quarters'}};
+  const chips=addChips(side,{title:'Textbook case',active:'e8',items:Object.keys(PRE).map(k=>({k,label:PRE[k].l})),on:k=>apply(k)});
+  const sn=addSlider(side,{label:'Equal parts  n',min:2,max:8,value:3,color:COL.yellow,on:v=>{ st.n=v; chips.set(''); }});
+  const sl=[['x₁',COL.blue,2],['y₁',COL.green,-2],['x₂',COL.blue,-7],['y₂',COL.green,4]].map((d,i)=>addSlider(side,{label:d[0],min:-10,max:10,value:d[2],color:d[1],
+    on:v=>{ (i<2?A[i]:B[i-2]).t=v; chips.set(''); }}));
+  const cards=addCards(side,[{id:'pts',label:'Points of division',wide:true,color:COL.ink},{id:'len',label:'Each part'}, {id:'tot',label:'Whole AB'}]);
+  function apply(k){ const p=PRE[k]; chips.set(k); A[0].t=p.a[0];A[1].t=p.a[1];B[0].t=p.b[0];B[1].t=p.b[1]; st.n=p.n; sn.set(p.n);
+    sl[0].set(p.a[0]);sl[1].set(p.a[1]);sl[2].set(p.b[0]);sl[3].set(p.b[1]); }
+  return (ctx,w,h,dt,t)=>{
+    const a=[A[0].step(dt),A[1].step(dt)], b=[B[0].step(dt),B[1].step(dt)], n=st.n;
+    for(let j=1;j<8;j++){ const tg=j<n?[a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n]:a; D[j][0].t=tg[0]; D[j][1].t=tg[1]; D[j][0].step(dt); D[j][1].step(dt); }
+    view.to.apply(view,bbox([[A[0].t,A[1].t],[B[0].t,B[1].t],[0,0]],0.22,8).concat([!view.b])); view.step(dt);
+    const P=view.frame(w,h); drawGrid(ctx,P);
+    const chain=[a]; for(let j=1;j<n;j++) chain.push([D[j][0].x,D[j][1].x]); chain.push(b);
+    for(let i=0;i<chain.length-1;i++) segW(ctx,P,chain[i],chain[i+1],PAL[i%4],5.5);
+    let nx=-(P.Y(b[1])-P.Y(a[1])), ny=P.X(b[0])-P.X(a[0]); const nl=Math.hypot(nx,ny)||1; nx/=nl; ny/=nl;
+    const apx=[A[0].t,A[1].t], bpx=[B[0].t,B[1].t], list=[];
+    for(let j=1;j<8;j++){
+      const x=D[j][0].x, y=D[j][1].x, X=P.X(x), Y=P.Y(y);
+      const active=j<n, away=Math.hypot(X-P.X(a[0]),Y-P.Y(a[1]))>3;
+      if(!active&&!away) continue;
+      if(active){ line(ctx,X-nx*8,Y-ny*8,X+nx*8,Y+ny*8,COL.ink,2);
+        const tgt=[apx[0]+(bpx[0]-apx[0])*j/n, apx[1]+(bpx[1]-apx[1])*j/n];
+        const sgn=(j%2?1:-1); dotAt(ctx,X,Y,{r:6.5,col:COL.ink,fill:COL.yellow,name:(n===2?'M ':'P'+j+' ')+ptStr([Math.round(tgt[0]*100)/100,Math.round(tgt[1]*100)/100]),dx:nx*sgn*20,dy:ny*sgn*22});
+        list.push((n===2?'M ':'P'+j+'  ')+ptStr(tgt)); }
+      else circ(ctx,X,Y,5,COL.ink,COL.yellow,2);
+    }
+    dotAt(ctx,P.X(a[0]),P.Y(a[1]),{col:COL.ink,name:'A '+ptStr(apx),dx:-10,dy:-15});
+    dotAt(ctx,P.X(b[0]),P.Y(b[1]),{col:COL.ink,name:'B '+ptStr(bpx),dx:10,dy:-15});
+    const dd=M.dist(apx,bpx);
+    cards.set('pts',list.join('\n')); cards.set('len',nf(dd/n,2)); cards.set('tot',nf(dd,2));
+    pill(ctx,n===2?'Mid-point':n+' equal parts',14,12,COL.ink,{size:15});
+  };
+}
+
+/* ===== 7.8  AXIS CUT — Example 9, Exercise 7.2 Q5 ================= */
+function actAxisCut(side){
+  const V=[new Spring(5),new Spring(-6),new Spring(-1),new Spring(-4)]; const view=new View(); const st={axis:'y'};
+  const PRE={e9:{v:[5,-6,-1,-4],axis:'y',l:'Ex 9 · y-axis'},q5:{v:[1,-5,-4,5],axis:'x',l:'7.2 Q5 · x-axis'}};
+  const chips=addChips(side,{title:'Textbook case',active:'e9',items:Object.keys(PRE).map(k=>({k,label:PRE[k].l})),on:k=>apply(k)});
+  const axb=addChips(side,{title:'Cutting axis',active:'y',items:[{k:'y',label:'y-axis  (x = 0)'},{k:'x',label:'x-axis  (y = 0)'}],on:k=>{ st.axis=k; chips.set(''); }});
+  const sl=[['x₁  (A)',COL.blue],['y₁  (A)',COL.green],['x₂  (B)',COL.blue],['y₂  (B)',COL.green]].map((d,i)=>addSlider(side,{label:d[0],min:-8,max:8,value:V[i].t,color:d[1],on:v=>{ V[i].t=v; chips.set(''); }}));
+  const fb=addFb(side);
+  const cards=addCards(side,[{id:'k',label:'Ratio  PA : PB',color:COL.red},{id:'pt',label:'Point of intersection',color:COL.ink},{id:'f',label:'Axis condition',wide:true}]);
+  function apply(k){ const p=PRE[k]; chips.set(k); st.axis=p.axis; axb.set(p.axis); p.v.forEach((v,i)=>{ V[i].t=v; sl[i].set(v); }); }
+  return (ctx,w,h,dt,t)=>{
+    const [x1,y1,x2,y2]=V.map(s=>s.step(dt)), a=[x1,y1], b=[x2,y2], ax=st.axis;
+    view.to.apply(view,bbox([[V[0].t,V[1].t],[V[2].t,V[3].t],[0,0]],0.3,10).concat([!view.b])); view.step(dt);
+    const P=view.frame(w,h);
+    // axis glow
+    ctx.save(); ctx.strokeStyle=rgba(COL.green,0.22); ctx.lineWidth=14; ctx.beginPath();
+    if(ax==='y'){ ctx.moveTo(P.X(0),0); ctx.lineTo(P.X(0),h); } else { ctx.moveTo(0,P.Y(0)); ctx.lineTo(w,P.Y(0)); } ctx.stroke(); ctx.restore();
+    drawGrid(ctx,P);
+    const s=M.cutParam(a,b,ax), inside=s!==null&&s>1e-9&&s<1-1e-9;
+    if(s===null) segW(ctx,P,a,b,COL.mid,3.4);
+    else {
+      const c=[a[0]+(b[0]-a[0])*s,a[1]+(b[1]-a[1])*s];
+      if(inside){ segW(ctx,P,a,c,COL.red,5); segW(ctx,P,c,b,COL.yellow,5);
+        const PA=M.dist(a,c),PB=M.dist(c,b);
+        lbl(ctx,'PA = '+nf(PA,2),(P.X(a[0])+P.X(c[0]))/2+14,(P.Y(a[1])+P.Y(c[1]))/2-12,{color:COL.red,size:12,weight:700});
+        lbl(ctx,'PB = '+nf(PB,2),(P.X(b[0])+P.X(c[0]))/2+14,(P.Y(b[1])+P.Y(c[1]))/2-12,{color:COL.yellow,size:12,weight:700});
+        const pr=(t*1.1)%1; circ(ctx,P.X(c[0]),P.Y(c[1]),9+pr*20,rgba(COL.green,0.7*(1-pr)),null,3);
+        dotAt(ctx,P.X(c[0]),P.Y(c[1]),{r:7.5,col:COL.green,fill:COL.green,name:'P '+ptStr([Math.round(c[0]*100)/100,Math.round(c[1]*100)/100]),dx:16,dy:20});
+      } else {
+        segW(ctx,P,a,b,COL.mid,4);
+        const far=s<0?a:b; segW(ctx,P,far,c,COL.mid,2.4,[7,6]); circ(ctx,P.X(c[0]),P.Y(c[1]),7,COL.red,'#fff',2.4);
+        lbl(ctx,'outside AB',P.X(c[0])+16,P.Y(c[1])-14,{color:COL.red,size:12,weight:700,align:'left'});
+      }
+      // comet running A -> B
+      const tt=(t%5)/5, u=tt<0.5?ease(tt*2):ease(2-tt*2);
+      for(let j=7;j>=0;j--){ const tj=((t-j*0.045)%5+5)%5/5, uj=tj<0.5?ease(tj*2):ease(2-tj*2);
+        circ(ctx,P.X(a[0]+(b[0]-a[0])*uj),P.Y(a[1]+(b[1]-a[1])*uj),6-j*0.6,null,rgba(COL.yellow,0.9-j*0.11),0); }
+      void u;
+    }
+    dotAt(ctx,P.X(a[0]),P.Y(a[1]),{col:COL.red,name:'A '+ptStr([V[0].t,V[1].t]),dx:-12,dy:-14});
+    dotAt(ctx,P.X(b[0]),P.Y(b[1]),{col:COL.yellow,name:'B '+ptStr([V[2].t,V[3].t]),dx:12,dy:-14});
+    // text results from targets
+    const ta=[V[0].t,V[1].t], tb=[V[2].t,V[3].t], ts=M.cutParam(ta,tb,ax), tin=ts!==null&&ts>1e-9&&ts<1-1e-9;
+    const cn=ax==='y'?'x':'y';
+    if(ts===null){ fb.set('AB is parallel to the '+ax+'-axis — it never cuts it','warn'); cards.set('k','—'); cards.set('pt','—'); }
+    else {
+      const c=[ta[0]+(tb[0]-ta[0])*ts, ta[1]+(tb[1]-ta[1])*ts], k=ts/(1-ts);
+      if(tin){ fb.set('The '+ax+'-axis cuts AB internally','ok'); cards.set('k',ratioStr(k)); cards.set('pt',ax==='y'?'(0, '+fracStr(c[1])+')':'('+fracStr(c[0])+', 0)'); }
+      else { fb.set(ts<=1e-9&&ts>=-1e-9?'A lies on the axis':Math.abs(ts-1)<1e-9?'B lies on the axis':'Both ends on the same side — the axis meets line AB outside the segment','warn'); cards.set('k','external'); cards.set('pt',ax==='y'?'(0, '+fracStr(c[1])+')':'('+fracStr(c[0])+', 0)'); }
+    }
+    cards.set('f',ax==='y'?'abscissa = (k·x₂ + x₁)/(k+1) = 0':'ordinate = (k·y₂ + y₁)/(k+1) = 0');
+    void cn;
+  };
+}
+
+/* ===== 7.9  PARALLELOGRAM — Example 10, Exercise 7.2 Q6 ============ */
+function actParallelogram(side){
+  const Vx=[0,1,2,3].map(()=>[new Spring(0),new Spring(0)]); const view=new View();
+  const MODES={e10:{l:'Ex 10 · find p',v:[[6,1],[8,2],[9,4],[3,3]],view:[1,12,-1,6.5],ans:[[6,1],[8,2],[9,4],[7,3]]},
+               q6:{l:'7.2 Q6 · find x, y',v:[[1,2],[4,7],[3,6],[3,5]],view:[-1,9,-1,10],ans:[[1,2],[4,3],[6,6],[3,5]]}};
+  let key='e10', cm=MODES.e10; const st={reveal:false};
+  MODES.e10.v.forEach((q,i)=>{ Vx[i][0].snap(q[0]); Vx[i][1].snap(q[1]); });
+  view.to(1,12,-1,6.5,true);
+  const chips=addChips(side,{title:'Problem',active:'e10',items:Object.keys(MODES).map(k=>({k,label:MODES[k].l})),on:k=>load(k)});
+  const s1=addSlider(side,{label:'p   (D = (p, 3))',min:0,max:14,step:0.5,value:3,color:COL.yellow,on:v=>{ if(key==='e10') Vx[3][0].t=v; else Vx[2][0].t=v; }});
+  const s2=addSlider(side,{label:'y   (B = (4, y))',min:-1,max:9,step:0.5,value:7,color:COL.yellow,on:v=>{ Vx[1][1].t=v; }});
+  addRow(side,[{label:'Reveal the answer',toggle:true,on:v=>{ st.reveal=v; }}]);
+  const fb=addFb(side);
+  const cards=addCards(side,[{id:'m1',label:'Mid-point of AC',color:COL.red},{id:'m2',label:'Mid-point of BD',color:COL.blue}]);
+  function load(k){ key=k; cm=MODES[k]; chips.set(k);
+    cm.v.forEach((q,i)=>{ Vx[i][0].t=q[0]; Vx[i][1].t=q[1]; });
+    view.to(cm.view[0],cm.view[1],cm.view[2],cm.view[3]);
+    if(k==='e10'){ s1.label('p   (D = (p, 3))'); s1.range(0,14,0.5); s1.set(3); s2.hide(true); }
+    else { s1.label('x   (C = (x, 6))'); s1.range(-1,9,0.5); s1.set(3); s2.label('y   (B = (4, y))'); s2.hide(false); s2.set(7); }
+  }
+  return (ctx,w,h,dt,t)=>{
+    const V=Vx.map(v=>[v[0].step(dt),v[1].step(dt)]), T=Vx.map(v=>[v[0].t,v[1].t]);
+    view.step(dt); const P=view.frame(w,h); drawGrid(ctx,P);
+    const m1=M.mid(V[0],V[2]), m2=M.mid(V[1],V[3]), t1=M.mid(T[0],T[2]), t2=M.mid(T[1],T[3]);
+    const match=Math.abs(t1[0]-t2[0])<1e-9&&Math.abs(t1[1]-t2[1])<1e-9;
+    if(st.reveal){ polyW(ctx,P,cm.ans,null,rgba(COL.green,0.75),2.4); ctx.save(); ctx.setLineDash([6,5]); ctx.restore(); cm.ans.forEach(q=>circ(ctx,P.X(q[0]),P.Y(q[1]),9,COL.green,null,2)); }
+    polyW(ctx,P,V,match?rgba(COL.green,0.13):rgba(COL.blue,0.05),match?COL.green:COL.ink,3.4);
+    segW(ctx,P,V[0],V[2],COL.red,2.6,[8,5]); segW(ctx,P,V[1],V[3],COL.blue,2.6,[8,5]);
+    // gap between the two mid-points
+    if(!match) segW(ctx,P,m1,m2,COL.yellow,3);
+    circ(ctx,P.X(m1[0]),P.Y(m1[1]),6,COL.red,'#fff',2.8); circ(ctx,P.X(m2[0]),P.Y(m2[1]),6,COL.blue,'#fff',2.8);
+    if(match){ const pr=(t*1.2)%1; circ(ctx,P.X(m1[0]),P.Y(m1[1]),10+pr*24,rgba(COL.green,0.75*(1-pr)),null,3); }
+    const cX=P.X((V[0][0]+V[2][0])/2), cY=P.Y((V[0][1]+V[2][1])/2), nm='ABCD';
+    V.forEach((q,i)=>{ const x=P.X(q[0]), y=P.Y(q[1]); const free=(key==='e10'&&i===3)||(key==='q6'&&(i===1||i===2));
+      circ(ctx,x,y,6.5,free?COL.yellow:COL.ink,'#fff',2.8); outLbl(ctx,nm[i]+' '+ptStr([Math.round(T[i][0]*10)/10,Math.round(T[i][1]*10)/10]),x,y,cX,cY,30,{size:13,weight:700}); });
+    pill(ctx,match?'✓ Parallelogram':'Diagonals do not bisect each other',14,12,match?COL.green:COL.red,{size:14});
+    fb.set(match?'Mid-point of AC = mid-point of BD':'Slide until both mid-points meet',match?'ok':'warn');
+    cards.set('m1',ptStr(t1)); cards.set('m2',ptStr(t2));
+  };
+}
+
+/* ===== 7.10  RHOMBUS AREA — Exercise 7.2 Q10 ====================== */
+function actRhombus(side){
+  const C=[1,2], d1=new Spring(Math.sqrt(32)), d2=new Spring(Math.sqrt(72)), phi=new Spring(315*Math.PI/180,60,11), view=new View();
+  const st={d1:Math.sqrt(32),d2:Math.sqrt(72),phi:315,spin:false,rect:0,rectT:0};
+  d1.snap(st.d1); d2.snap(st.d2); phi.snap(315*Math.PI/180);
+  view.to(-12,14,-9,13,true);
+  const chips=addChips(side,{title:'Preset',active:'q10',items:[{k:'q10',label:'7.2 Q10'},{k:'sq',label:'Equal diagonals'}],on:k=>{
+    if(k==='q10'){ st.d1=Math.sqrt(32); st.d2=Math.sqrt(72); st.phi=315; }
+    else { st.d1=8; st.d2=8; st.phi=45; }
+    d1.t=st.d1; d2.t=st.d2; phi.t=st.phi*Math.PI/180; s1.set(st.d1); s2.set(st.d2); s3.set(st.phi); }});
+  const s1=addSlider(side,{label:'Diagonal  AC  (d₁)',min:2,max:16,step:0.01,value:st.d1,color:COL.red,fmt:v=>nf(v,2),on:v=>{ st.d1=v; d1.t=v; chips.set(''); }});
+  const s2=addSlider(side,{label:'Diagonal  BD  (d₂)',min:2,max:16,step:0.01,value:st.d2,color:COL.blue,fmt:v=>nf(v,2),on:v=>{ st.d2=v; d2.t=v; chips.set(''); }});
+  const s3=addSlider(side,{label:'Rotation',min:0,max:360,value:315,color:COL.yellow,fmt:v=>nf(v,0)+'°',on:v=>{ st.phi=v; phi.t=v*Math.PI/180; chips.set(''); }});
+  const btn=addRow(side,[{label:'Show enclosing rectangle',toggle:true,on:v=>{ st.rectT=v?1:0; }},{label:'↻ Spin',toggle:true,on:v=>{ st.spin=v; if(v){ phi.snap(st.phi*Math.PI/180); } }}]);
+  const cards=addCards(side,[{id:'a',label:'AC',color:COL.red},{id:'b',label:'BD',color:COL.blue},{id:'ar',label:'Area = ½ × d₁ × d₂',wide:true,color:COL.ink}]);
+  return (ctx,w,h,dt,t)=>{
+    if(st.spin){ st.phi=(st.phi+dt*35)%360; phi.snap(st.phi*Math.PI/180); s3.set(Math.round(st.phi)); }
+    const D1=d1.step(dt), D2=d2.step(dt), ph=phi.step(dt);
+    st.rect=approach(st.rect,st.rectT,5,dt);
+    const u=[Math.cos(ph),Math.sin(ph)], v=[-Math.sin(ph),Math.cos(ph)];
+    const at=(a,b)=>[C[0]+u[0]*a+v[0]*b, C[1]+u[1]*a+v[1]*b];
+    const A=at(D1/2,0), B=at(0,D2/2), Cc=at(-D1/2,0), Dd=at(0,-D2/2);
+    const R=Math.max(D1,D2)/2; view.to(C[0]-R-4,C[0]+R+4,C[1]-R-3,C[1]+R+3); view.step(dt);
+    const P=view.frame(w,h); drawGrid(ctx,P);
+    if(st.rect>0.01){ const k=st.rect, c1=at(D1/2*k,D2/2*k), c2=at(-D1/2*k,D2/2*k), c3=at(-D1/2*k,-D2/2*k), c4=at(D1/2*k,-D2/2*k);
+      polyW(ctx,P,[c1,c2,c3,c4],rgba(COL.yellow,0.16),rgba(COL.yellow,0.95),2.4);
+      if(k>0.8) lbl(ctx,'rectangle = d₁ × d₂',P.X(c2[0]),P.Y(c2[1])-14,{size:12,color:COL.yellow,weight:700}); }
+    polyW(ctx,P,[A,B,Cc,Dd],rgba(COL.blue,0.12),COL.ink,3.4);
+    segW(ctx,P,A,Cc,COL.red,3.2); segW(ctx,P,B,Dd,COL.blue,3.2);
+    rightMark(ctx,P,C,A,B,COL.ink,10);
+    const nm='ABCD', cX=P.X(C[0]), cY=P.Y(C[1]);
+    [A,B,Cc,Dd].forEach((q,i)=>{ const x=P.X(q[0]), y=P.Y(q[1]); circ(ctx,x,y,6,COL.ink,'#fff',2.6); outLbl(ctx,nm[i]+' '+ptStr([Math.round(q[0]*100)/100,Math.round(q[1]*100)/100]),x,y,cX,cY,30,{size:12.5,weight:700}); });
+    circ(ctx,cX,cY,4,COL.ink,COL.ink,1);
+    lbl(ctx,'½ d₁ d₂ = '+nf(0.5*D1*D2,2),cX+(st.rect>0.5?0:0),cY+(st.rect>0.5?-0.5*P.sy*0:0)+22,{size:13,color:COL.ink,weight:700});
+    cards.set('a',rootFull(D1*D1)); cards.set('b',rootFull(D2*D2)); cards.set('ar',nf(0.5*D1*D2,2)+' sq units');
+  };
+}
+
+/* ===== 7.11  SPORTS DAY — Exercise 7.2 Q3 ========================= */
+function drawRunner(ctx,x,y,phase,col,running){
+  const bob=running?Math.abs(Math.sin(phase))*2.4:0, hipY=-15-bob, shY=-29-bob;
+  ctx.save(); ctx.translate(x,y); ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.fillStyle='rgba(19,42,68,0.12)'; ctx.beginPath(); ctx.ellipse(0,1,9,3,0,0,TAU); ctx.fill();
+  ctx.strokeStyle=col; ctx.lineWidth=3;
+  [[-1,0],[1,Math.PI]].forEach(([sg,off])=>{
+    const s=running?Math.sin(phase+off):0, lift=Math.max(0,s)*8;
+    ctx.beginPath(); ctx.moveTo(sg*3,hipY); ctx.lineTo(sg*5.5,hipY+8-lift*0.5); ctx.lineTo(sg*4.5,-lift); ctx.stroke();
+    const arm=running?Math.sin(phase+off+Math.PI)*6:0;
+    ctx.beginPath(); ctx.moveTo(sg*5,shY+2); ctx.lineTo(sg*9,shY+8+arm*0.4); ctx.lineTo(sg*7,shY+14+arm); ctx.stroke();
+  });
+  ctx.beginPath(); ctx.moveTo(0,hipY); ctx.lineTo(0,shY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-6,shY+1); ctx.lineTo(6,shY+1); ctx.stroke();
+  circ(ctx,0,shY-7,5.2,col,'#fff',2.6);
+  ctx.restore();
+}
+function drawFlag(ctx,x,y,h,col,t,grow){
+  if(grow<=0) return; const H=h*grow;
+  line(ctx,x,y,x,y-H,COL.ink,2.4);
+  ctx.save(); ctx.beginPath(); ctx.moveTo(x,y-H);
+  const wv=i=>Math.sin(t*6+i*0.9)*3*(i/6);
+  for(let i=0;i<=6;i++) ctx.lineTo(x+i*4,y-H+wv(i));
+  for(let i=6;i>=0;i--) ctx.lineTo(x+i*4,y-H+13*grow+wv(i));
+  ctx.closePath(); ctx.fillStyle=rgba(col,0.85); ctx.fill(); ctx.strokeStyle=col; ctx.lineWidth=1.6; ctx.stroke(); ctx.restore();
+}
+function actSports(side){
+  const cfg={nl:2,nf:4,pl:8,pf:5}; const view=new View(2.6); const st={rt:0}; const blue=new Spring(0,70,9);
+  const restart=()=>{ st.rt=0; blue.snap(14); };
+  view.to(-1.2,11.8,-3,33,true);
+  const mk4=(label,key,min,max,val,col)=>addSlider(side,{label,min,max,value:val,color:col,fmt:v=>nf(v,0),on:v=>{ cfg[key]=v; restart(); }});
+  mk4('Niharika · line number','nl',1,10,2,COL.green); mk4('Niharika · runs 1/n of AD,  n =','nf',2,10,4,COL.green);
+  mk4('Preet · line number','pl',1,10,8,COL.red); mk4('Preet · runs 1/n of AD,  n =','pf',2,10,5,COL.red);
+  addRow(side,[{label:'▶ Run again',on:restart}]);
+  const cards=addCards(side,[{id:'n',label:'Green flag',color:COL.green},{id:'p',label:'Red flag',color:COL.red},
+    {id:'d',label:'Distance between flags',wide:true,color:COL.ink},{id:'m',label:'Blue flag — halfway',wide:true,color:COL.blue}]);
+  blue.snap(14);
+  return (ctx,w,h,dt,t)=>{
+    st.rt+=dt;
+    const N=[cfg.nl,100/cfg.nf], Pf=[cfg.pl,100/cfg.pf], Md=M.mid(N,Pf), D=M.dist(N,Pf);
+    const ymax=Math.max(N[1],Pf[1]);
+    view.to(-1.2,11.8,-3,ymax+9); view.step(dt);
+    const P=view.frame(w,h);
+    // field
+    ctx.save(); ctx.fillStyle='#f1f8f2'; ctx.fillRect(P.X(0),0,P.X(10.6)-P.X(0),h); ctx.restore();
+    for(let i=1;i<=10;i++){ const hot=(i===cfg.nl)?COL.green:(i===cfg.pl)?COL.red:'#c9d6e6';
+      line(ctx,P.X(i),0,P.X(i),h,hot,(i===cfg.nl||i===cfg.pl)?2.4:1.4); lbl(ctx,String(i),P.X(i),P.Y(0)+16,{size:11,color:hot===('#c9d6e6')?COL.mid:hot,weight:700,halo:3}); }
+    line(ctx,P.X(0),0,P.X(0),h,COL.ink,2.4); line(ctx,P.X(0),P.Y(0),P.X(10.6),P.Y(0),COL.ink,2);
+    lbl(ctx,'line no.',P.X(11.2),P.Y(0)+16,{size:10.5,color:COL.mid});
+    const stepY=ymax>40?10:5;
+    for(let y=stepY;y<P.wy1;y+=stepY){ line(ctx,P.X(0)-4,P.Y(y),P.X(0)+4,P.Y(y),COL.ink,1.4); lbl(ctx,String(y),P.X(0)-10,P.Y(y),{size:11,color:COL.mid,align:'right',weight:600,halo:3}); }
+    lbl(ctx,'metres along AD',P.X(0)-14,13,{size:10.5,color:COL.mid,align:'left'});
+    // flower pots every 1 m along AD
+    if(P.sy>=7) for(let y=1;y<=P.wy1;y++){ const px=P.X(0)-0, py=P.Y(y); ctx.save(); ctx.fillStyle='#fff'; ctx.strokeStyle=COL.muted; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(px-3.5,py-3); ctx.lineTo(px+3.5,py-3); ctx.lineTo(px+2.5,py+2); ctx.lineTo(px-2.5,py+2); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    dotAt(ctx,P.X(0),P.Y(0),{r:5,col:COL.ink,fill:COL.ink,name:'A',dx:-14,dy:14});
+    // runners and flags
+    const v=9;  // m/s (compressed)
+    const tN=N[1]/v, tP=Pf[1]/v, tAll=Math.max(tN,tP);
+    const run=(F,tt,col,name)=>{ const y=Math.min(F[1],tt*v), done=tt*v>=F[1]; const planted=clamp((tt*v-F[1])/3+0.0001,0,1)*(done?1:0);
+      drawFlag(ctx,P.X(F[0])-0,P.Y(F[1]),34,col,t,planted);
+      if(!done) { drawRunner(ctx,P.X(F[0]),P.Y(y),t*14+(name==='N'?0:1.3),col,true); }
+      else drawRunner(ctx,P.X(F[0])+18,P.Y(F[1]),0,col,false);
+      if(!done) line(ctx,P.X(F[0]),P.Y(0),P.X(F[0]),P.Y(y),rgba(col,0.55),3.5);
+      else line(ctx,P.X(F[0]),P.Y(0),P.X(F[0]),P.Y(F[1]),rgba(col,0.55),3.5);
+      if(done) dotAt(ctx,P.X(F[0]),P.Y(F[1]),{r:4,col:col,fill:col,name:ptStr(F),dx:-12,dy:-6,size:12}); };
+    run(N,st.rt,COL.green,'N'); run(Pf,st.rt,COL.red,'P');
+    // distance and the blue flag
+    const tD=tAll+0.9, g=clamp((st.rt-tD)/1.0,0,1);
+    if(g>0){ segW(ctx,P,N,[N[0]+(Pf[0]-N[0])*g,N[1]+(Pf[1]-N[1])*g],COL.ink,3,[8,5]);
+      if(g>0.98){ lbl(ctx,'d = '+(Math.abs(D*D-Math.round(D*D))<1e-9?'√'+Math.round(D*D)+' ≈ ':'')+nf(D,2)+' m',P.X(Md[0])+30,P.Y(Md[1])-24-(Pf[1]>N[1]?0:0),{size:13,weight:700,color:COL.ink}); } }
+    if(st.rt>tD+1.0){ if(blue.t!==Md[1]){ blue.t=Md[1]; } blue.step(dt);
+      const gb=clamp((st.rt-tD-1.0)/0.4,0,1); ctx.save(); ctx.globalAlpha=gb;
+      drawFlag(ctx,P.X(Md[0]),P.Y(blue.x),34,COL.blue,t,1); ctx.restore();
+      if(Math.abs(blue.x-Md[1])<0.3){ dotAt(ctx,P.X(Md[0]),P.Y(Md[1]),{r:4.5,col:COL.blue,fill:COL.blue}); lbl(ctx,'Rashmi '+ptStr(Md),P.X(Md[0])-14,P.Y(Md[1])+16,{size:12,weight:700,color:COL.blue,align:'right'}); } }
+    lbl(ctx,'x-axis stretched ×2.6 for clarity',w-12,h-12,{size:10.5,color:COL.mid,align:'right',weight:500});
+    cards.set('n',ptStr(N)); cards.set('p',ptStr(Pf));
+    const d2=M.dist(N,Pf)**2;
+    cards.set('d','√(('+nf(Pf[0])+'−'+nf(N[0])+')² + ('+nf(Pf[1])+'−'+nf(N[1])+')²) = '+(Math.abs(d2-Math.round(d2))<1e-9?'√'+Math.round(d2)+' ≈ ':'')+nf(D,2)+' m');
+    cards.set('m',ptStr(Md));
+  };
+}
+
+/* ---------------------------------------------------------------------
+   5. ACTIVITY REGISTRY + SHELL
+   --------------------------------------------------------------------- */
+const L_XY=[[COL.blue,'x-direction  (Δx)'],[COL.green,'y-direction  (Δy)'],[COL.red,'Distance / result'],[COL.yellow,'Point you move']];
+const ACTS=[
+  {id:'7.1',nav:'Plot & join',title:'Plot the points and join them',desc:'Pen draws A→B→C… ; blue = abscissa, green = ordinate.',build:actPlot,
+    legend:[[COL.blue,'x = abscissa'],[COL.green,'y = ordinate'],[COL.red,'Nose'],[COL.yellow,'Whiskers']]},
+  {id:'7.2',nav:'Two towns',title:'Distance from town A to town B',desc:'Car follows the roads; the plane takes the straight line.',build:actTowns,
+    legend:[[COL.blue,'East road'],[COL.green,'North road'],[COL.red,'Straight line d']]},
+  {id:'7.3',nav:'Distance formula',title:'The distance formula',desc:'Build the right triangle on PQ.',build:actDistance,legend:L_XY},
+  {id:'7.4',nav:'Shape detective',title:'What shape do these points make?',desc:'Equal lengths share a colour.',build:actShapes,
+    legend:[[COL.blue,'Length group 1'],[COL.green,'Group 2'],[COL.red,'Group 3 / equal diagonals'],[COL.yellow,'Vertex you move']]},
+  {id:'7.5',nav:'Equidistant point',title:'A point equidistant from A and B',desc:'The balance levels when AP = BP.',build:actEquidistant,
+    legend:[[COL.red,'AP'],[COL.blue,'BP'],[COL.green,'Perpendicular bisector'],[COL.yellow,'P — you move']]},
+  {id:'7.6',nav:'Section formula',title:'Dividing a segment in the ratio m₁ : m₂',desc:'Similar triangles PAQ ~ BPC give the formula.',build:actSection,
+    legend:[[COL.red,'PA  (m₁)'],[COL.yellow,'PB  (m₂)'],[COL.blue,'Horizontal legs'],[COL.green,'Vertical legs']]},
+  {id:'7.7',nav:'Equal parts',title:'Mid-point and points of trisection',desc:'n−1 beads settle onto AB.',build:actParts,
+    legend:[[COL.blue,'Equal parts'],[COL.green,'(each colour = one part)'],[COL.yellow,'Points of division']]},
+  {id:'7.8',nav:'Axis cut',title:'In what ratio does an axis divide AB?',desc:'A comet runs A→B and crosses the axis.',build:actAxisCut,
+    legend:[[COL.red,'PA'],[COL.yellow,'PB'],[COL.green,'Axis / point P']]},
+  {id:'7.9',nav:'Parallelogram',title:'Diagonals of a parallelogram bisect each other',desc:'Slide the free vertex until the mid-points meet.',build:actParallelogram,
+    legend:[[COL.red,'Diagonal AC'],[COL.blue,'Diagonal BD'],[COL.yellow,'Gap / free vertex'],[COL.green,'Match ✓']]},
+  {id:'7.10',nav:'Rhombus area',title:'Area of a rhombus = ½ × d₁ × d₂',desc:'Rotate it — the area never changes.',build:actRhombus,
+    legend:[[COL.red,'Diagonal AC'],[COL.blue,'Diagonal BD'],[COL.yellow,'Enclosing rectangle']]},
+  {id:'7.11',nav:'Sports day',title:'Two flags and the halfway flag',desc:'Distance formula + mid-point in a real field.',build:actSports,
+    legend:[[COL.green,'Niharika'],[COL.red,'Preet'],[COL.blue,'Rashmi (mid-point)']]}
+];
+function buildNav(){
+  const nav=document.getElementById('sideNav'); nav.innerHTML='';
+  ACTS.forEach((a,i)=>{ const b=document.createElement('button'); b.className='nav-item'; b.dataset.i=i;
+    b.innerHTML='<span class="n-num">'+a.id+'</span><span class="n-title">'+a.nav+'</span>'; b.onclick=()=>show(i); nav.appendChild(b); });
+}
+function show(i){
+  stopAllLoops(); const a=ACTS[i];
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',+b.dataset.i===i));
+  document.getElementById('panelBadge').textContent=a.id; document.getElementById('panelTitle').textContent=a.title; document.getElementById('panelDesc').textContent=a.desc;
+  document.getElementById('legend').innerHTML=a.legend.map(l=>'<span><i style="background:'+l[0]+'"></i>'+l[1]+'</span>').join('');
+  const body=document.getElementById('panelBody');
+  body.innerHTML='<div class="lab-view"><div class="lab-canvas-wrap"><canvas></canvas></div><div class="lab-side"></div></div>';
+  const canvas=body.querySelector('canvas'), side=body.querySelector('.lab-side');
+  const frame=a.build(side); let t=0;
+  animLoop(dt=>{ t+=dt; const f=fitCanvas(canvas); f.ctx.clearRect(0,0,f.w,f.h); frame(f.ctx,f.w,f.h,dt,t); });
+  try{ history.replaceState(null,'','#'+(i+1)); }catch(e){}
+}
+buildNav();
+show(clamp((parseInt((location.hash||'').slice(1))||1)-1,0,ACTS.length-1));
+</script>
+<script src="../../tracking/activity-tracker.js"></script>
+<script src="../../nav/back-button.js"></script>
+</body>
+</html>

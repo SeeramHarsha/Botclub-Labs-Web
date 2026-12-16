@@ -44,7 +44,7 @@ test('status, public pages and plans', async () => {
   assert.deepEqual(p.find((x) => x.scope === 'all-classes').classes, [6, 7, 8, 9, 10]);
   assert.equal(p.find((x) => x.scope === 'multi-class').classCount, 2);
   const c = (await b.call('/api/config')).json;
-  assert.equal(c.paymentMode, 'demo'); assert.equal(c.totalChapters, 134);
+  assert.equal(c.paymentMode, 'demo'); assert.equal(c.totalChapters, 201);
   assert.equal(c.razorpayKeyId, '');                                  // the key id is only ever sent in razorpay mode
 });
 
@@ -81,11 +81,15 @@ test('free trial opens only the trial chapters; the rest is locked and never sen
   await b.call('/api/auth/register', { method: 'POST', body: student(2) });
   const cat = (await b.call('/api/catalog')).json;
   const open = cat.classes.flatMap((c) => c.chapters.filter((x) => x.access).map((x) => `${c.cls}/${x.chapter}`));
-  assert.deepEqual(open.sort(), ['10/1', '11/1', '11/14', '11/23', '12/1', '12/15', '12/25', '6/1', '7/1', '8/1', '9/1'].sort());
+  assert.deepEqual(open.sort(), ['10/1', '10/101', '11/1', '11/14', '11/23', '12/1', '12/15', '12/25', '6/1', '6/101', '7/1', '7/101', '8/1', '8/101', '9/1', '9/101'].sort());
   const free = await b.call('/learn/' + encodeURI('Class - 8/Chapter - 1/index.html'));
   assert.equal(free.status, 200); assert.match(free.text, /<script src="\/js\/chapter\.js"/); assert.doesNotMatch(free.text, /activity-tracker/);
   const locked = await b.call('/learn/' + encodeURI('Class - 8/Chapter - 2/index.html'));
   assert.equal(locked.status, 302); assert.match(locked.headers.get('location'), /^\/app#\/plans\?need=8\/2$/);
+  // Maths (Classes 6 to 10): the first Maths chapter is free, the rest is locked like the science chapters
+  assert.equal((await b.call('/learn/' + encodeURI('Class - 8/Maths - 1/index.html'))).status, 200);
+  const lockedMaths = await b.call('/learn/' + encodeURI('Class - 8/Maths - 2/index.html'));
+  assert.equal(lockedMaths.status, 302); assert.match(lockedMaths.headers.get('location'), /^\/app#\/plans\?need=8\/102$/);
   assert.doesNotMatch(locked.text, /Invisible/);                       // the lesson itself is not in the answer
   const anon = await browser().call('/learn/' + encodeURI('Class - 8/Chapter - 1/index.html'));
   assert.equal(anon.status, 302); assert.match(anon.headers.get('location'), /^\/login\.html\?next=/);
@@ -258,7 +262,7 @@ test('ADMIN_RESET creates or resets an admin with a known password even when adm
 test('Talk to sales: a school can leave its details; the admin sees them; activity counts are public', async () => {
   const b = browser();
   const c = (await b.call('/api/config')).json;
-  assert.equal(c.totalChapters, 134); assert.equal(c.totalActivities, 1158); assert.equal(c.classActivities['8'], 94);
+  assert.equal(c.totalChapters, 201); assert.equal(c.totalActivities, 1740); assert.equal(c.classActivities['8'], 221);
   const good = { institute: 'Hill Public School', name: 'Ravi', role: 'Principal / Head', email: 'ravi@hill.edu', phone: '+91 98765 43210', city: 'Pune', students: '100 to 500', classes: [8, 9, 99], message: 'Smart boards' };
   assert.equal((await b.call('/api/enquiry', { method: 'POST', body: { ...good, email: 'nope' } })).status, 400);
   assert.equal((await b.call('/api/enquiry', { method: 'POST', body: { ...good, website: 'http://spam.example' } })).status, 201);      // a bot: pretended ok, not saved
@@ -349,7 +353,8 @@ test('Class 11 and 12 sell one subject at a time (1499 each); the two groups of 
 test('the syllabus lists Class 6 to 12; a site without a one-subject plan gets one added at start', async () => {
   const sy = (await browser().call('/api/syllabus')).json.classes;
   assert.deepEqual(Object.keys(sy), ['6', '7', '8', '9', '10', '11', '12']);
-  assert.equal(sy['8'].chapters, 13); assert.equal(sy['8'].subjects[0].name, 'Science'); assert.equal(sy['8'].activities, 94);
+  assert.equal(sy['8'].chapters, 27); assert.equal(sy['8'].subjects[0].name, 'Science'); assert.equal(sy['8'].activities, 221);
+  assert.deepEqual(sy['8'].subjects.map((x) => x.name), ['Science', 'Maths']); assert.equal(sy['8'].subjects[1].chapters, 14); assert.equal(sy['8'].subjects[1].groups[0].chapters[0].title, 'A Square and a Cube');
   assert.equal(sy['8'].subjects[0].groups[0].chapters[0].title, 'Exploring the Investigative World of Science');
   const db = require('../src/db'), plans = require('../src/plans'), count = async () => (await browser().call('/api/plans')).json.plans.filter((x) => x.scope === 'subject').length;
   assert.equal(await count(), 1);

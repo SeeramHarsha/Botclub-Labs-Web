@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 7 · Chapter 3 — A Peek Beyond the Point | Botclub Labs</title>
+<link href="../../vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --navy-1:#0f2640; --navy-2:#1a3a5c; --navy-3:#234a73;
+  --accent:#2f8fe0; --accent-2:#5cc8ff;
+  --bg:#eef2f8; --surface-0:#ffffff; --surface-1:#f6f9fc; --surface-2:#eef2f8;
+  --border:#dbe4f0; --border-strong:#c2d1e5;
+  --text-1:#132a44; --text-2:#4c6178; --text-3:#8195ab;
+  --f-red:#d9432b; --f-blue:#2f8fe0; --f-green:#1f9d55; --f-yellow:#d9a017;
+  --radius:14px; --radius-sm:9px;
+  --fs-xs:clamp(10px,0.62vw,12px); --fs-sm:clamp(11px,0.72vw,13.5px);
+  --fs-md:clamp(12.5px,0.85vw,15px); --fs-lg:clamp(15px,1.15vw,19px);
+  --fs-xl:clamp(18px,1.5vw,25px);
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px; --sp-6:30px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{ font-family:'Poppins',system-ui,sans-serif; background:var(--bg); color:var(--text-1); overflow:hidden; }
+button, input, select{font-family:inherit;}
+
+.app{height:100vh; display:flex; flex-direction:column; min-height:0;}
+.topbar{
+  flex:0 0 auto; background:linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+  color:#fff; padding:clamp(9px,1vh,16px) clamp(14px,1.6vw,28px);
+  display:flex; align-items:center; gap:var(--sp-4); box-shadow:0 2px 10px rgba(15,38,64,0.25); z-index:5;
+}
+.topbar .brand-badge{
+  width:clamp(32px,2.4vw,40px); height:clamp(32px,2.4vw,40px); border-radius:10px; background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center;
+  font-size:clamp(15px,1.3vw,20px); flex:0 0 auto;
+}
+.topbar .chip{
+  display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28);
+  border-radius:6px; padding:2px 9px; font-size:var(--fs-xs); letter-spacing:0.06em; text-transform:uppercase; font-weight:600; margin-bottom:3px;
+}
+.topbar h1{font-size:var(--fs-lg); font-weight:600; line-height:1.2; white-space:nowrap;}
+.topbar .spacer{flex:1;}
+.topbar .legend{display:flex; gap:14px; font-size:var(--fs-xs); color:rgba(255,255,255,0.85); align-items:center;}
+.topbar .legend span{display:inline-flex; align-items:center; gap:5px;}
+.topbar .legend i{width:12px; height:4px; border-radius:2px; display:inline-block;}
+
+.body-wrap{flex:1; display:flex; min-height:0; overflow:hidden;}
+.sidenav{
+  flex:0 0 clamp(170px,13.5vw,230px); background:var(--surface-0); border-right:1px solid var(--border);
+  overflow-y:auto; padding:var(--sp-2); display:flex; flex-direction:column; gap:4px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:8px; text-align:left; width:100%;
+  border:1px solid var(--border); background:var(--surface-1); border-radius:var(--radius-sm); padding:7px 10px; cursor:pointer; transition:all .15s ease;
+}
+.nav-item:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.nav-item.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.nav-item .n-num{font-size:var(--fs-xs); font-weight:700; color:var(--accent); flex:0 0 auto; min-width:28px;}
+.nav-item.active .n-num{color:var(--accent-2);}
+.nav-item .n-title{font-size:var(--fs-sm); font-weight:600; line-height:1.25;}
+
+.content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden;}
+.panel-head{flex:0 0 auto; padding:var(--sp-3) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface-0); display:flex; align-items:baseline; gap:12px;}
+.panel-badge{background:var(--navy-2); color:#fff; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:6px;}
+.panel-head h2{font-size:var(--fs-lg); font-weight:600; color:var(--text-1);}
+.panel-head p{font-size:var(--fs-sm); color:var(--text-2); flex:1; text-align:right;}
+.panel-body{flex:1; min-height:0; overflow:hidden; padding:var(--sp-3) var(--sp-5); display:flex;}
+
+.lab-view{flex:1; display:flex; gap:var(--sp-4); min-height:0; min-width:0;}
+.lab-canvas-wrap{flex:7 1 0; min-width:0; min-height:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); position:relative; overflow:hidden;}
+.lab-canvas-wrap canvas{width:100%; height:100%; display:block;}
+.lab-side{flex:3 1 0; min-width:230px; display:flex; flex-direction:column; gap:var(--sp-3); min-height:0; overflow-y:auto; padding-right:2px;}
+
+.control-group{background:var(--surface-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+.control-group label{font-size:var(--fs-sm); font-weight:600; color:var(--text-1); display:flex; justify-content:space-between;}
+.control-group label .val{color:var(--accent); font-weight:700;}
+.control-group input[type=range]{width:100%; margin-top:7px; accent-color:var(--navy-2); cursor:pointer;}
+.toggle-group{display:flex; gap:6px; flex-wrap:wrap;}
+.toggle-btn{flex:1; min-width:56px; padding:7px 5px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:600; cursor:pointer; text-align:center; color:var(--text-2);}
+.toggle-btn:hover{background:var(--surface-2);}
+.toggle-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.toggle-btn.navy{background:var(--navy-2); border-color:var(--navy-2); color:#fff; width:100%;}
+.toggle-btn.green{background:var(--f-green); border-color:var(--f-green); color:#fff; width:100%;}
+.toggle-btn:disabled{opacity:.5; cursor:not-allowed;}
+.chip-btn{display:inline-flex; align-items:center; gap:5px; padding:5px 10px; margin:3px 3px 0 0; border:1px solid var(--border-strong); background:var(--surface-1); border-radius:18px; cursor:pointer; font-size:var(--fs-xs); font-weight:600; color:var(--text-2);}
+.chip-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.chip-wrap{display:flex; flex-wrap:wrap;}
+
+.result-cards{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.result-cards.three{grid-template-columns:1fr 1fr 1fr;}
+.rcard{background:var(--surface-0); border:1px solid var(--border); border-radius:9px; padding:7px 9px;}
+.rcard .rlabel{font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); font-weight:600;}
+.rcard .rval{font-size:var(--fs-md); font-weight:700; color:var(--text-1); margin-top:1px;}
+.hint{font-size:var(--fs-xs); color:var(--text-3); margin-top:6px; line-height:1.4;}
+.fb{font-size:var(--fs-xs); font-weight:600; margin-top:6px; padding:5px 8px; border-radius:7px;}
+.fb.ok{background:#e4f7ec; color:#1f6b3d;}
+.fb.bad{background:#fdece7; color:#a4331c;}
+.fb.warn{background:#fdf4dc; color:#8a6410;}
+.fr{display:inline-block; text-align:center; vertical-align:middle; font-size:.78em; line-height:1.1; margin:0 2px;}
+.fr>span{display:block;}
+.fr>span:first-child{border-bottom:1.5px solid currentColor; padding:0 3px;}
+.hidden{display:none !important;}
+
+@media (max-width:1000px) and (orientation:portrait), (max-width:1000px) and (min-height:601px){
+  .body-wrap{flex-direction:column;}
+  .sidenav{flex:0 0 auto; width:100%; height:auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); padding:6px;}
+  .nav-item{flex:0 0 auto; width:150px;}
+  .panel-body{overflow-y:auto;}
+  .lab-view{flex-direction:column;}
+  .lab-canvas-wrap{min-height:340px;}
+  .lab-side{min-width:0;}
+  .content{overflow-y:auto;}
+  .topbar .legend{display:none;}
+  .topbar h1{white-space:normal;}
+}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-badge">📏</div>
+    <div>
+      <div class="chip">Grade 7 · Ch 3</div>
+      <h1>A Peek Beyond the Point</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="legend">
+      <span><i style="background:var(--f-yellow)"></i>What you change · zoom</span>
+      <span><i style="background:var(--f-blue)"></i>Whole · value A</span>
+      <span><i style="background:var(--f-red)"></i>Tenths · value B</span>
+      <span><i style="background:var(--f-green)"></i>Hundredths · result</span>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <nav class="sidenav" id="sideNav"></nav>
+    <main class="content">
+      <div class="panel-head">
+        <div class="panel-badge" id="panelBadge">3.1</div>
+        <h2 id="panelTitle">Select an activity</h2>
+        <p id="panelDesc"></p>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   GRADE 7 — CHAPTER 3: A PEEK BEYOND THE POINT  (Ganita Prakash, Part 1)
+   Every activity runs a continuous animation loop: sliders/buttons set a
+   TARGET; the drawn object springs, falls, hops or unfolds toward it every
+   frame — it never jumps. Beads fall under gravity and bounce, a tape
+   measure overshoots and settles, a balance rocks to rest, paper folds on
+   a hinge, a ball hops along the number line on true parabolas.
+   ========================================================================= */
+const COL = {red:'#d9432b', blue:'#2f8fe0', green:'#1f9d55', yellow:'#d9a017', ink:'#132a44', muted:'#4c6178', mid:'#8195ab'};
+
+/* ---------------------------------------------------------------------
+   0. CANVAS + ANIMATION HELPERS
+   --------------------------------------------------------------------- */
+function fitCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = Math.max(160, r.height);
+  if(canvas._w!==w || canvas._h!==h || canvas._dpr!==dpr){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas._w=w; canvas._h=h; canvas._dpr=dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||2; ctx.lineCap='round';
+  ctx.setLineDash(dash||[]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function arrowHead(ctx,x,y,ang,color,size){
+  size=size||7; ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,size*0.42); ctx.lineTo(-size,-size*0.42); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function textAt(ctx,txt,x,y,opts){
+  opts=opts||{}; ctx.save();
+  ctx.font=(opts.weight||500)+' '+(opts.size||12)+'px Poppins, sans-serif';
+  ctx.fillStyle=opts.color||COL.ink; ctx.textAlign=opts.align||'left'; ctx.textBaseline=opts.baseline||'alphabetic';
+  if(opts.alpha!==undefined) ctx.globalAlpha=opts.alpha;
+  ctx.fillText(txt,x,y); ctx.restore();
+}
+function rrect(ctx,x,y,w,h,r){ r=Math.max(0,Math.min(r,w/2,h/2)); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function rect(ctx,x,y,w,h,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw===undefined?2.2:lw; if(fill){ctx.fillStyle=fill; ctx.fillRect(x,y,w,h);} if(lw!==0&&stroke){ctx.strokeStyle=stroke; ctx.strokeRect(x,y,w,h);} ctx.restore(); }
+function rbox(ctx,x,y,w,h,r,stroke,fill,lw){ ctx.save(); rrect(ctx,x,y,w,h,r); if(fill){ctx.fillStyle=fill; ctx.fill();} if(stroke){ctx.strokeStyle=stroke; ctx.lineWidth=lw||2.2; ctx.stroke();} ctx.restore(); }
+function circ(ctx,x,y,r,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; ctx.beginPath(); ctx.arc(x,y,Math.max(0.1,r),0,Math.PI*2); if(fill){ctx.fillStyle=fill; ctx.fill();} if(stroke){ctx.strokeStyle=stroke; ctx.stroke();} ctx.restore(); }
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function fmt(x,d){ if(!isFinite(x)) return '—'; d=d===undefined?2:d; return Number(x.toFixed(d)).toString(); }
+function fix(x,d){ return (Math.abs(x)<5e-10?0:x).toFixed(d); }
+function smooth01(a,b,x){ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); }
+
+let activeStops = [];
+function stopAllLoops(){ activeStops.forEach(s=>{ try{ s(); }catch(e){} }); activeStops=[]; }
+function animLoop(tick){
+  let last = performance.now(), raf;
+  function frame(now){
+    const dt = Math.max(0, Math.min(0.04, (now-last)/1000)); last = now;
+    tick(dt);
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const stop = ()=>cancelAnimationFrame(raf);
+  activeStops.push(stop);
+  return stop;
+}
+/** Exponential ease — frame-rate independent, always smooth. */
+function approach(cur,tgt,rate,dt){ return cur + (tgt-cur)*(1-Math.exp(-rate*dt)); }
+/** Spring-damper — natural overshoot and settle. */
+function springTo(s,target,k,damping,dt){
+  s.v += ((target-s.x)*k - s.v*damping)*dt;
+  s.x += s.v*dt;
+  return s.x;
+}
+function toggleWire(btns,cb){
+  btns.forEach(b=>b.onclick=()=>{ btns.forEach(x=>x.classList.remove('active')); b.classList.add('active'); cb(b); });
+}
+
+/* ---------------------------------------------------------------------
+   0b. UI BUILDERS
+   --------------------------------------------------------------------- */
+function labShell(){
+  const wrap=document.createElement('div'); wrap.className='lab-view';
+  wrap.innerHTML = `<div class="lab-canvas-wrap"><canvas></canvas></div><div class="lab-side"></div>`;
+  return wrap;
+}
+function H_slider(id,label,min,max,step,val){
+  return `<div class="control-group"><label>${label}<span class="val" id="${id}V"></span></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+}
+function H_tog(id,label,opts){
+  return `<div class="control-group">${label?`<label style="margin-bottom:6px">${label}</label>`:''}<div class="toggle-group" id="${id}">${opts.map(o=>`<button class="toggle-btn${o[2]?' active':''}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div></div>`;
+}
+function H_chips(id,label,opts){
+  return `<div class="control-group">${label?`<label style="margin-bottom:4px">${label}</label>`:''}<div class="chip-wrap" id="${id}">${opts.map(o=>`<button class="chip-btn${o[2]?' active':''}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div></div>`;
+}
+function H_card(id,label,color){
+  return `<div class="rcard"><div class="rlabel">${label}</div><div class="rval" id="${id}" ${color?`style="color:${color}"`:''}>—</div></div>`;
+}
+/** bind a range input to its value label; returns the input */
+function rv(wrap,id,fn){
+  const el=wrap.querySelector('#'+id), v=wrap.querySelector('#'+id+'V');
+  const upd=()=>{ v.textContent=fn(+el.value); };
+  el.addEventListener('input',upd); upd(); return el;
+}
+function setHTML(el,html){ if(el._h!==html){ el._h=html; el.innerHTML=html; } }
+function mixed(w,n,d){ return (w!==0||n===0?w+' ':'')+(n? `<span class="fr"><span>${n}</span><span>${d}</span></span>`:''); }
+
+/* number words (Indian reading used in the chapter: "seventy point five") */
+const ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENSW=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function intWords(n){
+  if(n<20) return ONES[n];
+  if(n<100) return TENSW[Math.floor(n/10)]+(n%10?'-'+ONES[n%10]:'');
+  if(n<1000) return ONES[Math.floor(n/100)]+' hundred'+(n%100?' and '+intWords(n%100):'');
+  return intWords(Math.floor(n/1000))+' thousand'+(n%1000?(n%1000<100?' and ':' ')+intWords(n%1000):'');
+}
+function decWords(str){
+  const p=str.split('.'); let s=intWords(parseInt(p[0],10));
+  if(p[1]!==undefined) s+=' point '+p[1].split('').map(d=>ONES[+d]).join(' ');
+  return s;
+}
+
+/* ---------------------------------------------------------------------
+   0c. ZOOM NUMBER-LINE CASCADE  (used by 3.3, 3.6, 3.8)
+   Stacked number lines; each one magnifies one division of the line above.
+   Ticks are drawn on an extended, infinite-looking line so that when the
+   window slides the line visibly pans instead of snapping.
+   levels[k] = {lo, W, div, dec, every, tag}
+   --------------------------------------------------------------------- */
+function newCascade(n){ return {lv:Array.from({length:n},()=>({lo:0,W:10,vis:0,init:false,tg:null}))}; }
+function cascadeX(st,k,v,box){ const L=st.lv[k]; return box.x+(v-L.lo)/L.W*box.w; }
+function cascadeY(st,k,box){ return box.y+box.h/st.lv.length*k+box.h/st.lv.length*0.56; }
+function drawCascade(ctx,st,levels,ptrs,box,dt,opt){
+  opt=opt||{};
+  const n=st.lv.length, rowH=box.h/n;
+  st.lv.forEach((L,k)=>{
+    const tg=levels[k];
+    if(tg){
+      if(!L.init){ L.lo=tg.lo; L.W=tg.W; L.init=true; }
+      else { L.lo=approach(L.lo,tg.lo,8,dt); L.W=approach(L.W,tg.W,8,dt); }
+      L.tg=tg; L.vis=approach(L.vis,1,6,dt);
+    } else L.vis=approach(L.vis,0,6,dt);
+  });
+  // magnifying beams + highlighted slice on the parent line
+  for(let k=0;k<n-1;k++){
+    const A=st.lv[k], B=st.lv[k+1], v=Math.min(A.vis,B.vis);
+    if(v<0.02||!B.tg||!A.tg) continue;
+    const ya=cascadeY(st,k,box)+34, yb=cascadeY(st,k+1,box)-34;
+    const xa=cascadeX(st,k,B.lo,box), xb=cascadeX(st,k,B.lo+B.W,box);
+    ctx.save(); ctx.globalAlpha=v;
+    ctx.fillStyle='rgba(217,160,23,0.10)'; ctx.beginPath(); ctx.moveTo(xa,ya); ctx.lineTo(xb,ya); ctx.lineTo(box.x+box.w,yb); ctx.lineTo(box.x,yb); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle=COL.yellow; ctx.lineWidth=1.6; ctx.setLineDash([6,5]);
+    ctx.beginPath(); ctx.moveTo(xa,ya); ctx.lineTo(box.x,yb); ctx.moveTo(xb,ya); ctx.lineTo(box.x+box.w,yb); ctx.stroke();
+    ctx.setLineDash([]); ctx.strokeStyle=COL.yellow; ctx.lineWidth=6; ctx.lineCap='round';
+    const yl=cascadeY(st,k,box); ctx.beginPath(); ctx.moveTo(clamp(xa,box.x,box.x+box.w),yl); ctx.lineTo(clamp(xb,box.x,box.x+box.w),yl); ctx.stroke();
+    ctx.restore();
+  }
+  // rows
+  st.lv.forEach((L,k)=>{
+    if(L.vis<0.02||!L.tg) return;
+    const tg=L.tg, y=cascadeY(st,k,box), step=tg.W/tg.div, every=tg.every||1;
+    ctx.save(); ctx.globalAlpha=L.vis;
+    line(ctx,box.x,y,box.x+box.w,y,COL.ink,2.6);
+    for(let i=-tg.div;i<=2*tg.div;i++){
+      const v=tg.lo+i*step, x=cascadeX(st,k,v,box);
+      if(x<box.x-30||x>box.x+box.w+30) continue;
+      if(v<-1e-9) continue;
+      const edge=(i===0||i===tg.div), major=(i%every===0);
+      line(ctx,x,y,x,y+(edge?18:major?13:8),edge?COL.ink:COL.mid,edge?3:1.6);
+      if(major && x>box.x-6 && x<box.x+box.w+6) textAt(ctx,fix(v,tg.dec),x,y+32,{size:12,weight:edge?700:500,color:edge?COL.ink:COL.muted,align:'center'});
+    }
+    if(tg.tag) textAt(ctx,tg.tag,box.x+4,y-box.h/n*0.38,{size:11,weight:700,color:COL.yellow});
+    ptrs.forEach(p=>{
+      const x=cascadeX(st,k,p.v,box);
+      if(x<box.x-4||x>box.x+box.w+4) return;
+      if(k===0 && opt.skipPtr0) return;
+      ctx.fillStyle=p.col; ctx.beginPath(); ctx.moveTo(x,y-3); ctx.lineTo(x-7,y-17); ctx.lineTo(x+7,y-17); ctx.closePath(); ctx.fill();
+      if(k===(opt.lastK===undefined?levels.length-1:opt.lastK)) textAt(ctx,p.label||fix(p.v,tg.dec+(opt.extraDec||0)),x,y-24,{size:13,weight:700,color:p.col,align:'center'});
+    });
+    ctx.restore();
+  });
+  // zoom path of each pointer, level to level
+  ptrs.forEach(p=>{
+    for(let k=0;k<n-1;k++){
+      const A=st.lv[k], B=st.lv[k+1]; if(Math.min(A.vis,B.vis)<0.05||!A.tg||!B.tg) continue;
+      const xa=cascadeX(st,k,p.v,box), xb=cascadeX(st,k+1,p.v,box);
+      ctx.save(); ctx.globalAlpha=0.5*Math.min(A.vis,B.vis); ctx.strokeStyle=p.col; ctx.lineWidth=1.4; ctx.setLineDash([3,4]);
+      ctx.beginPath(); ctx.moveTo(clamp(xa,box.x,box.x+box.w),cascadeY(st,k,box)+36); ctx.lineTo(clamp(xb,box.x,box.x+box.w),cascadeY(st,k+1,box)-20); ctx.stroke(); ctx.restore();
+    }
+  });
+}
+
+/* ---------------------------------------------------------------------
+   0d. BEAD ABACUS ENGINE  (used by 3.2 and 3.9)
+   Beads FALL under gravity and bounce on the frame. When a rod reaches 10
+   beads they flash, merge and ONE bead arcs to the rod on the left (carry).
+   Subtraction lifts beads off; when a rod is short, one bead arcs in from
+   the left and bursts into 10 (borrow).
+   --------------------------------------------------------------------- */
+function makeAbacus(cfg){
+  const n=cfg.names.length;
+  const E={rods:Array.from({length:n},()=>[]), fly:[], ops:[], cur:null, r:14, allowCarry:true, geo:null};
+  E.geom=(w,h)=>{
+    const top=h*0.22, base=h*0.78, gap=Math.min(w*0.05,50), usable=w*0.9, cw=(usable-gap)/n, x0=(w-usable)/2;
+    return {w,h,top,base,gap,cw,x0,H:base-top,colX:c=>x0+cw*(c+0.5)+(c>cfg.pointAfter?gap:0)};
+  };
+  const slotY=(g,i)=>g.base-(i+0.5)*2*E.r-6;
+  const settled=()=>E.fly.length===0 && E.rods.every(r=>r.every(b=>b.mode==='rest'));
+  const newBead=(c,mode,delay)=>({c,x:E.geo.colX(c),y:E.geo.top-18,vy:0,mode,delay:delay||0,alpha:1,flash:0,u:0});
+  E.busy=()=>!!E.cur||E.ops.length>0||!settled();
+  E.reset=()=>{ E.rods.forEach(r=>r.length=0); E.fly.length=0; E.ops.length=0; E.cur=null; };
+  E.load=d=>E.ops.push({t:'load',d});
+  E.add=Bd=>{ for(let c=n-1;c>=0;c--) for(let i=0;i<Bd[c];i++) E.ops.push({t:'drop',c}); };
+  E.sub=(Ad,Bd)=>{
+    const cnt=Ad.slice();
+    for(let c=n-1;c>=0;c--){
+      while(cnt[c]<Bd[c]){
+        let j=c-1; while(j>=0&&cnt[j]===0) j--;
+        if(j<0) break;
+        for(let k=j+1;k<=c;k++){ E.ops.push({t:'borrow',from:k-1,to:k}); cnt[k-1]--; cnt[k]+=10; }
+      }
+      if(Bd[c]>0) E.ops.push({t:'take',c,n:Bd[c]});
+      cnt[c]-=Bd[c];
+    }
+  };
+  E.digits=()=>E.rods.map(r=>r.filter(b=>b.mode!=='wait').length);
+  E.update=(dt,g)=>{
+    E.geo=g;
+    const mx=Math.max(12,...E.rods.map(r=>r.length+1));
+    E.r=approach(E.r,Math.min(g.H/(2*mx),g.cw*0.34,18),8,dt);
+    E.rods.forEach((rod,c)=>rod.forEach((b,i)=>{
+      const ty=slotY(g,i); b.x=approach(b.x,g.colX(c),18,dt);
+      if(b.mode==='wait'){ b.delay-=dt; if(b.delay<=0){ b.mode='fall'; b.y=g.top-18; b.vy=0; } }
+      else if(b.mode==='fall'){
+        b.vy+=3600*dt; b.y+=b.vy*dt;
+        if(b.y>=ty){ b.y=ty; if(b.vy>280) b.vy=-b.vy*0.3; else { b.vy=0; b.mode='rest'; } }
+      }
+      else if(b.mode==='rest') b.y=approach(b.y,ty,18,dt);
+      else if(b.mode==='merge'){ b.u+=dt/0.5; b.y=approach(b.y,(g.top+g.base)/2,6,dt); b.flash=1; }
+    }));
+    E.fly=E.fly.filter(b=>{
+      if(b.type==='arc'){
+        b.u+=dt/b.dur; const u=Math.min(1,b.u), e=u*u*(3-2*u);
+        b.x=lerp(b.fx,b.tx,e); b.y=lerp(b.fy,b.ty,e)-b.arcH*4*u*(1-u);
+        if(b.u>=1){ b.land&&b.land(); return false; }
+      } else { b.y-=300*dt; b.alpha-=dt*1.8; if(b.alpha<=0) return false; }
+      return true;
+    });
+    if(!E.cur){
+      if(E.allowCarry && settled()){ for(let c=n-1;c>=1;c--) if(E.rods[c].length>=10){ E.cur={t:'carry',c,tm:0,ph:0}; break; } }
+      if(!E.cur && E.ops.length && settled()){ E.cur=E.ops.shift(); E.cur.tm=0; E.cur.ph=0; }
+    }
+    const o=E.cur; if(!o) return; o.tm+=dt;
+    if(o.t==='load'){
+      if(o.ph===0){ o.ph=1; o.d.forEach((cnt,c)=>{ for(let i=0;i<cnt;i++) E.rods[c].push(newBead(c,'wait',0.05*i+0.07*c+Math.random()*0.04)); }); }
+      else if(settled()) E.cur=null;
+    } else if(o.t==='drop'){
+      if(o.ph===0){ o.ph=1; E.rods[o.c].push(newBead(o.c,'fall')); }
+      else if(settled()&&o.tm>0.1) E.cur=null;
+    } else if(o.t==='carry'){
+      const rod=E.rods[o.c];
+      if(o.ph===0){ o.ph=1; rod.forEach(b=>{ b.mode='merge'; b.u=0; }); }
+      else if(o.ph===1 && o.tm>0.6){
+        o.ph=2; rod.length=0;
+        E.fly.push({type:'arc',fx:g.colX(o.c),fy:(g.top+g.base)/2,tx:g.colX(o.c-1),ty:g.top-18,u:0,dur:0.85,arcH:g.H*0.3,alpha:1,flash:1,c:o.c-1,
+          land:()=>E.rods[o.c-1].push(newBead(o.c-1,'fall'))});
+      }
+      else if(o.ph===2 && settled()) E.cur=null;
+    } else if(o.t==='take'){
+      if(o.ph<o.n && o.tm>=o.ph*0.17){ const b=E.rods[o.c].pop(); if(b){ b.type='rise'; b.alpha=1; E.fly.push(b); } o.ph++; }
+      else if(o.ph>=o.n && settled()) E.cur=null;
+    } else if(o.t==='borrow'){
+      if(o.ph===0){
+        o.ph=1; const b=E.rods[o.from].pop();
+        E.fly.push({type:'arc',fx:b?b.x:g.colX(o.from),fy:b?b.y:g.top,tx:g.colX(o.to),ty:g.top-18,u:0,dur:0.85,arcH:g.H*0.28,alpha:1,flash:1,c:o.to,
+          land:()=>{ for(let i=0;i<10;i++) E.rods[o.to].push(newBead(o.to,'wait',i*0.07)); }});
+      } else if(settled()&&o.tm>0.3) E.cur=null;
+    }
+  };
+  function bead(ctx,b,col){
+    const r=E.r*(b.mode==='merge'?1+0.2*Math.sin(clamp(b.u,0,1)*Math.PI):1);
+    ctx.save(); ctx.globalAlpha=b.alpha===undefined?1:b.alpha;
+    circ(ctx,b.x,b.y,r*0.94,b.flash?COL.yellow:col,b.flash?'#fff3c4':'#fff',2.6);
+    ctx.beginPath(); ctx.arc(b.x,b.y,r*0.58,Math.PI*1.1,Math.PI*1.55); ctx.strokeStyle=b.flash?COL.yellow:col; ctx.lineWidth=1.6; ctx.globalAlpha*=0.5; ctx.stroke(); ctx.restore();
+  }
+  E.draw=(ctx,g)=>{
+    const cols=cfg.colors;
+    rbox(ctx,g.x0-6,g.base+2,g.w*0.9+12,16,6,COL.ink,'#f6f9fc',2.6);
+    E.rods.forEach((rod,c)=>{
+      const x=g.colX(c);
+      line(ctx,x,g.top-8,x,g.base+2,COL.ink,3.4);
+      textAt(ctx,cfg.names[c],x,g.base+42,{size:13,weight:700,color:cols[c],align:'center'});
+      const d=rod.filter(b=>b.mode!=='wait').length;
+      textAt(ctx,String(d),x,g.top-30,{size:Math.min(44,g.cw*0.5),weight:700,color:d>=10?COL.yellow:cols[c],align:'center'});
+    });
+    const px=(g.colX(cfg.pointAfter)+g.colX(cfg.pointAfter+1))/2;
+    circ(ctx,px,g.top-40,6,COL.ink,COL.ink,1);
+    E.rods.forEach((rod,c)=>rod.forEach(b=>{ if(b.mode!=='wait') bead(ctx,b,cols[c]); }));
+    E.fly.forEach(b=>bead(ctx,b,cols[b.c]));
+  };
+  return E;
+}
+
+function buildAbacusActivity(cfg){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    H_slider('aR',cfg.la,0,cfg.max,cfg.step,cfg.a)+
+    H_slider('bR',cfg.lb,0,cfg.max,cfg.step,cfg.b)+
+    H_tog('opB','Operation',[['+','Add  +',true],['-','Subtract  −']])+
+    `<div class="control-group"><button class="toggle-btn green" id="go">▶ Run on the abacus</button><div class="fb ok" id="fb" style="display:none"></div></div>`+
+    `<div class="control-group"><div class="result-cards three">${H_card('c1',cfg.la.split(' ')[0],'var(--f-blue)')}${H_card('c2',cfg.lb.split(' ')[0],'var(--f-red)')}${H_card('c3','Rods read','var(--f-green)')}</div><p class="hint">${cfg.hint}</p></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), aR=$('#aR'), bR=$('#bR'), go=$('#go'), fb=$('#fb');
+  const n=cfg.names.length, E=makeAbacus(cfg);
+  let op='+', running=false, timer=0;
+  const toD=x=>String(Math.round(x*Math.pow(10,cfg.frac))).padStart(n,'0').split('').map(Number);
+  const D2x=d=>parseInt(d.join(''),10)/Math.pow(10,cfg.frac);
+  rv(wrap,'aR',v=>fix(v,cfg.frac)); rv(wrap,'bR',v=>fix(v,cfg.frac));
+  function load(){ E.reset(); running=false; fb.style.display='none'; E.load(toD(+aR.value)); }
+  function fixB(){ if(op==='-' && +bR.value>+aR.value){ bR.value=aR.value; bR.dispatchEvent(new Event('input')); } }
+  aR.addEventListener('input',()=>{ fixB(); clearTimeout(timer); timer=setTimeout(load,260); });
+  bR.addEventListener('input',()=>fixB());
+  toggleWire(wrap.querySelectorAll('#opB button'),b=>{ op=b.dataset.v; fixB(); go.textContent=op==='+'?'▶ Add '+cfg.lb.split(' ')[0]:'▶ Subtract '+cfg.lb.split(' ')[0]; });
+  go.onclick=()=>{
+    if(E.busy()&&running) return;
+    E.reset(); const A=toD(+aR.value), B=toD(+bR.value);
+    E.allowCarry=(op==='+'); E.load(A);
+    if(op==='+') E.add(B); else E.sub(A,B);
+    running=true; fb.style.display='none';
+  };
+  E.allowCarry=true; E.load(toD(+aR.value));
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const g=E.geom(w,h); E.update(dt,g); E.draw(ctx,g);
+    const a=+aR.value, b=+bR.value, ex=op==='+'?a+b:a-b, busy=E.busy();
+    const have=E.digits(), got=D2x(have);
+    if(running && !busy){
+      running=false; const ok=Math.abs(got-ex)<1e-9;
+      fb.className='fb '+(ok?'ok':'bad'); fb.style.display='block';
+      fb.textContent=ok?`✓ ${fix(a,cfg.frac)} ${op==='+'?'+':'−'} ${fix(b,cfg.frac)} = ${fix(ex,cfg.frac)}`:'Check the abacus again';
+    }
+    textAt(ctx,`${fix(a,cfg.frac)} ${op==='+'?'+':'−'} ${fix(b,cfg.frac)} = ${running||busy?'?':fix(got,cfg.frac)}`,w/2,h*0.075,{size:Math.min(34,w*0.045),weight:700,align:'center',color:running||busy?COL.ink:COL.green});
+    $('#c1').textContent=fix(a,cfg.frac); $('#c2').textContent=fix(b,cfg.frac); $('#c3').textContent=busy?'…':fix(got,cfg.frac);
+    if(cfg.eqn){ textAt(ctx,cfg.eqn(a,b,op,ex),w/2,h*0.955,{size:12.5,weight:600,color:COL.muted,align:'center'}); }
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   3.1 MEASURE THE SCREW
+   A scale marked only in whole cm cannot tell two screws apart. Divide the
+   unit into 10 equal parts and the tip lands on a mark you can count.
+   ===================================================================== */
+function drawScrew(ctx,x0,yc,Lpx,pxcm){
+  const headW=Math.min(0.5*pxcm,Lpx*0.22), tipL=Math.min(0.55*pxcm,Lpx*0.2), hr=Math.min(34,pxcm*0.42), sr=hr*0.55;
+  const sx0=x0+headW, sx1=x0+Lpx-tipL;
+  ctx.save(); ctx.lineJoin='round'; ctx.lineCap='round';
+  const body=()=>{ ctx.beginPath(); ctx.moveTo(sx0,yc-sr); ctx.lineTo(sx1,yc-sr); ctx.lineTo(x0+Lpx,yc); ctx.lineTo(sx1,yc+sr); ctx.lineTo(sx0,yc+sr); ctx.closePath(); };
+  body(); ctx.fillStyle='#fff'; ctx.fill();
+  ctx.save(); body(); ctx.clip(); ctx.strokeStyle=COL.mid; ctx.lineWidth=1.8; ctx.beginPath();
+  for(let x=sx0+4;x<x0+Lpx;x+=11){ ctx.moveTo(x,yc-sr); ctx.lineTo(x+8,yc+sr); } ctx.stroke(); ctx.restore();
+  body(); ctx.strokeStyle=COL.ink; ctx.lineWidth=2.8; ctx.stroke();
+  rbox(ctx,x0,yc-hr,headW,2*hr,6,COL.ink,'#fff',2.8);
+  line(ctx,x0+headW*0.5,yc-hr+6,x0+headW*0.5,yc+hr-6,COL.ink,2.6);
+  ctx.restore();
+}
+function buildA1(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    H_tog('rulB','Scale',[['cm','Whole cm only',true],['mm','Tenths of a cm']])+
+    H_slider('lenR','Screw length',1,4.9,0.1,2.7)+
+    H_tog('scB','Pick a screw',[['2.7','Screw A'],['3.2','Screw B'],['4.6','Screw C']])+
+    `<div class="control-group"><div class="result-cards">${H_card('r1','Length','var(--f-blue)')}${H_card('r2','In tenths','var(--f-red)')}</div><p class="hint" id="h1"></p></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), lenR=$('#lenR');
+  let mode='cm', t=0, cnt=0, bob=0;
+  const Ls={x:2.7,v:0};
+  rv(wrap,'lenR',v=>fmt(v,1)+' cm');
+  toggleWire(wrap.querySelectorAll('#rulB button'),b=>mode=b.dataset.v);
+  toggleWire(wrap.querySelectorAll('#scB button'),b=>{ lenR.value=b.dataset.v; lenR.dispatchEvent(new Event('input')); });
+  animLoop(dt=>{
+    t+=dt;
+    const li=Math.round(+lenR.value*10), Lt=li/10, whole=Math.floor(li/10), ten=li%10;
+    springTo(Ls,Lt,70,9,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const x0=w*0.06, x1=w*0.95, pxcm=(x1-x0)/5, rt=h*0.58, rh=h*0.25, yc=h*0.27;
+    cnt=approach(cnt,mode==='mm'?ten:0,4,dt);
+    bob=approach(bob,-Ls.v*pxcm*0.08,10,dt);
+    const tip=x0+Ls.x*pxcm;
+    // ruler body
+    rbox(ctx,x0-16,rt,(x1-x0)+32,rh,8,COL.ink,'#fffdf4',2.8);
+    if(mode==='cm'){
+      ctx.save(); ctx.globalAlpha=0.28+0.1*Math.sin(t*4); ctx.fillStyle=COL.yellow; ctx.fillRect(x0+whole*pxcm,rt+2,pxcm,rh-4); ctx.restore();
+    }
+    for(let i=0;i<=50;i++){
+      const x=x0+i*pxcm/10, isCm=i%10===0;
+      if(mode==='cm' && !isCm) continue;
+      const hi=mode==='mm' && i>whole*10 && i-whole*10<=cnt+0.35;
+      const len=(isCm?0.4:i%5===0?0.28:0.17)*rh;
+      line(ctx,x,rt,x,rt+len,hi?COL.blue:COL.ink,hi?4:isCm?3:1.8);
+      if(isCm) textAt(ctx,String(i/10),x,rt+rh*0.78,{size:Math.min(24,pxcm*0.2),weight:700,align:'center'});
+      if(hi) textAt(ctx,String(i-whole*10),x,rt-8,{size:13,weight:700,color:COL.blue,align:'center'});
+    }
+    if(mode==='mm') circ(ctx,x0+li*pxcm/10,rt+2,5,COL.yellow,COL.yellow,1);
+    // screw
+    drawScrew(ctx,x0,yc,Ls.x*pxcm,pxcm);
+    // plumb line (pendulum swings when the tip moves)
+    ctx.save(); ctx.setLineDash([6,5]); ctx.strokeStyle=COL.yellow; ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(tip,yc+4); ctx.quadraticCurveTo(tip+bob*0.2,(yc+rt)/2,tip+bob,rt-4); ctx.stroke(); ctx.restore();
+    arrowHead(ctx,tip+bob,rt-2,Math.PI/2+bob*0.004,COL.yellow,9);
+    // whole-number brace
+    line(ctx,x0,yc-h*0.17,x0,yc-h*0.13,COL.blue,2.4); line(ctx,x0,yc-h*0.15,x0+whole*pxcm,yc-h*0.15,COL.blue,3);
+    line(ctx,x0+whole*pxcm,yc-h*0.17,x0+whole*pxcm,yc-h*0.13,COL.blue,2.4);
+    if(whole>0) textAt(ctx,whole+' cm',x0+whole*pxcm/2,yc-h*0.165,{size:14,weight:700,color:COL.blue,align:'center'});
+    if(mode==='mm'&&ten>0){
+      const a=x0+whole*pxcm, b=x0+li*pxcm/10;
+      line(ctx,a,yc-h*0.15,b,yc-h*0.15,COL.red,3); line(ctx,b,yc-h*0.17,b,yc-h*0.13,COL.red,2.4);
+      textAt(ctx,ten+' tenths',(a+b)/2+(whole===0?0:0),yc-h*0.185,{size:14,weight:700,color:COL.red,align:'center'});
+    }
+    if(mode==='cm') textAt(ctx,`between ${whole} and ${whole+1} cm — how much more?`,x0+(whole+0.5)*pxcm,rt-14,{size:13,weight:700,color:COL.yellow,align:'center'});
+    setHTML($('#r1'),mixed(whole,ten,10)+' cm');
+    $('#r2').textContent=li+' one-tenths';
+    $('#h1').textContent= mode==='cm'
+      ? 'With only whole-cm marks the tip falls in a gap — you cannot say how far past '+whole+' cm it is.'
+      : 'The unit is split into 10 equal parts. Count the '+ten+' tenth-parts past '+whole+' cm.';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   3.2 TENTHS ON THE ABACUS — Sonu's arm: 2 7/10 + 3 6/10 = 6 3/10
+   ===================================================================== */
+function buildA2(){
+  return buildAbacusActivity({
+    names:['Tens','Units','Tenths'], colors:[COL.blue,COL.blue,COL.red], pointAfter:1, frac:1,
+    la:'Lower arm (units)', lb:'Upper arm (units)', a:2.7, b:3.6, max:9.9, step:0.1,
+    hint:'Ten tenths make one unit: when the tenths rod fills, its 10 beads merge into 1 bead on the units rod.',
+    eqn:(a,b,op,ex)=>{
+      const A=Math.round(a*10), B=Math.round(b*10), R=Math.round(ex*10);
+      return `${A} one-tenths ${op==='+'?'+':'−'} ${B} one-tenths = ${R} one-tenths`;
+    }
+  });
+}
+
+/* =====================================================================
+   3.3 FOLD THE PAPER — fold 8 9/10 in half → 4.45: hundredths appear
+   ===================================================================== */
+function buildA3(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    H_slider('lR','Paper length',1,9.9,0.1,8.9)+
+    `<div class="control-group"><button class="toggle-btn navy" id="fold">✂ Fold in half</button></div>`+
+    H_tog('rsB','Ruler marks',[['t','Tenths',true],['h','Hundredths']])+
+    `<div class="control-group"><div class="result-cards">${H_card('r1','Paper','var(--f-blue)')}${H_card('r2','Folded length','var(--f-green)')}</div><p class="hint" id="h1"></p></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), lR=$('#lR');
+  let folded=false, mode='t';
+  const Ls={x:8.9,v:0}, th={x:0,v:0}, st=newCascade(2);
+  rv(wrap,'lR',v=>fmt(v,1)+' units');
+  $('#fold').onclick=()=>{ folded=!folded; $('#fold').textContent=folded?'↺ Unfold':'✂ Fold in half'; };
+  toggleWire(wrap.querySelectorAll('#rsB button'),b=>mode=b.dataset.v);
+  animLoop(dt=>{
+    const li=Math.round(+lR.value*10), mh=li*5, tn=Math.floor(mh/10), hu=mh%10;
+    springTo(Ls,li/10,70,10,dt); springTo(th,folded?Math.PI:0,36,5.2,dt);
+    const L=Ls.x, m=L/2, c=Math.cos(th.x), s=Math.sin(th.x), endV=m+(L/2)*c;
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const box={x:w*0.05,y:h*0.36,w:w*0.9,h:h*0.62};
+    const levels=[{lo:0,W:10,div:100,dec:0,every:10,tag:''}];
+    const showH=(mode==='h'&&folded&&th.x>2.6);
+    if(showH) levels.push({lo:tn/10,W:0.1,div:10,dec:2,every:1,tag:'zoom ×10'});
+    drawCascade(ctx,st,levels,[{v:m+(L/2)*Math.max(c,0),col:COL.red,label:fix(m,2)}],box,dt,{skipPtr0:true,lastK:1});
+    const X=v=>cascadeX(st,0,v,box), y0=cascadeY(st,0,box), bot=y0-10, top=bot-h*0.12;
+    // ambiguity band between two tenth marks
+    if(folded&&th.x>2.8&&hu!==0){
+      ctx.save(); ctx.globalAlpha=0.22+0.08*Math.sin(performance.now()/250); ctx.fillStyle=COL.yellow; ctx.fillRect(X(tn/10),top-14,X((tn+1)/10)-X(tn/10),bot-top+14+30); ctx.restore();
+    }
+    // paper: fixed left half + hinged right half
+    const xl=X(0), xm=X(m), xr=X(L);
+    ctx.save(); ctx.lineJoin='round';
+    rbox(ctx,xl,top,xm-xl,bot-top,2,COL.ink,'#fff8e1',2.6);
+    const xe=xm+(xr-xm)*c, lift=s*h*0.2;
+    ctx.beginPath(); ctx.moveTo(xm,top); ctx.lineTo(xe,top-lift); ctx.lineTo(xe,bot-lift); ctx.lineTo(xm,bot); ctx.closePath();
+    ctx.fillStyle=c>=0?'#fff8e1':'#e3effb'; ctx.fill(); ctx.strokeStyle=COL.ink; ctx.lineWidth=2.6; ctx.stroke();
+    // text-lines on the sheet
+    for(let q=1;q<4;q++){ const yy=top+(bot-top)*q/4; line(ctx,xl+8,yy,xm-8,yy,'#e4d9b4',1.4); if(c>0.05) line(ctx,xm+(xe-xm)*0.06,yy-lift*(1-q/4*0)*0.0-lift*0.0,xe-(xe-xm)*0.06,yy-lift,'#e4d9b4',1.2); }
+    ctx.restore();
+    line(ctx,xm,top-4,xm,bot+4,COL.red,2.2,[5,4]);
+    // length label
+    const lab=th.x<1.6?fmt(L,1)+' units':fmt(m,2)+' units';
+    textAt(ctx,lab,(xl+Math.max(xm,xe))/2,top-lift*0-14,{size:16,weight:700,color:th.x<1.6?COL.blue:COL.green,align:'center'});
+    if(folded&&th.x>2.8) textAt(ctx,hu===0?'lands exactly on a tenth mark':`between ${fmt(tn/10,1)} and ${fmt((tn+1)/10,1)} — not on a mark`,X(m)+0,top-34,{size:13,weight:700,color:hu===0?COL.green:COL.yellow,align:'center'});
+    // readouts
+    setHTML($('#r1'),mixed(Math.floor(li/10),li%10,10));
+    if(folded){
+      setHTML($('#r2'),fix(li/20,2)+' <span style="font-size:.7em;color:var(--text-3)">= '+tn+' + '+hu+'/100</span>');
+    } else setHTML($('#r2'),'—');
+    $('#h1').textContent=!folded?'Fold the sheet. Half of an odd number of tenths is a half-tenth.'
+      :hu===0?'Even number of tenths: half of it is a whole number of tenths.'
+      :(mode==='t'?'The edge falls between two tenth marks. Switch to hundredths to read it.'
+        :`${Math.floor(li/20)} units, ${tn%10} tenths and ${hu} hundredths.`);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   3.4 DECIMAL PLACE VALUE — shifting digits across the decimal point
+   ===================================================================== */
+function buildA4(){
+  const wrap=labShell();
+  const PRE={'705':{d:'705',i:1},'70.5':{d:'705',i:2},'7.05':{d:'705',i:3},'0.274':{d:'0274',i:3}};
+  wrap.querySelector('.lab-side').innerHTML =
+    H_chips('prB','Start with',[['705','705',true],['70.5','70.5'],['7.05','7.05'],['0.274','0.274']])+
+    `<div class="control-group"><label style="margin-bottom:6px">Slide the digits</label><div class="toggle-group"><button class="toggle-btn" id="up">◀ × 10</button><button class="toggle-btn" id="dn">÷ 10 ▶</button></div></div>`+
+    `<div class="control-group"><div class="result-cards">${H_card('r1','Number','var(--f-blue)')}${H_card('r2','Read as','var(--f-green)')}</div><div class="rcard" style="margin-top:6px"><div class="rlabel">Place values</div><div class="rval" id="r3" style="font-size:var(--fs-sm)"></div></div><p class="hint">Each place is 10 times the place on its right. The point stays put — the digits move.</p></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const NAMES=['Thousands','Hundreds','Tens','Ones','Tenths','Hundredths','Thousandths'];
+  const PV=['1000','100','10','1','1/10','1/100','1/1000'];
+  const CC=[COL.blue,COL.blue,COL.blue,COL.blue,COL.red,COL.green,COL.yellow];
+  let key='705', digs='705', base=1, s=0, chip={txt:'',t:0}, toks=[];
+  function setPre(k){ key=k; digs=PRE[k].d; base=PRE[k].i; s=0; toks=digs.split('').map((d,i)=>({x:base+i,v:0,d:+d})); }
+  setPre('705');
+  toggleWire(wrap.querySelectorAll('#prB button'),b=>setPre(b.dataset.v));
+  const ok=ds=>base+s+ds>=0 && base+s+ds+digs.length-1<=6;
+  $('#up').onclick=()=>{ if(ok(-1)){ s--; chip={txt:'× 10',t:1}; } };
+  $('#dn').onclick=()=>{ if(ok(1)){ s++; chip={txt:'÷ 10',t:1}; } };
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const cw=Math.min(w*0.125,118), gap=cw*0.4, x0=(w-(7*cw+gap))/2;
+    const cx=c=>x0+c*cw+gap*clamp(c-3,0,1)+cw/2;
+    const yH=h*0.1, yC0=h*0.15, yC1=h*0.42, yPV=h*0.48, yBase=h*0.93;
+    chip.t=Math.max(0,chip.t-dt*0.8);
+    for(let c=0;c<7;c++){
+      const x=x0+c*cw+gap*(c>3?1:0);
+      rbox(ctx,x+3,yC0,cw-6,yC1-yC0,10,CC[c],c>3?'rgba(217,67,43,0.05)':'rgba(47,143,224,0.05)',2.4);
+      textAt(ctx,NAMES[c],x+cw/2,yH,{size:Math.min(13,cw*0.12),weight:700,color:CC[c],align:'center'});
+      textAt(ctx,PV[c],x+cw/2,yPV,{size:14,weight:700,color:COL.muted,align:'center'});
+    }
+    // decimal point (fixed)
+    const px=x0+4*cw+gap*0.5-0;
+    circ(ctx,px,yC1-12,7,COL.ink,COL.ink,1);
+    // tokens
+    toks.forEach((tk,i)=>{
+      springTo(tk,base+s+i,110,10,dt);
+      const x=cx(tk.x), cidx=clamp(Math.round(tk.x),0,6);
+      textAt(ctx,String(tk.d),x,(yC0+yC1)/2+Math.min(24,cw*0.22),{size:Math.min(78,cw*0.72),weight:700,color:CC[cidx],align:'center'});
+      // block stack: n blocks shrink 17% per column to the right
+      const sw=(cw-16)*Math.pow(0.79,clamp(tk.x,0,6.4)), sh=Math.min(36,(yBase-yPV-34)/9.4);
+      const tint=cidx===4?'rgba(217,67,43,0.16)':cidx===5?'rgba(31,157,85,0.16)':cidx===6?'rgba(217,160,23,0.22)':'rgba(47,143,224,0.16)';
+      for(let q=0;q<tk.d;q++) rbox(ctx,x-sw/2,yBase-(q+1)*(sh+3),sw,sh,Math.min(6,sh*0.2),CC[cidx],tint,2);
+    });
+    line(ctx,x0+4,yBase+6,x0+7*cw+gap-4,yBase+6,COL.ink,2.2);
+    if(chip.t>0.01){
+      ctx.save(); ctx.globalAlpha=Math.min(1,chip.t*1.4);
+      textAt(ctx,chip.txt,w/2,h*0.68,{size:Math.min(64,w*0.09),weight:700,color:COL.yellow,align:'center'});
+      ctx.restore();
+    }
+    // value
+    const last=base+s+digs.length-1, dec=Math.max(0,last-3);
+    const N=parseInt(digs,10), val=N/Math.pow(10,dec), str=val.toFixed(dec);
+    textAt(ctx,str,w/2,h*0.045,{size:Math.min(30,w*0.04),weight:700,color:COL.ink,align:'center',baseline:'middle'});
+    $('#r1').textContent=str;
+    $('#r2').textContent=decWords(str);
+    const terms=[]; digs.split('').forEach((d,i)=>{ if(d!=='0'){ const idx=base+s+i; terms.push(d+' × '+PV[idx]); } });
+    $('#r3').textContent=terms.join('  +  ');
+    $('#up').disabled=!ok(-1); $('#dn').disabled=!ok(1);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   3.5 UNITS OF MEASUREMENT — a tape that overshoots, a balance that rocks,
+   a jar that sloshes. The point hops left by 1, 2 or 3 places.
+   ===================================================================== */
+function buildA5(){
+  const wrap=labShell();
+  const MODES={
+    mm:{k:1,max:250,def:56,sm:'mm',bg:'cm',big:25,every:5,cat:'len'},
+    cm:{k:2,max:300,def:134,sm:'cm',bg:'m',big:3,every:1,cat:'len'},
+    m:{k:3,max:3000,def:1250,sm:'m',bg:'km',big:3,every:1,cat:'len'},
+    g:{k:3,max:2500,def:750,sm:'g',bg:'kg',cat:'mass'},
+    p:{k:2,max:500,def:245,sm:'paise',bg:'₹',cat:'money'}
+  };
+  wrap.querySelector('.lab-side').innerHTML =
+    H_chips('mdB','Quantity',[['mm','mm → cm',true],['cm','cm → m'],['m','m → km'],['g','g → kg'],['p','paise → ₹']])+
+    H_slider('vR','Amount',0,250,1,56)+
+    `<div class="control-group"><button class="toggle-btn navy" id="cv">Convert ⟶</button></div>`+
+    `<div class="control-group"><div class="result-cards">${H_card('r1','Small unit','var(--f-blue)')}${H_card('r2','Big unit','var(--f-green)')}</div><p class="hint" id="h1"></p></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), vR=$('#vR');
+  let key='mm', M=MODES.mm, conv=0, t=0;
+  const Ls={x:56,v:0}, pp={x:0}, tilt={x:0,v:0};
+  function setMode(k){ key=k; M=MODES[k]; vR.max=M.max; vR.value=M.def; conv=0; pp.x=0; $('#cv').textContent='Convert ⟶'; vR.dispatchEvent(new Event('input')); }
+  rv(wrap,'vR',v=>v+' '+M.sm);
+  toggleWire(wrap.querySelectorAll('#mdB button'),b=>setMode(b.dataset.v));
+  $('#cv').onclick=()=>{ conv=1-conv; $('#cv').textContent=conv?'⟵ Back':'Convert ⟶'; };
+  const bigStr=(n,k)=>{ const ds=String(n).padStart(k+1,'0'); const ip=ds.slice(0,ds.length-k), fr=ds.slice(ds.length-k); return key==='p'?ip+'.'+fr:ip+(fr.replace(/0+$/,'')?'.'+fr.replace(/0+$/,''):''); };
+  animLoop(dt=>{
+    t+=dt;
+    const n=Math.round(+vR.value), k=M.k;
+    springTo(Ls,n,65,8.5,dt); pp.x=approach(pp.x,conv*k,3.2,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const oh=h*0.6, cy=oh*0.52;
+    /* ---- the object ---- */
+    if(M.cat==='len'){
+      const hx=w*0.05, tx0=hx+64, tx1=w*0.95, pxb=(tx1-tx0)/M.big, tipx=tx0+(Ls.x/Math.pow(10,k))*pxb;
+      rbox(ctx,hx,cy-44,64,88,16,COL.ink,'#fff',2.8); circ(ctx,hx+30,cy,22,COL.mid,'#f6f9fc',2);
+      ctx.save(); ctx.strokeStyle=COL.mid; ctx.lineWidth=1.4; ctx.beginPath(); for(let a=0;a<14;a+=0.3){ const r=2+a*1.4; ctx.lineTo(hx+30+Math.cos(a)*r,cy+Math.sin(a)*r); } ctx.stroke(); ctx.restore();
+      const tl=Math.max(2,tipx-tx0);
+      rect(ctx,tx0,cy-22,tl,44,COL.ink,'#fff6d6',2.6);
+      ctx.save(); ctx.beginPath(); ctx.rect(tx0,cy-22,tl,44); ctx.clip();
+      for(let i=0;i<=M.big*10;i++){
+        const x=tx0+i*pxb/10, isB=i%10===0;
+        line(ctx,x,cy-22,x,cy-22+(isB?20:10),COL.ink,isB?2.4:1.2);
+        if(isB&&(i/10)%M.every===0) textAt(ctx,String(i/10),x+3,cy+16,{size:13,weight:700,color:COL.blue});
+      }
+      ctx.restore();
+      line(ctx,tipx,cy-30,tipx,cy+30,COL.ink,3.4); line(ctx,tipx,cy-30,tipx+10,cy-30,COL.ink,3.4);
+      const pad=Ls.v*0.0;
+      const lbl=conv?bigStr(n,k)+' '+M.bg:n+' '+M.sm;
+      rbox(ctx,tipx-46,cy-86,92,28,8,conv?COL.green:COL.blue,'#fff',2.2); textAt(ctx,lbl,tipx,cy-67,{size:13.5,weight:700,color:conv?COL.green:COL.blue,align:'center'});
+      line(ctx,tipx,cy-58,tipx,cy-32,conv?COL.green:COL.blue,1.6,[4,3]);
+      textAt(ctx,'0',tx0,cy+44,{size:12,weight:600,color:COL.muted,align:'center'});
+      textAt(ctx,'big marks = 1 '+M.bg+'  ·  small marks = 1/10 '+M.bg,(tx0+tx1)/2,cy+60,{size:12,weight:600,color:COL.muted,align:'center'});
+    } else if(M.cat==='mass'){
+      const px=w/2, py=cy-70, bl=Math.min(w*0.32,230), tgt=clamp((n-1000)/1000,-1,1)*0.3;
+      springTo(tilt,tgt,34,2.6,dt);
+      const a=tilt.x, lx=px-bl*Math.cos(a), ly=py+bl*Math.sin(a), rx=px+bl*Math.cos(a), ry=py-bl*Math.sin(a);
+      line(ctx,px,py,px,py+cy+40-py+30,COL.ink,5); rbox(ctx,px-60,cy+66,120,14,6,COL.ink,'#f6f9fc',2.6);
+      line(ctx,lx,ly,rx,ry,COL.ink,5);
+      circ(ctx,px,py,9,COL.ink,'#fff',3);
+      // pans stay level
+      const pan=(x,y,cl,boxS,label,col)=>{
+        line(ctx,x,y,x-48,y+68,COL.mid,1.8); line(ctx,x,y,x+48,y+68,COL.mid,1.8);
+        ctx.save(); ctx.beginPath(); ctx.moveTo(x-58,y+68); ctx.quadraticCurveTo(x,y+96,x+58,y+68); ctx.closePath(); ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle=COL.ink; ctx.lineWidth=2.6; ctx.stroke(); ctx.restore();
+        rbox(ctx,x-boxS/2,y+68-boxS,boxS,boxS,5,col,'#fff',2.8);
+        textAt(ctx,label,x,y+68-boxS/2+5,{size:Math.min(15,boxS*0.3),weight:700,color:col,align:'center'});
+      };
+      const s=34+26*Math.sqrt(Math.max(Ls.x,0)/1000);
+      pan(lx,ly,0,s,(conv?bigStr(n,k)+' kg':n+' g'),conv?COL.green:COL.blue);
+      pan(rx,ry,0,40,'1 kg',COL.red);
+      textAt(ctx,Math.abs(n-1000)<1?'balanced: 1000 g = 1 kg':n>1000?'heavier than 1 kg':'lighter than 1 kg',px,cy+104,{size:13,weight:700,color:Math.abs(n-1000)<1?COL.green:COL.muted,align:'center'});
+    } else {
+      const jx=w/2, jw=Math.min(w*0.2,150), jt=cy-90, jb=cy+82, JH=jb-jt, lvl=clamp(Ls.x/500,0,1);
+      // coins (₹1 = 100 paise): jar, graduated in rupees
+      ctx.save(); ctx.beginPath(); ctx.moveTo(jx-jw/2,jt); ctx.lineTo(jx-jw/2,jb-12); ctx.quadraticCurveTo(jx-jw/2,jb,jx-jw/2+12,jb); ctx.lineTo(jx+jw/2-12,jb); ctx.quadraticCurveTo(jx+jw/2,jb,jx+jw/2,jb-12); ctx.lineTo(jx+jw/2,jt);
+      ctx.strokeStyle=COL.ink; ctx.lineWidth=3; ctx.stroke();
+      ctx.lineTo(jx-jw/2,jt); ctx.clip();
+      const surf=jb-JH*lvl, amp=clamp(Math.abs(Ls.v)*0.05,0.5,9);
+      ctx.beginPath(); ctx.moveTo(jx-jw/2,jb+4);
+      for(let x=0;x<=jw;x+=4) ctx.lineTo(jx-jw/2+x,surf+Math.sin(t*6+x*0.07)*amp);
+      ctx.lineTo(jx+jw/2,jb+4); ctx.closePath(); ctx.fillStyle='rgba(217,160,23,0.34)'; ctx.fill(); ctx.strokeStyle=COL.yellow; ctx.lineWidth=2.4; ctx.stroke();
+      ctx.restore();
+      for(let i=0;i<=5;i++){ const y=jb-JH*i/5; line(ctx,jx+jw/2,y,jx+jw/2+(i%1===0?16:8),y,COL.ink,2); textAt(ctx,'₹'+i,jx+jw/2+22,y+4,{size:13,weight:700,color:COL.green}); for(let q=1;q<5&&i<5;q++){ line(ctx,jx+jw/2,y-JH/25*q,jx+jw/2+7,y-JH/25*q,COL.mid,1.2); } }
+      rbox(ctx,jx-jw/2-6,jt-10,jw+12,12,5,COL.ink,'#fff',2.6);
+      textAt(ctx,conv?'₹'+bigStr(n,k):n+' paise',jx,jt-22,{size:18,weight:700,color:conv?COL.green:COL.blue,align:'center'});
+      textAt(ctx,'100 paise = ₹1',jx-jw/2-18,cy+4,{size:13,weight:700,color:COL.muted,align:'right'});
+    }
+    /* ---- the digit strip: the decimal point hops k places ---- */
+    const ds=String(n).padStart(k+1,'0'), len=ds.length, cw=Math.min(w*0.1,86), sx=w/2, sy=h*0.86;
+    const dx=i=>sx+(i-(len-1)/2)*cw;
+    ds.split('').forEach((ch,i)=>{
+      const fr=i>=len-pp.x-0.5;
+      textAt(ctx,ch,dx(i),sy,{size:Math.min(64,cw*0.8),weight:700,color:fr?COL.red:COL.blue,align:'center'});
+    });
+    // the red point, hopping between positions on a parabola
+    const slot=pp.x, fl=slot-Math.floor(slot), hopY=(fl>0.001&&fl<0.999)?Math.sin(fl*Math.PI)*34:0;
+    const pxd=dx(len-1)+cw/2-slot*cw;
+    circ(ctx,pxd,sy-4-hopY,8,COL.yellow,COL.yellow,1);
+    if(pp.x>0.05) for(let q=0;q<k;q++){ ctx.save(); ctx.globalAlpha=0.35; textAt(ctx,'÷10',dx(len-1-q)-cw/2,sy-cw*0.9,{size:12,weight:700,color:COL.yellow,align:'center'}); ctx.restore(); }
+    textAt(ctx,pp.x<k/2?M.sm:M.bg,sx,sy+30,{size:16,weight:700,color:pp.x<k/2?COL.blue:COL.green,align:'center'});
+    $('#r1').textContent=n+' '+M.sm;
+    $('#r2').textContent=(key==='p'?'₹':'')+bigStr(n,k)+' '+(key==='p'?'':M.bg);
+    $('#h1').textContent=`1 ${M.bg==='₹'?'₹':M.bg} = ${Math.pow(10,k)} ${M.sm} → the point moves ${k} place${k>1?'s':''} left.`;
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   3.6 LOCATE BY ZOOMING — magnify one division at a time down to 1/1000
+   ===================================================================== */
+function buildA6(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    H_slider('xR','Decimal number',0,9.999,0.001,4.185)+
+    H_slider('dR','Zoom levels',1,4,1,4)+
+    H_chips('pcB','Try',[['4.185','4.185',true],['9.876','9.876'],['0.407','0.407'],['1.04','1.04']])+
+    `<div class="control-group"><div class="rcard"><div class="rlabel">Zoom path</div><div class="rval" id="r1" style="color:var(--f-red);font-size:var(--fs-sm)"></div></div><div class="rcard" style="margin-top:6px"><div class="rlabel">Place values</div><div class="rval" id="r2" style="font-size:var(--fs-sm)"></div></div><p class="hint">Each line magnifies one division of the line above it by 10.</p></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), xR=$('#xR'), dR=$('#dR');
+  const st=newCascade(4);
+  rv(wrap,'xR',v=>fix(v,3)); rv(wrap,'dR',v=>v);
+  toggleWire(wrap.querySelectorAll('#pcB button'),b=>{ xR.value=b.dataset.v; xR.dispatchEvent(new Event('input')); });
+  const TAG=['0 → 10','zoom × 10','zoom × 100','zoom × 1000'];
+  animLoop(dt=>{
+    const xi=Math.round(+xR.value*1000), nl=+dR.value, levels=[];
+    for(let k=0;k<nl;k++){ const Wi=[10000,1000,100,10][k]; levels.push({lo:Math.floor(xi/Wi)*Wi/1000,W:Wi/1000,div:10,dec:k,every:1,tag:TAG[k]}); }
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    drawCascade(ctx,st,levels,[{v:xi/1000,col:COL.red,label:fix(xi/1000,3)}],{x:w*0.05,y:h*0.03,w:w*0.9,h:h*0.95},dt,{lastK:nl-1});
+    const path=[]; for(let k=0;k<nl;k++){ const p=Math.pow(10,3-k); path.push((Math.floor(xi/p)/Math.pow(10,k)).toFixed(k)); }
+    $('#r1').textContent=path.join('  →  ');
+    const dg=fix(xi/1000,3).replace('.',''), pv=['','1/10','1/100','1/1000'];
+    const parts=[]; dg.split('').forEach((d,i)=>{ if(i<=nl && d!=='0') parts.push(i===0?d:d+'×'+pv[i-0>3?3:i]); });
+    $('#r2').textContent=parts.join(' + ')||'0';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   3.7 THE ZERO DILEMMA — which zeros change the value?
+   ===================================================================== */
+function buildA7(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    H_slider('dgR','Digit',1,9,1,2)+
+    `<div class="control-group"><label style="margin-bottom:6px">Add a zero</label><div class="toggle-group"><button class="toggle-btn" id="zr">0 on the right ▶</button><button class="toggle-btn" id="zl">◀ 0 before the digit</button></div><button class="toggle-btn" id="rs" style="margin-top:6px;width:100%">↺ Reset</button></div>`+
+    H_chips('qB','Jump to',[['0,0','0.2',true],['0,1','0.20'],['0,2','0.200'],['1,0','0.02'],['2,0','0.002']])+
+    `<div class="control-group"><div class="result-cards">${H_card('r1','Number','var(--f-blue)')}${H_card('r2','Same as the start?')}</div><div class="fb ok" id="fb"></div></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), dgR=$('#dgR');
+  let z0=0, z1=0; const Vs={x:0.2,v:0}; const pops=[0,1,2,3].map(()=>({x:1,v:0})); let prev=['','','',''];
+  rv(wrap,'dgR',v=>v);
+  const act=()=>{ wrap.querySelectorAll('#qB button').forEach(b=>b.classList.toggle('active',b.dataset.v===z0+','+z1)); };
+  $('#zr').onclick=()=>{ if(z0+z1<2){ z1++; act(); } };
+  $('#zl').onclick=()=>{ if(z0+z1<2){ z0++; act(); } };
+  $('#rs').onclick=()=>{ z0=0; z1=0; act(); };
+  toggleWire(wrap.querySelectorAll('#qB button'),b=>{ const p=b.dataset.v.split(','); z0=+p[0]; z1=+p[1]; });
+  animLoop(dt=>{
+    const d=+dgR.value, p=1+z0, val=d/Math.pow(10,p), ref=d/10;
+    springTo(Vs,val,60,7,dt);
+    const chars=['0','','','']; for(let i=1;i<=3;i++){ chars[i]= i<p?'0': i===p?String(d): i<=p+z1?'0':''; }
+    chars.forEach((c,i)=>{ if(c!==prev[i]){ pops[i].x=0; pops[i].v=0; prev[i]=c; } springTo(pops[i],1,160,9,dt); });
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const bx=w*0.06, bw=w*0.88, by=h*0.14, bh=h*0.17;
+    // unit bar
+    rect(ctx,bx,by,Math.max(2,Vs.x*bw),bh,null,'rgba(47,143,224,0.28)',0);
+    rect(ctx,bx,by,Vs.x*bw>=2?Vs.x*bw:2,bh,null,COL.blue,0); ctx.save(); ctx.globalAlpha=0.28; rect(ctx,bx,by,Math.max(2,Vs.x*bw),bh,null,COL.blue,0); ctx.restore();
+    rect(ctx,bx,by,bw,bh,COL.ink,null,2.8);
+    for(let i=0;i<=10;i++){ const x=bx+bw*i/10; line(ctx,x,by-8,x,by+bh,i%10===0?COL.ink:COL.mid,i%10===0?2.8:1.6); textAt(ctx,i===0?'0':i===10?'1':'0.'+i,x,by-14,{size:12,weight:600,color:COL.muted,align:'center'}); }
+    for(let i=0;i<100;i++){ if(i%10) line(ctx,bx+bw*i/100,by+bh*0.7,bx+bw*i/100,by+bh,COL.mid,0.8); }
+    // reference (0.2) marker
+    line(ctx,bx+bw*ref,by-4,bx+bw*ref,by+bh+28,COL.yellow,2.6,[6,4]);
+    textAt(ctx,fmt(ref,1)+' of a unit',bx+bw*ref,by+bh+44,{size:13,weight:700,color:COL.yellow,align:'center'});
+    const xv=bx+bw*Vs.x;
+    textAt(ctx,fix(val,p),Math.min(xv+6,bx+bw-40),by+bh/2+6,{size:Math.min(24,bh*0.45),weight:700,color:COL.ink});
+    // place-value table
+    const cw=Math.min(w*0.16,150), gap=cw*0.3, tx0=(w-(4*cw+gap))/2, ty=h*0.5, th=h*0.38;
+    const NM=['Ones','Tenths','Hundredths','Thousandths'], CCs=[COL.blue,COL.red,COL.green,COL.yellow];
+    for(let i=0;i<4;i++){
+      const x=tx0+i*cw+(i>0?gap:0);
+      const trail=chars[i]==='0' && i>p, lead=chars[i]==='0' && i>0 && i<p;
+      rbox(ctx,x+3,ty,cw-6,th,12,CCs[i],trail?'rgba(31,157,85,0.14)':lead?'rgba(217,67,43,0.12)':'#fff',2.6);
+      textAt(ctx,NM[i],x+cw/2,ty-10,{size:13,weight:700,color:CCs[i],align:'center'});
+      if(chars[i]){ ctx.save(); ctx.translate(x+cw/2,ty+th*0.64); ctx.scale(Math.max(0.01,pops[i].x),Math.max(0.01,pops[i].x));
+        textAt(ctx,chars[i],0,0,{size:Math.min(96,cw*0.7),weight:700,color:trail?COL.green:lead?COL.red:CCs[i],align:'center'}); ctx.restore(); }
+      if(trail) textAt(ctx,'adds nothing',x+cw/2,ty+th-10,{size:11.5,weight:700,color:COL.green,align:'center'});
+      if(lead) textAt(ctx,'pushes right',x+cw/2,ty+th-10,{size:11.5,weight:700,color:COL.red,align:'center'});
+    }
+    circ(ctx,tx0+cw+gap*0.5,ty+th-6,6,COL.ink,COL.ink,1);
+    const same=Math.abs(val-ref)<1e-9, s=fix(val,p+z1);
+    $('#r1').textContent=s; $('#r2').textContent=same?'equal =':'not equal ≠';
+    const fb=$('#fb'); fb.className='fb '+(same?'ok':'bad');
+    fb.textContent=same?`✓ ${s} is the same quantity as ${fmt(ref,1)} — zeros on the right do not change it.`:`✗ ${s} is ${fmt(ref/val,0)}× smaller — a zero before the digit moves it a place right.`;
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   3.8 COMPARE DECIMALS — scan the digits left to right
+   ===================================================================== */
+function buildA8(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    H_chips('pB','Pairs from the book',[['6.456,6.465','6.456 | 6.465',true],['1.23,1.32','1.23 | 1.32'],['3.81,13.8','3.81 | 13.800'],['1.009,1.09','1.009 | 1.090'],['4.5,4.05','4.5 | 4.05']])+
+    H_slider('aR','Number A',0,19.999,0.001,6.456)+
+    H_slider('bR','Number B',0,19.999,0.001,6.465)+
+    `<div class="control-group"><button class="toggle-btn navy" id="go">▶ Compare digit by digit</button></div>`+
+    `<div class="control-group"><div class="rcard"><div class="rlabel">Verdict</div><div class="rval" id="r1" style="color:var(--f-green)">—</div></div><p class="hint">Start at the highest place. The first place where the digits differ decides it.</p></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), aR=$('#aR'), bR=$('#bR');
+  const st=newCascade(4), sc={x:0,v:0}, pop={x:1,v:0};
+  let scan=-1, tm=0, done=false, verdict='';
+  rv(wrap,'aR',v=>fix(v,3)); rv(wrap,'bR',v=>fix(v,3));
+  const reset=()=>{ scan=-1; tm=0; done=false; verdict=''; };
+  aR.addEventListener('input',reset); bR.addEventListener('input',reset);
+  toggleWire(wrap.querySelectorAll('#pB button'),b=>{ const p=b.dataset.v.split(','); aR.value=p[0]; bR.value=p[1]; aR.dispatchEvent(new Event('input')); bR.dispatchEvent(new Event('input')); });
+  $('#go').onclick=()=>{ reset(); scan=0; tm=0; };
+  const dg=i=>[Math.floor(i/10000)%10,Math.floor(i/1000)%10,Math.floor(i/100)%10,Math.floor(i/10)%10,i%10];
+  const NM=['Tens','Ones','Tenths','Hundredths','Thousandths'], CCs=[COL.blue,COL.blue,COL.red,COL.green,COL.yellow];
+  animLoop(dt=>{
+    const ai=Math.round(+aR.value*1000), bi=Math.round(+bR.value*1000), A=dg(ai), B=dg(bi);
+    if(scan>=0&&!done){ tm+=dt; if(tm>0.95){ tm=0; if(A[scan]!==B[scan]){ done=true; verdict=A[scan]>B[scan]?'>':'<'; pop.x=0; pop.v=0; } else if(scan<4) scan++; else { done=true; verdict='='; pop.x=0; pop.v=0; } } }
+    springTo(sc,Math.max(0,scan),120,13,dt); springTo(pop,1,150,8,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const cw=Math.min(w*0.12,100), gap=cw*0.35, gx=(w-(5*cw+gap))/2, rA=h*0.12, rB=h*0.23, ch=h*0.095;
+    const cx=c=>gx+c*cw+(c>1?gap:0);
+    for(let c=0;c<5;c++){
+      textAt(ctx,NM[c],cx(c)+cw/2,h*0.07,{size:Math.min(12.5,cw*0.13),weight:700,color:CCs[c],align:'center'});
+      [[A,rA,'A',COL.blue],[B,rB,'B',COL.red]].forEach(([D,ry,nm,col])=>{
+        const d=D[c], other=(nm==='A'?B:A)[c];
+        let fill='#fff'; const lead=(c<2&&A.slice(0,c+1).every((v,i)=>v===0&&B[i]===0)); // leading zeros fade
+        if(done&&c===scan&&verdict!=='='){ fill=d>other?'rgba(31,157,85,0.2)':'rgba(217,67,43,0.14)'; }
+        rbox(ctx,cx(c)+3,ry,cw-6,ch,10,CCs[c],fill,2.2);
+        textAt(ctx,String(d),cx(c)+cw/2,ry+ch*0.72,{size:ch*0.72,weight:700,color:lead?COL.mid:col,align:'center',alpha:lead?0.5:1});
+        if(scan>=0 && c<scan && ry===rA) textAt(ctx,'=',cx(c)+cw/2,ry+ch+14,{size:15,weight:700,color:COL.green,align:'center'});
+      });
+    }
+    textAt(ctx,'A',gx-26,rA+ch*0.7,{size:20,weight:700,color:COL.blue}); textAt(ctx,'B',gx-26,rB+ch*0.7,{size:20,weight:700,color:COL.red});
+    circ(ctx,gx+2*cw+gap*0.5,rB+ch+8,5,COL.ink,COL.ink,1);
+    if(scan>=0){
+      const sx=cx(0)+sc.x*cw+(sc.x>1?gap*clamp(sc.x-1,0,1):0);
+      rbox(ctx,sx-1,rA-8,cw+2,rB+ch-rA+16,12,COL.yellow,'rgba(217,160,23,0.10)',4);
+    }
+    if(done){
+      ctx.save(); ctx.translate(w/2,h*0.385); ctx.scale(Math.max(0.01,pop.x),Math.max(0.01,pop.x));
+      textAt(ctx,`${fix(ai/1000,3)} ${verdict} ${fix(bi/1000,3)}`,0,0,{size:Math.min(34,w*0.05),weight:700,color:verdict==='='?COL.green:COL.ink,align:'center'}); ctx.restore();
+    }
+    // cascade: lines stop at the level where the numbers separate
+    const W0=Math.max(ai,bi)>=10000?20:10;
+    let d=3; const Dk=[1000,100,10,1]; for(let k=0;k<4;k++){ if(Math.floor(ai/Dk[k])!==Math.floor(bi/Dk[k])){ d=k; break; } }
+    const levels=[]; for(let k=0;k<=d;k++){
+      if(k===0) levels.push({lo:0,W:W0,div:W0,dec:0,every:W0===20?2:1,tag:'0 → '+W0});
+      else { const Wi=[0,1000,100,10][k]; levels.push({lo:Math.floor(ai/Wi)*Wi/1000,W:Wi/1000,div:10,dec:k,every:1,tag:'zoom × '+Math.pow(10,k)}); }
+    }
+    const ptrs=[{v:ai/1000,col:COL.blue,label:'A'},{v:bi/1000,col:COL.red,label:'B'}];
+    drawCascade(ctx,st,levels,ptrs,{x:w*0.05,y:h*0.42,w:w*0.9,h:h*0.57},dt,{lastK:levels.length-1});
+    $('#r1').textContent=done?`${fix(ai/1000,3)} ${verdict} ${fix(bi/1000,3)}`:ai===bi?'Equal':ai>bi?'A is greater':'B is greater';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   3.9 ADD & SUBTRACT DECIMALS — abacus with carry and borrow
+   ===================================================================== */
+function buildA9(){
+  return buildAbacusActivity({
+    names:['Hundreds','Tens','Ones','Tenths','Hundredths'], colors:[COL.blue,COL.blue,COL.blue,COL.red,COL.green], pointAfter:2, frac:2,
+    la:'Number A', lb:'Number B', a:15.34, b:2.68, max:99.99, step:0.01,
+    hint:'Add: 10 beads on a rod become 1 bead on the left. Subtract: when a rod is short, 1 bead from the left breaks into 10.'
+  });
+}
+
+/* =====================================================================
+   3.10 DECIMAL SEQUENCES — a ball hops along the number line
+   ===================================================================== */
+function buildA10(){
+  const wrap=labShell();
+  const PRE=[[4.4,0.4],[4.4,0.05],[25.75,0.5],[10.56,0.11],[13.5,2.5],[8.5,0.9],[5,-0.05],[12.45,-0.5],[36.5,-3.5]];
+  wrap.querySelector('.lab-side').innerHTML =
+    H_chips('pB','Sequences from the book',PRE.map((p,i)=>[i,String.fromCharCode(97+i)+') '+p[0]+', '+(p[1]>0?'+':'−')+Math.abs(p[1]),i===0]))+
+    H_slider('sR','First term',0,40,0.05,4.4)+
+    H_slider('dR','Change each step',-5,5,0.05,0.4)+
+    H_slider('nR','Hops',3,8,1,6)+
+    `<div class="control-group"><button class="toggle-btn green" id="go">↻ Hop again</button></div>`+
+    `<div class="control-group"><div class="rcard"><div class="rlabel">Rule</div><div class="rval" id="r1" style="color:var(--f-blue);font-size:var(--fs-sm)"></div></div></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), sR=$('#sR'), dR=$('#dR'), nR=$('#nR');
+  let p=0, run=true, rg={lo:0,hi:10,init:false};
+  rv(wrap,'sR',v=>fmt(v,2)); rv(wrap,'dR',v=>(v>0?'+':'')+fmt(v,2)); rv(wrap,'nR',v=>v);
+  const restart=()=>{ p=0; run=true; };
+  [sR,dR,nR].forEach(e=>e.addEventListener('input',restart));
+  $('#go').onclick=restart;
+  toggleWire(wrap.querySelectorAll('#pB button'),b=>{ const q=PRE[+b.dataset.v]; sR.value=q[0]; dR.value=q[1]; sR.dispatchEvent(new Event('input')); dR.dispatchEvent(new Event('input')); });
+  const T=x=>Number(x.toFixed(2)).toString();
+  animLoop(dt=>{
+    const s0=+sR.value, d=+dR.value, n=+nR.value, terms=[]; for(let i=0;i<=n;i++) terms.push(Math.round((s0+i*d)*100)/100);
+    if(run){ p+=dt/0.72; if(p>=n){ p=n; run=false; } }
+    const pad=Math.max(Math.abs(d),0.1)*0.9, lo=Math.min(...terms)-pad, hi=Math.max(...terms)+pad;
+    if(!rg.init){ rg.lo=lo; rg.hi=hi; rg.init=true; } else { rg.lo=approach(rg.lo,lo,7,dt); rg.hi=approach(rg.hi,hi,7,dt); }
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const x0=w*0.05, x1=w*0.95, ly=h*0.76, X=v=>x0+(v-rg.lo)/(rg.hi-rg.lo)*(x1-x0);
+    // number line with nice ticks
+    const range=rg.hi-rg.lo; let ts=[0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20].find(q=>range/q<=14)||20, dec=ts<0.1?2:ts<1?1:0;
+    line(ctx,x0-10,ly,x1+10,ly,COL.ink,3);
+    for(let v=Math.ceil(rg.lo/ts-1e-9)*ts; v<=rg.hi+1e-9; v+=ts){ const x=X(v); line(ctx,x,ly-7,x,ly+9,COL.ink,2); textAt(ctx,fix(v,dec),x,ly+28,{size:12.5,weight:600,color:COL.muted,align:'center'}); }
+    // arcs already flown
+    const col=d>=0?COL.blue:COL.red, fi=Math.floor(p), fr=p-fi;
+    for(let i=0;i<n;i++){
+      const done=i<fi||(i===fi&&false); if(!(i<fi)) continue;
+      const a=X(terms[i]), b=X(terms[i+1]), hh=clamp(Math.abs(b-a)*0.45,36,h*0.3);
+      ctx.save(); ctx.strokeStyle=COL.yellow; ctx.lineWidth=2.4; ctx.setLineDash([6,5]); ctx.beginPath(); ctx.moveTo(a,ly); ctx.quadraticCurveTo((a+b)/2,ly-hh*2,b,ly); ctx.stroke(); ctx.restore();
+      arrowHead(ctx,b,ly-2,Math.atan2(hh*2,(b-a)*0.5)*(b>=a?1:-1)*0+(b>=a?Math.PI/2+0.7:Math.PI/2-0.7),COL.yellow,8);
+      textAt(ctx,(d>0?'+':'−')+fmt(Math.abs(d),2),(a+b)/2,ly-hh-6,{size:14,weight:700,color:col,align:'center'});
+    }
+    // term boxes
+    terms.forEach((v,i)=>{
+      const landed=i<=fi && (i<fi || fr>=0 || i===0) && !(i===fi&&i!==0&&fr<0.001&&false);
+      const shown=i<=Math.floor(p+0.0001) || i<3;
+      const x=X(v), by=ly-h*0.46;
+      line(ctx,x,ly,x,by+30,COL.mid,1.4,[3,4]);
+      const given=i<3, bw=64;
+      rbox(ctx,x-bw/2,by,bw,30,8,given?COL.blue:shown?COL.green:COL.mid,shown?(given?'#eaf3fc':'#e8f7ee'):'#fff',2.2);
+      textAt(ctx,shown?T(v):'?',x,by+21,{size:15,weight:700,color:given?COL.blue:shown?COL.green:COL.mid,align:'center'});
+      circ(ctx,x,ly,5,COL.ink,shown?COL.yellow:'#fff',2);
+    });
+    // the hopper (stick-figure ball), true parabola, squash on takeoff/landing
+    let bxv, byv, sq=1;
+    if(p>=n){ bxv=X(terms[n]); byv=ly-22; }
+    else {
+      const a=X(terms[fi]), b=X(terms[fi+1]), f=clamp(fr/0.82,0,1), hh=clamp(Math.abs(b-a)*0.45,36,h*0.3)*2;
+      bxv=lerp(a,b,f); byv=ly-22-4*hh*f*(1-f);
+      sq=1-0.28*Math.exp(-Math.pow(f/0.07,2))-0.28*Math.exp(-Math.pow((1-f)/0.07,2));
+    }
+    ctx.save(); ctx.translate(bxv,byv+22); ctx.scale(1/sq,sq); ctx.translate(0,-22);
+    line(ctx,-8,12,-14,22,COL.ink,3); line(ctx,8,12,14,22,COL.ink,3);
+    circ(ctx,0,0,16,COL.ink,'#fff',3); circ(ctx,5,-3,2.6,COL.ink,COL.ink,1); circ(ctx,-5,-3,2.6,COL.ink,COL.ink,1);
+    ctx.beginPath(); ctx.arc(0,3,6,0.15*Math.PI,0.85*Math.PI); ctx.strokeStyle=COL.ink; ctx.lineWidth=1.8; ctx.stroke();
+    ctx.restore();
+    $('#r1').textContent=(d>=0?'add ':'subtract ')+fmt(Math.abs(d),2)+' each time';
+  });
+  return wrap;
+}
+
+/* ---------------------------------------------------------------------
+   1. ACTIVITIES + ROUTER
+   --------------------------------------------------------------------- */
+const activities = [
+  { num:'3.1',  title:'Measure the Screw',     desc:'Split the unit into tenths · count them',     build: buildA1 },
+  { num:'3.2',  title:'Tenths on the Abacus',  desc:'Add arm lengths · carry ten tenths',           build: buildA2 },
+  { num:'3.3',  title:'Fold the Paper',        desc:'Halve a length · hundredths appear',           build: buildA3 },
+  { num:'3.4',  title:'Decimal Place Value',   desc:'Slide the digits · × 10 and ÷ 10',             build: buildA4 },
+  { num:'3.5',  title:'Units of Measurement',  desc:'mm · cm · m · km · g · kg · paise · ₹',        build: buildA5 },
+  { num:'3.6',  title:'Locate by Zooming',     desc:'Magnify 0–10 down to thousandths',             build: buildA6 },
+  { num:'3.7',  title:'The Zero Dilemma',      desc:'Which zeros change the value?',                build: buildA7 },
+  { num:'3.8',  title:'Compare Decimals',      desc:'Scan the digits left to right',                build: buildA8 },
+  { num:'3.9',  title:'Add & Subtract',        desc:'Abacus with carry and borrow',                 build: buildA9 },
+  { num:'3.10', title:'Decimal Sequences',     desc:'Hop along the number line',                    build: buildA10 },
+];
+let currentIndex = 0;
+
+function buildNav(){
+  const nav = document.getElementById('sideNav');
+  nav.innerHTML='';
+  activities.forEach((a,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'nav-item'+(i===currentIndex?' active':'');
+    btn.innerHTML = `<span class="n-num">${a.num}</span><span class="n-title">${a.title}</span>`;
+    btn.onclick = ()=>{ currentIndex=i; render(); };
+    nav.appendChild(btn);
+  });
+}
+function render(){
+  stopAllLoops();
+  buildNav();
+  const a = activities[currentIndex];
+  document.getElementById('panelBadge').textContent = a.num;
+  document.getElementById('panelTitle').textContent = a.title;
+  document.getElementById('panelDesc').textContent = a.desc||'';
+  const body = document.getElementById('panelBody');
+  body.innerHTML='';
+  body.appendChild(a.build());
+}
+render();
+</script>
+<script src="../../tracking/activity-tracker.js"></script>
+<script src="../../nav/back-button.js"></script>
+</body>
+</html>

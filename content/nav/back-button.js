@@ -18,7 +18,8 @@
   var script = document.currentScript;
   var root = script && script.src ? script.src.replace(/nav\/back-button\.js(\?.*)?$/, "") : "../../";
   var m = decodeURIComponent(location.pathname).match(/Class\s*-\s*(\d+)/i);
-  var href = root + "index.html" + (m ? "?openClass=" + m[1] : "");
+  var maths = /\/Maths\s*-\s*\d+\//i.test(decodeURIComponent(location.pathname));
+  var href = root + "index.html" + (m ? "?openClass=" + m[1] + (maths ? "&subject=maths" : "") : "");
 
   // Phones in landscape: keep the desktop side-by-side layout but give the canvas more height
   // by slimming the title bar (the legend in it is the first thing to go).

@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 9 · Chapter 8 — Predicting What Comes Next | Botclub Labs</title>
+<link href="../../vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --navy-1:#0f2640; --navy-2:#1a3a5c; --navy-3:#234a73;
+  --accent:#2f8fe0; --accent-2:#5cc8ff;
+  --bg:#eef2f8; --surface-0:#ffffff; --surface-1:#f6f9fc; --surface-2:#eef2f8;
+  --border:#dbe4f0; --border-strong:#c2d1e5;
+  --text-1:#132a44; --text-2:#4c6178; --text-3:#8195ab;
+  --f-red:#d9432b; --f-blue:#2f8fe0; --f-green:#1f9d55; --f-yellow:#d9a017;
+  --radius:14px; --radius-sm:9px;
+  --fs-xs:clamp(10px,0.62vw,12px); --fs-sm:clamp(11px,0.72vw,13.5px);
+  --fs-md:clamp(12.5px,0.85vw,15px); --fs-lg:clamp(15px,1.15vw,19px);
+  --fs-xl:clamp(18px,1.5vw,25px);
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px; --sp-6:30px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{ font-family:'Poppins',system-ui,sans-serif; background:var(--bg); color:var(--text-1); overflow:hidden; }
+button, input, select{font-family:inherit;}
+
+.app{height:100vh; display:flex; flex-direction:column; min-height:0;}
+.topbar{
+  flex:0 0 auto; background:linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+  color:#fff; padding:clamp(9px,1vh,16px) clamp(14px,1.6vw,28px);
+  display:flex; align-items:center; gap:var(--sp-4); box-shadow:0 2px 10px rgba(15,38,64,0.25); z-index:5;
+}
+.topbar .brand-badge{
+  width:clamp(32px,2.4vw,40px); height:clamp(32px,2.4vw,40px); border-radius:10px; background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center;
+  font-size:clamp(15px,1.3vw,20px); flex:0 0 auto;
+}
+.topbar .chip{
+  display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28);
+  border-radius:6px; padding:2px 9px; font-size:var(--fs-xs); letter-spacing:0.06em; text-transform:uppercase; font-weight:600; margin-bottom:3px;
+}
+.topbar h1{font-size:var(--fs-lg); font-weight:600; line-height:1.2; white-space:nowrap;}
+.topbar .spacer{flex:1;}
+.topbar .legend{display:flex; gap:14px; font-size:var(--fs-xs); color:rgba(255,255,255,0.85); align-items:center;}
+.topbar .legend span{display:inline-flex; align-items:center; gap:5px;}
+.topbar .legend i{width:12px; height:4px; border-radius:2px; display:inline-block;}
+
+.body-wrap{flex:1; display:flex; min-height:0; overflow:hidden;}
+.sidenav{
+  flex:0 0 clamp(170px,13.5vw,230px); background:var(--surface-0); border-right:1px solid var(--border);
+  overflow-y:auto; padding:var(--sp-2); display:flex; flex-direction:column; gap:4px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:8px; text-align:left; width:100%;
+  border:1px solid var(--border); background:var(--surface-1); border-radius:var(--radius-sm); padding:7px 10px; cursor:pointer; transition:all .15s ease;
+}
+.nav-item:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.nav-item.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.nav-item .n-num{font-size:var(--fs-xs); font-weight:700; color:var(--accent); flex:0 0 auto; min-width:26px;}
+.nav-item.active .n-num{color:var(--accent-2);}
+.nav-item .n-title{font-size:var(--fs-sm); font-weight:600; line-height:1.25;}
+
+.content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden;}
+.panel-head{flex:0 0 auto; padding:var(--sp-3) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface-0); display:flex; align-items:baseline; gap:12px;}
+.panel-badge{background:var(--navy-2); color:#fff; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:6px;}
+.panel-head h2{font-size:var(--fs-lg); font-weight:600; color:var(--text-1);}
+.panel-head p{font-size:var(--fs-sm); color:var(--text-2); flex:1; text-align:right;}
+.panel-body{flex:1; min-height:0; overflow:hidden; padding:var(--sp-3) var(--sp-5); display:flex;}
+
+.lab-view{flex:1; display:flex; gap:var(--sp-4); min-height:0; min-width:0;}
+.lab-canvas-wrap{flex:7 1 0; min-width:0; min-height:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); position:relative; overflow:hidden;}
+.lab-canvas-wrap canvas{width:100%; height:100%; display:block;}
+.lab-side{flex:3 1 0; min-width:230px; display:flex; flex-direction:column; gap:var(--sp-3); min-height:0; overflow-y:auto; padding-right:2px;}
+.side-sub{display:flex; flex-direction:column; gap:var(--sp-3);}
+
+.control-group{background:var(--surface-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+.control-group label{font-size:var(--fs-sm); font-weight:600; color:var(--text-1); display:flex; justify-content:space-between;}
+.control-group label .val{color:var(--accent); font-weight:700;}
+.control-group input[type=range]{width:100%; margin-top:7px; accent-color:var(--navy-2); cursor:pointer;}
+.toggle-group{display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;}
+.toggle-btn{flex:1; min-width:56px; padding:7px 5px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:600; cursor:pointer; text-align:center; color:var(--text-2);}
+.toggle-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.toggle-btn.small{font-size:10.5px; padding:6px 3px;}
+.toggle-btn.play{background:var(--f-green); border-color:var(--f-green); color:#fff;}
+.toggle-btn.navy{background:var(--navy-2); border-color:var(--navy-2); color:#fff; width:100%; margin-top:9px;}
+.toggle-btn:disabled{opacity:.5; cursor:not-allowed;}
+.chip-btn{display:inline-flex; align-items:center; gap:5px; padding:6px 11px; margin:3px 3px 0 0; border:1px solid var(--border-strong); background:var(--surface-1); border-radius:18px; cursor:pointer; font-size:var(--fs-sm); font-weight:600; color:var(--text-2);}
+.chip-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.chip-btn.ok{border-color:var(--f-green);} .chip-btn.bad{border-color:var(--f-red);}
+.chip-wrap{display:flex; flex-wrap:wrap; margin-top:3px;}
+
+.role-row{display:flex; align-items:center; gap:8px; margin-top:7px; font-size:var(--fs-sm); font-weight:600;}
+.role-row .rdot{width:10px; height:10px; border-radius:50%; flex:0 0 auto; display:inline-block;}
+.role-row .rname{width:70px; flex:0 0 auto; color:var(--text-2);}
+.role-row select{flex:1; min-width:0; padding:6px 7px; border:1px solid var(--border-strong); border-radius:7px; font-size:var(--fs-sm); background:var(--surface-1); color:var(--text-1); cursor:pointer;}
+
+.step-row{display:flex; gap:5px;}
+.step-pill{flex:1; padding:6px 4px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:10.5px; font-weight:700; color:var(--text-3); cursor:pointer;}
+.step-pill.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.step-pill.done{border-color:var(--f-green); color:var(--f-green);}
+.step-pill.active.done{color:#fff;}
+.opt-btn{display:block; width:100%; text-align:left; margin-top:6px; padding:7px 9px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:500; color:var(--text-1); cursor:pointer; line-height:1.3;}
+.opt-btn.active{border-color:var(--navy-2); background:#e3ecf7; font-weight:600;}
+.var-row{display:flex; align-items:center; gap:6px; margin-top:7px;}
+.var-row .vname{flex:0 0 88px; font-size:var(--fs-sm); font-weight:600;}
+.var-row .toggle-group{margin-top:0; flex:1;}
+
+.result-cards{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.result-cards.three{grid-template-columns:1fr 1fr 1fr;}
+.rcard{background:var(--surface-0); border:1px solid var(--border); border-radius:9px; padding:7px 9px;}
+.rcard .rlabel{font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); font-weight:600;}
+.rcard .rval{font-size:var(--fs-md); font-weight:700; color:var(--text-1); margin-top:1px;}
+.rcard.wide{grid-column:1/-1;}
+.hint{font-size:var(--fs-xs); color:var(--text-3); margin-top:6px; line-height:1.4;}
+.fb{font-size:var(--fs-xs); font-weight:600; margin-top:6px; padding:5px 8px; border-radius:7px;}
+.fb.ok{background:#e4f7ec; color:#1f6b3d;}
+.fb.bad{background:#fdece7; color:#a4331c;}
+.fb.warn{background:#fdf4dc; color:#8a6410;}
+.log{width:100%; border-collapse:collapse; font-size:10.5px; margin-top:4px;}
+.log th{text-align:left; color:var(--text-3); font-weight:600; text-transform:uppercase; font-size:9px; letter-spacing:.04em; padding:3px 4px; border-bottom:1px solid var(--border);}
+.log td{padding:4px; border-bottom:1px solid var(--surface-2); color:var(--text-2);}
+.log td.r-ok{color:var(--f-green); font-weight:700;} .log td.r-bad{color:var(--f-red); font-weight:700;} .log td.r-warn{color:var(--f-yellow); font-weight:700;}
+.hidden{display:none !important;}
+
+@media (max-width:1000px) and (orientation:portrait), (max-width:1000px) and (min-height:601px){
+  .body-wrap{flex-direction:column;}
+  .sidenav{flex:0 0 auto; width:100%; height:auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); padding:6px;}
+  .nav-item{flex:0 0 auto; width:150px;}
+  .panel-body{overflow-y:auto;}
+  .lab-view{flex-direction:column;}
+  .lab-canvas-wrap{min-height:320px;}
+  .lab-side{min-width:0;}
+  .content{overflow-y:auto;}
+  .topbar .legend{display:none;}
+  .topbar h1{white-space:normal;}
+}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-badge">∑</div>
+    <div>
+      <div class="chip">Grade 9 · Ch 8</div>
+      <h1>Predicting What Comes Next</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="legend">
+      <span><i style="background:var(--f-yellow)"></i>What you change</span>
+      <span><i style="background:var(--f-blue)"></i>Term · Sum · Result</span>
+      <span><i style="background:var(--f-green)"></i>Difference d · Ratio r</span>
+      <span><i style="background:var(--f-red)"></i>Highlight · Limit</span>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <nav class="sidenav" id="sideNav"></nav>
+    <main class="content">
+      <div class="panel-head">
+        <div class="panel-badge" id="panelBadge">8.1</div>
+        <h2 id="panelTitle">Select an activity</h2>
+        <p id="panelDesc"></p>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+const COL = {red:'#d9432b', blue:'#2f8fe0', green:'#1f9d55', yellow:'#d9a017', ink:'#132a44', muted:'#4c6178', mid:'#8195ab'};
+
+/* ---------------------------------------------------------------------
+   0. CANVAS HELPERS
+   --------------------------------------------------------------------- */
+function fitCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = Math.max(160, r.height);
+  if(canvas._w!==w || canvas._h!==h || canvas._dpr!==dpr){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas._w=w; canvas._h=h; canvas._dpr=dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||2;
+  if(dash) ctx.setLineDash(dash); else ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function arrowHead(ctx,x,y,ang,color,size){
+  size=size||7; ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,size*0.42); ctx.lineTo(-size,-size*0.42); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function vec(ctx,x1,y1,x2,y2,color,width){ line(ctx,x1,y1,x2,y2,color,width||2.6); arrowHead(ctx,x2,y2,Math.atan2(y2-y1,x2-x1),color,7); }
+function dimArrow(ctx,x,y1,y2,color){ line(ctx,x,y1,x,y2,color,1.6); arrowHead(ctx,x,y1,-Math.PI/2,color,5); arrowHead(ctx,x,y2,Math.PI/2,color,5); }
+function textAt(ctx,txt,x,y,opts){
+  opts=opts||{}; ctx.save();
+  ctx.font=(opts.weight||500)+' '+(opts.size||12)+'px Poppins, sans-serif';
+  ctx.fillStyle=opts.color||COL.ink; ctx.textAlign=opts.align||'left'; ctx.textBaseline=opts.baseline||'alphabetic';
+  if(opts.alpha!==undefined) ctx.globalAlpha=opts.alpha;
+  ctx.fillText(txt,x,y); ctx.restore();
+}
+function rect(ctx,x,y,w,h,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw===undefined?2.2:lw; if(fill){ctx.fillStyle=fill; ctx.fillRect(x,y,w,h);} if(lw!==0){ctx.strokeStyle=stroke; ctx.strokeRect(x,y,w,h);} ctx.restore(); }
+function circ(ctx,x,y,r,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; ctx.beginPath(); ctx.arc(x,y,Math.max(0.1,r),0,Math.PI*2); if(fill){ctx.fillStyle=fill; ctx.fill();} ctx.strokeStyle=stroke; ctx.stroke(); ctx.restore(); }
+function rrect(ctx,x,y,w,h,r){ r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function fmt(x,d){ if(!isFinite(x)) return '—'; d=d===undefined?2:d; return Number(x.toFixed(d)).toString(); }
+function gauss(){ return (Math.random()+Math.random()+Math.random()+Math.random()-2)*1.2247; }
+function hexRgb(h){ const n=parseInt(h.slice(1),16); return [n>>16&255, n>>8&255, n&255]; }
+function mixCol(a,b,t){ const A=hexRgb(a),B=hexRgb(b); t=clamp(t,0,1); return 'rgb('+A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')+')'; }
+function rampCol(stops,x){ // stops: [[pos,hex],...]
+  if(x<=stops[0][0]) return mixCol(stops[0][1],stops[0][1],0);
+  for(let i=1;i<stops.length;i++){ if(x<=stops[i][0]){ const a=stops[i-1],b=stops[i]; return mixCol(a[1],b[1],(x-a[0])/(b[0]-a[0])); } }
+  const l=stops[stops.length-1][1]; return mixCol(l,l,0);
+}
+function thermo(ctx,x,top,bot,frac,outline,liquid){
+  const br=8;
+  ctx.save(); ctx.lineWidth=2; ctx.strokeStyle=outline; ctx.fillStyle='#fff';
+  rrect(ctx,x-5,top,10,bot-top+2,5); ctx.fill(); ctx.stroke(); ctx.restore();
+  const lh=(bot-top-5)*clamp(frac,0,1);
+  ctx.save(); ctx.fillStyle=liquid; ctx.fillRect(x-2.2,bot-lh,4.4,lh+6); ctx.restore();
+  circ(ctx,x,bot+br,br,outline,'#fff',2); circ(ctx,x,bot+br,br-3.2,liquid,liquid,1);
+  for(let i=0;i<=4;i++){ const yy=top+5+(bot-top-5)*i/4; line(ctx,x+5,yy,x+9,yy,outline,1.1); }
+}
+function flame(ctx,cx,baseY,width,inten,t){
+  const n=5;
+  for(let i=0;i<n;i++){
+    const fx=cx-width/2+width*(i+0.5)/n;
+    const hh=(6+inten*32)*(0.78+0.22*Math.sin(t*13+i*1.7));
+    const sway=Math.sin(t*9+i*2.1)*3;
+    ctx.save(); ctx.lineJoin='round';
+    ctx.strokeStyle=COL.red; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(fx-7,baseY); ctx.quadraticCurveTo(fx-7,baseY-hh*0.55,fx+sway,baseY-hh); ctx.quadraticCurveTo(fx+7,baseY-hh*0.55,fx+7,baseY); ctx.stroke();
+    ctx.strokeStyle=COL.yellow; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.moveTo(fx-3.5,baseY); ctx.quadraticCurveTo(fx-3,baseY-hh*0.35,fx+sway*0.5,baseY-hh*0.55); ctx.quadraticCurveTo(fx+3,baseY-hh*0.35,fx+3.5,baseY); ctx.stroke();
+    ctx.restore();
+  }
+}
+
+/* ---------------------------------------------------------------------
+   0b. ANIMATION ENGINE
+   --------------------------------------------------------------------- */
+let activeStops = [];
+function stopAllLoops(){ activeStops.forEach(s=>{ try{ s(); }catch(e){} }); activeStops=[]; }
+function animLoop(tick){
+  let last = performance.now();
+  let raf;
+  function frame(now){
+    const dt = Math.max(0, Math.min(0.04, (now-last)/1000));
+    last = now;
+    tick(dt);
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const stop = ()=>cancelAnimationFrame(raf);
+  activeStops.push(stop);
+  return stop;
+}
+/** Exponential ease — frame-rate independent, always smooth. */
+function approach(cur,tgt,rate,dt){ return cur + (tgt-cur)*(1-Math.exp(-rate*dt)); }
+/** Spring-damper — gives natural overshoot and settle. */
+function springTo(state,target,k,damping,dt){
+  const acc = (target-state.x)*k - state.v*damping;
+  state.v += acc*dt;
+  state.x += state.v*dt;
+  return state.x;
+}
+function toggleWire(btns,cb){
+  btns.forEach(b=>b.onclick=()=>{ btns.forEach(x=>x.classList.remove('active')); b.classList.add('active'); cb(b); });
+}
+
+function labShell(){
+  const wrap=document.createElement('div'); wrap.className='lab-view';
+  wrap.innerHTML = `<div class="lab-canvas-wrap"><canvas></canvas></div><div class="lab-side"></div>`;
+  return wrap;
+}
+
+/* =========================================================================
+   GRADE 9 — CHAPTER 8: PREDICTING WHAT COMES NEXT — SEQUENCES & PROGRESSIONS
+   Every activity runs a continuous animation loop. Sliders and buttons only
+   set a TARGET; the drawn object moves toward it every frame (dots drop and
+   pop, a taxi accelerates and brakes, a ball falls under g = 32.2 ft/s²,
+   a triangle of dots is picked up, turned through 180° and fitted in place).
+   ========================================================================= */
+
+/* ---------- small helpers ---------- */
+function rgba(hex,a){ const c=hexRgb(hex); return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'; }
+function eob(t){ t=clamp(t,0,1); const c1=1.70158, c3=c1+1; return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2); }
+function smooth(t){ t=clamp(t,0,1); return t*t*(3-2*t); }
+function fmtN(v){ if(Math.abs(v)>=1e4) return (v/1000).toFixed(0)+'k'; return Number(v.toFixed(2)).toString(); }
+function niceStep(r){ const p=Math.pow(10,Math.floor(Math.log10(r))); const m=r/p; return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p; }
+function moveTo(cur,tgt,speed,dt){ return cur+clamp(tgt-cur,-speed*dt,speed*dt); }   // constant-speed approach
+
+/* a pop-in dot: drops from above and overshoots slightly (a = 0..1 appearance) */
+function dot(ctx,x,y,r,a,col,fillA){
+  if(a<=0.001) return;
+  const yy=y-Math.pow(1-a,2)*r*7, rr=r*eob(a);
+  circ(ctx,x,yy,rr,col,rgba(col,fillA===undefined?0.22:fillA),Math.max(1.4,r*0.18));
+}
+/* tile (square) pop-in */
+function tile(ctx,x,y,s,a,col,fillA){
+  if(a<=0.001) return;
+  const sc=eob(a), ss=s*sc;
+  ctx.save(); ctx.lineWidth=Math.max(1.2,s*0.07); ctx.strokeStyle=col; ctx.fillStyle=rgba(col,fillA===undefined?0.2:fillA);
+  ctx.beginPath(); ctx.rect(x+(s-ss)/2,y+(s-ss)/2-Math.pow(1-a,2)*s*0.6,ss,ss); ctx.fill(); ctx.stroke(); ctx.restore();
+}
+
+/* ---------- control builders (right-hand 30% column) ---------- */
+const sl=(id,label,min,max,step,val)=>`<div class="control-group"><label>${label} <span class="val" id="${id}V"></span></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+const chips=(id,label,items)=>`<div class="control-group"><label style="margin-bottom:6px;">${label}</label><div class="toggle-group" id="${id}">${items.map((it,i)=>`<button class="toggle-btn${i?'':' active'}" data-v="${it[0]}">${it[1]}</button>`).join('')}</div></div>`;
+const cards=arr=>`<div class="control-group"><div class="result-cards">${arr.map(c=>`<div class="rcard${c.wide?' wide':''}"><div class="rlabel">${c.l}</div><div class="rval" id="${c.id}" style="color:${c.col||'inherit'}">—</div></div>`).join('')}</div></div>`;
+const btn=(id,txt,st)=>`<button class="toggle-btn navy" id="${id}" style="${st||'flex:none'}">${txt}</button>`;
+
+/* ---------- graph frame: axes + gridlines, returns data→pixel maps ---------- */
+function plotFrame(ctx,b,V,o){
+  o=o||{};
+  const X=v=>b.x+(v-V.x0)/(V.x1-V.x0)*b.w, Y=v=>b.y+b.h-(v-V.y0)/(V.y1-V.y0)*b.h;
+  ctx.save(); rect(ctx,b.x,b.y,b.w,b.h,'#dbe4f0','#fbfdff',1);
+  const ys=niceStep((V.y1-V.y0)/5), xs=Math.max(1,niceStep((V.x1-V.x0)/8));
+  let n=0;
+  for(let v=Math.ceil(V.y0/ys)*ys; v<=V.y1+1e-9 && n<40; v+=ys,n++){
+    const z=Math.abs(v)<1e-9; line(ctx,b.x,Y(v),b.x+b.w,Y(v),z?COL.mid:'#e8eef6',z?1.6:1);
+    textAt(ctx,fmtN(v),b.x-6,Y(v)+4,{align:'right',size:10.5,color:COL.muted});
+  }
+  n=0;
+  for(let v=Math.ceil(V.x0/xs)*xs; v<=V.x1+1e-9 && n<40; v+=xs,n++){
+    const z=Math.abs(v)<1e-9; line(ctx,X(v),b.y,X(v),b.y+b.h,z?COL.mid:'#e8eef6',z?1.6:1);
+    textAt(ctx,fmtN(v),X(v),b.y+b.h+14,{align:'center',size:10.5,color:COL.muted});
+  }
+  if(o.xl) textAt(ctx,o.xl,b.x+b.w,b.y+b.h+28,{align:'right',size:11,weight:700,color:COL.ink});
+  if(o.yl) textAt(ctx,o.yl,b.x-2,b.y-8,{align:'left',size:11,weight:700,color:COL.ink});
+  ctx.restore();
+  return {X,Y};
+}
+function clipBox(ctx,b){ ctx.save(); ctx.beginPath(); ctx.rect(b.x,b.y,b.w,b.h); ctx.clip(); }
+
+/* =====================================================================
+   8.1 TRIANGULAR & SQUARE NUMBERS  (Fig. 8.1, 8.2)
+   Triangular: T(n)=n(n+1)/2 = 1+2+…+n.   Square: n² = 1+3+…+(2n−1).
+   ===================================================================== */
+function buildA1(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  wrap.querySelector('.lab-side').innerHTML =
+    chips('mode','Pattern',[['tri','Triangular'],['sq','Square']]) +
+    sl('n','Term n',1,10,1,5) + btn('play','▶ Auto-build') +
+    cards([{l:'Term',id:'tV',col:COL.blue},{l:'Row / layer added',id:'aV',col:COL.red},{l:'Rule',id:'rV',wide:1}]);
+  const canvas=$('canvas'), nR=$('#n');
+  let mode='tri', auto=false, at=0, t=0; const N={x:5};
+  toggleWire(wrap.querySelectorAll('#mode button'),b=>mode=b.dataset.v);
+  $('#play').onclick=()=>{ auto=!auto; $('#play').textContent=auto?'❚❚ Pause':'▶ Auto-build'; };
+  animLoop(dt=>{
+    t+=dt;
+    if(auto){ at+=dt; if(at>0.95){ at=0; let v=+nR.value+1; if(v>10) v=1; nR.value=v; } }
+    const n=+nR.value; $('#nV').textContent=n;
+    N.x=moveTo(N.x,n,7,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const M=10, cx=w*0.5, top=h*0.2;
+    if(mode==='tri'){
+      const u=Math.min(w*0.78/M, h*0.56/(M*0.866));
+      for(let r=1;r<=M;r++){ const ar=clamp(N.x-(r-1),0,1);
+        for(let c=0;c<r;c++){
+          const a=clamp(ar*1.7-(c/r)*0.7,0,1);
+          const pulse=(r===n)?1+0.07*Math.sin(t*5+c):1;
+          dot(ctx,cx+(c-(r-1)/2)*u,top+(r-1)*u*0.866,u*0.3*pulse,a,r===n?COL.red:COL.blue);
+        }
+        if(ar>0.9) textAt(ctx,r,cx+((r-1)/2+0.9)*u+10,top+(r-1)*u*0.866+4,{size:11,weight:700,color:r===n?COL.red:COL.mid});
+      }
+    } else {
+      const u=Math.min(w*0.7/M, h*0.58/M), ox=cx-M*u/2;
+      for(let g=1;g<=M;g++){ const ag=clamp(N.x-(g-1),0,1), L=2*g-1;
+        for(let m=0;m<L;m++){
+          const i=m<g-1?m:g-1, j=m<g-1?g-1:2*g-2-m;
+          const a=clamp(ag*1.7-(m/L)*0.7,0,1);
+          dot(ctx,ox+j*u+u/2,top+i*u+u/2,u*0.3*((g===n)?1+0.07*Math.sin(t*5+m):1),a,g===n?COL.red:(g%2?COL.blue:COL.green));
+        }
+      }
+    }
+    // title equation
+    const T=mode==='tri'?n*(n+1)/2:n*n;
+    let eq=mode==='tri'?Array.from({length:n},(_,i)=>i+1).join(' + '):Array.from({length:n},(_,i)=>2*i+1).join(' + ');
+    if(eq.length>34) eq=mode==='tri'?'1 + 2 + … + '+n:'1 + 3 + … + '+(2*n-1);
+    textAt(ctx,eq+'  =  '+T,w*0.04,h*0.09,{size:Math.min(24,w*0.03),weight:700,color:COL.ink});
+    // sequence strip
+    const bw=w*0.068, gap=w*0.026, sx=(w-(M*bw+(M-1)*gap))/2, sy=h-64;
+    for(let i=1;i<=M;i++){
+      const x=sx+(i-1)*(bw+gap), v=mode==='tri'?i*(i+1)/2:i*i, on=i===n;
+      ctx.save(); rrect(ctx,x,sy,bw,34,8); ctx.fillStyle=on?rgba(COL.yellow,0.25):'#fff'; ctx.fill(); ctx.strokeStyle=on?COL.yellow:(i<n?COL.blue:'#dbe4f0'); ctx.lineWidth=on?3:1.6; ctx.stroke(); ctx.restore();
+      textAt(ctx,v,x+bw/2,sy+22,{align:'center',size:15,weight:700,color:i<=n?COL.blue:COL.mid});
+      if(i<M) textAt(ctx,'+'+(mode==='tri'?i+1:2*i+1),x+bw+gap/2,sy+50,{align:'center',size:10.5,weight:700,color:i<n?COL.green:'#c2d1e5'});
+    }
+    $('#tV').textContent=T; $('#aV').textContent='+'+(mode==='tri'?n:2*n-1);
+    $('#rV').textContent=mode==='tri'?'n(n+1)/2':'n² = 1+3+5+…';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   8.2 EXPLICIT RULE — IS IT A TERM?  (Example 2, Exercise on t(n) = 3n − 7)
+   t(n) = a + (n−1)d  →  n = (T − a)/d + 1.  T is a term only if n is whole ≥ 1.
+   ===================================================================== */
+function buildA2(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  wrap.querySelector('.lab-side').innerHTML =
+    chips('pre','Rule',[['1,2','2n − 1'],['3,5','5n − 2'],['-4,3','3n − 7']]) +
+    sl('T','Is this number a term?',-10,600,1,137) +
+    cards([{l:'n = (T − a) ÷ d + 1',id:'nS',col:COL.blue,wide:1},{l:'Is it a term?',id:'okS',wide:1}]);
+  const canvas=$('canvas'), tR=$('#T');
+  let a=1,d=2,name='2n − 1', t=0; const TT={x:137}, V={x1:80,y0:0,y1:300};
+  const defaults={'1,2':137,'3,5':308,'-4,3':332};
+  toggleWire(wrap.querySelectorAll('#pre button'),b=>{ [a,d]=b.dataset.v.split(',').map(Number); name=b.textContent; tR.value=defaults[b.dataset.v]; });
+  animLoop(dt=>{
+    t+=dt;
+    const T=+tR.value; $('#TV').textContent=T;
+    TT.x=approach(TT.x,T,8,dt);
+    const nSol=(T-a)/d+1, nAnim=(TT.x-a)/d+1;
+    const ok=Math.abs(nSol-Math.round(nSol))<1e-9 && nSol>=1;
+    const Nw=clamp(Math.ceil(Math.max(10,nSol*1.15+1)),10,200);
+    const yMax=Math.max(a+(Nw-1)*d,T,1)*1.08, yMin=Math.min(0,a,T,a+(Nw-1)*d)*1.1-1;
+    V.x1=approach(V.x1,Nw,4,dt); V.y1=approach(V.y1,yMax,4,dt); V.y0=approach(V.y0,yMin,4,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const b={x:w*0.085,y:h*0.14,w:w*0.88,h:h*0.74};
+    const P=plotFrame(ctx,b,{x0:0,x1:V.x1,y0:V.y0,y1:V.y1},{xl:'position n',yl:'term value'});
+    clipBox(ctx,b);
+    line(ctx,P.X(0),P.Y(a-d),P.X(V.x1),P.Y(a+(V.x1-1)*d),COL.blue,1.6,[7,5]);
+    const showDots=V.x1<=42;
+    for(let n=1;n<=Math.floor(V.x1);n++){ const v=a+(n-1)*d;
+      if(showDots){ circ(ctx,P.X(n),P.Y(v),V.x1<=16?5:3.2,COL.blue,rgba(COL.blue,0.25),2);
+        if(V.x1<=16) textAt(ctx,v,P.X(n),P.Y(v)-10,{align:'center',size:10.5,weight:600,color:COL.blue}); } }
+    // the number being tested (yellow) and where it lands on the line
+    line(ctx,b.x,P.Y(TT.x),b.x+b.w,P.Y(TT.x),COL.yellow,2.6);
+    const col=ok?COL.green:COL.red, px=P.X(nAnim), py=P.Y(TT.x);
+    line(ctx,px,py,px,b.y+b.h,col,2.2,[5,4]);
+    circ(ctx,px,py,7+(ok?2*Math.sin(t*6):0),col,rgba(col,0.25),2.6);
+    if(ok) circ(ctx,px,py,15+3*Math.sin(t*6),col,null,1.6);
+    ctx.restore();
+    textAt(ctx,name+'  =  '+T,w*0.09,h*0.08,{size:Math.min(24,w*0.03),weight:700,color:COL.ink});
+    textAt(ctx,ok?'n = '+nSol+'  ✓  term number '+nSol:(nSol<1?'n = '+fmt(nSol,2)+'  ✗  before the first term':'n = '+fmt(nSol,2)+'  ✗  not a whole number'),w*0.09+Math.min(w*0.3,260),h*0.08+0,{size:Math.min(17,w*0.022),weight:700,color:col,align:'left'});
+    $('#nS').textContent=fmt(nSol,2); $('#okS').textContent=ok?'Yes — term '+nSol:'No'; $('#okS').style.color=col;
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   8.3 VIRAHANKA–FIBONACCI — A RECURSIVE RULE
+   Patterns of short (1 beat) and long (2 beat) syllables filling n beats:
+   V(n) = V(n−1) + V(n−2).  Every pattern ends in a short or a long.
+   ===================================================================== */
+const _vcache={0:[''],1:['S']};
+function vgen(n){ if(n<0) return []; if(_vcache[n]) return _vcache[n]; return _vcache[n]=vgen(n-1).map(s=>s+'S').concat(vgen(n-2).map(s=>s+'L')); }
+function buildA3(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('n','Beats n',1,7,1,5) +
+    cards([{l:'Ends in a short',id:'aV',col:COL.blue},{l:'Ends in a long',id:'bV',col:COL.green},{l:'Total patterns V(n)',id:'vV',wide:1,col:COL.red},{l:'Recursive rule',id:'rV',wide:1}]);
+  const canvas=$('canvas'), nR=$('#n'); let t=0, el=0, last=-1;
+  animLoop(dt=>{
+    t+=dt; const n=+nR.value; $('#nV').textContent=n; if(n!==last){ last=n; el=0; } el+=dt;
+    const A=vgen(n-1).map(s=>s+'S'), B=vgen(n-2).map(s=>s+'L'), V=[1,1,2,3,5,8,13,21];
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    // header: V1 … V7 chain
+    const cw=w*0.1, sx=w*0.04;
+    for(let i=1;i<=7;i++){ const x=sx+(i-1)*(cw+w*0.02), on=i===n, prev=(i===n-1||i===n-2);
+      ctx.save(); rrect(ctx,x,h*0.04,cw,h*0.075,10); ctx.fillStyle=on?rgba(COL.red,0.15):prev?rgba(i===n-1?COL.blue:COL.green,0.15):'#fff'; ctx.fill();
+      ctx.strokeStyle=on?COL.red:prev?(i===n-1?COL.blue:COL.green):'#dbe4f0'; ctx.lineWidth=on?3:1.8; ctx.stroke(); ctx.restore();
+      textAt(ctx,'V'+i+' = '+V[i],x+cw/2,h*0.04+h*0.048,{align:'center',size:Math.min(15,w*0.018),weight:700,color:i<=n?COL.ink:COL.mid});
+    }
+    // rows of rhythms
+    const R=Math.max(A.length,B.length), U=Math.min(w*0.88/(2*n+3), 60), th=Math.min(U*0.9,(h*0.66)/R*0.82), top=h*0.27, rowH=Math.min((h*0.66)/R,U*1.05);
+    const colW=n*U+U*0.8, x0=w*0.04+((w*0.92)-(2*colW))/2;
+    function drawGroup(list,gx,endCol,label,cnt){
+      textAt(ctx,label+'  ('+cnt+')',gx,top-14,{size:Math.min(14,w*0.017),weight:700,color:endCol});
+      list.forEach((s,i)=>{
+        const rp=eob(clamp((el-i*0.05)/0.45,0,1)); if(rp<=0) return;
+        let x=gx+(1-rp)*-60; const y=top+i*rowH;
+        ctx.save(); ctx.globalAlpha=clamp(rp*1.5,0,1);
+        for(let q=0;q<s.length;q++){
+          const L=s[q]==='L', tw=(L?2:1)*U-3, last=q===s.length-1, c=last?endCol:COL.ink;
+          ctx.save(); rrect(ctx,x,y,tw,th,4); ctx.fillStyle=last?rgba(endCol,0.22+0.1*Math.sin(t*4+i)):'#fff'; ctx.fill(); ctx.strokeStyle=c; ctx.lineWidth=last?2.4:1.4; ctx.stroke(); ctx.restore();
+          x+=(L?2:1)*U;
+        }
+        ctx.restore();
+      });
+    }
+    drawGroup(A,x0,COL.blue,'V'+(n-1<1?'0':(n-1))+' patterns + short',A.length);
+    if(B.length) drawGroup(B,x0+colW+U*0.4,COL.green,'V'+(n-2)+' patterns + long',B.length);
+    $('#aV').textContent=A.length; $('#bV').textContent=B.length||0; $('#vV').textContent=A.length+B.length;
+    $('#rV').textContent=n<=2?'V'+n+' = '+(A.length+B.length):'V'+n+' = V'+(n-1)+' + V'+(n-2)+' = '+A.length+' + '+B.length;
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   8.4 GROWING SQUARES — ARITHMETIC PROGRESSION  (Fig. 8.3, 8.4)
+   t(n) = a + (n−1)d.  Points (n, t(n)) lie on a straight line of slope d.
+   ===================================================================== */
+function buildA4(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  wrap.querySelector('.lab-side').innerHTML =
+    chips('mode','Pattern',[['plus','Fig. 8.3 plus-shape'],['free','Free AP']]) +
+    sl('n','Stage n',1,8,1,4) + sl('a','First term a',-10,20,1,1) + sl('d','Common difference d',-4,8,1,4) +
+    cards([{l:'Terms t(n)',id:'tV',col:COL.blue},{l:'Added per stage',id:'dV2',col:COL.green},{l:'Rule',id:'rV',wide:1}]);
+  const canvas=$('canvas'), nR=$('#n'), aR=$('#a'), dR=$('#d');
+  let mode='plus', t=0; const C={x:13}, VY={y0:0,y1:30};
+  function setMode(){ const plus=mode==='plus'; aR.disabled=dR.disabled=plus; if(plus){ aR.value=1; dR.value=4; } nR.max=plus?8:10; if(+nR.value>+nR.max) nR.value=nR.max; }
+  toggleWire(wrap.querySelectorAll('#mode button'),b=>{ mode=b.dataset.v; setMode(); });
+  setMode();
+  animLoop(dt=>{
+    t+=dt;
+    const n=+nR.value, a=+aR.value, d=+dR.value; $('#nV').textContent=n; $('#aV').textContent=a; $('#dV').textContent=d;
+    const nmax=+nR.max, tn=k=>a+(k-1)*d, cnt=Math.max(0,tn(n));
+    C.x=moveTo(C.x,cnt,45,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    /* --- left: the pattern --- */
+    const L={x:w*0.02,w:w*0.5}, cx=L.x+L.w/2;
+    let cells=[];
+    if(mode==='plus'){ cells.push([0,0]); for(let j=1;j<nmax;j++) cells.push([j,0],[0,-j],[-j,0],[0,j]); }
+    else { const cols=10; for(let i=0;i<100;i++) cells.push([i%cols-(cols-1)/2, -Math.floor(i/cols)]); }
+    const span=mode==='plus'?2*nmax-1:10, rows=mode==='plus'?2*nmax-1:10;
+    const U=Math.min(L.w*0.92/span, h*0.66/rows), cy=mode==='plus'?h*0.12+U*(nmax-1)+U/2:h*0.12+U*9+U/2;
+    cells.forEach((c,i)=>{
+      const prev=Math.max(0,tn(n-1)), isNew=i>=prev && i<cnt;
+      const a_=clamp(C.x-i,0,1);
+      tile(ctx,cx+c[0]*U-U/2+(mode==='plus'?0:0),cy+c[1]*U-U/2,U-2,a_,isNew?COL.red:COL.blue,isNew?0.3:0.2);
+    });
+    textAt(ctx,'Stage '+n+':   '+Math.round(cnt)+' squares',L.x+8,h*0.07,{size:Math.min(20,w*0.026),weight:700});
+    /* --- right: the graph --- */
+    const b={x:w*0.6,y:h*0.12,w:w*0.37,h:h*0.7};
+    const ys=[]; for(let k=1;k<=nmax;k++) ys.push(tn(k));
+    VY.y0=approach(VY.y0,Math.min(0,...ys)*1.1-1,4,dt); VY.y1=approach(VY.y1,Math.max(...ys,1)*1.1+1,4,dt);
+    const P=plotFrame(ctx,b,{x0:-0.5,x1:nmax+1,y0:VY.y0,y1:VY.y1},{xl:'stage n',yl:'squares t(n)'});
+    clipBox(ctx,b);
+    line(ctx,P.X(0),P.Y(a-d),P.X(nmax+1),P.Y(a+nmax*d),COL.blue,1.4,[6,5]);
+    for(let k=1;k<=n;k++){ const last=k===n; circ(ctx,P.X(k),P.Y(tn(k)),last?7+Math.sin(t*6):5,last?COL.yellow:COL.blue,rgba(last?COL.yellow:COL.blue,0.3),2.2); }
+    if(n>=2){ const x1=P.X(n-1),y1=P.Y(tn(n-1)),x2=P.X(n),y2=P.Y(tn(n)); line(ctx,x1,y1,x2,y1,COL.green,2.2); vec(ctx,x2,y1,x2,y2,COL.green,2.6); }
+    ctx.restore();
+    if(n>=2) textAt(ctx,(d>=0?'+':'')+d,P.X(n)+8,(P.Y(tn(n-1))+P.Y(tn(n)))/2+4,{size:13,weight:700,color:COL.green});
+    $('#tV').textContent=ys.slice(0,Math.min(n,5)).join(', ')+(n>5?', …':''); $('#dV2').textContent=(d>=0?'+':'')+d;
+    $('#rV').textContent='t(n) = '+a+' + (n−1)×'+(d<0?'('+d+')':d)+' = '+tn(n);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   8.5 TAXI FARE — AP IN REAL LIFE  (Example 5)
+   fare after n km = fixed + rate × n  → 240, 280, 320, … ; 10 km → ₹600
+   ===================================================================== */
+function drawTaxi(ctx,x,y,s,spin,t){
+  ctx.save(); ctx.translate(x,y); ctx.scale(s,s); ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.lineWidth=2.4/s; ctx.strokeStyle=COL.ink; ctx.fillStyle='#fff';
+  ctx.beginPath(); ctx.moveTo(-40,-8); ctx.lineTo(-40,-22); ctx.lineTo(-26,-26); ctx.lineTo(-17,-40); ctx.lineTo(15,-40); ctx.lineTo(27,-26); ctx.lineTo(40,-23); ctx.lineTo(40,-8); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-23,-26); ctx.lineTo(-15,-37); ctx.lineTo(-1,-37); ctx.lineTo(-1,-26); ctx.closePath(); ctx.strokeStyle=COL.blue; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(4,-26); ctx.lineTo(4,-37); ctx.lineTo(13,-37); ctx.lineTo(22,-26); ctx.closePath(); ctx.stroke();
+  ctx.fillStyle=COL.yellow; ctx.fillRect(-8,-47,16,7); ctx.strokeStyle=COL.ink; ctx.strokeRect(-8,-47,16,7);
+  for(const wx of [-22,22]){ ctx.save(); ctx.translate(wx,-6); ctx.rotate(spin); ctx.beginPath(); ctx.arc(0,0,8,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle=COL.ink; ctx.stroke();
+    for(let q=0;q<4;q++){ ctx.rotate(Math.PI/2); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(7,0); ctx.stroke(); } ctx.restore(); }
+  ctx.restore();
+}
+function buildA5(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('dist','Distance travelled',0,15,0.1,0) + sl('fix','Booking fee ₹',100,300,50,200) + sl('rate','Rate ₹ per km',20,80,10,40) +
+    `<div class="toggle-group" style="margin-top:0">${btn('go','▶ Drive 10 km','flex:1;margin-top:0')}${btn('rs','↺ Back to 0','flex:1;margin-top:0')}</div>` +
+    cards([{l:'Fare',id:'fV',col:COL.blue},{l:'Km counted',id:'kV'},{l:'Rule',id:'rV',wide:1}]);
+  const canvas=$('canvas'), dR=$('#dist'), fR=$('#fix'), rR=$('#rate'); let t=0, spin=0;
+  const X={x:0,v:0}, G={y1:800};
+  $('#go').onclick=()=>{ dR.value=10; }; $('#rs').onclick=()=>{ dR.value=0; };
+  animLoop(dt=>{
+    t+=dt;
+    const tgt=+dR.value, F=+fR.value, R=+rR.value; $('#distV').textContent=fmt(tgt,1)+' km'; $('#fixV').textContent='₹'+F; $('#rateV').textContent='₹'+R;
+    // car: accelerate, cruise, brake (limited speed + acceleration)
+    const vWant=clamp((tgt-X.x)*1.6,-3.2,3.2); X.v+= clamp(vWant-X.v,-5*dt,5*dt); X.x+=X.v*dt; if(Math.abs(tgt-X.x)<0.002&&Math.abs(X.v)<0.02){ X.x=tgt; X.v=0; }
+    const dist=X.x; spin+=X.v*dt*3.4;
+    const fare=F+R*dist, kmDone=Math.floor(dist+1e-6);
+    G.y1=approach(G.y1,F+R*15+30,4,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    // road
+    const rx=w*0.05, sp=(w*0.9)/15, ry=h*0.36;
+    line(ctx,rx-10,ry,w-8,ry,COL.ink,2.4); line(ctx,rx-10,ry+10,w-8,ry+10,'#c2d1e5',1.4);
+    for(let q=0;q<60;q++){ const x=rx+q*sp/3.4; if(x<w-10) line(ctx,x,ry+5,x+8,ry+5,COL.mid,1.4); }
+    for(let k=0;k<=15;k++){ const x=rx+k*sp, passed=dist>=k-1e-6; line(ctx,x,ry-4,x,ry+14,passed?COL.blue:COL.mid,2); textAt(ctx,k,x,ry+30,{align:'center',size:11,weight:700,color:passed?COL.blue:COL.mid});
+      if(k>=1 && passed){ const a=eob(clamp((dist-k)/0.5+1,0,1)); textAt(ctx,'₹'+(F+R*k),x,ry-58-(1-a)*14,{align:'center',size:11.5,weight:700,color:COL.blue,alpha:a}); } }
+    textAt(ctx,'km',w-14,ry+30,{align:'right',size:11,weight:700});
+    drawTaxi(ctx,rx+dist*sp,ry-4,Math.min(1.25,sp/38),spin,t);
+    // meter
+    const mw=Math.min(190,w*0.22), mh=h*0.12;
+    ctx.save(); rrect(ctx,w*0.04,h*0.05,mw,mh,12); ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle=COL.ink; ctx.lineWidth=2.6; ctx.stroke(); ctx.restore();
+    textAt(ctx,'₹ '+Math.round(fare),w*0.04+mw/2,h*0.05+mh*0.68,{align:'center',size:Math.min(30,mh*0.6),weight:700,color:COL.blue});
+    textAt(ctx,'fare meter',w*0.04+mw/2,h*0.05-6,{align:'center',size:11,weight:700,color:COL.muted});
+    // graph
+    const b={x:w*0.08,y:h*0.52,w:w*0.88,h:h*0.37};
+    const P=plotFrame(ctx,b,{x0:-0.5,x1:15.5,y0:0,y1:G.y1},{xl:'km n',yl:'fare ₹'});
+    clipBox(ctx,b);
+    line(ctx,P.X(0),P.Y(F),P.X(15.5),P.Y(F+R*15.5),COL.blue,2);
+    line(ctx,P.X(-0.5),P.Y(F),P.X(0),P.Y(F),COL.red,2,[4,4]);
+    for(let k=1;k<=kmDone;k++) circ(ctx,P.X(k),P.Y(F+R*k),4.5,COL.blue,rgba(COL.blue,0.3),2);
+    circ(ctx,P.X(0),P.Y(F),6,COL.red,rgba(COL.red,0.3),2.4);
+    if(kmDone>=1){ line(ctx,P.X(kmDone-1),P.Y(F+R*(kmDone-1)),P.X(kmDone),P.Y(F+R*(kmDone-1)),COL.green,2.2); vec(ctx,P.X(kmDone),P.Y(F+R*(kmDone-1)),P.X(kmDone),P.Y(F+R*kmDone),COL.green,2.6); }
+    circ(ctx,P.X(dist),P.Y(fare),7+Math.sin(t*6),COL.yellow,rgba(COL.yellow,0.4),2.4);
+    ctx.restore();
+    textAt(ctx,'₹'+F,P.X(0)+10,P.Y(F)+16,{size:11.5,weight:700,color:COL.red});
+    if(kmDone>=1) textAt(ctx,'+'+R,P.X(kmDone)+8,(P.Y(F+R*kmDone)+P.Y(F+R*(kmDone-1)))/2+4,{size:12,weight:700,color:COL.green});
+    $('#fV').textContent='₹'+Math.round(fare); $('#kV').textContent=kmDone;
+    $('#rV').textContent='t(n) = '+F+' + '+R+'n'+(kmDone?'  →  ₹'+(F+R*kmDone):'');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   8.6 SUM OF THE FIRST n NATURAL NUMBERS  (Fig. 8.5)
+   2(1+2+…+n) = n(n+1)  →  S = n(n+1)/2.  The second triangle is turned
+   through 180° and fitted onto the first to make an n × (n+1) rectangle.
+   ===================================================================== */
+function buildA6(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('n','Numbers added n',1,12,1,6) + btn('fit','↻ Turn & fit') +
+    cards([{l:'S = 1+2+…+n',id:'sV',col:COL.blue},{l:'Two copies = n×(n+1)',id:'dV2',col:COL.red},{l:'Rule',id:'rV',wide:1}]);
+  const canvas=$('canvas'), nR=$('#n'); let t=0, tgt=1, wait=0, lastN=-1; const Pp={x:0};
+  $('#fit').onclick=()=>{ tgt=tgt>0.5?0:1; $('#fit').textContent=tgt>0.5?'↺ Pull apart':'↻ Turn & fit'; };
+  animLoop(dt=>{
+    t+=dt; const n=+nR.value; $('#nV').textContent=n;
+    if(n!==lastN){ lastN=n; Pp.x=0; tgt=1; wait=0.7; $('#fit').textContent='↺ Pull apart'; }
+    if(wait>0) wait-=dt; else Pp.x=moveTo(Pp.x,tgt,0.55,dt);
+    const p=smooth(Pp.x);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const u=Math.min(w*0.86/(2*n+1.8), h*0.6/n, 64);
+    const gapU=1.8, startW=((n-1)+gapU+(n-1))*u, endW=n*u, W=lerp(startW,endW,p);
+    const X0=w/2-W/2, Y0=h*0.2, shift=(n-1+gapU)*u+u*0; // B copy sits right of A
+    // A (blue): row r has r dots
+    for(let r=1;r<=n;r++) for(let c=0;c<r;c++) dot(ctx,X0+c*u,Y0+(r-1)*u,u*0.31,1,COL.blue,0.28);
+    // B (green): copy of A turned through 180° about its own centre while moving to its slot
+    const C0x=X0+shift+(n-1)*u/2, C0y=Y0+(n-1)*u/2, C1x=X0+(n+1)*u/2, C1y=Y0+(n-1)*u/2;
+    const cxB=lerp(C0x,C1x,p), cyB=lerp(C0y,C1y,p)-Math.sin(Math.PI*p)*u*2.2, ang=Math.PI*p, co=Math.cos(ang), si=Math.sin(ang);
+    for(let r=1;r<=n;r++) for(let c=0;c<r;c++){
+      const rx=(c-(n-1)/2)*u, ry=(r-1-(n-1)/2)*u;
+      dot(ctx,cxB+rx*co-ry*si,cyB+rx*si+ry*co,u*0.31,1,COL.green,0.28);
+    }
+    // rectangle outline + dimension arrows once fitted
+    const fitA=clamp((p-0.85)/0.15,0,1);
+    if(fitA>0){
+      ctx.save(); ctx.globalAlpha=fitA;
+      ctx.strokeStyle=COL.red; ctx.lineWidth=2.4; ctx.setLineDash([7,5]); ctx.strokeRect(X0-u*0.5,Y0-u*0.5,(n+1)*u,n*u); ctx.setLineDash([]);
+      const by=Y0-u*0.5+n*u+u*0.6; line(ctx,X0-u*0.5,by,X0-u*0.5+(n+1)*u,by,COL.green,2); line(ctx,X0-u*0.5,by-5,X0-u*0.5,by+5,COL.green,2); line(ctx,X0-u*0.5+(n+1)*u,by-5,X0-u*0.5+(n+1)*u,by+5,COL.green,2);
+      textAt(ctx,'n + 1 = '+(n+1),X0+n*u/2,by+20,{align:'center',size:15,weight:700,color:COL.green});
+      textAt(ctx,'n = '+n,X0-u*0.9,Y0+n*u/2-u*0.5+5,{align:'right',size:15,weight:700,color:COL.yellow});
+      ctx.restore();
+    }
+    const S=n*(n+1)/2;
+    textAt(ctx,p<0.5?'S  =  1 + 2 + … + '+n+'  =  '+S:'2 × '+S+'  =  '+n+' × '+(n+1)+'  =  '+n*(n+1),w*0.04,h*0.09,{size:Math.min(24,w*0.03),weight:700});
+    $('#sV').textContent=S; $('#dV2').textContent=n*(n+1);
+    $('#rV').textContent='S = '+n+'×'+(n+1)+' ÷ 2 = '+S;
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   8.7 GROWING PATTERN — GEOMETRIC PROGRESSION  (Fig. 8.6, 8.9)
+   t(n) = a·rⁿ⁻¹ . The points bend away from the straight line of an AP.
+   ===================================================================== */
+function buildA7(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  wrap.querySelector('.lab-side').innerHTML =
+    chips('rr','Common ratio r',[['2','×2'],['3','×3'],['0.5','×½']]) +
+    sl('n','Stage n',1,7,1,4) + sl('a','First term a',1,5,1,3) +
+    cards([{l:'Squares t(n)',id:'tV',col:COL.blue},{l:'Ratio t(n) ÷ t(n−1)',id:'qV',col:COL.green},{l:'Rule',id:'rV',wide:1}]);
+  const canvas=$('canvas'), nR=$('#n'), aR=$('#a'); let r=2, t=0; const C={x:12}, VY={y1:60};
+  toggleWire(wrap.querySelectorAll('#rr button'),b=>r=+b.dataset.v);
+  animLoop(dt=>{
+    t+=dt; const n=+nR.value, a=+aR.value; $('#nV').textContent=n; $('#aV').textContent=a;
+    const tn=k=>a*Math.pow(r,k-1), cnt=tn(n), prev=n>1?tn(n-1):0;
+    C.x=approach(C.x,cnt,5,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    // left: the squares of this stage
+    const area={x:w*0.03,y:h*0.14,w:w*0.5,h:h*0.74};
+    const tot=Math.max(1,Math.ceil(Math.max(cnt,C.x))), cols=Math.max(1,Math.ceil(Math.sqrt(tot*area.w/area.h))), rows=Math.ceil(tot/cols);
+    const s=Math.min(area.w/cols,area.h/rows), gap=s>7?2:0;
+    const ox=area.x+(area.w-cols*s)/2, oy=area.y+area.h-rows*s;
+    const blue=rgba(COL.blue,0.28), red=rgba(COL.red,0.34);
+    const full=Math.floor(C.x);
+    for(let i=0;i<=full && i<tot;i++){
+      const frac=(i<full)?1:C.x-full; if(frac<=0) continue;
+      const isNew=r>1 && i>=prev && n>1, x=ox+(i%cols)*s, y=oy+Math.floor(i/cols)*s, ss=(s-gap)*Math.sqrt(frac);
+      ctx.fillStyle=isNew?red:blue; ctx.fillRect(x+gap/2+((s-gap)-ss)/2,y+gap/2+((s-gap)-ss)/2,ss,ss);
+      if(s>7){ ctx.strokeStyle=isNew?COL.red:COL.blue; ctx.lineWidth=1.4; ctx.strokeRect(x+gap/2+((s-gap)-ss)/2,y+gap/2+((s-gap)-ss)/2,ss,ss); }
+    }
+    textAt(ctx,'Stage '+n+':   '+fmt(cnt,2)+' squares',area.x,h*0.08,{size:Math.min(20,w*0.026),weight:700});
+    if(n>1 && r>1) textAt(ctx,'■ previous stage  '+fmt(prev,2),area.x,h*0.08+22,{size:12,weight:700,color:COL.blue}), textAt(ctx,'■ added  '+fmt(cnt-prev,2),area.x+Math.min(190,w*0.2),h*0.08+22,{size:12,weight:700,color:COL.red});
+    // right: graph, curve vs AP straight line
+    const b={x:w*0.62,y:h*0.12,w:w*0.35,h:h*0.7}, nm=Math.max(4,n+1);
+    VY.y1=approach(VY.y1,Math.max(tn(n),tn(Math.min(n,1)),a)*1.2+1,4,dt);
+    const P=plotFrame(ctx,b,{x0:-0.3,x1:nm,y0:0,y1:VY.y1},{xl:'stage n',yl:'squares t(n)'});
+    clipBox(ctx,b);
+    const t1=tn(1), t2=tn(2);
+    line(ctx,P.X(0),P.Y(t1-(t2-t1)),P.X(nm),P.Y(t1+(nm-1)*(t2-t1)),COL.mid,1.6,[6,5]);
+    ctx.strokeStyle=COL.blue; ctx.lineWidth=2.2; ctx.beginPath();
+    for(let q=0;q<=60;q++){ const x=1+(nm-1)*q/60; q?ctx.lineTo(P.X(x),P.Y(a*Math.pow(r,x-1))):ctx.moveTo(P.X(x),P.Y(a*Math.pow(r,x-1))); } ctx.stroke();
+    for(let k=1;k<=n;k++){ const last=k===n; circ(ctx,P.X(k),P.Y(tn(k)),last?7+Math.sin(t*6):5,last?COL.yellow:COL.blue,rgba(last?COL.yellow:COL.blue,0.3),2.2); }
+    ctx.restore();
+    textAt(ctx,'- - -  straight line (AP)',b.x+8,b.y+b.h-8,{size:10.5,weight:600,color:COL.muted});
+    $('#tV').textContent=fmt(cnt,2); $('#qV').textContent=n>1?'× '+fmt(r,1):'—';
+    $('#rV').textContent='t(n) = '+a+' × '+fmt(r,1)+'^'+(n-1)+' = '+fmt(cnt,2);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   8.8 FRACTALS — SIERPIŃSKI TRIANGLE & CARPET  (Fig. 8.7, Ex. Set 8.3 Q7)
+   Triangle: 3^n pieces, area (3/4)^n.  Carpet: 8^n squares, area (8/9)^n.
+   ===================================================================== */
+function sierTri(ctx,x,y,sz,lv,fr,fillP,holeP){
+  if(lv>0){ const h2=sz/2; sierTri(ctx,x,y,h2,lv-1,fr,fillP,holeP); sierTri(ctx,x+h2,y,h2,lv-1,fr,fillP,holeP); sierTri(ctx,x+h2/2,y-h2*0.866,h2,lv-1,fr,fillP,holeP); return; }
+  const H=sz*0.866; fillP.moveTo(x,y); fillP.lineTo(x+sz,y); fillP.lineTo(x+sz/2,y-H); fillP.closePath();
+  if(fr>0.001){ const cx=x+sz/2, cy=y-H/3, pts=[[x+sz/2,y],[x+sz/4,y-H/2],[x+sz*0.75,y-H/2]];
+    pts.forEach((p,i)=>{ const px=cx+(p[0]-cx)*fr, py=cy+(p[1]-cy)*fr; i?holeP.lineTo(px,py):holeP.moveTo(px,py); }); holeP.closePath(); }
+}
+function sierCar(ctx,x,y,sz,lv,fr,fillP,holeP){
+  if(lv>0){ const s3=sz/3; for(let i=0;i<3;i++) for(let j=0;j<3;j++) if(!(i===1&&j===1)) sierCar(ctx,x+i*s3,y+j*s3,s3,lv-1,fr,fillP,holeP); return; }
+  fillP.rect(x,y,sz,sz);
+  if(fr>0.001){ const s3=sz/3*fr, cx=x+sz/2, cy=y+sz/2; holeP.rect(cx-s3/2,cy-s3/2,s3,s3); }
+}
+function buildA8(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  wrap.querySelector('.lab-side').innerHTML =
+    chips('kind','Fractal',[['tri','Triangle'],['car','Square carpet']]) +
+    sl('n','Stage n',0,5,1,2) +
+    cards([{l:'Pieces',id:'cV',col:COL.blue},{l:'Area left',id:'aV2',col:COL.red},{l:'Rule (pieces)',id:'rV',wide:1},{l:'Rule (area)',id:'sV',wide:1}]);
+  const canvas=$('canvas'), nR=$('#n'); let kind='tri', t=0; const S={x:2}, VY={c:300};
+  toggleWire(wrap.querySelectorAll('#kind button'),b=>{ kind=b.dataset.v; nR.max=kind==='tri'?5:4; if(+nR.value>+nR.max) nR.value=nR.max; });
+  animLoop(dt=>{
+    t+=dt; const n=+nR.value; $('#nV').textContent=n;
+    const B=kind==='tri'?3:8, Q=kind==='tri'?0.75:8/9, smax=+nR.max;
+    S.x=moveTo(S.x,n,1.6,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const L=Math.min(Math.floor(S.x+1e-9),smax), fr=smooth(S.x-L);
+    const fillP=new Path2D(), holeP=new Path2D(), area={x:w*0.03,y:h*0.06,w:w*0.56,h:h*0.88};
+    if(kind==='tri'){
+      const sz=Math.min(area.w, area.h/0.866)*0.97, x0=area.x+(area.w-sz)/2, y0=area.y+area.h-(area.h-sz*0.866)/2;
+      sierTri(ctx,x0,y0,sz,L,fr,fillP,holeP);
+    } else {
+      const sz=Math.min(area.w,area.h)*0.97, x0=area.x+(area.w-sz)/2, y0=area.y+(area.h-sz)/2;
+      sierCar(ctx,x0,y0,sz,L,fr,fillP,holeP);
+    }
+    const col=kind==='tri'?COL.blue:COL.red;
+    ctx.save(); ctx.fillStyle=rgba(col,0.28); ctx.fill(fillP);
+    const leaf=(kind==='tri'?Math.min(area.w,area.h/0.866):Math.min(area.w,area.h))/Math.pow(kind==='tri'?2:3,L);
+    if(leaf>6){ ctx.strokeStyle=col; ctx.lineWidth=1.4; ctx.stroke(fillP); }
+    ctx.fillStyle='#fff'; ctx.fill(holeP);
+    ctx.strokeStyle=COL.red; ctx.globalAlpha=0.6+0.4*Math.sin(t*4)*0.5+0.2; ctx.lineWidth=1.4; if(leaf>5) ctx.stroke(holeP); ctx.restore();
+    textAt(ctx,'Stage '+n,area.x+8,h*0.07,{size:Math.min(22,w*0.028),weight:700});
+    // right: two small plots
+    const cN=k=>Math.pow(B,k), aN=k=>Math.pow(Q,k);
+    VY.c=approach(VY.c,cN(smax)*1.1,4,dt);
+    const bx=w*0.66, bw=w*0.31;
+    const b1={x:bx,y:h*0.1,w:bw,h:h*0.32}, b2={x:bx,y:h*0.6,w:bw,h:h*0.28};
+    const P1=plotFrame(ctx,b1,{x0:-0.4,x1:smax+0.5,y0:0,y1:VY.c},{yl:'pieces '+(kind==='tri'?'3^n':'8^n')});
+    clipBox(ctx,b1); ctx.strokeStyle=COL.blue; ctx.lineWidth=2; ctx.beginPath(); for(let q=0;q<=40;q++){ const x=smax*q/40; q?ctx.lineTo(P1.X(x),P1.Y(cN(x))):ctx.moveTo(P1.X(x),P1.Y(cN(x))); } ctx.stroke();
+    for(let k=0;k<=smax;k++) if(k<=n) circ(ctx,P1.X(k),P1.Y(cN(k)),k===n?7+Math.sin(t*6):4.5,k===n?COL.yellow:COL.blue,rgba(k===n?COL.yellow:COL.blue,0.3),2);
+    ctx.restore();
+    const P2=plotFrame(ctx,b2,{x0:-0.4,x1:smax+0.5,y0:-0.05,y1:1.1},{xl:'stage n',yl:'area '+(kind==='tri'?'(3/4)^n':'(8/9)^n')});
+    clipBox(ctx,b2); line(ctx,b2.x,P2.Y(0),b2.x+b2.w,P2.Y(0),COL.red,2,[6,4]);
+    ctx.strokeStyle=COL.green; ctx.lineWidth=2; ctx.beginPath(); for(let q=0;q<=40;q++){ const x=smax*q/40; q?ctx.lineTo(P2.X(x),P2.Y(aN(x))):ctx.moveTo(P2.X(x),P2.Y(aN(x))); } ctx.stroke();
+    for(let k=0;k<=smax;k++) if(k<=n) circ(ctx,P2.X(k),P2.Y(aN(k)),k===n?7+Math.sin(t*6):4.5,k===n?COL.yellow:COL.green,rgba(k===n?COL.yellow:COL.green,0.3),2);
+    ctx.restore();
+    textAt(ctx,'→ 0',b2.x+b2.w-8,P2.Y(0)-6,{align:'right',size:12,weight:700,color:COL.red});
+    $('#cV').textContent=cN(n); $('#aV2').textContent=fmt(aN(n),3);
+    $('#rV').textContent=kind==='tri'?'t(n) = 3^n  (×3 each stage)':'t(n) = 8^n  (×8 each stage)';
+    $('#sV').textContent=kind==='tri'?'s(n) = (3/4)^n  (×3/4 each stage)':'s(n) = (8/9)^n  (×8/9 each stage)';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   8.9 THE BOUNCING BALL  (Example 10, Fig. 8.11)
+   Real free fall, g = 32.2 ft/s².  Each rebound reaches r × the last height,
+   so the peaks 18, 13.5, 10.125 … form a GP.  Fall time = √(2h/g).
+   ===================================================================== */
+function buildA9(){
+  const wrap=labShell(), $=s=>wrap.querySelector(s);
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('H','Dropped from (ft)',8,40,1,24) + sl('rat','Rebound ratio r',0.4,0.85,0.05,0.75) + btn('drop','▶ Drop again') +
+    cards([{l:'Bounce',id:'bV',col:COL.blue},{l:'Peak height',id:'pV',col:COL.green},{l:'Below ⅙ of start after bounce',id:'qV',col:COL.red,wide:1},{l:'Rule',id:'rV',wide:1}]);
+  const canvas=$('canvas'), HR=$('#H'), rR=$('#rat'); const g=32.2, K=12;
+  let tau=0, hold=0, t=0, key=''; const V={H:24};
+  $('#drop').onclick=()=>{ tau=0; hold=0; };
+  animLoop(dt=>{
+    t+=dt; const H=+HR.value, r=+rR.value; $('#HV').textContent=H+' ft'; $('#ratV').textContent=r;
+    if(H+'|'+r!==key){ key=H+'|'+r; tau=-0.4; hold=0; }
+    V.H=approach(V.H,H,6,dt);
+    // schedule: segment 0 = the fall, segments k = bounce k (up and down)
+    const dur=[Math.sqrt(2*H/g)], peak=[H], start=[0];
+    for(let k=1;k<=K;k++){ peak.push(H*Math.pow(r,k)); dur.push(2*Math.sqrt(2*peak[k]/g)); start.push(start[k-1]+dur[k-1]); }
+    const Ttot=start[K]+dur[K];
+    if(tau>=Ttot){ hold+=dt; if(hold>1.8){ tau=-0.4; hold=0; } } else tau+=dt;
+    const tc=Math.max(0,Math.min(tau,Ttot));
+    let seg=0; for(let k=K;k>=0;k--) if(tc>=start[k]){ seg=k; break; }
+    const u=tc-start[seg];
+    const height=seg===0?H-0.5*g*u*u:Math.max(0,peak[seg]-0.5*g*Math.pow(u-dur[seg]/2,2));
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const gx=w*0.09, gy=h*0.88, topY=h*0.07, px=(gy-topY)/(V.H*1.04), x0=gx+w*0.04, pxs=(w*0.88-x0)/Ttot;
+    const Yf=v=>gy-v*px, Xt=s=>x0+s*pxs;
+    // ft axis
+    line(ctx,gx,topY,gx,gy,COL.mid,1.6); const step=niceStep(V.H/5);
+    for(let v=0;v<=V.H*1.04;v+=step){ line(ctx,gx-4,Yf(v),gx,Yf(v),COL.mid,1.6); textAt(ctx,fmtN(v),gx-8,Yf(v)+4,{align:'right',size:10.5,color:COL.muted}); }
+    textAt(ctx,'ft',gx-8,topY-6,{align:'right',size:11,weight:700});
+    line(ctx,gx,gy,w*0.97,gy,COL.ink,2.6);
+    // threshold H/6
+    line(ctx,gx,Yf(V.H/6),w*0.97,Yf(V.H/6),COL.red,1.8,[8,5]); textAt(ctx,'⅙ of start',w*0.97,Yf(V.H/6)-6,{align:'right',size:11.5,weight:700,color:COL.red});
+    // trace of the flight so far + peak markers
+    ctx.strokeStyle=COL.blue; ctx.lineWidth=2; ctx.beginPath(); let first=true;
+    for(let s=0;s<=tc;s+=0.01){ let sg=0; for(let k=K;k>=0;k--) if(s>=start[k]){ sg=k; break; } const uu=s-start[sg];
+      const hh=sg===0?H-0.5*g*uu*uu:Math.max(0,peak[sg]-0.5*g*Math.pow(uu-dur[sg]/2,2)); first?ctx.moveTo(Xt(s),Yf(hh)):ctx.lineTo(Xt(s),Yf(hh)); first=false; }
+    ctx.lineTo(Xt(tc),Yf(height)); ctx.stroke();
+    for(let k=1;k<=K;k++){ const pt=start[k]+dur[k]/2; if(tc>=pt){
+      const below=peak[k]<H/6, c=below?COL.red:COL.green;
+      line(ctx,gx,Yf(peak[k]),Xt(pt),Yf(peak[k]),c,1.2,[3,4]); circ(ctx,Xt(pt),Yf(peak[k]),3.6,c,c,1);
+      textAt(ctx,fmt(peak[k],1),Xt(pt),Yf(peak[k])-9,{align:'center',size:Math.min(12,w*0.0135),weight:700,color:c}); } }
+    // the ball: squashes on contact
+    const R=Math.min(15,w*0.018+4), bx=Xt(tc), by=Yf(height)-R;
+    const near=clamp(1-height/0.5,0,1)*(seg>0||height<0.5?1:0), sq=0.35*near;
+    ctx.save(); ctx.translate(bx,Yf(height)); ctx.scale(1+sq,1-sq); ctx.translate(0,-R);
+    ctx.beginPath(); ctx.arc(0,0,R,0,Math.PI*2); ctx.fillStyle=rgba(COL.yellow,0.45); ctx.fill(); ctx.strokeStyle=COL.ink; ctx.lineWidth=2.4; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0,0,R*0.62,Math.PI*1.1,Math.PI*1.7); ctx.strokeStyle=COL.ink; ctx.lineWidth=1.6; ctx.stroke(); ctx.restore();
+    // drop height arrow
+    dimArrow(ctx,gx+16,Yf(H),gy,COL.yellow); textAt(ctx,H+' ft',gx+22,Yf(H)+16,{size:12,weight:700,color:COL.yellow});
+    const kThr=Math.ceil(Math.log(1/6)/Math.log(r)-1e-9);
+    $('#rV').textContent='h = '+H+' × '+r+'^k'; $('#bV').textContent=seg; $('#pV').textContent=seg>0?fmt(peak[seg],2)+' ft':fmt(H,2)+' ft'; $('#qV').textContent=kThr+(kThr>K?' (beyond what is drawn)':'');
+  });
+  return wrap;
+}
+
+/* ---------------------------------------------------------------------
+   ACTIVITIES + ROUTER
+   --------------------------------------------------------------------- */
+const activities = [
+  { num:'8.1', title:'Triangular & Square Numbers', desc:'Dots drop in row by row', build: buildA1 },
+  { num:'8.2', title:'Is It a Term?', desc:'Solve the explicit rule for n', build: buildA2 },
+  { num:'8.3', title:'Virahanka–Fibonacci', desc:'Each count = the two before it', build: buildA3 },
+  { num:'8.4', title:'Growing Squares (AP)', desc:'Add d each stage · points on a line', build: buildA4 },
+  { num:'8.5', title:'Taxi Fare (AP)', desc:'Fixed fee + rate per km', build: buildA5 },
+  { num:'8.6', title:'Sum of 1 to n', desc:'Turn the triangle · make a rectangle', build: buildA6 },
+  { num:'8.7', title:'Doubling Squares (GP)', desc:'Multiply by r each stage · a curve', build: buildA7 },
+  { num:'8.8', title:'Sierpiński Fractals', desc:'More pieces, less area', build: buildA8 },
+  { num:'8.9', title:'The Bouncing Ball', desc:'Heights form a GP', build: buildA9 },
+];
+let currentIndex = 0;
+function buildNav(){
+  const nav = document.getElementById('sideNav'); nav.innerHTML='';
+  activities.forEach((a,i)=>{
+    const b = document.createElement('button'); b.className = 'nav-item'+(i===currentIndex?' active':'');
+    b.innerHTML = `<span class="n-num">${a.num}</span><span class="n-title">${a.title}</span>`;
+    b.onclick = ()=>{ currentIndex=i; render(); }; nav.appendChild(b);
+  });
+}
+function render(){
+  stopAllLoops(); buildNav();
+  const a = activities[currentIndex];
+  document.getElementById('panelBadge').textContent = a.num;
+  document.getElementById('panelTitle').textContent = a.title;
+  document.getElementById('panelDesc').textContent = a.desc||'';
+  const body = document.getElementById('panelBody'); body.innerHTML=''; body.appendChild(a.build());
+}
+render();
+</script>
+<script src="../../tracking/activity-tracker.js"></script>
+<script src="../../nav/back-button.js"></script>
+</body>
+</html>

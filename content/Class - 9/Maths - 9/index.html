@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 9 · Part 2 · Chapter 1 — Propositions and their Converses | Botclub Labs</title>
+<link href="../../vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --navy-1:#0f2640; --navy-2:#1a3a5c; --navy-3:#234a73;
+  --accent:#2f8fe0; --accent-2:#5cc8ff;
+  --bg:#eef2f8; --surface-0:#ffffff; --surface-1:#f6f9fc; --surface-2:#eef2f8;
+  --border:#dbe4f0; --border-strong:#c2d1e5;
+  --text-1:#132a44; --text-2:#4c6178; --text-3:#8195ab;
+  --f-red:#d9432b; --f-blue:#2f8fe0; --f-green:#1f9d55; --f-yellow:#d9a017;
+  --radius:14px; --radius-sm:9px;
+  --fs-xs:clamp(10px,0.62vw,12px); --fs-sm:clamp(11px,0.72vw,13.5px);
+  --fs-md:clamp(12.5px,0.85vw,15px); --fs-lg:clamp(15px,1.15vw,19px);
+  --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{ font-family:'Poppins',system-ui,sans-serif; background:var(--bg); color:var(--text-1); overflow:hidden; }
+button, input, select{font-family:inherit;}
+.app{height:100vh; display:flex; flex-direction:column; min-height:0;}
+.topbar{
+  flex:0 0 auto; background:linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+  color:#fff; padding:clamp(9px,1vh,16px) clamp(14px,1.6vw,28px);
+  display:flex; align-items:center; gap:var(--sp-4); box-shadow:0 2px 10px rgba(15,38,64,0.25); z-index:5;
+}
+.topbar .brand-badge{ width:clamp(32px,2.4vw,40px); height:clamp(32px,2.4vw,40px); border-radius:10px; background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center; font-size:clamp(15px,1.3vw,20px); flex:0 0 auto; }
+.topbar .chip{ display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28);
+  border-radius:6px; padding:2px 9px; font-size:var(--fs-xs); letter-spacing:0.06em; text-transform:uppercase; font-weight:600; margin-bottom:3px; }
+.topbar h1{font-size:var(--fs-lg); font-weight:600; line-height:1.2; white-space:nowrap;}
+.topbar .spacer{flex:1;}
+.topbar .legend{display:flex; gap:14px; font-size:var(--fs-xs); color:rgba(255,255,255,0.85); align-items:center;}
+.topbar .legend span{display:inline-flex; align-items:center; gap:5px;}
+.topbar .legend i{width:12px; height:4px; border-radius:2px; display:inline-block;}
+.body-wrap{flex:1; display:flex; min-height:0; overflow:hidden;}
+.sidenav{ flex:0 0 clamp(170px,13.5vw,230px); background:var(--surface-0); border-right:1px solid var(--border);
+  overflow-y:auto; padding:var(--sp-2); display:flex; flex-direction:column; gap:4px; }
+.nav-item{ display:flex; align-items:center; gap:8px; text-align:left; width:100%; border:1px solid var(--border); background:var(--surface-1);
+  border-radius:var(--radius-sm); padding:7px 10px; cursor:pointer; transition:all .15s ease; color:var(--text-1); }
+.nav-item:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.nav-item.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.nav-item .n-num{font-size:var(--fs-xs); font-weight:700; color:var(--accent); flex:0 0 auto; min-width:42px;}
+.nav-item.active .n-num{color:var(--accent-2);}
+.nav-item .n-title{font-size:var(--fs-sm); font-weight:600; line-height:1.25;}
+.content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden;}
+.panel-head{flex:0 0 auto; padding:var(--sp-3) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface-0); display:flex; align-items:baseline; gap:12px;}
+.panel-badge{background:var(--navy-2); color:#fff; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:6px; white-space:nowrap;}
+.panel-head h2{font-size:var(--fs-lg); font-weight:600; color:var(--text-1);}
+.panel-head p{font-size:var(--fs-sm); color:var(--text-2); flex:1; text-align:right;}
+.panel-body{flex:1; min-height:0; overflow:hidden; padding:var(--sp-3) var(--sp-5); display:flex;}
+.lab-view{flex:1; display:flex; gap:var(--sp-4); min-height:0; min-width:0;}
+.lab-canvas-wrap{flex:7 1 0; min-width:0; min-height:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); position:relative; overflow:hidden;}
+.lab-canvas-wrap canvas{position:absolute; left:0; top:0; display:block;}
+.lab-side{flex:3 1 0; min-width:230px; display:flex; flex-direction:column; gap:var(--sp-3); min-height:0; overflow-y:auto; padding-right:2px;}
+.control-group{background:var(--surface-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+.control-group label{font-size:var(--fs-sm); font-weight:600; color:var(--text-1); display:flex; justify-content:space-between;}
+.control-group label .val{color:var(--accent); font-weight:700;}
+.control-group input[type=range]{width:100%; margin-top:7px; accent-color:var(--f-yellow); cursor:pointer;}
+.toggle-group{display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;}
+.toggle-btn{flex:1; min-width:56px; padding:7px 5px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:600; cursor:pointer; text-align:center; color:var(--text-2); transition:all .15s;}
+.toggle-btn:hover{border-color:var(--navy-2);}
+.toggle-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.toggle-btn.navy{background:var(--navy-2); border-color:var(--navy-2); color:#fff; width:100%;}
+.toggle-btn.navy.off{background:var(--surface-1); color:var(--text-2); border-color:var(--border-strong);}
+.chip-btn{display:inline-flex; align-items:center; padding:6px 11px; margin:3px 3px 0 0; border:1px solid var(--border-strong); background:var(--surface-1); border-radius:18px; cursor:pointer; font-size:var(--fs-sm); font-weight:600; color:var(--text-2);}
+.chip-btn:hover{border-color:var(--navy-2); color:var(--navy-2);}
+.chip-wrap{display:flex; flex-wrap:wrap; margin-top:3px;}
+.result-cards{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.rcard{background:var(--surface-0); border:1px solid var(--border); border-radius:9px; padding:7px 9px;}
+.rcard .rlabel{font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); font-weight:600;}
+.rcard .rval{font-size:var(--fs-md); font-weight:700; color:var(--text-1); margin-top:1px;}
+.hint{font-size:var(--fs-xs); color:var(--text-3); margin-top:6px; line-height:1.4;}
+.lamp{display:flex; align-items:center; gap:9px; padding:8px 11px; border-radius:9px; border:1px solid var(--border); background:var(--surface-0); font-size:var(--fs-sm); font-weight:600; color:var(--text-2); transition:all .25s;}
+.lamp i{flex:0 0 auto; width:12px; height:12px; border-radius:50%; background:var(--border-strong); transition:background .25s;}
+.lamp.ok{border-color:var(--f-green); background:#e4f7ec; color:#1f6b3d;} .lamp.ok i{background:var(--f-green);}
+.lamp.bad{border-color:var(--f-red); background:#fdece7; color:#a4331c;} .lamp.bad i{background:var(--f-red);}
+@media (max-width:1000px) and (orientation:portrait), (max-width:1000px) and (min-height:601px){
+  .body-wrap{flex-direction:column;}
+  .sidenav{flex:0 0 auto; width:100%; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); padding:6px;}
+  .nav-item{flex:0 0 auto; width:150px;}
+  .panel-body{overflow-y:auto;}
+  .lab-view{flex-direction:column;}
+  .lab-canvas-wrap{min-height:340px; flex:none;}
+  .lab-side{min-width:0;}
+  .content{overflow-y:auto;}
+  .topbar .legend{display:none;}
+  .topbar h1{white-space:normal;}
+}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:8px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-badge">⇄</div>
+    <div>
+      <div class="chip">Grade 9 · Part 2 · Ch 1</div>
+      <h1>Propositions and their Converses</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="legend">
+      <span><i style="background:var(--f-yellow)"></i>What you change</span>
+      <span><i style="background:var(--f-blue)"></i>Proposition P</span>
+      <span><i style="background:var(--f-green)"></i>Holds · Converse Q</span>
+      <span><i style="background:var(--f-red)"></i>Counterexample · mismatch</span>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <nav class="sidenav" id="sideNav"></nav>
+    <main class="content">
+      <div class="panel-head">
+        <div class="panel-badge" id="panelBadge"></div>
+        <h2 id="panelTitle"></h2>
+        <p id="panelDesc"></p>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   GRADE 9 · PART 2 · CHAPTER 1 — PROPOSITIONS AND THEIR CONVERSES
+   Every activity runs a continuous animation loop. Sliders and buttons only
+   set a TARGET; springs / integrators move the drawn object every frame.
+   ========================================================================= */
+const COL = {red:'#d9432b', blue:'#2f8fe0', green:'#1f9d55', yellow:'#d9a017', ink:'#132a44', muted:'#4c6178', mid:'#8195ab'};
+
+/* ---------- canvas + drawing helpers ---------- */
+function fitCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = Math.max(160, r.height);
+  if(canvas._w!==w || canvas._h!==h || canvas._dpr!==dpr){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas._w=w; canvas._h=h; canvas._dpr=dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash,off){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||2; ctx.lineCap='round';
+  ctx.setLineDash(dash||[]); if(off) ctx.lineDashOffset=off;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function arrowHead(ctx,x,y,ang,color,size){
+  size=size||7; ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,size*0.42); ctx.lineTo(-size,-size*0.42); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function dimArrow(ctx,x,y1,y2,color){ line(ctx,x,y1,x,y2,color,1.6); arrowHead(ctx,x,y1,-Math.PI/2,color,5); arrowHead(ctx,x,y2,Math.PI/2,color,5); }
+function textAt(ctx,txt,x,y,o){
+  o=o||{}; ctx.save();
+  ctx.font=(o.weight||500)+' '+(o.size||12)+'px Poppins, sans-serif';
+  ctx.fillStyle=o.color||COL.ink; ctx.textAlign=o.align||'left'; ctx.textBaseline=o.baseline||'alphabetic';
+  if(o.alpha!==undefined) ctx.globalAlpha=o.alpha;
+  ctx.fillText(txt,x,y); ctx.restore();
+}
+function circ(ctx,x,y,r,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; ctx.beginPath(); ctx.arc(x,y,Math.max(0.1,r),0,Math.PI*2); if(fill){ctx.fillStyle=fill; ctx.fill();} if(stroke){ctx.strokeStyle=stroke; ctx.stroke();} ctx.restore(); }
+function rrect(ctx,x,y,w,h,r){ r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function poly(ctx,pts,fill,stroke,lw,dash){
+  ctx.save(); ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath();
+  if(fill){ ctx.fillStyle=fill; ctx.fill(); }
+  if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw||2.4; ctx.lineJoin='round'; ctx.setLineDash(dash||[]); ctx.stroke(); }
+  ctx.restore();
+}
+function rightMark(ctx,x,y,a1,a2,s,color){ // right-angle square at (x,y) between directions a1 and a2
+  const p1={x:x+Math.cos(a1)*s,y:y+Math.sin(a1)*s}, p2={x:x+Math.cos(a2)*s,y:y+Math.sin(a2)*s}, p3={x:p1.x+Math.cos(a2)*s,y:p1.y+Math.sin(a2)*s};
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p3.x,p3.y); ctx.lineTo(p2.x,p2.y); ctx.stroke(); ctx.restore();
+}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function fmt(x,d){ if(!isFinite(x)) return '—'; d=d===undefined?2:d; return Number(x.toFixed(d)).toString(); }
+function ease(x){ x=clamp(x,0,1); return x*x*(3-2*x); }
+
+/* ---------- animation engine ---------- */
+let activeStops = [];
+function stopAllLoops(){ activeStops.forEach(s=>{ try{ s(); }catch(e){} }); activeStops=[]; }
+function animLoop(tick){
+  let last = performance.now(), raf;
+  function frame(now){
+    const dt = Math.max(0, Math.min(0.04, (now-last)/1000)); last = now;
+    tick(dt); raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const stop = ()=>cancelAnimationFrame(raf);
+  activeStops.push(stop); return stop;
+}
+function approach(cur,tgt,rate,dt){ return cur + (tgt-cur)*(1-Math.exp(-rate*dt)); }
+/** spring-damper: natural overshoot and settle */
+function springTo(s,target,k,damp,dt){ s.v += ((target-s.x)*k - s.v*damp)*dt; s.x += s.v*dt; return s.x; }
+function toggleWire(btns,cb){ btns.forEach(b=>b.onclick=()=>{ btns.forEach(x=>x.classList.remove('active')); b.classList.add('active'); cb(b); }); }
+function setLamp(el,state,text){
+  if(el._s===state && el._t===text) return; el._s=state; el._t=text;
+  el.className='lamp'+(state?' '+state:''); el.lastElementChild.textContent=text;
+}
+function labShell(side){
+  const wrap=document.createElement('div'); wrap.className='lab-view';
+  wrap.innerHTML = `<div class="lab-canvas-wrap"><canvas></canvas></div><div class="lab-side">${side}</div>`;
+  return wrap;
+}
+function sceneLoop(wrap,fn){
+  const canvas=wrap.querySelector('canvas');
+  animLoop(dt=>{ const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h); fn(ctx,w,h,dt); });
+}
+function rand(a,b){ return a+Math.random()*(b-a); }
+
+/* ---------- router ---------- */
+const activities = [
+  { num:'Intro',  title:'Equal Sides ⇄ Equal Angles', desc:'Statement 1 and its converse', build: buildA0 },
+  { num:'Ex 1',   title:'Rain and the Wet Road',       desc:'P is true · Q has a counterexample', build: buildA1 },
+  { num:'Ex 2',   title:'Multiples of 6 and 3',        desc:'Hop along the number line', build: buildA2 },
+  { num:'Ex 3',   title:'Squares and Factor Partners', desc:'Both P and Q hold', build: buildA3 },
+  { num:'Ex 4',   title:'Same Area vs Congruent',      desc:'Slide the apex · overlay the triangles', build: buildA4 },
+  { num:'Ex 5',   title:'Converse of Pythagoras',      desc:'Swing c · build XYZ · fit ABC onto it', build: buildA5 },
+  { num:'Fig 9.2',title:'Two Sticks, One Quadrilateral', desc:'Exercise 17 · equal diagonals', build: buildA6 },
+];
+let currentIndex = 0;
+function buildNav(){
+  const nav = document.getElementById('sideNav'); nav.innerHTML='';
+  activities.forEach((a,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'nav-item'+(i===currentIndex?' active':'');
+    btn.innerHTML = `<span class="n-num">${a.num}</span><span class="n-title">${a.title}</span>`;
+    btn.onclick = ()=>{ currentIndex=i; render(); };
+    nav.appendChild(btn);
+  });
+}
+function render(){
+  stopAllLoops(); buildNav();
+  const a = activities[currentIndex];
+  document.getElementById('panelBadge').textContent = a.num;
+  document.getElementById('panelTitle').textContent = a.title;
+  document.getElementById('panelDesc').textContent = a.desc||'';
+  const body = document.getElementById('panelBody'); body.innerHTML=''; body.appendChild(a.build());
+}
+
+/* =====================================================================
+   INTRO — Statement 1 and Statement 2 (isosceles triangle)
+   AB = L·sin C / sin(B+C),  AC = L·sin B / sin(B+C)  (law of sines)
+   The altitude from A splits the triangle; folding ABD about it either
+   lands exactly on ACD (∠B = ∠C) or leaves a visible gap.
+   ===================================================================== */
+function buildA0(){
+  const wrap=labShell(`
+    <div class="control-group"><label>Angle B <span class="val" id="bV"></span></label><input type="range" id="bR" min="35" max="70" step="0.5" value="50"></div>
+    <div class="control-group"><label>Angle C <span class="val" id="cV"></span></label><input type="range" id="cR" min="35" max="70" step="0.5" value="63"></div>
+    <div class="control-group"><button class="toggle-btn navy" id="eqB">Make ∠C = ∠B</button></div>
+    <div class="control-group"><div class="result-cards">
+      <div class="rcard"><div class="rlabel">Side AB</div><div class="rval" id="abV" style="color:var(--f-blue)"></div></div>
+      <div class="rcard"><div class="rlabel">Side AC</div><div class="rval" id="acV" style="color:var(--f-green)"></div></div></div></div>
+    <div class="lamp" id="l1"><i></i><span></span></div>
+    <div class="lamp" id="l2"><i></i><span></span></div>`);
+  const $=s=>wrap.querySelector(s);
+  const sB={x:50,v:0}, sC={x:63,v:0}; let t=0;
+  $('#eqB').onclick=()=>{ $('#cR').value=$('#bR').value; };
+  function foldPhi(t){ const u=(t%6.4)/6.4*4; if(u<1) return 0; if(u<2) return Math.PI*ease(u-1); if(u<3) return Math.PI; return Math.PI*(1-ease(u-3)); }
+  sceneLoop(wrap,(ctx,w,h,dt)=>{
+    t+=dt;
+    const bT=+$('#bR').value, cT=+$('#cR').value;
+    springTo(sB,bT,90,12,dt); springTo(sC,cT,90,12,dt);
+    $('#bV').textContent=fmt(bT,1)+'°'; $('#cV').textContent=fmt(cT,1)+'°';
+    const b=sB.x*Math.PI/180, c=sC.x*Math.PI/180;
+    const L=Math.min(w*0.56,(h*0.64)/1.4), cx=w/2, by=h*0.84;
+    const Bp={x:cx-L/2,y:by}, Cp={x:cx+L/2,y:by};
+    const AB=L*Math.sin(c)/Math.sin(b+c), AC=L*Math.sin(b)/Math.sin(b+c);
+    const A={x:Bp.x+AB*Math.cos(b), y:by-AB*Math.sin(b)}, D={x:A.x,y:by};
+    // triangle
+    poly(ctx,[Bp,Cp,A],'rgba(47,143,224,0.06)',null);
+    line(ctx,Bp.x,Bp.y,Cp.x,Cp.y,COL.ink,3);
+    line(ctx,Bp.x,Bp.y,A.x,A.y,COL.blue,4); line(ctx,Cp.x,Cp.y,A.x,A.y,COL.green,4);
+    // angle sectors
+    ctx.save(); ctx.beginPath(); ctx.moveTo(Bp.x,Bp.y); ctx.arc(Bp.x,Bp.y,42,-b,0); ctx.closePath(); ctx.fillStyle='rgba(47,143,224,0.25)'; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.moveTo(Cp.x,Cp.y); ctx.arc(Cp.x,Cp.y,42,Math.PI,Math.PI+c); ctx.closePath(); ctx.fillStyle='rgba(31,157,85,0.25)'; ctx.fill(); ctx.restore();
+    textAt(ctx,'B',Bp.x-18,by+20,{size:14,weight:700}); textAt(ctx,'C',Cp.x+8,by+20,{size:14,weight:700}); textAt(ctx,'A',A.x-5,A.y-12,{size:14,weight:700});
+    textAt(ctx,fmt(sB.x,0)+'°',Bp.x+62*Math.cos(-b/2),Bp.y+62*Math.sin(-b/2)+4,{size:12,weight:700,color:COL.blue,align:'center'});
+    textAt(ctx,fmt(sC.x,0)+'°',Cp.x+62*Math.cos(Math.PI+c/2),Cp.y+62*Math.sin(Math.PI+c/2)+4,{size:12,weight:700,color:COL.green,align:'center'});
+    // altitude + midpoint
+    line(ctx,A.x,A.y,D.x,D.y,COL.yellow,2.4,[7,5],-t*30);
+    rightMark(ctx,D.x,D.y,-Math.PI/2,Math.PI,10,COL.yellow);
+    textAt(ctx,'D',D.x+6,by+20,{size:13,weight:700,color:COL.yellow});
+    line(ctx,cx,by-6,cx,by+6,COL.ink,2);
+    // fold: ABD mirrors about the altitude
+    const phi=foldPhi(t);
+    ctx.save(); ctx.translate(A.x,0); ctx.scale(Math.cos(phi),1); ctx.translate(-A.x,0);
+    poly(ctx,[Bp,D,A],'rgba(217,160,23,0.28)',COL.yellow,2.8); ctx.restore();
+    if(phi>2.9){
+      const gx=2*A.x-Bp.x, gap=Math.abs(gx-Cp.x), ok=gap<2.5;
+      circ(ctx,gx,by,6,ok?COL.green:COL.red,ok?'rgba(31,157,85,0.4)':'rgba(217,67,43,0.4)',2.4);
+      if(!ok){ line(ctx,gx,by,Cp.x,by,COL.red,3.4); textAt(ctx,'gap',(gx+Cp.x)/2,by-12,{align:'center',size:12,weight:700,color:COL.red}); }
+      else textAt(ctx,'fits',gx,by-14,{align:'center',size:12,weight:700,color:COL.green});
+    }
+    // readouts
+    const abcm=6*AB/L, accm=6*AC/L;
+    $('#abV').textContent=fmt(abcm,2)+' cm'; $('#acV').textContent=fmt(accm,2)+' cm';
+    const eq=Math.abs(bT-cT)<0.3;
+    setLamp($('#l1'),eq?'ok':'bad',eq?'∠B = ∠C':'∠B ≠ ∠C');
+    setLamp($('#l2'),eq?'ok':'bad',eq?'AB = AC ✓':'AB ≠ AC');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   EX 1 — If it rains, the road is wet. Converse: wet road ⇒ rain? No!
+   Rain drops, tanker drips and sprinkler spray are real projectiles
+   (gravity 900 px/s²); the tanker brakes with exponential deceleration.
+   ===================================================================== */
+function cloudShape(ctx,cx,cy,s,fill){
+  const B=[[-62,10,26],[-28,-8,34],[14,-14,38],[52,2,30],[78,14,20]];
+  ctx.save(); ctx.lineWidth=5; ctx.strokeStyle=COL.ink;
+  B.forEach(([dx,dy,r])=>{ ctx.beginPath(); ctx.arc(cx+dx*s,cy+dy*s,r*s,0,Math.PI*2); ctx.stroke(); });
+  rrect(ctx,cx-70*s,cy+10*s,160*s,26*s,13*s); ctx.stroke();
+  ctx.fillStyle=fill;
+  B.forEach(([dx,dy,r])=>{ ctx.beginPath(); ctx.arc(cx+dx*s,cy+dy*s,r*s,0,Math.PI*2); ctx.fill(); });
+  rrect(ctx,cx-70*s,cy+10*s,160*s,26*s,13*s); ctx.fill(); ctx.restore();
+}
+function drawTanker(ctx,x,gy,s,wa,slosh){
+  const tx=x-95*s, ty=gy-64*s, tw=150*s, th=42*s;
+  ctx.save(); ctx.lineJoin='round';
+  rrect(ctx,tx,ty,tw,th,20*s); ctx.fillStyle='#fff'; ctx.fill();
+  ctx.save(); rrect(ctx,tx,ty,tw,th,20*s); ctx.clip();
+  ctx.beginPath(); ctx.moveTo(tx,ty+th);
+  for(let i=0;i<=24;i++){ const q=i/24; ctx.lineTo(tx+q*tw, ty+13*s+Math.sin(q*6+wa*0.05)*3*s*clamp(slosh,0,1.5)+slosh*(q-0.5)*10*s); }
+  ctx.lineTo(tx+tw,ty+th); ctx.closePath(); ctx.fillStyle='rgba(47,143,224,0.45)'; ctx.fill(); ctx.restore();
+  ctx.strokeStyle=COL.ink; ctx.lineWidth=2.6; rrect(ctx,tx,ty,tw,th,20*s); ctx.stroke();
+  line(ctx,x-97*s,gy-22*s,x+104*s,gy-22*s,COL.ink,3);
+  ctx.beginPath(); ctx.moveTo(x+58*s,gy-22*s); ctx.lineTo(x+58*s,gy-50*s); ctx.lineTo(x+88*s,gy-50*s); ctx.lineTo(x+104*s,gy-32*s); ctx.lineTo(x+104*s,gy-22*s); ctx.closePath();
+  ctx.fillStyle='#fff'; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x+66*s,gy-44*s); ctx.lineTo(x+85*s,gy-44*s); ctx.lineTo(x+95*s,gy-33*s); ctx.lineTo(x+66*s,gy-33*s); ctx.closePath(); ctx.strokeStyle=COL.blue; ctx.lineWidth=1.8; ctx.stroke();
+  [-70,-40,80].forEach(dx=>{ const wx=x+dx*s, wy=gy-11*s; circ(ctx,wx,wy,11*s,COL.ink,'#fff',2.6);
+    for(let k=0;k<3;k++){ const a=wa+k*Math.PI/3; line(ctx,wx-Math.cos(a)*9*s,wy-Math.sin(a)*9*s,wx+Math.cos(a)*9*s,wy+Math.sin(a)*9*s,COL.mid,1.6); } });
+  circ(ctx,x-96*s,gy-30*s,3.5*s,COL.yellow,COL.yellow,1);
+  ctx.restore();
+}
+function buildA1(){
+  const wrap=labShell(`
+    <div class="control-group"><label style="margin-bottom:2px">Water sources</label>
+      <div class="toggle-group" id="srcB"><button class="toggle-btn" data-k="rain">🌧 Rain</button><button class="toggle-btn" data-k="tank">🚚 Tanker</button><button class="toggle-btn" data-k="spr">⛲ Sprinkler</button></div></div>
+    <div class="control-group"><div class="result-cards">
+      <div class="rcard"><div class="rlabel">Raining?</div><div class="rval" id="rainV">No</div></div>
+      <div class="rcard"><div class="rlabel">Road</div><div class="rval" id="roadV">Dry</div></div></div></div>
+    <div class="lamp" id="lP"><i></i><span></span></div>
+    <div class="lamp" id="lQ"><i></i><span></span></div>`);
+  const $=s=>wrap.querySelector(s);
+  const on={rain:false,tank:false,spr:false};
+  wrap.querySelectorAll('#srcB button').forEach(b=>b.onclick=()=>{ on[b.dataset.k]=!on[b.dataset.k]; b.classList.toggle('active',on[b.dataset.k]); });
+  const N=64, Wr=new Array(N).fill(0), Wo=new Array(N).fill(0);
+  let drops=[], parts=[], rips=[], t=0, dark=0, wheel=0, lastV=0, slosh=0;
+  const tanker={x:-300,v:0};
+  sceneLoop(wrap,(ctx,w,h,dt)=>{
+    t+=dt;
+    const hor=h*0.52, rT=h*0.70, rB=h*0.90, rH=rB-rT, s=rH/110;
+    const segW=w/N, seg=x=>clamp(Math.floor(x/segW),0,N-1);
+    dark=approach(dark,on.rain?1:0,1.6,dt);
+    // sky: sun / cloud
+    const sunA=1-dark;
+    if(sunA>0.02){ ctx.save(); ctx.globalAlpha=sunA; const sx=w*0.84, sy=h*0.16; circ(ctx,sx,sy,26,COL.yellow,'#fff6d6',3);
+      for(let i=0;i<12;i++){ const a=i*Math.PI/6+t*0.3; line(ctx,sx+Math.cos(a)*34,sy+Math.sin(a)*34,sx+Math.cos(a)*(44+(i%2)*6),sy+Math.sin(a)*(44+(i%2)*6),COL.yellow,2.4); } ctx.restore(); }
+    const cs=clamp(w/820,0.7,1.3)*1.25, ccx=w*0.42+Math.sin(t*0.2)*26, ccy=h*0.17;
+    // ground
+    line(ctx,0,hor,w,hor,COL.green,2.5);
+    for(let i=0;i<40;i++){ const gx=(i*97.3)%w, gy=hor+8+((i*53)%Math.max(10,rT-hor-26)); line(ctx,gx,gy,gx-3,gy-8,COL.green,1.4); line(ctx,gx,gy,gx+3,gy-8,COL.green,1.4); }
+    [0.08,0.2].forEach((fx,i)=>{ const tx=w*fx; line(ctx,tx,hor+34,tx,hor-22,COL.ink,3); circ(ctx,tx,hor-48,26,COL.green,'#e8f6ee',3); circ(ctx,tx+(i?12:-12),hor-60,15,COL.green,null,2); });
+    // road
+    ctx.save(); ctx.fillStyle='#f3f6fa'; ctx.fillRect(0,rT,w,rH); ctx.restore();
+    for(let i=0;i<N;i++){
+      const tot=Math.min(1,Wr[i]+Wo[i]);
+      if(tot>0.02){
+        ctx.fillStyle=`rgba(47,143,224,${(0.3*tot).toFixed(3)})`; ctx.fillRect(i*segW,rT,segW+0.5,rH);
+        if(tot>0.15){ ctx.strokeStyle=`rgba(47,143,224,${(0.7*tot).toFixed(3)})`; ctx.lineWidth=1.6; ctx.beginPath();
+          for(let k=0;k<3;k++){ const yy=rT+rH*(0.2+0.3*k)+Math.sin(t*2+i)*1.5, sh=(Math.sin(t*1.3+i*1.7+k)*0.5+0.5)*segW*0.3; ctx.moveTo(i*segW+sh,yy); ctx.lineTo(i*segW+sh+segW*0.55,yy); } ctx.stroke(); }
+      }
+    }
+    line(ctx,0,rT,w,rT,COL.ink,3); line(ctx,0,rB,w,rB,COL.ink,3);
+    line(ctx,0,(rT+rB)/2,w,(rT+rB)/2,COL.yellow,2.2,[16,14]);
+    // rain
+    const cloudBase=ccy+36*cs;
+    if(on.rain && dark>0.5){ for(let i=0;i<4;i++) drops.push({x:ccx+rand(-70,85)*cs,y:cloudBase+rand(0,8),vy:rand(640,800),vx:-70,yE:rand(rT+6,rB-6)}); }
+    drops=drops.filter(d=>{ d.y+=d.vy*dt; d.x+=d.vx*dt;
+      if(d.y>=d.yE){ Wr[seg(d.x)]=Math.min(1,Wr[seg(d.x)]+0.05); rips.push({x:d.x,y:d.yE,r:1,a:1});
+        for(let k=0;k<2;k++) parts.push({x:d.x,y:d.yE,vx:rand(-60,60),vy:rand(-190,-90),yE:d.yE,o:0}); return false; }
+      line(ctx,d.x,d.y,d.x-d.vx*0.03,d.y-d.vy*0.03,COL.blue,1.8); return true; });
+    // tanker
+    tanker.v=approach(tanker.v,on.tank?170:0,on.tank?0.8:1.4,dt);
+    const acc=(tanker.v-lastV)/Math.max(dt,0.001); lastV=tanker.v; slosh=approach(slosh,clamp(-acc/60,-1.5,1.5),6,dt);
+    tanker.x+=tanker.v*dt; wheel+=tanker.v*dt/(11*s);
+    if(tanker.x>w+320) tanker.x=-320;
+    const gy=rT+rH*0.92;
+    if(tanker.v>12){ const n=tanker.v/170*70*dt; for(let k=0;k<n+Math.random();k++) parts.push({x:tanker.x-96*s,y:gy-30*s,vx:-tanker.v*0.25+rand(-20,10),vy:rand(-10,30),yE:gy,o:1}); }
+    drawTanker(ctx,tanker.x,gy,s,wheel,Math.abs(slosh));
+    // sprinkler
+    const sx=w*0.8, sy=rT-4;
+    line(ctx,sx,sy,sx,sy-24,COL.ink,3.2); circ(ctx,sx,sy-26,6,COL.ink,'#fff',2.6); line(ctx,sx-12,sy,sx+12,sy,COL.ink,4);
+    if(on.spr){ const ang=-1.2+Math.sin(t*1.5)*0.45; for(let k=0;k<3;k++){ const sp=rand(300,380), a=ang+rand(-0.04,0.04);
+      parts.push({x:sx,y:sy-30,vx:-Math.sin(a+0.9)*sp*0.9-60,vy:-Math.cos(a+0.9)*sp*0.9-30,yE:rand(rT+8,rB-8),o:1}); } }
+    // particles (projectiles with gravity)
+    parts=parts.filter(p=>{ p.vy+=900*dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
+      if(p.y>=p.yE && p.vy>0){ if(p.o){ const i=seg(p.x); Wo[i]=Math.min(1,Wo[i]+0.22); if(i>0) Wo[i-1]=Math.min(1,Wo[i-1]+0.08); if(i<N-1) Wo[i+1]=Math.min(1,Wo[i+1]+0.08); rips.push({x:p.x,y:p.yE,r:1,a:0.8}); } return false; }
+      circ(ctx,p.x,p.y,2.2,COL.blue,'rgba(47,143,224,0.5)',1.2); return parts.length<700; });
+    rips=rips.filter(r=>{ r.r+=40*dt; r.a-=dt*1.7; if(r.a<=0) return false; ctx.save(); ctx.strokeStyle=`rgba(47,143,224,${r.a.toFixed(2)})`; ctx.lineWidth=1.4; ctx.beginPath(); ctx.ellipse(r.x,r.y,r.r,r.r*0.35,0,0,Math.PI*2); ctx.stroke(); ctx.restore(); return true; });
+    if(drops.length>900) drops.length=900;
+    // cloud on top
+    cloudShape(ctx,ccx,ccy,cs,`rgb(${Math.round(lerp(255,150,dark))},${Math.round(lerp(255,166,dark))},${Math.round(lerp(255,185,dark))})`);
+    // drying + tanker sweep
+    for(let i=0;i<N;i++){
+      if(on.rain) Wr[i]=Math.min(1,Wr[i]+dt*0.5); else Wr[i]=Math.max(0,Wr[i]-dt*0.05);
+      Wo[i]=Math.max(0,Wo[i]-dt*0.05);
+    }
+    // logic
+    const maxR=Math.max(...Wr), maxO=Math.max(...Wo), wet=Math.max(maxR,maxO)>0.5;
+    const counter=maxO>0.5 && maxR<0.15 && !on.rain;
+    $('#rainV').textContent=on.rain?'Yes':'No'; $('#roadV').textContent=wet?'Wet':'Dry';
+    $('#roadV').style.color=wet?'var(--f-blue)':'var(--text-1)'; $('#rainV').style.color=on.rain?'var(--f-blue)':'var(--text-1)';
+    setLamp($('#lP'),(on.rain&&maxR>0.5)?'ok':'','P · rain ⇒ wet road'+((on.rain&&maxR>0.5)?'  ✓':''));
+    setLamp($('#lQ'),counter?'bad':((on.rain&&wet)?'ok':''),counter?'Q · wet road ⇒ rain  ✗':'Q · wet road ⇒ rain');
+    if(counter) textAt(ctx,'Wet road, but no rain — counterexample',w/2,rT-14,{align:'center',size:13,weight:700,color:COL.red});
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   EX 2 — multiple of 6 ⇒ multiple of 3.   Converse fails at 3, 9, 15 …
+   A ball hops along the number line in real parabolic arcs.
+   ===================================================================== */
+function buildA2(){
+  const wrap=labShell(`
+    <div class="control-group"><label style="margin-bottom:2px">Hop size</label>
+      <div class="toggle-group" id="hopB"><button class="toggle-btn active" data-s="6">Hop by 6</button><button class="toggle-btn" data-s="3">Hop by 3</button></div></div>
+    <div class="control-group"><label>Number n <span class="val" id="nV"></span></label><input type="range" id="nR" min="1" max="36" step="1" value="9"></div>
+    <div class="control-group"><label>Speed <span class="val" id="spV"></span></label><input type="range" id="spR" min="0.5" max="2" step="0.1" value="1"></div>
+    <div class="control-group"><button class="toggle-btn navy" id="nextB">Next counterexample</button></div>
+    <div class="lamp" id="lP"><i></i><span></span></div>
+    <div class="lamp" id="lQ"><i></i><span></span></div>`);
+  const $=s=>wrap.querySelector(s);
+  let step=6, ball={n0:0,u:0,wait:0}, trail=[0], pulse=new Array(40).fill(0), msg=null, sqT=0, t=0;
+  const pin={x:9,y:0,v:0,px:9};
+  toggleWire(wrap.querySelectorAll('#hopB button'),b=>{ step=+b.dataset.s; ball={n0:0,u:0,wait:0}; trail=[0]; });
+  const kick=()=>{ pin.v=-380; };
+  $('#nR').oninput=kick;
+  $('#nextB').onclick=()=>{ let n=+$('#nR').value+1; while(!(n%3===0&&n%6!==0)){ n++; if(n>36) n=3; } $('#nR').value=n; kick(); };
+  sceneLoop(wrap,(ctx,w,h,dt)=>{
+    t+=dt; const sp_=+$('#spR').value; $('#spV').textContent=fmt(sp_,1)+'×';
+    const x0=w*0.05, sp=(w*0.9)/36, ay=h*0.62, X=n=>x0+n*sp, H=step*sp*0.72+14;
+    // advance the ball
+    if(ball.wait>0){ ball.wait-=dt; if(ball.wait<=0){ ball.n0=0; ball.u=0; trail=[0]; } }
+    else { ball.u+=dt*sp_/(0.5+0.1*step);
+      if(ball.u>=1){ ball.n0+=step; ball.u=0; pulse[ball.n0]=1; sqT=0.22; trail.push(ball.n0);
+        msg={n:ball.n0,ok:ball.n0%6===0,t:0};
+        if(ball.n0+step>36) ball.wait=1.4; } }
+    sqT=Math.max(0,sqT-dt); if(msg){ msg.t+=dt; if(msg.t>1.6) msg=null; }
+    // key
+    circ(ctx,x0+10,26,7,COL.blue,null,2.6); textAt(ctx,'multiple of 3',x0+24,30,{size:12,color:COL.muted});
+    circ(ctx,x0+140,26,7,COL.green,'rgba(31,157,85,0.35)',2.6); textAt(ctx,'multiple of 6',x0+154,30,{size:12,color:COL.muted});
+    // axis
+    line(ctx,x0-10,ay,X(36)+10,ay,COL.ink,3);
+    // trail arcs
+    const arcCol=step===6?COL.green:COL.blue;
+    for(let i=0;i+1<trail.length;i++){ ctx.save(); ctx.strokeStyle=arcCol; ctx.globalAlpha=0.4; ctx.lineWidth=2.4; ctx.beginPath();
+      for(let k=0;k<=24;k++){ const u=k/24; const px=X(trail[i]+u*step), py=ay-4*H*u*(1-u)-9; k?ctx.lineTo(px,py):ctx.moveTo(px,py); } ctx.stroke(); ctx.restore(); }
+    // nodes
+    for(let n=0;n<=36;n++){
+      const m3=n%3===0&&n>0, m6=n%6===0&&n>0, p=pulse[n]=Math.max(0,pulse[n]-dt*0.9), r=7+p*6;
+      if(m6){ circ(ctx,X(n),ay,r,COL.green,`rgba(31,157,85,${0.25+0.4*p})`,3); }
+      else if(m3){ circ(ctx,X(n),ay,r,p>0.01&&step===3?COL.red:COL.blue,p>0.01&&step===3?`rgba(217,67,43,${0.45*p})`:'#fff',3); }
+      else circ(ctx,X(n),ay,3.2,COL.mid,COL.mid,1);
+      textAt(ctx,n,X(n),ay+26,{align:'center',size:11,weight:m3?700:500,color:m6?COL.green:(m3?COL.blue:COL.mid)});
+    }
+    // ball
+    let bx,by,rx=10,ry=10;
+    if(ball.wait>0||ball.u===0){ bx=X(ball.n0); by=ay-10; } else { const u=ball.u; bx=X(ball.n0+u*step); by=ay-4*H*u*(1-u)-10; }
+    if(sqT>0){ const q=sqT/0.22; rx=10*(1+0.4*q); ry=10*(1-0.35*q); by=ay-ry; }
+    ctx.save(); ctx.beginPath(); ctx.ellipse(bx,by,rx,ry,0,0,Math.PI*2); ctx.fillStyle='#fff6d6'; ctx.fill(); ctx.strokeStyle=COL.yellow; ctx.lineWidth=3; ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.fillStyle='rgba(19,42,68,0.12)'; ctx.beginPath(); ctx.ellipse(bx,ay+4,rx*(1-(ay-by)/(H*2)),3,0,0,Math.PI*2); ctx.fill(); ctx.restore();
+    if(msg){ const a=1-msg.t/1.6; const ok=msg.ok; textAt(ctx,ok?`${msg.n} is a multiple of 6 and of 3  ✓`:`${msg.n}: multiple of 3, NOT of 6`,X(msg.n),ay+58,{align:'center',size:13,weight:700,color:ok?COL.green:COL.red,alpha:a}); }
+    // pin for n
+    const n=+$('#nR').value; $('#nV').textContent=n;
+    pin.px=approach(pin.px,n,8,dt); springTo(pin,0,140,9,dt); pin.v=pin.v;
+    const px=X(pin.px), pyo=pin.x; // pin.x is the vertical spring offset
+    const top=ay-80+pyo; line(ctx,px,ay-12,px,top,COL.yellow,3); poly(ctx,[{x:px,y:top},{x:px+26,y:top+8},{x:px,y:top+16}],'rgba(217,160,23,0.5)',COL.yellow,2.4);
+    circ(ctx,px,ay,11,COL.yellow,null,3);
+    textAt(ctx,'n = '+n,px+30,top+13,{size:13,weight:700,color:COL.yellow});
+    // lamps
+    const d3=n%3===0, d6=n%6===0;
+    setLamp($('#lP'),d6?'ok':'',d6?`P · ${n} is a multiple of 6 ⇒ of 3  ✓`:'P · multiple of 6 ⇒ multiple of 3');
+    setLamp($('#lQ'),(d3&&!d6)?'bad':(d6?'ok':''),(d3&&!d6)?`Q · ${n} is a multiple of 3, not of 6  ✗`:(d6?`Q · ${n} is a multiple of 3 and 6  ✓`:'Q · multiple of 3 ⇒ multiple of 6'));
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   EX 3 — n is a perfect square ⇔ n has an odd number of factors.
+   Factor-partner arcs; the repeated factor (f,f) is the odd one out.
+   ===================================================================== */
+function buildA3(){
+  const wrap=labShell(`
+    <div class="control-group"><label>Number n <span class="val" id="nV"></span></label><input type="range" id="nR" min="1" max="60" step="1" value="12"></div>
+    <div class="control-group"><label style="margin-bottom:2px">Try these</label>
+      <div class="chip-wrap" id="sqC"></div><div class="chip-wrap" id="otC"></div></div>
+    <div class="control-group"><div class="result-cards">
+      <div class="rcard"><div class="rlabel">Factors</div><div class="rval" id="fV"></div></div>
+      <div class="rcard"><div class="rlabel">Perfect square?</div><div class="rval" id="sV"></div></div></div></div>
+    <div class="lamp" id="lP"><i></i><span></span></div>
+    <div class="lamp" id="lQ"><i></i><span></span></div>`);
+  const $=s=>wrap.querySelector(s);
+  [4,9,16,25,36,49].forEach(v=>{ const b=document.createElement('button'); b.className='chip-btn'; b.textContent=v; b.onclick=()=>{ $('#nR').value=v; }; $('#sqC').appendChild(b); });
+  [12,18,30,45,60].forEach(v=>{ const b=document.createElement('button'); b.className='chip-btn'; b.textContent=v; b.onclick=()=>{ $('#nR').value=v; }; $('#otC').appendChild(b); });
+  let lastN=-1, prog=0, t=0, fac=[], pairs=[];
+  const rc={x:1,v:0}, rr={x:1,v:0};
+  sceneLoop(wrap,(ctx,w,h,dt)=>{
+    t+=dt; const n=+$('#nR').value;
+    if(n!==lastN){ lastN=n; prog=0; fac=[]; for(let i=1;i<=n;i++) if(n%i===0) fac.push(i); pairs=[]; for(const f of fac) if(f*f<=n) pairs.push([f,n/f]); $('#nV').textContent=n; }
+    prog=Math.min(4,prog+dt*1.6);
+    const k=fac.length, isSq=Math.round(Math.sqrt(n))**2===n;
+    const ay=h*0.38, sp=Math.min(80,(w*0.86)/Math.max(k,1)), x0=w/2-(k-1)*sp/2, X=i=>x0+i*sp;
+    line(ctx,x0-sp*0.5,ay,X(k-1)+sp*0.5,ay,COL.ink,2.6);
+    const cur=Math.floor(t/1.8)%pairs.length;
+    // arcs
+    const cols=[COL.blue,COL.green,COL.yellow];
+    pairs.forEach((p,i)=>{
+      const a=i, b=k-1-i, u=clamp(prog-i*0.3,0,1), isSelf=(a===b), active=(i===cur);
+      if(isSelf){
+        const r=18+(active?4:0); ctx.save(); ctx.strokeStyle=COL.green; ctx.lineWidth=active?4:3; ctx.beginPath(); ctx.arc(X(a),ay-r-3,r,Math.PI/2,Math.PI/2+Math.PI*2*ease(u)); ctx.stroke(); ctx.restore();
+        if(u>=1){ const ang=t*2.2; circ(ctx,X(a)+Math.cos(ang)*r,ay-r-3+Math.sin(ang)*r,5,COL.green,'#e4f7ec',2); textAt(ctx,'same number repeats',X(a),ay-r*2-14,{align:'center',size:12,weight:700,color:COL.green}); }
+      } else {
+        const mx=(X(a)+X(b))/2, r=(X(b)-X(a))/2, sc=Math.min(1,(ay-46)/Math.max(r,1)); const col=cols[i%3===2?0:i%2];
+        ctx.save(); ctx.strokeStyle=col; ctx.globalAlpha=active?1:0.6; ctx.lineWidth=active?4:2.6; ctx.beginPath(); ctx.ellipse(mx,ay,r,r*sc,0,Math.PI,Math.PI+Math.PI*ease(u)); ctx.stroke(); ctx.restore();
+        if(u>=1){ const s=0.5+0.5*Math.sin(t*1.7+i*1.3), ang=Math.PI*(1+s); circ(ctx,mx+Math.cos(ang)*r,ay+Math.sin(ang)*r*sc,5,col,'#fff',2.2); }
+      }
+    });
+    // nodes
+    fac.forEach((f,i)=>{ const inCur=pairs[cur]&&(i===cur||i===k-1-cur); circ(ctx,X(i),ay,inCur?15:13,inCur?COL.yellow:COL.ink,'#fff',inCur?3.4:2.4); textAt(ctx,f,X(i),ay+5,{align:'center',size:f>9?11:13,weight:700}); });
+    // pair rectangle (f × g tiles) morphing between partners
+    const [pf,pg]=pairs[cur]; springTo(rc,pf,70,10,dt); springTo(rr,pg,70,10,dt);
+    const bw=Math.min(w*0.46,440), bh=h*0.27, bx=w/2-bw/2, by=h*0.6, X_=Math.max(0.5,rc.x), Y_=Math.max(0.5,rr.x);
+    const cs=Math.min(bw/X_,bh/Y_), rw=X_*cs, rh=Y_*cs, ox=w/2-rw/2, oy=by+(bh-rh)/2;
+    const sqNow=pf===pg;
+    ctx.save(); ctx.fillStyle=sqNow?'rgba(31,157,85,0.18)':'rgba(47,143,224,0.12)'; ctx.fillRect(ox,oy,rw,rh);
+    ctx.strokeStyle=sqNow?COL.green:COL.blue; ctx.globalAlpha=0.5; ctx.lineWidth=1;
+    if(cs>6){ ctx.beginPath(); for(let i=1;i<pf;i++){ ctx.moveTo(ox+i*cs,oy); ctx.lineTo(ox+i*cs,oy+rh); } for(let j=1;j<pg;j++){ ctx.moveTo(ox,oy+j*cs); ctx.lineTo(ox+rw,oy+j*cs); } ctx.stroke(); }
+    ctx.globalAlpha=1; ctx.lineWidth=3.2; ctx.strokeRect(ox,oy,rw,rh); ctx.restore();
+    textAt(ctx,`${pf} × ${pg} = ${n}`,w/2,by+bh+28,{align:'center',size:15,weight:700,color:sqNow?COL.green:COL.blue});
+    if(sqNow) textAt(ctx,'a square!',w/2,by-10,{align:'center',size:13,weight:700,color:COL.green});
+    // readouts
+    $('#fV').textContent=k+(k%2?' · odd':' · even'); $('#fV').style.color=k%2?'var(--f-green)':'var(--f-blue)';
+    $('#sV').textContent=isSq?'Yes':'No';
+    setLamp($('#lP'),isSq?'ok':'',isSq?`P · ${n} is a square ⇒ ${k} factors, odd  ✓`:'P · square ⇒ odd number of factors');
+    setLamp($('#lQ'),(k%2)?'ok':'',(k%2)?`Q · ${k} factors, odd ⇒ ${n} is a square  ✓`:'Q · odd number of factors ⇒ square');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   EX 4 — same area ⇏ congruent;  congruent ⇒ same area.
+   Triangle B's apex rides the yellow rail (same height ⇒ same area).
+   ===================================================================== */
+function buildA4(){
+  const wrap=labShell(`
+    <div class="control-group"><label>Apex of B on the rail <span class="val" id="xV"></span></label><input type="range" id="xR" min="-2" max="10" step="0.1" value="5.5">
+      <div class="chip-wrap"><button class="chip-btn" data-x="2">Copy A</button><button class="chip-btn" data-x="6">Mirror A</button><button class="chip-btn" data-x="4">Middle</button></div></div>
+    <div class="control-group"><label>Turn B <span class="val" id="rV"></span></label><input type="range" id="rR" min="0" max="360" step="1" value="0"></div>
+    <div class="control-group"><button class="toggle-btn navy off" id="ovB">Overlay B on A</button></div>
+    <div class="control-group"><div class="result-cards">
+      <div class="rcard"><div class="rlabel">Area A</div><div class="rval" id="aA" style="color:var(--f-blue)"></div></div>
+      <div class="rcard"><div class="rlabel">Area B</div><div class="rval" id="aB" style="color:var(--f-blue)"></div></div></div></div>
+    <div class="lamp" id="lP"><i></i><span></span></div>
+    <div class="lamp" id="lQ"><i></i><span></span></div>`);
+  const $=s=>wrap.querySelector(s);
+  wrap.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{ $('#xR').value=b.dataset.x; });
+  let ov=0, ovT=0, t=0; const xs={x:5.5,v:0}, rot={x:0,v:0}, fl={x:1,v:0};
+  $('#ovB').onclick=()=>{ ovT=ovT?0:1; $('#ovB').classList.toggle('off',!ovT); $('#ovB').textContent=ovT?'Move B back':'Overlay B on A'; };
+  const BW=8, HH=4.5, XA=2;
+  const sides=(x)=>[BW,Math.hypot(x,HH),Math.hypot(BW-x,HH)].sort((a,b)=>a-b);
+  sceneLoop(wrap,(ctx,w,h,dt)=>{
+    t+=dt;
+    const xT=+$('#xR').value, rT=+$('#rR').value; $('#xV').textContent=fmt(xT,1); $('#rV').textContent=rT+'°';
+    ov=approach(ov,ovT,3.2,dt);
+    const sa=sides(XA), sb=sides(xT), cong=sa.every((v,i)=>Math.abs(v-sb[i])<0.07);
+    const mirror=Math.abs(xT-(BW-XA))<0.07 && Math.abs(xT-XA)>0.07;
+    springTo(xs,xT,110,13,dt); springTo(rot,rT,60,9,dt); springTo(fl,(ovT&&mirror)?-1:1,70,11,dt);
+    const u=Math.min(w/24,h*0.075), by=h*0.68, ax=u*1.0, bx=lerp(u*13,ax,ov);
+    const railY=by-HH*u;
+    // rail
+    line(ctx,0,railY,w,railY,COL.yellow,2.4,[10,8],-t*25);
+    textAt(ctx,'rail ∥ base: both apexes at the same height',w-14,railY-10,{align:'right',size:12,color:COL.yellow,weight:600});
+    // A
+    const A=[{x:ax,y:by},{x:ax+BW*u,y:by},{x:ax+XA*u,y:railY}];
+    poly(ctx,A,'rgba(47,143,224,0.12)',COL.blue,3.4);
+    line(ctx,ax-6,by,ax+BW*u+6,by,COL.ink,2);
+    circ(ctx,A[2].x,A[2].y,6,COL.blue,'#fff',2.6);
+    dimArrow(ctx,ax-0.55*u,railY,by,COL.yellow); textAt(ctx,'h',ax-0.95*u,(railY+by)/2+4,{size:12,weight:700,color:COL.yellow,align:'center'});
+    textAt(ctx,'A',ax+XA*u,railY-12,{size:14,weight:700,color:COL.blue,align:'center'});
+    // B (flip, turn, translate)
+    const loc=[[0,0],[BW,0],[xs.x,-HH]].map(([x,y])=>[4+fl.x*(x-4),y]);
+    const pts=loc.map(([x,y])=>({x:bx+x*u,y:by+y*u}));
+    const cen={x:(pts[0].x+pts[1].x+pts[2].x)/3,y:(pts[0].y+pts[1].y+pts[2].y)/3};
+    const ang=(rot.x*(1-ov))*Math.PI/180, ca=Math.cos(ang), sa_=Math.sin(ang);
+    const P=pts.map(p=>({x:cen.x+(p.x-cen.x)*ca-(p.y-cen.y)*sa_, y:cen.y+(p.x-cen.x)*sa_+(p.y-cen.y)*ca}));
+    const bc=(ov>0.9)?(cong?COL.green:COL.red):COL.ink;
+    poly(ctx,P,(ov>0.9)?(cong?'rgba(31,157,85,0.15)':'rgba(217,67,43,0.12)'):'rgba(47,143,224,0.12)',bc,3.4,ov>0.5?[]:[]);
+    if(ang===0||Math.abs(rot.x)<0.5||ov>0.9){ // apex bead rides the rail
+      circ(ctx,P[2].x,P[2].y,6,COL.yellow,'#fff6d6',2.6); }
+    const lab=(i,s)=>{ const dx=P[i].x-cen.x, dy=P[i].y-cen.y, d=Math.hypot(dx,dy)||1; textAt(ctx,s,P[i].x+dx/d*16,P[i].y+dy/d*16+4,{size:14,weight:700,align:'center',color:ov>0.9?bc:COL.ink}); };
+    lab(2,'B');
+    if(ov>0.9&&!cong) textAt(ctx,'does not fit',ax+BW*u/2,by+42,{align:'center',size:14,weight:700,color:COL.red});
+    if(ov>0.9&&cong) textAt(ctx,'fits exactly',ax+BW*u/2,by+42,{align:'center',size:14,weight:700,color:COL.green});
+    // readouts
+    const areaA=0.5*BW*HH, areaB=areaA;
+    $('#aA').textContent=fmt(areaA,1); $('#aB').textContent=fmt(areaB,1);
+    setLamp($('#lP'),cong?'ok':'bad',cong?'P · same area ⇒ congruent  ✓ (this time)':'P · same area ⇒ congruent  ✗');
+    setLamp($('#lQ'),cong?'ok':'',cong?'Q · congruent ⇒ same area  ✓':'Q · congruent ⇒ same area');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   EX 5 — converse of the Baudhyana–Pythagoras theorem.
+   Linkage ABC (sides a, b, c) swings as c changes: cos C = (a²+b²−c²)/2ab.
+   Build right triangle XYZ with legs a, b and fit ABC onto it (SSS).
+   ===================================================================== */
+function buildA5(){
+  const wrap=labShell(`
+    <div class="control-group"><label>a = BC <span class="val" id="aV"></span></label><input type="range" id="aR" min="3" max="6" step="0.1" value="4"></div>
+    <div class="control-group"><label>b = CA <span class="val" id="bV"></span></label><input type="range" id="bR" min="3" max="6" step="0.1" value="3"></div>
+    <div class="control-group"><label>c = AB <span class="val" id="cV"></span></label><input type="range" id="cR" min="1.3" max="6.7" step="any" value="4.4">
+      <div class="chip-wrap"><button class="chip-btn" id="snapB">c = √(a² + b²)</button></div></div>
+    <div class="control-group"><div class="toggle-group" style="margin-top:0"><button class="toggle-btn navy off" id="buildB">Build XYZ</button><button class="toggle-btn navy off" id="fitB">Fit ABC onto XYZ</button></div></div>
+    <div class="lamp" id="l1"><i></i><span></span></div>
+    <div class="lamp" id="l2"><i></i><span></span></div>
+    <div class="lamp" id="l3"><i></i><span></span></div>`);
+  const $=s=>wrap.querySelector(s);
+  const aR=$('#aR'), bR=$('#bR'), cR=$('#cR');
+  function range(){ const a=+aR.value,b=+bR.value, lo=Math.abs(a-b)+0.3, hi=a+b-0.3; cR.min=lo.toFixed(3); cR.max=hi.toFixed(3); if(+cR.value<lo) cR.value=lo; if(+cR.value>hi) cR.value=hi; }
+  range(); aR.oninput=range; bR.oninput=range;
+  cR.oninput=()=>{ const r=Math.hypot(+aR.value,+bR.value); if(Math.abs(+cR.value-r)<0.07) cR.value=r; };
+  $('#snapB').onclick=()=>{ range(); cR.value=Math.hypot(+aR.value,+bR.value); };
+  let built=0, fitT=0, fit=0, gB=0, t=0; const view={}; const aS={x:4,v:0}, bS={x:3,v:0}, cS={x:4.4,v:0};
+  $('#buildB').onclick=()=>{ built=built?0:1; if(!built) fitT=0; sync(); };
+  $('#fitB').onclick=()=>{ built=1; fitT=fitT?0:1; sync(); };
+  function sync(){ $('#buildB').classList.toggle('off',!built); $('#buildB').textContent=built?'Hide XYZ':'Build XYZ'; $('#fitB').classList.toggle('off',!fitT); $('#fitB').textContent=fitT?'Move ABC back':'Fit ABC onto XYZ'; }
+  function square(ctx,P,Q,T,col,lab,u){
+    const ex=Q.x-P.x, ey=Q.y-P.y, len=Math.hypot(ex,ey); let nx=-ey/len, ny=ex/len;
+    if(nx*(T.x-P.x)+ny*(T.y-P.y)>0){ nx=-nx; ny=-ny; }
+    const c3={x:Q.x+nx*len,y:Q.y+ny*len}, c4={x:P.x+nx*len,y:P.y+ny*len};
+    const a=len/u;
+    ctx.save(); ctx.beginPath(); ctx.moveTo(P.x,P.y); ctx.lineTo(Q.x,Q.y); ctx.lineTo(c3.x,c3.y); ctx.lineTo(c4.x,c4.y); ctx.closePath();
+    ctx.fillStyle=col.f; ctx.fill(); ctx.clip();
+    ctx.strokeStyle=col.s; ctx.globalAlpha=0.28; ctx.lineWidth=1; ctx.beginPath();
+    for(let i=1;i<Math.floor(a+0.001);i++){ const q=i*u/len; ctx.moveTo(P.x+ex*q,P.y+ey*q); ctx.lineTo(c4.x+ex*q,c4.y+ey*q); ctx.moveTo(P.x+nx*i*u,P.y+ny*i*u); ctx.lineTo(Q.x+nx*i*u,Q.y+ny*i*u); }
+    ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.moveTo(P.x,P.y); ctx.lineTo(Q.x,Q.y); ctx.lineTo(c3.x,c3.y); ctx.lineTo(c4.x,c4.y); ctx.closePath(); ctx.strokeStyle=col.s; ctx.lineWidth=2.4; ctx.stroke(); ctx.restore();
+    const mx=(P.x+Q.x+c3.x+c4.x)/4, my=(P.y+Q.y+c3.y+c4.y)/4;
+    textAt(ctx,lab,mx,my+5,{align:'center',size:13,weight:700,color:col.s});
+  }
+  sceneLoop(wrap,(ctx,w,h,dt)=>{
+    t+=dt;
+    const aT=+aR.value,bT=+bR.value,cT=+cR.value; $('#aV').textContent=fmt(aT,1); $('#bV').textContent=fmt(bT,1); $('#cV').textContent=fmt(cT,2);
+    springTo(aS,aT,90,13,dt); springTo(bS,bT,90,13,dt); springTo(cS,cT,70,9,dt);
+    built&&(gB=Math.min(1,gB+dt*0.9)); !built&&(gB=Math.max(0,gB-dt*2)); fit=approach(fit,fitT,2.6,dt);
+    const a=aS.x,b=bS.x,c=cS.x, cosC=clamp((a*a+b*b-c*c)/(2*a*b),-1,1), C=Math.acos(cosC), deg=C*180/Math.PI;
+    const right=Math.abs(aT*aT+bT*bT-cT*cT)<0.03;
+    const Cw={x:0,y:0}, Bw={x:a,y:0}, Aw={x:b*cosC,y:-b*Math.sin(C)};
+    // fit the whole figure (triangle + squares) into the canvas; zoom and centre are eased
+    const wp=[Cw,Bw,Aw];
+    [[Cw,Bw,Aw],[Cw,Aw,Bw],[Bw,Aw,Cw]].forEach(([P,Q,T])=>{ const ex=Q.x-P.x,ey=Q.y-P.y,len=Math.hypot(ex,ey); let nx=-ey/len,ny=ex/len; if(nx*(T.x-P.x)+ny*(T.y-P.y)>0){nx=-nx;ny=-ny;} wp.push({x:P.x+nx*len,y:P.y+ny*len},{x:Q.x+nx*len,y:Q.y+ny*len}); });
+    const x0=Math.min(...wp.map(p=>p.x)), x1=Math.max(...wp.map(p=>p.x)), y0=Math.min(...wp.map(p=>p.y)), y1=Math.max(...wp.map(p=>p.y));
+    const uT=Math.min(h*0.84/(y1-y0+1.5),w*0.5/(x1-x0+1.5));
+    view.u=view.u?approach(view.u,uT,4,dt):uT; view.mx=view.mx===undefined?(x0+x1)/2:approach(view.mx,(x0+x1)/2,4,dt); view.my=view.my===undefined?(y0+y1)/2:approach(view.my,(y0+y1)/2,4,dt);
+    const u=view.u, cx=w*0.3-view.mx*u, cy=h*0.54-view.my*u;
+    const S=p=>({x:cx+p.x*u,y:cy+p.y*u});
+    const Cp=S(Cw),Bp=S(Bw),Ap=S(Aw);
+    const stat=right?COL.green:COL.red, statF=right?'rgba(31,157,85,0.14)':'rgba(217,67,43,0.10)';
+    // squares on the sides
+    square(ctx,Cp,Bp,Ap,{f:'rgba(47,143,224,0.14)',s:COL.blue},'a² = '+fmt(a*a,1),u);
+    square(ctx,Cp,Ap,Bp,{f:'rgba(217,160,23,0.16)',s:COL.yellow},'b² = '+fmt(b*b,1),u);
+    square(ctx,Bp,Ap,Cp,{f:statF,s:stat},'c² = '+fmt(c*c,1),u);
+    // triangle
+    poly(ctx,[Cp,Bp,Ap],'rgba(255,255,255,0.8)',null);
+    line(ctx,Cp.x,Cp.y,Bp.x,Bp.y,COL.blue,4); line(ctx,Cp.x,Cp.y,Ap.x,Ap.y,COL.yellow,4); line(ctx,Bp.x,Bp.y,Ap.x,Ap.y,stat,4);
+    [[Cp,'C',-14,16],[Bp,'B',8,16],[Ap,'A',-4,-10]].forEach(([p,l,dx,dy])=>{ circ(ctx,p.x,p.y,4,COL.ink,COL.ink,1); textAt(ctx,l,p.x+dx,p.y+dy,{size:14,weight:700}); });
+    // angle at C
+    const aA=Math.atan2(Ap.y-Cp.y,Ap.x-Cp.x);
+    ctx.save(); ctx.beginPath(); ctx.moveTo(Cp.x,Cp.y); ctx.arc(Cp.x,Cp.y,0.9*u,aA,0); ctx.closePath(); ctx.fillStyle=Math.abs(deg-90)<0.4?'rgba(31,157,85,0.3)':'rgba(217,160,23,0.3)'; ctx.fill(); ctx.restore();
+    if(Math.abs(deg-90)<0.4) rightMark(ctx,Cp.x,Cp.y,0,-Math.PI/2,0.8*u,COL.green);
+    textAt(ctx,fmt(deg,1)+'°',Cp.x+1.5*u*Math.cos(aA/2),Cp.y+1.5*u*Math.sin(aA/2)+4,{size:12,weight:700,color:Math.abs(deg-90)<0.4?COL.green:COL.yellow,align:'center'});
+    // XYZ
+    if(gB>0.01){
+      const sepX=(w*0.8-cx)/u, ox=lerp(sepX,0,ease(fit)), oy=lerp(0,0,fit);
+      const Z=S({x:ox,y:oy}), X_=S({x:ox+a,y:oy}), Y=S({x:ox,y:oy-b});
+      const g1=clamp(gB*2,0,1), g2=clamp(gB*2-1,0,1);
+      ctx.save(); ctx.setLineDash([9,6]); ctx.lineDashOffset=-t*20; ctx.lineWidth=3.2; ctx.strokeStyle=COL.green;
+      ctx.beginPath(); ctx.moveTo(Z.x,Z.y); ctx.lineTo(lerp(Z.x,X_.x,g1),lerp(Z.y,X_.y,g1)); ctx.moveTo(Z.x,Z.y); ctx.lineTo(lerp(Z.x,Y.x,g1),lerp(Z.y,Y.y,g1));
+      if(g2>0){ ctx.moveTo(X_.x,X_.y); ctx.lineTo(lerp(X_.x,Y.x,g2),lerp(X_.y,Y.y,g2)); } ctx.stroke(); ctx.restore();
+      if(g2>=1){ rightMark(ctx,Z.x,Z.y,0,-Math.PI/2,0.7*u,COL.green);
+        [[Z,'Z',-14,16],[X_,'X',8,16],[Y,'Y',-14,-8]].forEach(([p,l,dx,dy])=>textAt(ctx,l,p.x+dx,p.y+dy,{size:14,weight:700,color:COL.green}));
+        textAt(ctx,'XY = √(a²+b²) = '+fmt(Math.hypot(a,b),2),(X_.x+Y.x)/2+10,(X_.y+Y.y)/2-12,{size:12,weight:700,color:COL.green,align:'left'});
+        if(fit>0.97){ const gap=Math.hypot(Ap.x-Y.x,Ap.y-Y.y); if(gap<3){ circ(ctx,Y.x,Y.y,10,COL.green,'rgba(31,157,85,0.35)',3); } else { line(ctx,Ap.x,Ap.y,Y.x,Y.y,COL.red,3.6); circ(ctx,Y.x,Y.y,7,COL.red,null,3); textAt(ctx,'gap',(Ap.x+Y.x)/2+14,(Ap.y+Y.y)/2,{size:12,weight:700,color:COL.red}); } } }
+    }
+    // area bars (top right)
+    const bx=w*0.62, bw=w*0.34, m=bw/72;
+    textAt(ctx,'a² + b²',bx-8,34,{align:'right',size:12,weight:700,color:COL.muted}); textAt(ctx,'c²',bx-8,62,{align:'right',size:12,weight:700,color:COL.muted});
+    ctx.fillStyle='rgba(47,143,224,0.55)'; ctx.fillRect(bx,22,a*a*m,16); ctx.fillStyle='rgba(217,160,23,0.6)'; ctx.fillRect(bx+a*a*m,22,b*b*m,16);
+    ctx.fillStyle=right?'rgba(31,157,85,0.6)':'rgba(217,67,43,0.55)'; ctx.fillRect(bx,50,c*c*m,16);
+    line(ctx,bx+(a*a+b*b)*m,16,bx+(a*a+b*b)*m,72,COL.ink,1.6,[4,4]);
+    // lamps
+    const lhs=aT*aT+bT*bT, rhs=cT*cT;
+    setLamp($('#l1'),right?'ok':'bad',`a² + b² = ${fmt(lhs,2)}   c² = ${fmt(rhs,2)}`);
+    setLamp($('#l2'),right?'ok':'',right?'a² + b² = c²  ⇒  ∠C = 90°  ✓':'a² + b² ≠ c²  (∠C = '+fmt(deg,1)+'°)');
+    const gapNow=right;
+    setLamp($('#l3'),(fit>0.97&&gB>0.9)?(gapNow?'ok':'bad'):'',(fit>0.97&&gB>0.9)?(gapNow?'ABC ≅ XYZ (SSS)  ✓':'ABC does not fit XYZ  ✗'):'Build XYZ, then fit ABC onto it');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   FIG 9.2 / EX 17 — two thin sticks as diagonals of a quadrilateral.
+   ===================================================================== */
+function buildA6(){
+  const wrap=labShell(`
+    <div class="control-group"><label>Stick 1 length (AC) <span class="val" id="l1V"></span></label><input type="range" id="l1R" min="4" max="10" step="0.1" value="8"></div>
+    <div class="control-group"><label>Stick 2 length (BD) <span class="val" id="l2V"></span></label><input type="range" id="l2R" min="4" max="10" step="0.1" value="8"></div>
+    <div class="control-group"><label>Angle between sticks <span class="val" id="thV"></span></label><input type="range" id="thR" min="30" max="150" step="1" value="90"></div>
+    <div class="control-group"><label>Crossing point on stick 1 <span class="val" id="pV"></span></label><input type="range" id="pR" min="0.2" max="0.8" step="0.01" value="0.5">
+      <label style="margin-top:8px">Crossing point on stick 2 <span class="val" id="qV"></span></label><input type="range" id="qR" min="0.2" max="0.8" step="0.01" value="0.5"></div>
+    <div class="control-group"><label style="margin-bottom:2px">Presets</label><div class="chip-wrap" id="preC"></div></div>
+    <div class="control-group"><div class="rcard"><div class="rlabel">Quadrilateral</div><div class="rval" id="shV"></div></div></div>
+    <div class="lamp" id="l1"><i></i><span></span></div>
+    <div class="lamp" id="l2"><i></i><span></span></div>`);
+  const $=s=>wrap.querySelector(s);
+  const presets=[['Square',8,8,90,.5,.5],['Rectangle',9,9,60,.5,.5],['Rhombus',9,6,90,.5,.5],['Kite',9,6,90,.35,.5],['Iso. trapezium',8,8,60,.35,.35],['Parallelogram',9,6,60,.5,.5]];
+  presets.forEach(p=>{ const b=document.createElement('button'); b.className='chip-btn'; b.textContent=p[0]; b.onclick=()=>{ ['l1R','l2R','thR','pR','qR'].forEach((id,i)=>$('#'+id).value=p[i+1]); }; $('#preC').appendChild(b); });
+  const S={l1:{x:8,v:0},l2:{x:8,v:0},th:{x:90,v:0},p:{x:.5,v:0},q:{x:.5,v:0}}; let t=0;
+  sceneLoop(wrap,(ctx,w,h,dt)=>{
+    t+=dt;
+    const T={l1:+$('#l1R').value,l2:+$('#l2R').value,th:+$('#thR').value,p:+$('#pR').value,q:+$('#qR').value};
+    $('#l1V').textContent=fmt(T.l1,1); $('#l2V').textContent=fmt(T.l2,1); $('#thV').textContent=T.th+'°'; $('#pV').textContent=fmt(T.p,2); $('#qV').textContent=fmt(T.q,2);
+    for(const k in S) springTo(S[k],T[k],k==='th'?70:110,k==='th'?9:13,dt);
+    const u=Math.min(w/18,h/17), O={x:w/2,y:h/2};
+    const d1={x:1,y:0}, th=S.th.x*Math.PI/180, d2={x:Math.cos(th),y:-Math.sin(th)};
+    const L1=S.l1.x*u, L2=S.l2.x*u, p=S.p.x, q=S.q.x;
+    const A={x:O.x-d1.x*p*L1,y:O.y-d1.y*p*L1}, C={x:O.x+d1.x*(1-p)*L1,y:O.y+d1.y*(1-p)*L1};
+    const B={x:O.x-d2.x*q*L2,y:O.y-d2.y*q*L2}, D={x:O.x+d2.x*(1-q)*L2,y:O.y+d2.y*(1-q)*L2};
+    poly(ctx,[A,B,C,D],'rgba(217,160,23,0.13)',COL.ink,3);
+    const stick=(P,Q,col)=>{ line(ctx,P.x,P.y,Q.x,Q.y,COL.ink,13); line(ctx,P.x,P.y,Q.x,Q.y,col,8); };
+    stick(A,C,COL.blue); stick(B,D,COL.green);
+    [[A,'A'],[B,'B'],[C,'C'],[D,'D']].forEach(([P,l])=>{ circ(ctx,P.x,P.y,5,COL.ink,'#fff',2.4); const dx=P.x-O.x,dy=P.y-O.y,d=Math.hypot(dx,dy)||1; textAt(ctx,l,P.x+dx/d*18,P.y+dy/d*18+5,{size:14,weight:700,align:'center'}); });
+    circ(ctx,O.x,O.y,6,COL.ink,'#fff',2.6);
+    // marks (use targets so they don't flicker while springing)
+    const e=Math.abs(T.l1-T.l2)<0.05, b1=Math.abs(T.p-0.5)<0.012, b2=Math.abs(T.q-0.5)<0.012, perp=Math.abs(T.th-90)<0.6, pq=Math.abs(T.p-T.q)<0.012;
+    const tick=(P,Q,col)=>{ const mx=(P.x+Q.x)/2,my=(P.y+Q.y)/2, dx=Q.x-P.x,dy=Q.y-P.y,d=Math.hypot(dx,dy)||1, nx=-dy/d*9, ny=dx/d*9; line(ctx,mx-nx,my-ny,mx+nx,my+ny,col,3); };
+    if(b1){ tick(A,O,COL.green); tick(O,C,COL.green); }
+    if(b2){ tick(B,O,COL.green); tick(O,D,COL.green); }
+    if(perp) rightMark(ctx,O.x,O.y,0,-Math.PI/2,14,COL.green);
+    if(e){ textAt(ctx,'AC = BD',O.x,h-26,{align:'center',size:14,weight:700,color:COL.green}); }
+    else textAt(ctx,'AC ≠ BD',O.x,h-26,{align:'center',size:14,weight:700,color:COL.red});
+    let name='Quadrilateral';
+    if(e&&b1&&b2&&perp) name='Square'; else if(e&&b1&&b2) name='Rectangle'; else if(b1&&b2&&perp) name='Rhombus'; else if(b1&&b2) name='Parallelogram';
+    else if(e&&pq) name='Isosceles trapezium'; else if(perp&&(b1||b2)) name='Kite'; else if(pq) name='Trapezium';
+    $('#shV').textContent=name;
+    setLamp($('#l1'),e?'ok':'bad',e?'Equal sticks ⇒ equal diagonals  ✓':'Unequal sticks ⇒ unequal diagonals');
+    setLamp($('#l2'),(b1&&b2)?'ok':'',(b1&&b2)?'Sticks bisect each other':'Sticks cross off-centre');
+  });
+  return wrap;
+}
+
+render();
+</script>
+<script src="../../tracking/activity-tracker.js"></script>
+<script src="../../nav/back-button.js"></script>
+</body>
+</html>

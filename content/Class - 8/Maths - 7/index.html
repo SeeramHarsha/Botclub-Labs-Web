@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 8 · Chapter 7 — Proportional Reasoning-1 | Botclub Labs</title>
+<link href="../../vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --navy-1:#0f2640; --navy-2:#1a3a5c; --navy-3:#234a73;
+  --accent:#2f8fe0; --accent-2:#5cc8ff;
+  --bg:#eef2f8; --surface-0:#ffffff; --surface-1:#f6f9fc; --surface-2:#eef2f8;
+  --border:#dbe4f0; --border-strong:#c2d1e5;
+  --text-1:#132a44; --text-2:#4c6178; --text-3:#8195ab;
+  --f-red:#d9432b; --f-blue:#2f8fe0; --f-green:#1f9d55; --f-yellow:#d9a017;
+  --radius:14px; --radius-sm:9px;
+  --fs-xs:clamp(10px,0.62vw,12px); --fs-sm:clamp(11px,0.72vw,13.5px);
+  --fs-md:clamp(12.5px,0.85vw,15px); --fs-lg:clamp(15px,1.15vw,19px);
+  --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{ font-family:'Poppins',system-ui,sans-serif; background:var(--bg); color:var(--text-1); overflow:hidden; }
+button, input, select{font-family:inherit;}
+.app{height:100vh; display:flex; flex-direction:column; min-height:0;}
+.topbar{
+  flex:0 0 auto; background:linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+  color:#fff; padding:clamp(9px,1vh,16px) clamp(14px,1.6vw,28px);
+  display:flex; align-items:center; gap:var(--sp-4); box-shadow:0 2px 10px rgba(15,38,64,0.25); z-index:5;
+}
+.topbar .brand-badge{
+  width:clamp(32px,2.4vw,40px); height:clamp(32px,2.4vw,40px); border-radius:10px; background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center;
+  font-size:clamp(15px,1.3vw,20px); flex:0 0 auto; font-weight:700;
+}
+.topbar .chip{
+  display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28);
+  border-radius:6px; padding:2px 9px; font-size:var(--fs-xs); letter-spacing:0.06em; text-transform:uppercase; font-weight:600; margin-bottom:3px;
+}
+.topbar h1{font-size:var(--fs-lg); font-weight:600; line-height:1.2; white-space:nowrap;}
+.topbar .spacer{flex:1;}
+.topbar .legend{display:flex; gap:14px; font-size:var(--fs-xs); color:rgba(255,255,255,0.85); align-items:center;}
+.topbar .legend span{display:inline-flex; align-items:center; gap:5px;}
+.topbar .legend i{width:12px; height:4px; border-radius:2px; display:inline-block;}
+.body-wrap{flex:1; display:flex; min-height:0; overflow:hidden;}
+.sidenav{
+  flex:0 0 clamp(170px,13.5vw,230px); background:var(--surface-0); border-right:1px solid var(--border);
+  overflow-y:auto; padding:var(--sp-2); display:flex; flex-direction:column; gap:4px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:8px; text-align:left; width:100%;
+  border:1px solid var(--border); background:var(--surface-1); border-radius:var(--radius-sm); padding:7px 10px; cursor:pointer; transition:all .15s ease; color:inherit;
+}
+.nav-item:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.nav-item.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.nav-item .n-num{font-size:var(--fs-xs); font-weight:700; color:var(--accent); flex:0 0 auto; min-width:40px;}
+.nav-item.active .n-num{color:var(--accent-2);}
+.nav-item .n-title{font-size:var(--fs-sm); font-weight:600; line-height:1.25;}
+.content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden;}
+.panel-head{flex:0 0 auto; padding:var(--sp-3) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface-0); display:flex; align-items:baseline; gap:12px;}
+.panel-badge{background:var(--navy-2); color:#fff; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:6px; white-space:nowrap;}
+.panel-head h2{font-size:var(--fs-lg); font-weight:600; color:var(--text-1);}
+.panel-head p{font-size:var(--fs-sm); color:var(--text-2); flex:1; text-align:right;}
+.panel-body{flex:1; min-height:0; overflow:hidden; padding:var(--sp-3) var(--sp-5); display:flex;}
+.lab-view{flex:1; display:flex; gap:var(--sp-4); min-height:0; min-width:0;}
+.lab-canvas-wrap{flex:7 1 0; min-width:0; min-height:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); position:relative; overflow:hidden;}
+.lab-canvas-wrap canvas{width:100%; height:100%; display:block;}
+.lab-side{flex:3 1 0; min-width:230px; display:flex; flex-direction:column; gap:var(--sp-3); min-height:0; overflow-y:auto; padding-right:2px;}
+.control-group{background:var(--surface-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+.control-group label{font-size:var(--fs-sm); font-weight:600; color:var(--text-1); display:flex; justify-content:space-between; align-items:center;}
+.control-group label .val{color:var(--accent); font-weight:700;}
+.control-group label .sw{display:inline-block; width:12px; height:4px; border-radius:2px; margin-right:7px; vertical-align:middle;}
+.control-group input[type=range]{width:100%; margin-top:7px; accent-color:var(--navy-2); cursor:pointer;}
+.toggle-btn{width:100%; padding:8px 6px; border-radius:8px; border:1px solid var(--navy-2); background:var(--navy-2); font-size:var(--fs-sm); font-weight:600; cursor:pointer; text-align:center; color:#fff;}
+.toggle-btn:hover{background:var(--navy-3);}
+.toggle-btn.green{background:var(--f-green); border-color:var(--f-green);}
+.chip-btn{display:inline-flex; align-items:center; gap:5px; padding:6px 11px; margin:3px 3px 0 0; border:1px solid var(--border-strong); background:var(--surface-1); border-radius:18px; cursor:pointer; font-size:var(--fs-sm); font-weight:600; color:var(--text-2);}
+.chip-btn:hover{background:var(--surface-2);}
+.chip-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.chip-wrap{display:flex; flex-wrap:wrap; margin-top:3px;}
+.result-cards{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.rcard{background:var(--surface-0); border:1px solid var(--border); border-radius:9px; padding:7px 9px;}
+.rcard .rlabel{font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); font-weight:600;}
+.rcard .rval{font-size:var(--fs-md); font-weight:700; color:var(--text-1); margin-top:1px;}
+.rcard.wide{grid-column:1/-1;}
+.hidden{display:none !important;}
+.sub{display:flex; flex-direction:column; gap:var(--sp-3);}
+@media (max-width:1000px) and (orientation:portrait), (max-width:1000px) and (min-height:601px){
+  .body-wrap{flex-direction:column;}
+  .sidenav{flex:0 0 auto; width:100%; height:auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); padding:6px;}
+  .nav-item{flex:0 0 auto; width:170px;}
+  .panel-body{overflow-y:auto;}
+  .lab-view{flex-direction:column;}
+  .lab-canvas-wrap{min-height:340px;}
+  .lab-side{min-width:0;}
+  .content{overflow-y:auto;}
+  .topbar .legend{display:none;}
+  .topbar h1{white-space:normal;}
+}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-badge">:</div>
+    <div>
+      <div class="chip">Grade 8 · Ch 7</div>
+      <h1>Proportional Reasoning-1</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="legend">
+      <span><i style="background:var(--f-yellow)"></i>Reference · Guide</span>
+      <span><i style="background:var(--f-blue)"></i>First quantity</span>
+      <span><i style="background:var(--f-red)"></i>Second quantity</span>
+      <span><i style="background:var(--f-green)"></i>Proportional ✓</span>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <nav class="sidenav" id="sideNav"></nav>
+    <main class="content">
+      <div class="panel-head">
+        <div class="panel-badge" id="panelBadge">7.1</div>
+        <h2 id="panelTitle"></h2>
+        <p id="panelDesc"></p>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   GRADE 8 — CHAPTER 7: PROPORTIONAL REASONING-1
+   Every activity runs a continuous animation loop. Sliders and buttons only
+   set a TARGET; the drawn object springs, pours, falls or travels toward it
+   every frame. Colours: blue = first quantity, red = second quantity,
+   yellow = reference / guide, green = proportional.
+   ========================================================================= */
+const COL = {red:'#d9432b', blue:'#2f8fe0', green:'#1f9d55', yellow:'#d9a017', ink:'#132a44', muted:'#4c6178', mid:'#8195ab'};
+
+/* ---------- canvas + drawing helpers ---------- */
+function fitCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = Math.max(160, r.height);
+  if(canvas._w!==w || canvas._h!==h || canvas._dpr!==dpr){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas._w=w; canvas._h=h; canvas._dpr=dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||2; ctx.lineCap='round';
+  ctx.setLineDash(dash||[]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function arrowHead(ctx,x,y,ang,color,size){
+  size=size||7; ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,size*0.42); ctx.lineTo(-size,-size*0.42); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function vdim(ctx,x,y1,y2,color){ line(ctx,x,y1,x,y2,color,1.6); arrowHead(ctx,x,y1,-Math.PI/2,color,5); arrowHead(ctx,x,y2,Math.PI/2,color,5); }
+function hdim(ctx,y,x1,x2,color){ line(ctx,x1,y,x2,y,color,1.6); arrowHead(ctx,x1,y,Math.PI,color,5); arrowHead(ctx,x2,y,0,color,5); }
+function textAt(ctx,txt,x,y,o){
+  o=o||{}; ctx.save();
+  ctx.font=(o.weight||500)+' '+(o.size||12)+'px Poppins, sans-serif';
+  ctx.fillStyle=o.color||COL.ink; ctx.textAlign=o.align||'left'; ctx.textBaseline=o.baseline||'alphabetic';
+  if(o.alpha!==undefined) ctx.globalAlpha=o.alpha;
+  ctx.fillText(txt,x,y); ctx.restore();
+}
+function rect(ctx,x,y,w,h,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw===undefined?2.2:lw; if(fill){ctx.fillStyle=fill; ctx.fillRect(x,y,w,h);} if(lw!==0&&stroke){ctx.strokeStyle=stroke; ctx.strokeRect(x,y,w,h);} ctx.restore(); }
+function circ(ctx,x,y,r,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; ctx.beginPath(); ctx.arc(x,y,Math.max(0.1,r),0,Math.PI*2); if(fill){ctx.fillStyle=fill; ctx.fill();} if(stroke){ctx.strokeStyle=stroke; ctx.stroke();} ctx.restore(); }
+function rrect(ctx,x,y,w,h,r){ r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function fmt(x,d){ if(!isFinite(x)) return '—'; d=d===undefined?2:d; return Number(x.toFixed(d)).toString(); }
+function hexRgb(h){ const n=parseInt(h.slice(1),16); return [n>>16&255, n>>8&255, n&255]; }
+function mixCol(a,b,t){ const A=hexRgb(a),B=hexRgb(b); t=clamp(t,0,1); return 'rgb('+A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')+')'; }
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ const t=a%b; a=b; b=t; } return a||1; }
+function moveToward(c,t,s){ return c<t?Math.min(t,c+s):Math.max(t,c-s); }
+function easeIO(u){ return u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2; }
+function ell(cx,cy,rx,ry,n){ n=n||28; const p=[]; for(let i=0;i<=n;i++){ const a=i/n*Math.PI*2; p.push([cx+rx*Math.cos(a),cy+ry*Math.sin(a)]); } return p; }
+
+/* ---------- animation engine ---------- */
+let activeStops = [];
+function stopAllLoops(){ activeStops.forEach(s=>{ try{ s(); }catch(e){} }); activeStops=[]; }
+function animLoop(tick){
+  let last = performance.now(), raf;
+  function frame(now){
+    const dt = Math.max(0, Math.min(0.04, (now-last)/1000));
+    last = now; tick(dt); raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const stop = ()=>cancelAnimationFrame(raf);
+  activeStops.push(stop); return stop;
+}
+function approach(cur,tgt,rate,dt){ return cur + (tgt-cur)*(1-Math.exp(-rate*dt)); }
+function springTo(s,target,k,damp,dt){
+  const sub=Math.max(1,Math.ceil(dt/0.008)), h=dt/sub;
+  for(let i=0;i<sub;i++){ s.v += ((target-s.x)*k - s.v*damp)*h; s.x += s.v*h; }
+  return s.x;
+}
+const spr=(x)=>({x:x||0,v:0});
+
+/* ---------- control builders (all land in the right 30 % column) ---------- */
+function ctl(side,html){ const d=document.createElement('div'); d.className='control-group'; d.innerHTML=html; side.appendChild(d); return d; }
+function slider(side,label,min,max,step,val,unit,fn,col){
+  const g=ctl(side,'<label><span>'+(col?'<i class="sw" style="background:'+col+'"></i>':'')+label+'</span><span class="val"></span></label><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'">');
+  const inp=g.querySelector('input'), v=g.querySelector('.val');
+  const show=()=>{ v.textContent=fmt(+inp.value, step<1?1:0)+(unit||''); };
+  inp.oninput=()=>{ show(); fn(+inp.value); }; show();
+  return {set(x){ inp.value=x; show(); }, el:inp};
+}
+function chips(side,label,items,cb){
+  const g=ctl(side,'<label><span>'+label+'</span></label><div class="chip-wrap"></div>');
+  const wrap=g.querySelector('.chip-wrap');
+  const bs=items.map((it,i)=>{ const b=document.createElement('button'); b.className='chip-btn'; b.textContent=it.t;
+    b.onclick=()=>{ bs.forEach(x=>x.classList.remove('active')); b.classList.add('active'); cb(it,i); }; wrap.appendChild(b); return b; });
+  return {clear(){ bs.forEach(x=>x.classList.remove('active')); }, set(i){ bs.forEach(x=>x.classList.remove('active')); if(bs[i]) bs[i].classList.add('active'); }};
+}
+function button(side,text,cb,cls){
+  const b=document.createElement('button'); b.className='toggle-btn '+(cls||''); b.textContent=text; b.onclick=()=>cb(b); side.appendChild(b); return b;
+}
+function cards(side,labels,wide){
+  const g=document.createElement('div'); g.className='result-cards'; side.appendChild(g);
+  return labels.map((l,i)=>{ const c=document.createElement('div'); c.className='rcard'+((wide||[]).indexOf(i)>=0?' wide':'');
+    c.innerHTML='<div class="rlabel">'+l+'</div><div class="rval">—</div>'; g.appendChild(c); return c.querySelector('.rval'); });
+}
+function sub(side){ const d=document.createElement('div'); d.className='sub'; side.appendChild(d); return d; }
+
+/* ---------- shared drawings ---------- */
+function stick(ctx,x,y,cell,sc,col,swing,lw){
+  const s=cell*sc; ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=lw||1.3; ctx.lineCap='round';
+  const hy=y-s*0.78, r=s*0.14;
+  ctx.beginPath(); ctx.arc(x,hy,r,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x,hy+r); ctx.lineTo(x,y-s*0.32);
+  ctx.moveTo(x-s*0.2,y-s*0.55); ctx.lineTo(x+s*0.2,y-s*0.55);
+  ctx.moveTo(x,y-s*0.32); ctx.lineTo(x-s*0.14-swing*s*0.06,y); ctx.moveTo(x,y-s*0.32); ctx.lineTo(x+s*0.14+swing*s*0.06,y);
+  ctx.stroke(); ctx.restore();
+}
+/* two equal-area rectangles — the picture of  a·d = b·c  */
+function eqRects(ctx,x0,y0,w0,h0,r1,r2,ok,t){
+  const sx=(w0/2-70)/Math.max(r1.w,r2.w), sy=(h0-56)/Math.max(r1.h,r2.h);
+  const base=y0+h0-30;
+  [[r1,x0+20],[r2,x0+w0/2+40]].forEach(([r,x])=>{
+    const W=r.w*sx, H=r.h*sy;
+    ctx.save(); ctx.fillStyle=r.col; ctx.globalAlpha=0.13; ctx.fillRect(x,base-H,W,H); ctx.restore();
+    rect(ctx,x,base-H,W,H,r.col,null,2.4);
+    textAt(ctx,r.lab,x,base+18,{size:12,weight:700,color:r.col});
+    textAt(ctx,r.top,x+W/2,base-H-6,{size:11,weight:600,color:COL.muted,align:'center'});
+  });
+  const pulse=ok?1+0.06*Math.sin(t*4):1;
+  textAt(ctx,ok?'=':'≠',x0+w0/2,base-h0/2+14,{size:40*pulse,weight:700,color:ok?COL.green:COL.red,align:'center'});
+}
+
+const ACT=[];
+
+/* =========================================================================
+   7.1  OBSERVING SIMILARITY IN CHANGE  — the tiger images
+   ========================================================================= */
+function drawTiger(ctx,x,y,W,H,t){
+  const M=p=>[x+p[0]*W,y+p[1]*H];
+  const path=(pts,close,stroke,lw,fill)=>{ ctx.beginPath(); pts.forEach((p,i)=>{ const q=M(p); i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]); }); if(close) ctx.closePath();
+    if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke(); } };
+  ctx.save(); ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.fillStyle='#fffaf0'; ctx.fillRect(x,y,W,H);
+  const wig=Math.sin(t*3)*0.008, blink=(t%3.6)>3.45?0.12:1, tw=Math.sin(t*5)*0.012;
+  path(ell(.25,.2+wig,.07,.105),true,COL.ink,2.4,'#fff3dd');
+  path(ell(.75,.2-wig,.07,.105),true,COL.ink,2.4,'#fff3dd');
+  path(ell(.5,.56,.32,.4),true,COL.ink,2.6,'#fffdf7');
+  [[[.5,.2],[.5,.33]],[[.41,.23],[.44,.33]],[[.59,.23],[.56,.33]],
+   [[.2,.5],[.31,.53]],[[.19,.63],[.3,.6]],[[.8,.5],[.69,.53]],[[.81,.63],[.7,.6]]].forEach(s=>path(s,false,COL.yellow,3.4));
+  path(ell(.4,.5,.04,.06*blink),true,COL.green,2.2,'#e6f6ec');
+  path(ell(.6,.5,.04,.06*blink),true,COL.green,2.2,'#e6f6ec');
+  path([[.46,.64],[.54,.64],[.5,.7]],true,COL.red,2,'#fbe3de');
+  path([[.5,.7],[.5,.76]],false,COL.ink,2);
+  path([[.4,.78],[.45,.8],[.5,.76],[.55,.8],[.6,.78]],false,COL.ink,2);
+  [[.42,.72],[.42,.75]].forEach((p,i)=>path([p,[.2,.7+tw*(i?-1:1)+i*0.05]],false,COL.mid,1.4));
+  [[.58,.72],[.58,.75]].forEach((p,i)=>path([p,[.8,.7+tw*(i?-1:1)+i*0.05]],false,COL.mid,1.4));
+  ctx.restore();
+  ctx.save(); ctx.strokeStyle=COL.ink; ctx.lineWidth=2.4; ctx.strokeRect(x,y,W,H); ctx.restore();
+}
+ACT.push({id:'7.1',title:'Similar Images',desc:'Same factor on width and height → the picture stays similar',
+init(side,S){
+  S.W=spr(60); S.H=spr(40); S.tw=60; S.th=40;
+  S.sw=slider(side,'Width',10,120,1,60,' mm',v=>{ S.tw=v; S.ch.clear(); S.upd(); },COL.blue);
+  S.sh=slider(side,'Height',10,120,1,40,' mm',v=>{ S.th=v; S.ch.clear(); S.upd(); },COL.red);
+  S.ch=chips(side,'Images from the book',[{t:'A',w:60,h:40},{t:'B',w:40,h:20},{t:'C',w:30,h:20},{t:'D',w:90,h:60},{t:'E',w:60,h:60}],
+    it=>{ S.tw=it.w; S.th=it.h; S.sw.set(it.w); S.sh.set(it.h); S.upd(); });
+  S.ch.set(0);
+  S.k=cards(side,['Width factor','Height factor','Simplest w : h','Same factor?'],[3]);
+  S.upd=()=>{
+    const g=gcd(S.tw,S.th), ok=S.tw*40===S.th*60;
+    S.k[0].textContent='× '+fmt(S.tw/60,2); S.k[1].textContent='× '+fmt(S.th/40,2);
+    S.k[2].textContent=(S.tw/g)+' : '+(S.th/g);
+    S.k[3].textContent=ok?'Yes — similar to A':'No — looks distorted'; S.k[3].style.color=ok?COL.green:COL.red;
+  };
+  S.upd();
+},
+draw(ctx,w,h,dt,t,S){
+  springTo(S.W,S.tw,80,11,dt); springTo(S.H,S.th,80,11,dt);
+  const wd=Math.max(3,S.W.x), hd=Math.max(3,S.H.x);
+  const sc=Math.min((w-190)/125,(h-130)/125), ox=(w-125*sc)/2+16, oy=h-60;
+  const ok=S.tw*40===S.th*60, col=ok?COL.green:COL.red;
+  // moving-dash diagonal of A: the guide every similar rectangle's corner must sit on
+  ctx.save(); ctx.strokeStyle=COL.yellow; ctx.lineWidth=2.2; ctx.setLineDash([9,6]); ctx.lineDashOffset=-t*26;
+  ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox+125*sc,oy-125*sc*40/60); ctx.stroke(); ctx.restore();
+  drawTiger(ctx,ox,oy-hd*sc,wd*sc,hd*sc,t);
+  ctx.save(); ctx.strokeStyle=COL.yellow; ctx.lineWidth=2; ctx.setLineDash([6,5]); ctx.strokeRect(ox,oy-40*sc,60*sc,40*sc); ctx.restore();
+  textAt(ctx,'A  60 × 40',ox+60*sc+6,oy-40*sc+4,{size:11,weight:700,color:COL.yellow});
+  const cx=ox+wd*sc, cy=oy-hd*sc;
+  circ(ctx,cx,cy,8+(ok?2.5*Math.sin(t*6):0),col,'#fff',3); circ(ctx,cx,cy,3,col,col,1);
+  hdim(ctx,oy+22,ox,cx,COL.blue);
+  textAt(ctx,fmt(wd,0)+' mm   × '+fmt(wd/60,2),(ox+cx)/2,oy+42,{size:12,weight:700,color:COL.blue,align:'center'});
+  vdim(ctx,ox-22,cy,oy,COL.red);
+  textAt(ctx,fmt(hd,0)+' mm',ox-30,(cy+oy)/2-4,{size:12,weight:700,color:COL.red,align:'right'});
+  textAt(ctx,'× '+fmt(hd/40,2),ox-30,(cy+oy)/2+12,{size:12,weight:700,color:COL.red,align:'right'});
+  textAt(ctx,ok?'on the guide line → similar':'off the guide line → distorted',w-20,28,{size:14,weight:700,color:col,align:'right'});
+}});
+
+/* =========================================================================
+   7.2 / 7.3  RATIOS IN THEIR SIMPLEST FORM
+   ========================================================================= */
+ACT.push({id:'7.2',title:'Ratios & Simplest Form',desc:'Divide both terms by the HCF — equal results mean proportional',
+init(side,S){
+  S.a=60;S.b=40;S.c=90;S.d=60; S.P=spr(0); S.red=false; S.u=null;
+  const mk=(lab,k,col)=>slider(side,lab,1,100,1,S[k],'',v=>{ S[k]=v; S.ch.clear(); S.upd(); },col);
+  S.s1=mk('First ratio · a','a',COL.blue); S.s2=mk('First ratio · b','b',COL.red);
+  S.s3=mk('Second ratio · c','c',COL.blue); S.s4=mk('Second ratio · d','d',COL.red);
+  S.btn=button(side,'Reduce by HCF  ▶',()=>{ S.red=!S.red; S.btn.textContent=S.red?'◀  Expand back':'Reduce by HCF  ▶'; },'green');
+  S.ch=chips(side,'Try',[{t:'60:40 · 90:60',v:[60,40,90,60]},{t:'60:40 · 40:20',v:[60,40,40,20]},{t:'3:4 · 72:96',v:[3,4,72,96]},{t:'60:40 · 60:60',v:[60,40,60,60]}],
+    it=>{ [S.a,S.b,S.c,S.d]=it.v; S.s1.set(S.a);S.s2.set(S.b);S.s3.set(S.c);S.s4.set(S.d); S.upd(); });
+  S.ch.set(0);
+  S.k=cards(side,['HCF of a, b','HCF of c, d','Simplest of a : b','Simplest of c : d','Proportional?'],[4]);
+  S.upd=()=>{
+    const g1=gcd(S.a,S.b), g2=gcd(S.c,S.d);
+    S.k[0].textContent=g1; S.k[1].textContent=g2;
+    S.k[2].textContent=(S.a/g1)+' : '+(S.b/g1); S.k[3].textContent=(S.c/g2)+' : '+(S.d/g2);
+    const ok=S.a/g1===S.c/g2 && S.b/g1===S.d/g2;
+    S.k[4].textContent=ok?'Yes — a : b :: c : d':'No — different simplest forms'; S.k[4].style.color=ok?COL.green:COL.red;
+  };
+  S.upd();
+},
+draw(ctx,w,h,dt,t,S){
+  springTo(S.P,S.red?1:0,60,9,dt);
+  const P=S.P.x, avail=w-170, mx=Math.max(S.a,S.b,S.c,S.d);
+  if(S.u===null) S.u=avail/mx; S.u=approach(S.u,avail/mx,9,dt);
+  const TILE=42, x0=70;
+  const g1=gcd(S.a,S.b), g2=gcd(S.c,S.d);
+  const ok=S.a/g1===S.c/g2 && S.b/g1===S.d/g2;
+  [[S.a,S.b,g1,0],[S.c,S.d,g2,1]].forEach(([A,B,g,r])=>{
+    const y0=20+r*(h/2-4), barH=clamp(h*0.095,28,48);
+    const na=A/g, nb=B/g, seg=lerp(g*S.u,TILE,clamp(P,0,1.1));
+    textAt(ctx,A+' : '+B,x0,y0+26,{size:24,weight:700,color:COL.ink});
+    textAt(ctx,g>1?'÷ '+g+'  (HCF)':'already simplest',x0+130,y0+26,{size:13,weight:700,color:COL.yellow,alpha:0.4+0.6*clamp(P,0,1)});
+    textAt(ctx,'→  '+na+' : '+nb,x0+270,y0+26,{size:24,weight:700,color:ok?COL.green:COL.ink,alpha:clamp(P*1.4-0.3,0,1)});
+    [[A,na,COL.blue,y0+44],[B,nb,COL.red,y0+44+barH+14]].forEach(([val,n,c,y])=>{
+      for(let i=0;i<n;i++){
+        ctx.save(); ctx.globalAlpha=0.13; ctx.fillStyle=c; ctx.fillRect(x0+i*seg,y,seg,barH); ctx.restore();
+        rect(ctx,x0+i*seg,y,seg,barH,c,null,2);
+      }
+      textAt(ctx,String(val),x0-12,y+barH/2+5,{size:15,weight:700,color:c,align:'right'});
+      textAt(ctx,String(n),x0+n*seg+10,y+barH/2+5,{size:13,weight:700,color:c,alpha:clamp(P*1.4-0.3,0,1)});
+    });
+  });
+  line(ctx,x0-50,h/2-6,w-30,h/2-6,'#dbe4f0',1.5,[6,6]);
+  const pulse=ok?1+0.07*Math.sin(t*4):1;
+  textAt(ctx,ok?'::':'≠',w-44,h/2+8,{size:36*pulse,weight:700,color:ok?COL.green:COL.red,align:'center'});
+}});
+
+/* =========================================================================
+   Example 2 + Activity 1  — SCALE THE LEMONADE RECIPE   6 glasses : 10 spoons
+   ========================================================================= */
+function drawGlass(ctx,cx,by,s,lvl,liq,t,i,sc){
+  const tw=s*0.5, bw=s*0.36, gh=s*0.72;
+  ctx.save(); ctx.translate(cx,by); ctx.scale(sc,sc); ctx.lineJoin='round';
+  const path=()=>{ ctx.beginPath(); ctx.moveTo(-tw/2,-gh); ctx.lineTo(-bw/2,0); ctx.lineTo(bw/2,0); ctx.lineTo(tw/2,-gh); };
+  if(lvl>0.02){
+    ctx.save(); path(); ctx.closePath(); ctx.clip();
+    ctx.fillStyle=liq; ctx.fillRect(-tw,-gh*lvl,tw*2,gh);
+    const u=(t*0.45+i*0.37)%1; circ(ctx,Math.sin(i*3.1)*bw*0.22,-gh*lvl*u,Math.max(1,s*0.03),'rgba(255,255,255,.95)',null,1.2);
+    ctx.restore();
+  }
+  path(); ctx.strokeStyle=COL.ink; ctx.lineWidth=1.8; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tw*0.12,-gh*lvl*0.5); ctx.lineTo(tw*0.42,-gh*1.2); ctx.strokeStyle=COL.blue; ctx.lineWidth=1.6; ctx.stroke();
+  ctx.restore();
+}
+function drawSpoon(ctx,cx,cy,s,f,sc,t,i){
+  ctx.save(); ctx.translate(cx,cy); ctx.scale(sc,sc); ctx.rotate(-0.55); ctx.lineCap='round';
+  const rx=s*0.22, ry=s*0.12, bx=s*0.16;
+  ctx.beginPath(); ctx.moveTo(-s*0.46,0); ctx.lineTo(bx-rx,0); ctx.strokeStyle=COL.red; ctx.lineWidth=2.4; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(bx,0,rx,ry,0,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill(); ctx.stroke();
+  if(f>0.02){
+    ctx.beginPath(); ctx.ellipse(bx,-ry*0.15,rx*0.92,ry*(0.4+1.6*f),0,Math.PI,Math.PI*2); ctx.closePath();
+    ctx.fillStyle='#fff8e1'; ctx.fill(); ctx.strokeStyle=COL.yellow; ctx.lineWidth=1.6; ctx.stroke();
+    const tw=Math.sin(t*3+i*1.7); if(tw>0.6) line(ctx,bx-3,-ry*1.6*f-3,bx+3,-ry*1.6*f-3,COL.yellow,1.4);
+  }
+  ctx.restore();
+}
+ACT.push({id:'Ex 2 · Act 1',title:'Scale the Recipe',desc:'6 glasses : 10 spoons of sugar — keep it equally sweet',
+init(side,S){
+  S.g=18; S.s=30; S.needle=spr(0.5);
+  S.ga=[];S.gl=[];S.sa=[]; for(let i=0;i<48;i++){ S.ga.push(spr(0)); S.gl.push(0); } for(let i=0;i<80;i++) S.sa.push(spr(0));
+  S.sg=slider(side,'Glasses of lemonade',6,48,1,18,'',v=>{ S.g=v; S.ch.clear(); S.upd(); },COL.blue);
+  S.ss=slider(side,'Spoons of sugar',0,80,0.5,30,'',v=>{ S.s=v; S.upd(); },COL.red);
+  button(side,'Match the sweetness',()=>{ S.s=10*S.g/6; S.ss.set(S.s); S.upd(); },'green');
+  S.ch=chips(side,'Make',[{t:'6',g:6},{t:'12',g:12},{t:'18',g:18},{t:'30',g:30},{t:'7',g:7}],it=>{ S.g=it.g; S.sg.set(it.g); S.upd(); });
+  S.ch.set(2);
+  S.k=cards(side,['Batches (÷ 6)','Spoons needed','Equation','Taste'],[2,3]);
+  S.upd=()=>{
+    const need=10*S.g/6, r=(S.s/S.g)/(10/6);
+    S.k[0].textContent='× '+fmt(S.g/6,2); S.k[1].textContent=fmt(need,1);
+    S.k[2].textContent='6 : 10 :: '+S.g+' : '+fmt(need,1);
+    const ok=Math.abs(r-1)<0.03;
+    S.k[3].textContent=ok?'Same sweetness ✓':(r>1?'Too sweet':'Too weak'); S.k[3].style.color=ok?COL.green:COL.red;
+  };
+  S.upd();
+},
+draw(ctx,w,h,dt,t,S){
+  const gTop=34, gBot=h*0.5, cols=12, cell=Math.min((w-40)/cols,(gBot-gTop)/4), gx0=(w-cols*cell)/2;
+  const sTop=h*0.67, sCols=20, sCell=Math.min((w-40)/sCols,(h-sTop-14)/4), sx0=(w-sCols*sCell)/2;
+  const r=(S.s/S.g)/(10/6), liq=mixCol('#eef4b0','#d9902a',clamp((r-0.2)/1.6,0,1));
+  textAt(ctx,'Glasses of lemonade   ('+S.g+')',gx0,22,{size:13,weight:700,color:COL.blue});
+  textAt(ctx,'Spoons of sugar   ('+fmt(S.s,1)+')',sx0,sTop-12,{size:13,weight:700,color:COL.red});
+  for(let i=0;i<48;i++){
+    const a=S.ga[i]; springTo(a,i<S.g?1:0,150,13,dt);
+    S.gl[i]=approach(S.gl[i],i<S.g?0.8:0,4,dt);
+    const col=i%cols, row=Math.floor(i/cols), x=gx0+col*cell+cell/2, y=gTop+row*cell+cell*0.88;
+    if(a.x>0.02){
+      ctx.save(); ctx.fillStyle=Math.floor(i/6)%2?'#eaf3fd':'#f4f8fc'; ctx.fillRect(x-cell/2,y-cell*0.9,cell,cell); ctx.restore();
+      drawGlass(ctx,x,y-(1-a.x)*36,cell*0.9,S.gl[i],liq,t,i,Math.max(0.01,a.x));
+    } else line(ctx,x-4,y,x+4,y,'#dbe4f0',1.5);
+  }
+  for(let j=0;j<80;j++){
+    const a=S.sa[j]; springTo(a,j<Math.ceil(S.s)?1:0,150,13,dt);
+    const col=j%sCols, row=Math.floor(j/sCols), x=sx0+col*sCell+sCell/2, y=sTop+row*sCell+sCell*0.62;
+    if(a.x>0.02){
+      ctx.save(); ctx.fillStyle=Math.floor(j/10)%2?'#fdeeea':'#fef6f4'; ctx.fillRect(x-sCell/2,y-sCell*0.6,sCell,sCell); ctx.restore();
+      drawSpoon(ctx,x,y-(1-a.x)*28,sCell*0.95,clamp(S.s-j,0,1),Math.max(0.01,a.x),t,j);
+    } else circ(ctx,x,y,1.4,'#dbe4f0','#dbe4f0',1);
+  }
+  // sweetness gauge — needle springs to the current balance
+  const gy=h*0.575, gx1=w*0.2, gx2=w*0.8;
+  springTo(S.needle,clamp(r/2,0,1),90,11,dt);
+  line(ctx,gx1,gy,gx2,gy,COL.mid,3);
+  rect(ctx,gx1+(gx2-gx1)*(0.5-0.015),gy-7,(gx2-gx1)*0.03,14,COL.green,'rgba(31,157,85,.25)',1.6);
+  textAt(ctx,'too weak',gx1,gy-12,{size:11,weight:600,color:COL.muted});
+  textAt(ctx,'too sweet',gx2,gy-12,{size:11,weight:600,color:COL.muted,align:'right'});
+  textAt(ctx,'same as 6 : 10',(gx1+gx2)/2,gy+24,{size:11,weight:600,color:COL.green,align:'center'});
+  const nx=gx1+(gx2-gx1)*clamp(S.needle.x,0,1);
+  ctx.save(); ctx.fillStyle=Math.abs(r-1)<0.03?COL.green:COL.red; ctx.beginPath(); ctx.moveTo(nx,gy+2); ctx.lineTo(nx-7,gy+15); ctx.lineTo(nx+7,gy+15); ctx.closePath(); ctx.fill(); ctx.restore();
+}});
+
+/* =========================================================================
+   FILTER COFFEE  — decoction : milk   (regular 15 : 35)
+   ========================================================================= */
+function jugDraw(ctx,x,y,f,th,s,col,frac,liq,lipOut){
+  const jw=s, jh=s*1.2, sp=s*0.28;
+  ctx.save(); ctx.translate(x,y);
+  ctx.save(); ctx.rotate(f*th); ctx.scale(f,1); rrect(ctx,-jw/2,-jh/2,jw,jh,jw*0.14); ctx.restore();
+  ctx.save(); ctx.clip();
+  ctx.fillStyle=liq; ctx.fillRect(-jw*2.5,-jh/2+(1-frac)*jh,jw*5,jh*2);
+  ctx.restore();
+  ctx.save(); ctx.rotate(f*th); ctx.scale(f,1); ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.strokeStyle=col; ctx.lineWidth=3;
+  rrect(ctx,-jw/2,-jh/2,jw,jh,jw*0.14); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(jw/2,-jh/2+4); ctx.lineTo(jw/2+sp,-jh/2-5); ctx.lineTo(jw/2-2,-jh/2+jh*0.14); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-jw/2,-jh*0.3); ctx.bezierCurveTo(-jw*0.95,-jh*0.32,-jw*0.95,jh*0.22,-jw/2,jh*0.2); ctx.stroke();
+  ctx.restore();
+  // lip position in world space
+  const a=f*th, lx=f*(jw/2+sp), ly=-jh/2-5;
+  lipOut.x=x+lx*Math.cos(a)-ly*Math.sin(a); lipOut.y=y+lx*Math.sin(a)+ly*Math.cos(a);
+  ctx.restore();
+}
+function jugRest(s,f,th){ // centre so that lip sits at origin-relative (used to compute pour pose)
+  const jw=s, jh=s*1.2, sp=s*0.28, a=f*th, lx=f*(jw/2+sp), ly=-jh/2-5;
+  return {x:lx*Math.cos(a)-ly*Math.sin(a), y:lx*Math.sin(a)+ly*Math.cos(a)};
+}
+ACT.push({id:'Coffee',title:'Filter Coffee',desc:'Decoction : milk — regular is 15 : 35',
+init(side,S){
+  S.td=15; S.tm=35; S.cd=0; S.cm=0; S.jd=spr(0); S.jm=spr(0); S.nd=spr(0.3); S.rip=0; S.drops=[];
+  S.sd=slider(side,'Coffee decoction',0,60,1,15,' mL',v=>{ S.td=v; S.ch.clear(); S.upd(); },COL.blue);
+  S.sm=slider(side,'Milk',0,60,1,35,' mL',v=>{ S.tm=v; S.ch.clear(); S.upd(); },COL.red);
+  S.ch=chips(side,'Cups',[{t:'Regular 15:35',d:15,m:35},{t:'Strong 20:30',d:20,m:30},{t:'Light 10:40',d:10,m:40},
+    {t:'300:600',d:30,m:60},{t:'150:500',d:15,m:50},{t:'24:56',d:24,m:56},{t:'100:300',d:10,m:30}],
+    it=>{ S.td=it.d; S.tm=it.m; S.sd.set(it.d); S.sm.set(it.m); S.upd(); });
+  S.ch.set(0);
+  S.k=cards(side,['Ratio d : m','Simplest form','Compared with 15 : 35'],[2]);
+  S.upd=()=>{
+    const g=gcd(S.td,S.tm)||1; S.k[0].textContent=S.td+' : '+S.tm;
+    S.k[1].textContent=(S.td+S.tm===0)?'—':(S.td/g)+' : '+(S.tm/g);
+    const cross=S.td*35-15*S.tm;
+    let txt='Regular ✓', c=COL.green;
+    if(S.td+S.tm===0){ txt='—'; c=COL.ink; } else if(cross>0){ txt='Stronger (more decoction)'; c=COL.red; } else if(cross<0){ txt='Lighter (more milk)'; c=COL.blue; }
+    S.k[2].textContent=txt; S.k[2].style.color=c;
+  };
+  S.upd();
+},
+draw(ctx,w,h,dt,t,S){
+  const cx=w*0.5, cb=h*0.78, cupH=Math.min(w*0.27*0.95,220*0.95,cb*0.5), cupW=cupH/0.95, ct=cb-cupH, tw=cupW/2, bw=cupW*0.36;
+  // volumes flow at a fixed pouring speed (mL/s)
+  const pd=S.td>S.cd+0.01, pm=S.tm>S.cm+0.01;
+  S.cd=moveToward(S.cd,S.td,(S.td>S.cd?24:45)*dt); S.cm=moveToward(S.cm,S.tm,(S.tm>S.cm?24:45)*dt);
+  springTo(S.jd,pd?1:0,70,12,dt); springTo(S.jm,pm?1:0,70,12,dt);
+  const tot=S.cd+S.cm, frac=tot>0.5?S.cd/tot:0.3;
+  const coffee=mixCol('#f6ecd9','#3a200f',clamp(frac*1.35,0,1));
+  const ly=cb-(tot/100)*(cupH-10)-4;
+  // jugs
+  const js=cupW*0.5, th=0.95;
+  const lipL={x:cx-cupW*0.2,y:ct-6}, lipR={x:cx+cupW*0.2,y:ct-6};
+  const offL=jugRest(js,1,th), offR=jugRest(js,-1,th);
+  const restL={x:cx-cupW*1.25,y:cb-js*0.6-2}, restR={x:cx+cupW*1.25,y:cb-js*0.6-2};
+  const poseL={x:lipL.x-offL.x,y:lipL.y-offL.y}, poseR={x:lipR.x-offR.x,y:lipR.y-offR.y};
+  const jl={x:0,y:0}, jr={x:0,y:0};
+  const fl=clamp(S.jd.x,0,1.05), fr=clamp(S.jm.x,0,1.05);
+  line(ctx,20,cb+2,w-20,cb+2,'#dbe4f0',1.5);
+  jugDraw(ctx,lerp(restL.x,poseL.x,fl),lerp(restL.y,poseL.y,fl),1,fl*th,js,COL.blue,clamp(1-S.cd/100,0.1,1),'#3a200f',jl);
+  jugDraw(ctx,lerp(restR.x,poseR.x,fr),lerp(restR.y,poseR.y,fr),-1,fr*th,js,COL.red,clamp(1-S.cm/100,0.1,1),'#f6ecd9',jr);
+  textAt(ctx,'decoction',restL.x,cb+17,{size:11,weight:700,color:COL.blue,align:'center'});
+  textAt(ctx,'milk',restR.x,cb+17,{size:11,weight:700,color:COL.red,align:'center'});
+  // streams + splash
+  S.rip=Math.max(0,S.rip-dt*0.9);
+  [[pd&&S.jd.x>0.85,jl,'#3a200f'],[pm&&S.jm.x>0.85,jr,'#f6ecd9']].forEach(([on,lip,c])=>{
+    if(!on) return;
+    S.rip=Math.min(1,S.rip+dt*3);
+    ctx.save(); ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(lip.x,lip.y); ctx.lineTo(lip.x,ly); ctx.strokeStyle=COL.ink; ctx.lineWidth=7; ctx.stroke();
+    ctx.strokeStyle=c; ctx.lineWidth=4; ctx.stroke(); ctx.restore();
+    if(Math.random()<dt*50) S.drops.push({x:lip.x,y:ly,vx:(Math.random()-0.5)*90,vy:-90-Math.random()*90,c});
+  });
+  // cup interior
+  const wallX=y=>{ const u=(y-ct)/cupH; return [cx-lerp(tw,bw,u),cx+lerp(tw,bw,u)]; };
+  ctx.save(); ctx.beginPath(); ctx.moveTo(cx-tw,ct); ctx.lineTo(cx-bw,cb); ctx.quadraticCurveTo(cx,cb+10,cx+bw,cb); ctx.lineTo(cx+tw,ct); ctx.closePath();
+  ctx.fillStyle='#fff'; ctx.fill(); ctx.clip();
+  if(tot>0.3){
+    const [xl,xr]=wallX(Math.min(ly,cb)); const amp=1.2+S.rip*3.5;
+    ctx.beginPath(); ctx.moveTo(xl-4,cb+14);
+    for(let x=xl-4;x<=xr+4;x+=4) ctx.lineTo(x,ly+Math.sin(x*0.07+t*5)*amp+Math.sin(x*0.13-t*3)*amp*0.6);
+    ctx.lineTo(xr+4,cb+14); ctx.closePath(); ctx.fillStyle=coffee; ctx.fill();
+  }
+  ctx.restore();
+  ctx.save(); ctx.lineJoin='round'; ctx.lineCap='round'; ctx.strokeStyle=COL.ink; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(cx-tw,ct); ctx.lineTo(cx-bw,cb); ctx.quadraticCurveTo(cx,cb+10,cx+bw,cb); ctx.lineTo(cx+tw,ct); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(cx,ct,tw,6,0,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx+tw-3,ct+cupH*0.2); ctx.bezierCurveTo(cx+tw+cupW*0.34,ct+cupH*0.12,cx+tw+cupW*0.3,ct+cupH*0.62,cx+bw+cupW*0.04,ct+cupH*0.74); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(cx,cb+12,cupW*0.62,9,0,0,Math.PI*2); ctx.stroke();
+  for(let v=20;v<=80;v+=20){ const y=cb-(v/100)*(cupH-10)-4, [,xr]=wallX(y); line(ctx,xr-9,y,xr-1,y,COL.mid,1.5); if(v===50) textAt(ctx,'50 mL',xr-12,y-3,{size:9,weight:600,color:COL.mid,align:'right'}); }
+  ctx.restore();
+  // droplets
+  S.drops=S.drops.filter(d=>{ d.vy+=700*dt; d.x+=d.vx*dt; d.y+=d.vy*dt; if(d.y>ly+2) return false; circ(ctx,d.x,d.y,2,COL.ink,d.c,1); return true; });
+  // steam
+  if(tot>5) for(let i=0;i<3;i++){ ctx.save(); ctx.globalAlpha=0.35*clamp(tot/30,0,1); ctx.strokeStyle=COL.mid; ctx.lineWidth=2; ctx.beginPath();
+    for(let k=0;k<=20;k++){ const yy=ct-14-k*3.6, xx=cx+(i-1)*cupW*0.2+Math.sin(k*0.5-t*2.6+i*2)*5; k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy); } ctx.stroke(); ctx.restore(); }
+  // strength gauge: decoction share
+  const gy=h*0.945, g1=w*0.18, g2=w*0.82, mx=0.6;
+  springTo(S.nd,tot>0.5?frac:0.3,90,11,dt);
+  const X=v=>g1+(g2-g1)*clamp(v/mx,0,1);
+  line(ctx,g1,gy,g2,gy,COL.mid,3);
+  line(ctx,X(0.3),gy-9,X(0.3),gy+9,COL.yellow,3);
+  textAt(ctx,'regular 3 : 7',X(0.3),gy-14,{size:11,weight:700,color:COL.yellow,align:'center'});
+  textAt(ctx,'lighter',g1,gy-14,{size:11,weight:600,color:COL.blue});
+  textAt(ctx,'stronger',g2,gy-14,{size:11,weight:600,color:COL.red,align:'right'});
+  const ok=Math.abs(S.td*35-15*S.tm)===0&&tot>0, nx=X(S.nd.x);
+  ctx.save(); ctx.fillStyle=ok?COL.green:COL.red; ctx.beginPath(); ctx.moveTo(nx,gy+3); ctx.lineTo(nx-7,gy+16); ctx.lineTo(nx+7,gy+16); ctx.closePath(); ctx.fill(); ctx.restore();
+}});
+
+/* =========================================================================
+   TRAIRASIKA — RULE OF THREE  (rice for the meal · speed & time)
+   ========================================================================= */
+ACT.push({id:'Ex 8–9',title:'Rule of Three',desc:'a : b :: c : d  →  a·d = b·c   (and when it fails)',
+init(side,S){
+  S.mode='rice'; S.c=80; S.kg=0; S.v=75; S.tau=0; S.grains=[]; S.fig=[]; S.sack=spr(0);
+  for(let i=0;i<240;i++) S.fig.push(spr(0));
+  chips(side,'Situation',[{t:'Rice for the meal',m:'rice'},{t:'Speed & time',m:'speed'}],it=>{
+    S.mode=it.m; S.rice.classList.toggle('hidden',it.m!=='rice'); S.spd.classList.toggle('hidden',it.m!=='speed'); S.tau=0; }).set(0);
+  S.rice=sub(side); S.spd=sub(side); S.spd.classList.add('hidden');
+  S.sc=slider(S.rice,'Students who came',10,240,1,80,'',v=>{ S.c=v; S.upd(); },COL.blue);
+  S.kr=cards(S.rice,['Given a : b','Students c','Rice d = b·c ÷ a','Check a·d = b·c'],[3]);
+  S.sv=slider(S.spd,'New speed',20,120,1,75,' km/h',v=>{ S.v=v; S.tau=0; S.upd(); },COL.blue);
+  S.ks=cards(S.spd,['Given','Real time = 100 ÷ v','Naive 50 : 2 :: v : ?','Verdict'],[3]);
+  S.upd=()=>{
+    const d=15*S.c/120;
+    S.kr[0].textContent='120 : 15'; S.kr[1].textContent=S.c; S.kr[2].textContent=fmt(d,2)+' kg';
+    S.kr[3].textContent='120 × '+fmt(d,2)+' = 15 × '+S.c+'  ✓'; S.kr[3].style.color=COL.green;
+    S.ks[0].textContent='50 km/h · 2 h'; S.ks[1].textContent=fmt(100/S.v,2)+' h'; S.ks[2].textContent=fmt(2*S.v/50,2)+' h ✗';
+    S.ks[3].textContent=S.v>50?'Faster → LESS time (inverse)':(S.v<50?'Slower → MORE time (inverse)':'Same speed, same time'); S.ks[3].style.color=COL.red;
+  };
+  S.upd();
+},
+draw(ctx,w,h,dt,t,S){
+  const sceneH=h*0.58;
+  if(S.mode==='rice'){
+    const a=120,b=15,d=b*S.c/a, ok=true;
+    const cols=24, rows=10, cell=Math.min((w*0.56-30)/cols,(sceneH-52)/rows), gx0=24, gy0=40;
+    textAt(ctx,'Students who came: '+S.c+'   (usual '+a+')',gx0,26,{size:13,weight:700,color:COL.blue});
+    for(let i=0;i<240;i++){
+      const f=S.fig[i]; springTo(f,i<S.c?1:0,170,14,dt);
+      const x=gx0+(i%cols)*cell+cell/2, y=gy0+Math.floor(i/cols)*cell+cell*0.95;
+      if(f.x>0.03) stick(ctx,x,y-(1-f.x)*20,cell,Math.max(0.05,f.x),COL.blue,Math.sin(t*4+i),1.3);
+      else if(i<a) { ctx.save(); ctx.globalAlpha=0.28; stick(ctx,x,y,cell,0.9,COL.red,0,1); ctx.restore(); }
+    }
+    // rice pot with falling grains
+    const px=w*0.79, pw=Math.min(w*0.25,200), ph=Math.min(pw*0.85,sceneH*0.4), pb=sceneH-8, pt=pb-ph, inner=ph-12;
+    const tgt=d, pour=tgt>S.kg+0.02;
+    S.kg=moveToward(S.kg,tgt,(pour?5:9)*dt);
+    springTo(S.sack,pour?1:0,60,10,dt);
+    const lvY=pb-(S.kg/30)*inner-6;
+    const mouth={x:px-pw*0.05,y:pt-18}, sk=Math.min(1,(pt-26)/100);
+    // sack
+    ctx.save(); ctx.translate(mouth.x,mouth.y); ctx.scale(sk,sk); ctx.rotate(S.sack.x*0.8+(pour?Math.sin(t*28)*0.02:0)); ctx.lineJoin='round';
+    ctx.beginPath(); ctx.moveTo(-12,0); ctx.bezierCurveTo(-46,-14,-50,-70,-14,-88); ctx.lineTo(14,-88); ctx.bezierCurveTo(50,-70,46,-14,12,0); ctx.closePath();
+    ctx.fillStyle='#fffaf0'; ctx.fill(); ctx.strokeStyle=COL.red; ctx.lineWidth=2.6; ctx.stroke();
+    line(ctx,-14,-88,14,-88,COL.red,3); textAt(ctx,'RICE',0,-44,{size:12,weight:700,color:COL.red,align:'center'});
+    ctx.restore();
+    if(pour&&S.sack.x>0.8&&Math.random()<dt*140) S.grains.push({x:mouth.x+(Math.random()-0.5)*8+S.sack.x*10,y:mouth.y+8,vx:(Math.random()-0.5)*14,vy:40});
+    S.grains=S.grains.filter(g=>{ g.vy+=720*dt; g.x+=g.vx*dt; g.y+=g.vy*dt; if(g.y>lvY) return false; line(ctx,g.x,g.y,g.x+1.5,g.y+4,COL.ink,2); return true; });
+    // pot
+    ctx.save(); ctx.beginPath(); ctx.moveTo(px-pw/2,pt); ctx.lineTo(px-pw*0.4,pb); ctx.lineTo(px+pw*0.4,pb); ctx.lineTo(px+pw/2,pt); ctx.closePath(); ctx.fillStyle='#fff'; ctx.fill(); ctx.clip();
+    if(S.kg>0.05){
+      const half=lerp(pw/2,pw*0.4,(lvY-pt)/ph), mound=Math.min(16,3+S.kg);
+      ctx.beginPath(); ctx.moveTo(px-pw/2,pb+2); ctx.lineTo(px-half,lvY); ctx.quadraticCurveTo(px,lvY-mound*1.7,px+half,lvY); ctx.lineTo(px+pw/2,pb+2); ctx.closePath();
+      ctx.fillStyle='#fff6df'; ctx.fill(); ctx.strokeStyle=COL.yellow; ctx.lineWidth=2; ctx.stroke();
+      for(let i=0;i<60;i++){ const gx=px-half+((i*47)%100)/100*2*half, gy=lvY+8+((i*31)%100)/100*Math.max(0,pb-lvY-10); line(ctx,gx,gy,gx+3,gy+1.5,COL.yellow,1.4); }
+    }
+    ctx.restore();
+    ctx.save(); ctx.strokeStyle=COL.ink; ctx.lineWidth=3; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(px-pw/2,pt); ctx.lineTo(px-pw*0.4,pb); ctx.lineTo(px+pw*0.4,pb); ctx.lineTo(px+pw/2,pt); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(px,pt,pw/2,5,0,0,Math.PI*2); ctx.stroke(); ctx.restore();
+    for(let k=5;k<=30;k+=5){ const y=pb-(k/30)*inner-6; line(ctx,px+pw*0.4+ (pt-y)/ph*pw*0.1*0 + 8,y,px+pw*0.4+18,y,COL.mid,1.4); textAt(ctx,k+'',px+pw*0.4+22,y+4,{size:10,weight:600,color:COL.mid}); }
+    const by=pb-(15/30)*inner-6; line(ctx,px-pw*0.45,by,px+pw*0.5,by,COL.yellow,1.8,[6,5]);
+    textAt(ctx,'15 kg = usual meal',px-pw*0.5,by-5,{size:10,weight:700,color:COL.yellow});
+    textAt(ctx,fmt(S.kg,1)+' kg',px-pw*0.58,(pt+pb)/2+8,{size:22,weight:700,color:COL.red,align:'right'});
+    // bottom: a·d = b·c as equal areas
+    eqRects(ctx,0,h*0.62,w,h*0.36,{w:a,h:d,col:COL.blue,lab:'a × d = '+a+' × '+fmt(d,1)+' = '+fmt(a*d,0),top:''},{w:S.c,h:b,col:COL.red,lab:'b × c = '+b+' × '+S.c+' = '+fmt(b*S.c,0),top:''},ok,t);
+  } else {
+    // SPEED & TIME — two cars race over the same 100 km
+    const x0=80, x1=w-90, lanes=[h*0.17,h*0.33], v=[50,S.v], names=['50 km/h (given)',S.v+' km/h (yours)'], cols=[COL.yellow,COL.blue];
+    const tEnd=Math.max(100/50,100/S.v)+0.5;
+    S.tau+=dt*0.55; if(S.tau>tEnd+0.4) S.tau=0;
+    textAt(ctx,'Lucknow',x0,18,{size:11,weight:700,color:COL.muted,align:'center'});
+    textAt(ctx,'Kanpur · 100 km',x1,18,{size:11,weight:700,color:COL.muted,align:'center'});
+    line(ctx,x0,24,x0,lanes[1]+52,COL.mid,2); line(ctx,x1,24,x1,lanes[1]+52,COL.green,2.5);
+    for(let i=0;i<3;i++) for(let j=0;j<2;j++) rect(ctx,x1+3+j*6,26+i*6+((i+j)%2?0:0),6,6,null,(i+j)%2?COL.ink:'#fff',0);
+    lanes.forEach((ly,i)=>{
+      line(ctx,x0-30,ly+34,x1+30,ly+34,COL.ink,2);
+      ctx.save(); ctx.strokeStyle=COL.mid; ctx.lineWidth=1.5; ctx.setLineDash([14,12]); ctx.lineDashOffset=-S.tau*60; ctx.beginPath(); ctx.moveTo(x0-30,ly+46); ctx.lineTo(x1+30,ly+46); ctx.stroke(); ctx.restore();
+      const f=Math.min(1,v[i]*S.tau/100), cx=lerp(x0,x1,f), done=f>=1, cc=cols[i];
+      // car (line diagram)
+      ctx.save(); ctx.translate(cx-36,ly); ctx.lineJoin='round'; ctx.strokeStyle=cc; ctx.lineWidth=2.8; ctx.fillStyle='#fff';
+      const bounce=done?0:Math.sin(t*22+i)*0.8; ctx.translate(0,bounce);
+      ctx.beginPath(); ctx.moveTo(0,28); ctx.lineTo(0,18); ctx.lineTo(14,16); ctx.lineTo(24,2); ctx.lineTo(50,2); ctx.lineTo(60,16); ctx.lineTo(72,18); ctx.lineTo(72,28); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(26,6); ctx.lineTo(48,6); ctx.lineTo(55,16); ctx.lineTo(18,16); ctx.closePath(); ctx.stroke();
+      [[17],[56]].forEach(([wx])=>{ circ(ctx,wx,31,7,COL.ink,'#fff',2.4); const ang=f*100*0.5; for(let k=0;k<3;k++){ const aa=ang+k*Math.PI/3; line(ctx,wx+Math.cos(aa)*6,31+Math.sin(aa)*6,wx-Math.cos(aa)*6,31-Math.sin(aa)*6,COL.ink,1.3); } });
+      ctx.restore();
+      textAt(ctx,names[i],x0-30,ly-8,{size:11,weight:700,color:cc});
+      if(done) textAt(ctx,'arrived in '+fmt(100/v[i],2)+' h',x1-8,ly-8,{size:12,weight:700,color:COL.green,align:'right'});
+    });
+    // clock bar
+    const cy=lanes[1]+74;
+    line(ctx,x0,cy,x1,cy,'#dbe4f0',6); line(ctx,x0,cy,lerp(x0,x1,Math.min(1,S.tau/tEnd)),cy,COL.red,6);
+    textAt(ctx,'time passed  '+fmt(Math.min(S.tau,tEnd),2)+' h',x0,cy-9,{size:12,weight:700,color:COL.red});
+    const tt=100/S.v, nv=2*S.v/50;
+    eqRects(ctx,0,h*0.62,w,h*0.36,{w:50,h:2,col:COL.yellow,lab:'50 km/h × 2 h = 100 km',top:''},{w:S.v,h:tt,col:COL.blue,lab:S.v+' km/h × '+fmt(tt,2)+' h = 100 km',top:''},true,t);
+    textAt(ctx,'speed × time stays 100 — not a Rule of Three',w/2,h*0.62-4,{size:12,weight:700,color:COL.red,align:'center'});
+  }
+}});
+
+/* =========================================================================
+   ACTIVITY 2 — SHAMPOO: IS PRICE PROPORTIONAL TO VOLUME?
+   ========================================================================= */
+const SH=[{n:'Sachet',v:6,p:2},{n:'Small',v:180,p:154},{n:'Medium',v:340,p:276},{n:'Large',v:1000,p:540}];
+ACT.push({id:'Act 2',title:'Shampoo Prices',desc:'Volume vs price — is it a straight line through zero?',
+init(side,S){
+  S.base=1; S.vol=500; S.sl=spr(SH[1].p/SH[1].v); S.pt=SH.map(()=>spr(0)); S.bn=SH.map(()=>spr(0));
+  S.sv=slider(side,'Volume to buy',0,1000,10,500,' mL',v=>{ S.vol=v; S.upd(); },COL.blue);
+  S.ch=chips(side,'Reference container (the yellow line)',SH.map(s=>({t:s.n})),(it,i)=>{ S.base=i; S.bn[i].v=-9; S.upd(); });
+  S.ch.set(1);
+  S.k=cards(side,SH.map(s=>'₹ per 100 mL · '+s.n).concat(['Expected price','Proportional?']),[5]);
+  S.upd=()=>{
+    SH.forEach((s,i)=>{ S.k[i].textContent='₹ '+fmt(s.p/s.v*100,1); S.k[i].style.color=i===S.base?COL.yellow:COL.ink; });
+    S.k[4].textContent='₹ '+fmt(S.vol*SH[S.base].p/SH[S.base].v,0);
+    S.k[5].textContent='No — price per mL changes with size'; S.k[5].style.color=COL.red;
+  };
+  S.upd();
+},
+draw(ctx,w,h,dt,t,S){
+  springTo(S.sl,SH[S.base].p/SH[S.base].v,70,10,dt);
+  const gx0=74, gx1=w-34, gy1=34, gy0=h*0.55, X=v=>gx0+(v/1000)*(gx1-gx0), Y=p=>gy0-(p/600)*(gy0-gy1);
+  for(let v=0;v<=1000;v+=200){ line(ctx,X(v),gy0,X(v),gy0+5,COL.mid,1.5); textAt(ctx,v+'',X(v),gy0+18,{size:10,weight:600,color:COL.mid,align:'center'}); }
+  for(let p=0;p<=600;p+=100){ line(ctx,gx0-5,Y(p),gx0,Y(p),COL.mid,1.5); line(ctx,gx0,Y(p),gx1,Y(p),'#eef2f8',1); textAt(ctx,'₹'+p,gx0-10,Y(p)+4,{size:10,weight:600,color:COL.mid,align:'right'}); }
+  line(ctx,gx0,gy0,gx1,gy0,COL.ink,2); line(ctx,gx0,gy0,gx0,gy1-8,COL.ink,2);
+  textAt(ctx,'volume (mL)',gx1,gy0+34,{size:11,weight:700,color:COL.blue,align:'right'});
+  textAt(ctx,'price (₹)',gx0+8,gy1-12,{size:11,weight:700,color:COL.red});
+  // proportional guide line
+  ctx.save(); ctx.beginPath(); ctx.rect(gx0,gy1-6,gx1-gx0+4,gy0-gy1+8); ctx.clip();
+  ctx.strokeStyle=COL.yellow; ctx.lineWidth=2.8; ctx.setLineDash([10,6]); ctx.lineDashOffset=-t*22;
+  ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(1000),Y(S.sl.x*1000)); ctx.stroke(); ctx.restore();
+  // actual prices + gaps
+  SH.forEach((s,i)=>{
+    springTo(S.pt[i],1,110,11,dt); springTo(S.bn[i],0,120,8,dt);
+    const exp=S.sl.x*s.v, diff=s.p-exp, x=X(s.v), y=Y(s.p), ye=Y(exp);
+    if(Math.abs(diff)>0.6 && ye>gy1-40){ const c=diff>0?COL.red:COL.green; line(ctx,x,y,x,Math.max(ye,gy1-6),c,2.2);
+      textAt(ctx,(diff>0?'+':'−')+'₹'+fmt(Math.abs(diff),0),x+8,(y+Math.max(ye,gy1))/2,{size:11,weight:700,color:c}); }
+    const isB=i===S.base;
+    circ(ctx,x,y,(isB?9:7)*Math.max(0.01,S.pt[i].x),isB?COL.yellow:COL.red,isB?'#fff8e1':'#fff',3);
+    textAt(ctx,'₹'+s.p,x+(i===0?10:-4),y-12,{size:11,weight:700,color:COL.ink,align:i===0?'left':'right'});
+  });
+  // slider marker on the guide line
+  const my=Y(S.sl.x*S.vol);
+  if(S.vol>0 && my>gy1-6){ line(ctx,X(S.vol),gy0,X(S.vol),my,COL.blue,1.6,[5,5]); circ(ctx,X(S.vol),my,6,COL.blue,COL.blue,1);
+    textAt(ctx,S.vol+' mL → ₹'+fmt(S.sl.x*S.vol,0)+' if proportional',X(S.vol)+10,my+16,{size:11,weight:700,color:COL.blue}); }
+  // containers with sloshing shampoo
+  const top=h*0.64, bot=h-40, avail=bot-top, f=Math.min(1,avail/172), cw=(w-gx0-24)/4;
+  SH.forEach((s,i)=>{
+    const cx=gx0+cw*(i+0.5)+14, isB=i===S.base, sc=1+S.bn[i].x*0.05;
+    const bh=(i===0?60:46+112*Math.cbrt(s.v/1000))*f, bwd=(i===0?44:bh*0.46);
+    ctx.save(); ctx.translate(cx,bot); ctx.scale(sc,sc); ctx.lineJoin='round';
+    const body=()=>{ if(i===0){ ctx.beginPath(); ctx.moveTo(-bwd/2,0); ctx.lineTo(-bwd/2,-bh); for(let k=0;k<=6;k++) ctx.lineTo(-bwd/2+bwd*k/6,-bh+(k%2?-5:0)); ctx.lineTo(bwd/2,0); ctx.closePath(); }
+      else { rrect(ctx,-bwd/2,-bh*0.82,bwd,bh*0.82,8); } };
+    ctx.save(); body(); ctx.clip();
+    const lv=-bh*(i===0?0.72:0.58); ctx.beginPath(); ctx.moveTo(-bwd,0);
+    for(let x=-bwd;x<=bwd;x+=3) ctx.lineTo(x,lv+Math.sin(x*0.16+t*3.2+i*1.3)*2.4);
+    ctx.lineTo(bwd,0); ctx.closePath(); ctx.fillStyle='#cfe9f8'; ctx.fill(); ctx.restore();
+    body(); ctx.strokeStyle=isB?COL.yellow:COL.ink; ctx.lineWidth=isB?4:2.6; ctx.stroke();
+    if(i>0){ rrect(ctx,-bwd*0.2,-bh,bwd*0.4,bh*0.18,3); ctx.stroke(); line(ctx,-bwd*0.25,-bh,bwd*0.25,-bh,COL.ink,3.5); }
+    ctx.restore();
+    textAt(ctx,s.n+' · '+s.v+' mL',cx,bot+16,{size:11,weight:700,color:isB?COL.yellow:COL.ink,align:'center'});
+    textAt(ctx,'₹'+s.p+'   ('+fmt(s.p/s.v*100,0)+' per 100 mL)',cx,bot+31,{size:10,weight:600,color:COL.muted,align:'center'});
+  });
+}});
+
+/* =========================================================================
+   ACTIVITY 3 — SHARING COUNTERS IN THE RATIO  m : n
+   ========================================================================= */
+ACT.push({id:'Act 3',title:'Sharing, but Not Equally',desc:'Deal the counters group by group in the ratio m : n',
+init(side,S){
+  S.total=42;S.m=4;S.n=3; S.clock=0;
+  S.st=slider(side,'Counters to share',2,60,1,42,'',v=>{ S.total=v; S.ch.clear(); S.re(); },COL.yellow);
+  S.sm=slider(side,'Partner’s share  m',1,9,1,4,'',v=>{ S.m=v; S.ch.clear(); S.re(); },COL.blue);
+  S.sn=slider(side,'Your share  n',1,9,1,3,'',v=>{ S.n=v; S.ch.clear(); S.re(); },COL.red);
+  S.ch=chips(side,'From the book',[{t:'Equal · 12',T:12,m:1,n:1},{t:'5 : 7 · 12',T:12,m:5,n:7},{t:'3 : 1 · 12',T:12,m:3,n:1},{t:'4 : 3 · 42',T:42,m:4,n:3}],
+    it=>{ S.total=it.T;S.m=it.m;S.n=it.n; S.st.set(it.T);S.sm.set(it.m);S.sn.set(it.n); S.re(); });
+  S.ch.set(3);
+  button(side,'Deal again  ▶',()=>{ S.clock=0; },'green');
+  S.k=cards(side,['Groups  m + n','Size of a group','Partner gets  m × size','You get  n × size','Left over'],[4]);
+  S.re=()=>{ S.clock=0; S.upd(); };
+  S.upd=()=>{
+    const G=S.m+S.n, size=S.total/G, left=S.total%G;
+    S.k[0].textContent=G; S.k[1].textContent=S.total+' ÷ '+G+' = '+fmt(size,2);
+    S.k[2].textContent=fmt(S.m*size,2); S.k[3].textContent=fmt(S.n*size,2);
+    S.k[4].textContent=left===0?'None — shares exactly':left+' (not a whole group)'; S.k[4].style.color=left===0?COL.green:COL.yellow;
+  };
+  S.upd();
+},
+draw(ctx,w,h,dt,t,S){
+  S.clock+=dt;
+  const {total,m,n}=S, G=m+n, rounds=Math.floor(total/G), dealt=rounds*G, DT=0.1, T=0.6, ARC=90;
+  const R=clamp(Math.min(w,h)*0.024,6,9.5), pcx=w/2, pcy=h*0.25;
+  const pile=i=>{ const rr=Math.sqrt(i+0.5)*R*1.5, a=i*2.39996; return [pcx+rr*Math.cos(a), pcy+rr*Math.sin(a)*0.78]; };
+  const baseY=h*0.93, trays=[[w*0.04,w*0.47,COL.blue,'Partner',m],[w*0.53,w*0.96,COL.red,'You',n]];
+  const cell=clamp(Math.min((w*0.43-14)/Math.max(rounds,1),(h*0.52)/Math.max(m,n)),12,30), cr=cell*0.4;
+  // trays
+  trays.forEach(([x1,x2,c])=>{ ctx.save(); ctx.strokeStyle=c; ctx.lineWidth=3.2; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(x1,baseY-26); ctx.lineTo(x1,baseY+4); ctx.lineTo(x2,baseY+4); ctx.lineTo(x2,baseY-26); ctx.stroke(); ctx.restore(); });
+  // seq of counters in deal order: each round gives m to partner and n to you
+  const seq=[]; for(let r=0;r<rounds;r++){ for(let k=0;k<m;k++) seq.push([0,r,k]); for(let k=0;k<n;k++) seq.push([1,r,k]); }
+  const landed=[0,0], fly=[];
+  seq.forEach(([sd,r,k],j)=>{
+    const s0=S.clock-j*DT; if(s0<0) return;
+    const [x1,x2]=trays[sd], cxm=(x1+x2)/2, blockW=rounds*cell;
+    const ex=cxm-blockW/2+(r+0.5)*cell, ey=baseY-(k+0.5)*cell-3;
+    const [sx,sy]=pile(total-1-j); const u=clamp(s0/T,0,1);
+    if(u<1){ fly.push([lerp(sx,ex,u), lerp(sy,ey,u)-4*ARC*u*(1-u), trays[sd][2]]); }
+    else { landed[sd]++; const s=s0-T, bh=16*Math.exp(-5*s)*Math.abs(Math.sin(14*s)); fly.push([ex, ey-bh, trays[sd][2]]); }
+  });
+  // pile (those not yet dealt)
+  for(let i=0;i<total;i++){
+    const j=total-1-i; const gone=j<dealt && S.clock>=j*DT;
+    if(gone) continue;
+    const [x,y]=pile(i), left=j>=dealt;
+    circ(ctx,x,y,R,left?COL.yellow:COL.ink,'#fff',left?2.8:2); circ(ctx,x,y,R*0.55,left?COL.yellow:COL.mid,null,1.2);
+  }
+  fly.forEach(([x,y,c])=>{ circ(ctx,x,y,cr,c,'#fff',2.4); circ(ctx,x,y,cr*0.5,c,null,1.4); });
+  trays.forEach(([x1,x2,c,name],i)=>{
+    const cxm=(x1+x2)/2;
+    textAt(ctx,name+'  ('+trays[i][4]+' parts)',cxm,baseY+22,{size:13,weight:700,color:c,align:'center'});
+    textAt(ctx,String(landed[i]),cxm,baseY-cell*Math.max(m,n)-14,{size:26,weight:700,color:c,align:'center'});
+  });
+  textAt(ctx,total+' ÷ ('+m+' + '+n+') = '+fmt(total/G,2)+' per group',16,26,{size:15,weight:700,color:COL.ink});
+  if(total%G) textAt(ctx,(total%G)+' left over — not enough for another group',w/2,h*0.5,{size:12,weight:700,color:COL.yellow,align:'center'});
+}});
+
+/* =========================================================================
+   SHELL
+   ========================================================================= */
+const nav=document.getElementById('sideNav'), body=document.getElementById('panelBody');
+ACT.forEach((a,i)=>{
+  const b=document.createElement('button'); b.className='nav-item';
+  b.innerHTML='<span class="n-num">'+a.id+'</span><span class="n-title">'+a.title+'</span>'; b.onclick=()=>select(i); nav.appendChild(b);
+});
+function select(i){
+  stopAllLoops();
+  [...nav.children].forEach((b,k)=>b.classList.toggle('active',k===i));
+  const a=ACT[i];
+  document.getElementById('panelBadge').textContent=a.id;
+  document.getElementById('panelTitle').textContent=a.title;
+  document.getElementById('panelDesc').textContent=a.desc;
+  body.innerHTML='<div class="lab-view"><div class="lab-canvas-wrap"><canvas></canvas></div><div class="lab-side"></div></div>';
+  const canvas=body.querySelector('canvas'), side=body.querySelector('.lab-side');
+  const S={}; a.init(side,S);
+  let T=0;
+  animLoop(dt=>{ T+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h); a.draw(ctx,w,h,dt,T,S); });
+  try{ localStorage.setItem('ch7_act',i); }catch(e){}
+}
+let startIdx=0; try{ startIdx=+localStorage.getItem('ch7_act')||0; }catch(e){}
+select(clamp(startIdx,0,ACT.length-1));
+</script>
+<script src="../../tracking/activity-tracker.js"></script>
+<script src="../../nav/back-button.js"></script>
+</body>
+</html>

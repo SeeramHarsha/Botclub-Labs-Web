@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 9 · Chapter 5 — I'm Up and Down, and Round and Round | Botclub Labs</title>
+<link href="../../vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --navy-1:#0f2640; --navy-2:#1a3a5c; --navy-3:#234a73;
+  --accent:#2f8fe0; --accent-2:#5cc8ff;
+  --bg:#eef2f8; --surface-0:#ffffff; --surface-1:#f6f9fc; --surface-2:#eef2f8;
+  --border:#dbe4f0; --border-strong:#c2d1e5;
+  --text-1:#132a44; --text-2:#4c6178; --text-3:#8195ab;
+  --f-red:#d9432b; --f-blue:#2f8fe0; --f-green:#1f9d55; --f-yellow:#d9a017;
+  --radius:14px; --radius-sm:9px;
+  --fs-xs:clamp(10px,0.62vw,12px); --fs-sm:clamp(11px,0.72vw,13.5px);
+  --fs-md:clamp(12.5px,0.85vw,15px); --fs-lg:clamp(15px,1.15vw,19px);
+  --fs-xl:clamp(18px,1.5vw,25px);
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px; --sp-6:30px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{ font-family:'Poppins',system-ui,sans-serif; background:var(--bg); color:var(--text-1); overflow:hidden; }
+button, input, select{font-family:inherit;}
+
+.app{height:100vh; display:flex; flex-direction:column; min-height:0;}
+.topbar{
+  flex:0 0 auto; background:linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+  color:#fff; padding:clamp(9px,1vh,16px) clamp(14px,1.6vw,28px);
+  display:flex; align-items:center; gap:var(--sp-4); box-shadow:0 2px 10px rgba(15,38,64,0.25); z-index:5;
+}
+.topbar .brand-badge{
+  width:clamp(32px,2.4vw,40px); height:clamp(32px,2.4vw,40px); border-radius:10px; background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center;
+  font-size:clamp(15px,1.3vw,20px); flex:0 0 auto;
+}
+.topbar .chip{
+  display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28);
+  border-radius:6px; padding:2px 9px; font-size:var(--fs-xs); letter-spacing:0.06em; text-transform:uppercase; font-weight:600; margin-bottom:3px;
+}
+.topbar h1{font-size:var(--fs-lg); font-weight:600; line-height:1.2; white-space:nowrap;}
+.topbar .spacer{flex:1;}
+.topbar .legend{display:flex; gap:14px; font-size:var(--fs-xs); color:rgba(255,255,255,0.85); align-items:center;}
+.topbar .legend span{display:inline-flex; align-items:center; gap:5px;}
+.topbar .legend i{width:12px; height:4px; border-radius:2px; display:inline-block;}
+
+.body-wrap{flex:1; display:flex; min-height:0; overflow:hidden;}
+.sidenav{
+  flex:0 0 clamp(170px,13.5vw,230px); background:var(--surface-0); border-right:1px solid var(--border);
+  overflow-y:auto; padding:var(--sp-2); display:flex; flex-direction:column; gap:4px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:8px; text-align:left; width:100%;
+  border:1px solid var(--border); background:var(--surface-1); border-radius:var(--radius-sm); padding:7px 10px; cursor:pointer; transition:all .15s ease;
+}
+.nav-item:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.nav-item.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.nav-item .n-num{font-size:var(--fs-xs); font-weight:700; color:var(--accent); flex:0 0 auto; min-width:26px;}
+.nav-item.active .n-num{color:var(--accent-2);}
+.nav-item .n-title{font-size:var(--fs-sm); font-weight:600; line-height:1.25;}
+
+.content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden;}
+.panel-head{flex:0 0 auto; padding:var(--sp-3) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface-0); display:flex; align-items:baseline; gap:12px;}
+.panel-badge{background:var(--navy-2); color:#fff; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:6px;}
+.panel-head h2{font-size:var(--fs-lg); font-weight:600; color:var(--text-1);}
+.panel-head p{font-size:var(--fs-sm); color:var(--text-2); flex:1; text-align:right;}
+.panel-body{flex:1; min-height:0; overflow:hidden; padding:var(--sp-3) var(--sp-5); display:flex;}
+
+.lab-view{flex:1; display:flex; gap:var(--sp-4); min-height:0; min-width:0;}
+.lab-canvas-wrap{flex:7 1 0; min-width:0; min-height:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); position:relative; overflow:hidden;}
+.lab-canvas-wrap canvas{width:100%; height:100%; display:block;}
+.lab-side{flex:3 1 0; min-width:230px; display:flex; flex-direction:column; gap:var(--sp-3); min-height:0; overflow-y:auto; padding-right:2px;}
+.side-sub{display:flex; flex-direction:column; gap:var(--sp-3);}
+
+.control-group{background:var(--surface-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+.control-group label{font-size:var(--fs-sm); font-weight:600; color:var(--text-1); display:flex; justify-content:space-between;}
+.control-group label .val{color:var(--accent); font-weight:700;}
+.control-group input[type=range]{width:100%; margin-top:7px; accent-color:var(--navy-2); cursor:pointer;}
+.toggle-group{display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;}
+.toggle-btn{flex:1; min-width:56px; padding:7px 5px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:600; cursor:pointer; text-align:center; color:var(--text-2);}
+.toggle-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.toggle-btn.small{font-size:10.5px; padding:6px 3px;}
+.toggle-btn.play{background:var(--f-green); border-color:var(--f-green); color:#fff;}
+.toggle-btn.navy{background:var(--navy-2); border-color:var(--navy-2); color:#fff; width:100%; margin-top:9px;}
+.toggle-btn:disabled{opacity:.5; cursor:not-allowed;}
+.chip-btn{display:inline-flex; align-items:center; gap:5px; padding:6px 11px; margin:3px 3px 0 0; border:1px solid var(--border-strong); background:var(--surface-1); border-radius:18px; cursor:pointer; font-size:var(--fs-sm); font-weight:600; color:var(--text-2);}
+.chip-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.chip-btn.ok{border-color:var(--f-green);} .chip-btn.bad{border-color:var(--f-red);}
+.chip-wrap{display:flex; flex-wrap:wrap; margin-top:3px;}
+
+.role-row{display:flex; align-items:center; gap:8px; margin-top:7px; font-size:var(--fs-sm); font-weight:600;}
+.role-row .rdot{width:10px; height:10px; border-radius:50%; flex:0 0 auto; display:inline-block;}
+.role-row .rname{width:70px; flex:0 0 auto; color:var(--text-2);}
+.role-row select{flex:1; min-width:0; padding:6px 7px; border:1px solid var(--border-strong); border-radius:7px; font-size:var(--fs-sm); background:var(--surface-1); color:var(--text-1); cursor:pointer;}
+
+.step-row{display:flex; gap:5px;}
+.step-pill{flex:1; padding:6px 4px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:10.5px; font-weight:700; color:var(--text-3); cursor:pointer;}
+.step-pill.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.step-pill.done{border-color:var(--f-green); color:var(--f-green);}
+.step-pill.active.done{color:#fff;}
+.opt-btn{display:block; width:100%; text-align:left; margin-top:6px; padding:7px 9px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:500; color:var(--text-1); cursor:pointer; line-height:1.3;}
+.opt-btn.active{border-color:var(--navy-2); background:#e3ecf7; font-weight:600;}
+.var-row{display:flex; align-items:center; gap:6px; margin-top:7px;}
+.var-row .vname{flex:0 0 88px; font-size:var(--fs-sm); font-weight:600;}
+.var-row .toggle-group{margin-top:0; flex:1;}
+
+.result-cards{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.result-cards.three{grid-template-columns:1fr 1fr 1fr;}
+.rcard{background:var(--surface-0); border:1px solid var(--border); border-radius:9px; padding:7px 9px;}
+.rcard .rlabel{font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); font-weight:600;}
+.rcard .rval{font-size:var(--fs-md); font-weight:700; color:var(--text-1); margin-top:1px;}
+.rcard.wide{grid-column:1/-1;}
+.hint{font-size:var(--fs-xs); color:var(--text-3); margin-top:6px; line-height:1.4;}
+.fb{font-size:var(--fs-xs); font-weight:600; margin-top:6px; padding:5px 8px; border-radius:7px;}
+.fb.ok{background:#e4f7ec; color:#1f6b3d;}
+.fb.bad{background:#fdece7; color:#a4331c;}
+.fb.warn{background:#fdf4dc; color:#8a6410;}
+.log{width:100%; border-collapse:collapse; font-size:10.5px; margin-top:4px;}
+.log th{text-align:left; color:var(--text-3); font-weight:600; text-transform:uppercase; font-size:9px; letter-spacing:.04em; padding:3px 4px; border-bottom:1px solid var(--border);}
+.log td{padding:4px; border-bottom:1px solid var(--surface-2); color:var(--text-2);}
+.log td.r-ok{color:var(--f-green); font-weight:700;} .log td.r-bad{color:var(--f-red); font-weight:700;} .log td.r-warn{color:var(--f-yellow); font-weight:700;}
+.hidden{display:none !important;}
+
+@media (max-width:1000px) and (orientation:portrait), (max-width:1000px) and (min-height:601px){
+  .body-wrap{flex-direction:column;}
+  .sidenav{flex:0 0 auto; width:100%; height:auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); padding:6px;}
+  .nav-item{flex:0 0 auto; width:150px;}
+  .panel-body{overflow-y:auto;}
+  .lab-view{flex-direction:column;}
+  .lab-canvas-wrap{min-height:320px;}
+  .lab-side{min-width:0;}
+  .content{overflow-y:auto;}
+  .topbar .legend{display:none;}
+  .topbar h1{white-space:normal;}
+}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-badge">◯</div>
+    <div>
+      <div class="chip">Grade 9 · Ch 5</div>
+      <h1>I'm Up and Down, and Round and Round</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="legend">
+      <span><i style="background:var(--f-yellow)"></i>What you change</span>
+      <span><i style="background:var(--f-blue)"></i>Circle · Chord</span>
+      <span><i style="background:var(--f-green)"></i>Equal · Holds ✓</span>
+      <span><i style="background:var(--f-red)"></i>Radius · Centre angle</span>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <nav class="sidenav" id="sideNav"></nav>
+    <main class="content">
+      <div class="panel-head">
+        <div class="panel-badge" id="panelBadge">5.1</div>
+        <h2 id="panelTitle">Select an activity</h2>
+        <p id="panelDesc"></p>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   GRADE 9 — CHAPTER 5: I'M UP AND DOWN, AND ROUND AND ROUND  (Circles)
+   Every activity runs a continuous animation loop: sliders/buttons set a
+   TARGET; the drawn object eases, springs or coasts toward it every frame.
+   Wheels spin down under friction, points settle with a spring, a rope
+   trails behind a moving pencil, paper really folds — nothing jumps.
+
+   Textbook checks (verified by the self-check at the bottom of this file):
+     chord length = 2·√(r² − d²)         r=13, d=5  → 24      (Ex. 1)
+                                         r=15, d=9  → 24      (Ex. 4)
+     radius from chord 16, d=6           → 10                  (Ex. 9)
+     central 60°, r=12                   → chord 12            (Ex. 5.6 Q1)
+     diameter 26, chord 24               → d = 5               (Ex. 3)
+     arc 70° at centre                   → 35° on the circle   (Ex. 2)
+   ========================================================================= */
+const COL = {red:'#d9432b', blue:'#2f8fe0', green:'#1f9d55', yellow:'#d9a017', ink:'#132a44', muted:'#4c6178', mid:'#8195ab'};
+const TAU=Math.PI*2, D2R=Math.PI/180, R2D=180/Math.PI;
+const FADE_R='rgba(217,67,43,0.13)', FADE_G='rgba(31,157,85,0.14)', FADE_B='rgba(47,143,224,0.08)';
+
+/* ---------------------------------------------------------------------
+   0. CANVAS HELPERS
+   --------------------------------------------------------------------- */
+function fitCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = Math.max(160, r.height);
+  if(canvas._w!==w || canvas._h!==h || canvas._dpr!==dpr){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas._w=w; canvas._h=h; canvas._dpr=dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||2; ctx.lineCap='round';
+  if(dash) ctx.setLineDash(dash); else ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function textAt(ctx,txt,x,y,opts){
+  opts=opts||{}; ctx.save();
+  ctx.font=(opts.weight||500)+' '+(opts.size||12)+'px Poppins, sans-serif';
+  ctx.fillStyle=opts.color||COL.ink; ctx.textAlign=opts.align||'left'; ctx.textBaseline=opts.baseline||'alphabetic';
+  if(opts.alpha!==undefined) ctx.globalAlpha=opts.alpha;
+  ctx.fillText(txt,x,y); ctx.restore();
+}
+function circ(ctx,x,y,r,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; ctx.beginPath(); ctx.arc(x,y,Math.max(0.1,r),0,TAU); if(fill){ctx.fillStyle=fill; ctx.fill();} if(stroke){ctx.strokeStyle=stroke; ctx.stroke();} ctx.restore(); }
+function rrect(ctx,x,y,w,h,r){ r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function fmt(x,d){ if(!isFinite(x)) return '—'; d=d===undefined?2:d; return Number(x.toFixed(d)).toString(); }
+function angDiff(a,b){ return Math.atan2(Math.sin(a-b),Math.cos(a-b)); }
+
+/* ---------------------------------------------------------------------
+   0b. ANIMATION ENGINE
+   --------------------------------------------------------------------- */
+let activeStops = [];
+function stopAllLoops(){ activeStops.forEach(s=>{ try{ s(); }catch(e){} }); activeStops=[]; }
+function animLoop(tick){
+  let last = performance.now(), raf;
+  function frame(now){
+    const dt = Math.max(0, Math.min(0.04, (now-last)/1000));
+    last = now;
+    tick(dt);
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const stop = ()=>cancelAnimationFrame(raf);
+  activeStops.push(stop);
+  return stop;
+}
+/** Exponential ease — frame-rate independent, always smooth. */
+function approach(cur,tgt,rate,dt){ return cur + (tgt-cur)*(1-Math.exp(-rate*dt)); }
+/** Same, but along the shortest way round a circle (angles in rad). */
+function approachAng(cur,tgt,rate,dt){ return cur + angDiff(tgt,cur)*(1-Math.exp(-rate*dt)); }
+/** Spring-damper — natural overshoot and settle. */
+function springTo(state,target,k,damping,dt){
+  const acc = (target-state.x)*k - state.v*damping;
+  state.v += acc*dt;
+  state.x += state.v*dt;
+  return state.x;
+}
+
+/* ---------------------------------------------------------------------
+   0c. GEOMETRY HELPERS (world coordinates: y points up, units = cm)
+   --------------------------------------------------------------------- */
+const P=(x,y)=>({x,y});
+const vsub=(a,b)=>P(a.x-b.x,a.y-b.y), vadd=(a,b)=>P(a.x+b.x,a.y+b.y), vmul=(a,k)=>P(a.x*k,a.y*k);
+const vlen=a=>Math.hypot(a.x,a.y), vunit=a=>{const l=vlen(a)||1; return P(a.x/l,a.y/l);};
+const polar=(r,a)=>P(r*Math.cos(a),r*Math.sin(a));
+const angOf=(p,q)=>Math.atan2(q.y-p.y,q.x-p.x);
+const chordLen=(r,d)=>2*Math.sqrt(Math.max(0,r*r-d*d));
+
+function view(w,h,span,ox,oy){
+  const s=Math.min(w,h)/span, cx=w*(ox===undefined?0.5:ox), cy=h*(oy===undefined?0.5:oy);
+  return {s,cx,cy,w,h,X:x=>cx+x*s,Y:y=>cy-y*s};
+}
+function wLine(v,ctx,a,b,col,wd,dash){ line(ctx,v.X(a.x),v.Y(a.y),v.X(b.x),v.Y(b.y),col,wd,dash); }
+function wInf(v,ctx,p,d,col,wd,dash,ext){ ext=ext||60; wLine(v,ctx,P(p.x-d.x*ext,p.y-d.y*ext),P(p.x+d.x*ext,p.y+d.y*ext),col,wd,dash); }
+function wCirc(v,ctx,c,r,stroke,fill,lw,dash){
+  ctx.save(); ctx.lineWidth=lw||2.6; if(dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.arc(v.X(c.x),v.Y(c.y),Math.max(0.1,r*v.s),0,TAU);
+  if(fill){ctx.fillStyle=fill; ctx.fill();} if(stroke){ctx.strokeStyle=stroke; ctx.stroke();} ctx.restore();
+}
+function wArc(v,ctx,c,r,a0,sweep,col,lw,dash){
+  ctx.save(); ctx.lineWidth=lw||3; ctx.strokeStyle=col; ctx.lineCap='round'; if(dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.arc(v.X(c.x),v.Y(c.y),r*v.s,-a0,-(a0+sweep),sweep>0); ctx.stroke(); ctx.restore();
+}
+function dot(v,ctx,p,col,label,dx,dy,r){
+  circ(ctx,v.X(p.x),v.Y(p.y),r||5.5,'#fff',col,2);
+  if(label) textAt(ctx,label,v.X(p.x)+(dx||0),v.Y(p.y)+(dy||0),{size:13,weight:700,color:col,align:'center',baseline:'middle'});
+}
+/** Wedge / arc that marks an angle at point Pt. a0, sweep in world radians. */
+function angMark(v,ctx,Pt,a0,sweep,rad,col,label,fill){
+  const px=v.X(Pt.x), py=v.Y(Pt.y);
+  ctx.save();
+  if(fill){ ctx.beginPath(); ctx.moveTo(px,py); ctx.arc(px,py,rad,-a0,-(a0+sweep),sweep>0); ctx.closePath(); ctx.fillStyle=fill; ctx.fill(); }
+  ctx.beginPath(); ctx.arc(px,py,rad,-a0,-(a0+sweep),sweep>0); ctx.strokeStyle=col; ctx.lineWidth=2.4; ctx.stroke();
+  ctx.restore();
+  if(label){ const m=a0+sweep/2; textAt(ctx,label,px+Math.cos(m)*(rad+17),py-Math.sin(m)*(rad+17),{size:12,weight:700,color:col,align:'center',baseline:'middle'}); }
+}
+/** Angle ∠A-Pt-B (the smaller one). */
+function angBetween(Pt,A,B){ const a=angOf(Pt,A), b=angOf(Pt,B), d=angDiff(b,a); return {a0:a,sweep:d,deg:Math.abs(d)*R2D}; }
+function rightMark(v,ctx,Pt,A,B,size,col){
+  const ua=vunit(vsub(A,Pt)), ub=vunit(vsub(B,Pt)), k=size/v.s;
+  const p1=vadd(Pt,vmul(ua,k)), p3=vadd(Pt,vmul(ub,k)), p2=vadd(p1,vmul(ub,k));
+  ctx.save(); ctx.beginPath(); ctx.moveTo(v.X(p1.x),v.Y(p1.y)); ctx.lineTo(v.X(p2.x),v.Y(p2.y)); ctx.lineTo(v.X(p3.x),v.Y(p3.y));
+  ctx.strokeStyle=col; ctx.lineWidth=2.4; ctx.stroke();
+  ctx.lineTo(v.X(Pt.x),v.Y(Pt.y)); ctx.lineTo(v.X(p1.x),v.Y(p1.y)); ctx.fillStyle=FADE_G; ctx.fill(); ctx.restore();
+}
+/** Tick marks on a segment: n ticks mean "these are equal". */
+function ticks(v,ctx,a,b,n,col){
+  const m=P((a.x+b.x)/2,(a.y+b.y)/2), d=vunit(vsub(b,a)), nx=-d.y, ny=d.x;
+  for(let i=0;i<n;i++){ const o=(i-(n-1)/2)*7/v.s, c=P(m.x+d.x*o,m.y+d.y*o);
+    line(ctx,v.X(c.x-nx*6/v.s),v.Y(c.y-ny*6/v.s),v.X(c.x+nx*6/v.s),v.Y(c.y+ny*6/v.s),col,2.2); }
+}
+function circum(A,B,C){
+  const d=2*(A.x*(B.y-C.y)+B.x*(C.y-A.y)+C.x*(A.y-B.y)); if(Math.abs(d)<1e-6) return null;
+  const a2=A.x*A.x+A.y*A.y, b2=B.x*B.x+B.y*B.y, c2=C.x*C.x+C.y*C.y;
+  const ux=(a2*(B.y-C.y)+b2*(C.y-A.y)+c2*(A.y-B.y))/d, uy=(a2*(C.x-B.x)+b2*(A.x-C.x)+c2*(B.x-A.x))/d;
+  return {x:ux,y:uy,r:Math.hypot(A.x-ux,A.y-uy)};
+}
+function banner(ctx,w,txt,col,alpha){
+  if(alpha<0.02) return;
+  ctx.save(); ctx.globalAlpha=clamp(alpha,0,1); ctx.font='700 14px Poppins, sans-serif';
+  const tw=ctx.measureText(txt).width+28; rrect(ctx,w/2-tw/2,14,tw,32,16); ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle=col; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle=col; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(txt,w/2,31); ctx.restore();
+}
+
+/* ---------------------------------------------------------------------
+   0d. SIDE-PANEL BUILDERS
+   --------------------------------------------------------------------- */
+const sld=(id,label,min,max,step,val)=>`<div class="control-group"><label>${label}<span class="val" id="${id}V"></span></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+const card=(label,id,color,wide)=>`<div class="rcard${wide?' wide':''}"><div class="rlabel">${label}</div><div class="rval" id="${id}" style="color:${color||'var(--text-1)'}">—</div></div>`;
+const btn=(id,text,cls)=>`<button class="toggle-btn ${cls||''}" id="${id}">${text}</button>`;
+const grp=inner=>`<div class="control-group"><div class="toggle-group" style="margin-top:0">${inner}</div></div>`;
+const cards=inner=>`<div class="control-group"><div class="result-cards">${inner}</div></div>`;
+function toggleWire(btns,cb){ btns.forEach(b=>b.onclick=()=>{ btns.forEach(x=>x.classList.remove('active')); b.classList.add('active'); cb(b); }); }
+/** Wheel / flywheel friction: viscous + Coulomb, so a spun wheel visibly slows and stops. */
+function spinDown(om,dt){ return Math.max(0, om - (0.55*om + 0.8)*dt); }
+
+/* ---------------------------------------------------------------------
+   1. ACTIVITIES + ROUTER
+   --------------------------------------------------------------------- */
+const activities = [
+  { num:'5.1',  title:'Circle as a Locus',       desc:'A rope and pencil — every point is r from C',      build: buildA1 },
+  { num:'5.2',  title:'Symmetry & the Centre',   desc:'Turn it · fold it · find the centre',              build: buildA2 },
+  { num:'5.3',  title:'Circles Through A, B',    desc:'Slide O along the bisector',                       build: buildA3 },
+  { num:'5.4',  title:'Circle Through 3 Points', desc:'Bisectors meet at the circumcentre',               build: buildA4 },
+  { num:'5.5',  title:'Equal Chords, Equal ∠',   desc:'Turn the wheel — the thread never changes',        build: buildA5 },
+  { num:'5.6',  title:'Centre to Midpoint',      desc:'CM ⟂ chord · and AM = MB',                         build: buildA6 },
+  { num:'5.7',  title:'Equal Chords, Same Distance', desc:'Turn the tracing paper',                       build: buildA7 },
+  { num:'5.8',  title:'Longer Chord, Closer',    desc:'Push the chord away from the centre',              build: buildA8 },
+  { num:'5.9',  title:'Arc: Centre vs Circle',   desc:'Centre angle = 2 × angle on the circle',           build: buildA9 },
+  { num:'5.10', title:'Angle in a Semicircle',   desc:'Slide P round — always 90°',                       build: buildA10 },
+  { num:'5.11', title:'Concyclic Points',        desc:'Equal angles on one side → one circle',            build: buildA11 },
+  { num:'5.12', title:'Cyclic Quadrilateral',    desc:'Opposite angles add to 180°',                      build: buildA12 },
+];
+let currentIndex = 0;
+
+function buildNav(){
+  const nav = document.getElementById('sideNav');
+  nav.innerHTML='';
+  activities.forEach((a,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'nav-item'+(i===currentIndex?' active':'');
+    btn.innerHTML = `<span class="n-num">${a.num}</span><span class="n-title">${a.title}</span>`;
+    btn.onclick = ()=>{ currentIndex=i; render(); };
+    nav.appendChild(btn);
+  });
+}
+function render(){
+  stopAllLoops();
+  buildNav();
+  const a = activities[currentIndex];
+  document.getElementById('panelBadge').textContent = a.num;
+  document.getElementById('panelTitle').textContent = a.title;
+  document.getElementById('panelDesc').textContent = a.desc||'';
+  const body = document.getElementById('panelBody');
+  body.innerHTML='';
+  body.appendChild(a.build());
+}
+function labShell(){
+  const wrap=document.createElement('div'); wrap.className='lab-view';
+  wrap.innerHTML = `<div class="lab-canvas-wrap"><canvas></canvas></div><div class="lab-side"></div>`;
+  return wrap;
+}
+
+/* =====================================================================
+   5.1 CIRCLE AS A LOCUS
+   A pencil on a rope of length r. Braking uses exponential decay, so the
+   pencil coasts exactly 2π − (angle drawn) before it stops: ω/rate = gap.
+   ===================================================================== */
+function drawPencil(ctx,x,y,tilt){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(tilt); ctx.lineJoin='round';
+  ctx.strokeStyle=COL.ink; ctx.lineWidth=2.2;
+  ctx.fillStyle='#fdf3d0'; ctx.beginPath(); ctx.rect(-6,-70,12,56); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-6,-14); ctx.lineTo(6,-14); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle=COL.ink; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-2,-5); ctx.lineTo(2,-5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle=COL.red; ctx.beginPath(); ctx.rect(-6,-80,12,10); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function buildA1(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    sld('r','Radius  r',2,9,0.1,5)+
+    grp(btn('go','▶ Draw circle','play')+btn('clr','Clear'))+
+    sld('td','Test point from C',0,14,0.1,3)+
+    cards(card('Pencil → C','pc','var(--f-red)')+card('Test point → C','tp','var(--f-yellow)')+card('Test point is','st',null,true));
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const S={rr:5,th:0.55,om:0,th0:0,swept:0,drawing:false,trail:[],marks:[],td:3,t:0};
+  $('#go').onclick=()=>{ if(S.drawing) return; S.trail=[]; S.marks=[]; S.swept=0; S.th0=S.th; S.drawing=true; };
+  $('#clr').onclick=()=>{ S.trail=[]; S.marks=[]; S.swept=0; S.drawing=false; };
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h); S.t+=dt;
+    const v=view(w,h,22), C=P(0,0);
+    S.rr=approach(S.rr,+$('#r').value,9,dt); S.td=approach(S.td,+$('#td').value,12,dt);
+    if(S.drawing){
+      const left=TAU-S.swept, brake=left<=S.om/3+0.02;
+      S.om=approach(S.om,brake?0:2.6,brake?3:2.2,dt);
+      S.th+=S.om*dt; S.swept+=S.om*dt;
+      const a=S.th0+Math.min(S.swept,TAU); S.trail.push(polar(S.rr,a));
+      while(S.marks.length<8 && S.swept>=S.marks.length*Math.PI/4) S.marks.push(polar(S.rr,S.th0+S.marks.length*Math.PI/4));
+      if(TAU-S.swept<0.015){ S.drawing=false; S.om=0; S.th=S.th0+TAU; S.trail.push(polar(S.rr,S.th0+TAU)); }
+    } else { S.om=approach(S.om,0,3,dt); S.th+=S.om*dt; }
+    // equal spokes
+    S.marks.forEach(m=>{ wLine(v,ctx,C,m,'rgba(217,67,43,0.45)',1.8,[5,5]); circ(ctx,v.X(m.x),v.Y(m.y),4,'#fff',COL.blue,1.6); });
+    // trail
+    if(S.trail.length>1){ ctx.save(); ctx.strokeStyle=COL.blue; ctx.lineWidth=3.4; ctx.lineJoin='round'; ctx.lineCap='round'; ctx.beginPath();
+      S.trail.forEach((p,i)=>{ if(i) ctx.lineTo(v.X(p.x),v.Y(p.y)); else ctx.moveTo(v.X(p.x),v.Y(p.y)); }); ctx.stroke(); ctx.restore(); }
+    // rope: trails behind the pencil when it is moving fast
+    const pen=polar(S.rr,S.th), mid=P(pen.x/2,pen.y/2), nrm=P(-Math.sin(S.th),Math.cos(S.th)), lag=-clamp(S.om,-6,6)*0.035*S.rr;
+    ctx.save(); ctx.strokeStyle=COL.red; ctx.lineWidth=3.2; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(v.X(0),v.Y(0));
+    ctx.quadraticCurveTo(v.X(mid.x+nrm.x*lag*2),v.Y(mid.y+nrm.y*lag*2),v.X(pen.x),v.Y(pen.y)); ctx.stroke(); ctx.restore();
+    textAt(ctx,'r = '+fmt(S.rr,1),v.X(mid.x)+nrm.x*18-4,v.Y(mid.y)-nrm.y*18,{size:13,weight:700,color:COL.red,align:'center'});
+    // test point
+    const ta=215*D2R, tp=polar(S.td,ta);
+    wLine(v,ctx,C,tp,COL.yellow,2,[3,5]);
+    const eq=Math.abs(S.td-S.rr)<0.12, st=eq?'On the circle ✓':(S.td<S.rr?'Inside':'Outside');
+    dot(v,ctx,tp,eq?COL.green:COL.yellow,'',0,0,7);
+    textAt(ctx,'T',v.X(tp.x)-12,v.Y(tp.y)+18,{size:13,weight:700,color:COL.yellow});
+    dot(v,ctx,C,COL.red,'C',-14,16);
+    drawPencil(ctx,v.X(pen.x),v.Y(pen.y),0.35-clamp(S.om,-4,4)*0.05);
+    $('#rV').textContent=fmt(S.rr,1)+' cm'; $('#tdV').textContent=fmt(S.td,1)+' cm';
+    $('#pc').textContent=fmt(S.rr,1)+' cm'; $('#tp').textContent=fmt(S.td,1)+' cm';
+    const stEl=$('#st'); stEl.textContent=st; stEl.style.color=eq?'var(--f-green)':'var(--f-red)';
+    $('#go').textContent=S.drawing?'✏ Drawing…':'▶ Draw circle';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.2 SYMMETRY & FINDING THE CENTRE
+   Rotate: a flywheel spun with friction; the polygon only "looks the same"
+   at multiples of 360°/n, the circle at every angle.
+   Fold: the paper half really flips (scale cos a); the crease it leaves is
+   a diameter, and two creases cross at the centre.
+   ===================================================================== */
+function polyPts(n,R,rot){ const a=[], off=n===4?Math.PI/4:0; for(let k=0;k<n;k++) a.push(polar(R,Math.PI/2+off+rot+TAU*k/n)); return a; }
+function paperHalf(ctx,v,R,phi,up,sc,creases,flash){
+  ctx.save(); ctx.translate(v.cx,v.cy); ctx.rotate(-phi); ctx.scale(1,sc);
+  ctx.beginPath(); ctx.arc(0,0,R,up?Math.PI:0,up?TAU:Math.PI); ctx.closePath();
+  ctx.fillStyle=(up&&sc<0)?'#dbe7f6':'#f7fafd'; ctx.fill();
+  ctx.save(); ctx.clip();
+  creases.forEach((c,i)=>{ const a=phi-c.a, last=i===creases.length-1;
+    ctx.beginPath(); ctx.moveTo(-R*1.1*Math.cos(a),-R*1.1*Math.sin(a)); ctx.lineTo(R*1.1*Math.cos(a),R*1.1*Math.sin(a));
+    ctx.strokeStyle=COL.green; ctx.lineWidth=1.8+(last?3*flash:0); ctx.stroke(); });
+  ctx.restore();
+  ctx.lineWidth=3.2; ctx.strokeStyle=COL.blue; ctx.beginPath(); ctx.arc(0,0,R,up?Math.PI:0,up?TAU:Math.PI); ctx.stroke();
+  ctx.restore();
+}
+function buildA2(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    grp(btn('mRot','Rotate','active')+btn('mFold','Fold'))+
+    `<div id="rotUI">`+
+      grp(btn('sh0','Circle','small active')+btn('sh4','Square','small')+btn('sh5','Pentagon','small')+btn('sh6','Hexagon','small'))+
+      sld('rot','Turn by',0,360,1,0)+
+      grp(btn('spin','↻ Spin it','play'))+
+      cards(card('Turns that match','nrot','var(--f-blue)')+card('Mirror lines','nmir','var(--f-blue)')+card('Looks the same?','same',null,true))+
+    `</div><div id="foldUI" class="hidden">`+
+      sld('fa','Fold line angle',0,180,1,35)+
+      grp(btn('fold','Fold','play')+btn('reset','Reset'))+
+      cards(card('Creases','ncr','var(--f-green)')+card('Centre','cen',null)+card('Every crease passes through','thr',null,true))+
+    `</div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const S={mode:'rot',n:0,ang:0,om:0,same:1,fold:{x:0,v:0},phase:0,hold:0,phi:0,creases:[],flash:0,t:0};
+  toggleWire([$('#mRot'),$('#mFold')],b=>{ S.mode=b.id==='mRot'?'rot':'fold'; $('#rotUI').classList.toggle('hidden',S.mode!=='rot'); $('#foldUI').classList.toggle('hidden',S.mode!=='fold'); });
+  toggleWire([$('#sh0'),$('#sh4'),$('#sh5'),$('#sh6')],b=>{ S.n=+b.id.slice(2); });
+  $('#spin').onclick=()=>{ S.om=9; };
+  $('#rot').oninput=()=>{ S.om=0; };
+  $('#fold').onclick=()=>{ if(S.phase===0){ if(S.creases.length>=3) S.creases=[]; S.phi=+$('#fa').value*D2R; S.phase=1; } };
+  $('#reset').onclick=()=>{ S.creases=[]; };
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h); S.t+=dt;
+    const v=view(w,h,20), R=7.5, C=P(0,0);
+    if(S.mode==='rot'){
+      if(S.om>0.02){ S.om=spinDown(S.om,dt); S.ang+=S.om*dt; $('#rot').value=((S.ang*R2D)%360+360)%360; }
+      else { S.om=0; S.ang=approachAng(S.ang,+$('#rot').value*D2R,8,dt); }
+      $('#rotV').textContent=fmt(((S.ang*R2D)%360+360)%360,0)+'°';
+      const n=S.n, step=n?TAU/n:0;
+      let same=1; if(n){ const r=((S.ang%step)+step)%step; same=Math.min(r,step-r)<0.03?1:0; }
+      S.same=approach(S.same,same,10,dt);
+      // ghost (where it started) and the turned shape
+      if(n){ const g=polyPts(n,R,0), q=polyPts(n,R,S.ang);
+        [[g,'#c2d1e5',2.4,[7,6]],[q,COL.blue,3.4,null]].forEach(([pts,col,lwid,dash])=>{ ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=lwid; if(dash) ctx.setLineDash(dash); ctx.lineJoin='round'; ctx.beginPath();
+          pts.forEach((p,i)=>{ if(i) ctx.lineTo(v.X(p.x),v.Y(p.y)); else ctx.moveTo(v.X(p.x),v.Y(p.y)); }); ctx.closePath(); ctx.stroke(); ctx.restore(); });
+      } else { wCirc(v,ctx,C,R,'#c2d1e5',null,2.4,[7,6]); wCirc(v,ctx,C,R,COL.blue,null,3.4); }
+      // the turning marker: one spoke + one dot so the turn is visible
+      const a0=Math.PI/2+(n===4?Math.PI/4:0), mk=polar(R,a0+S.ang), mk0=polar(R,a0);
+      circ(ctx,v.X(mk0.x),v.Y(mk0.y),6,'#8195ab',null,2);
+      wLine(v,ctx,C,mk,COL.red,3); dot(v,ctx,mk,COL.red,'',0,0,6.5); dot(v,ctx,C,COL.red,'',0,0,4.5);
+      for(let k=1;k<(n||6);k++){ const a=a0+S.ang+TAU*k/(n||6); wLine(v,ctx,C,polar(R,a),'rgba(129,149,171,0.5)',1.6); }
+      banner(ctx,w,n?'Looks exactly the same ✓':'Looks the same at every angle ✓',COL.green,S.same);
+      $('#nrot').textContent=n?String(n):'∞'; $('#nmir').textContent=n?String(n):'∞';
+      const sEl=$('#same'); sEl.textContent=S.same>0.5?'Yes ✓':'No — turn more'; sEl.style.color=S.same>0.5?'var(--f-green)':'var(--f-red)';
+    } else {
+      // ---- paper folding ----
+      const f=S.fold;
+      if(S.phase===1){ springTo(f,Math.PI,34,6.5,dt); if(f.x>Math.PI-0.03&&Math.abs(f.v)<1.3){ S.phase=2; S.hold=0.55; S.creases.push({a:S.phi}); S.flash=1; } }
+      else if(S.phase===2){ springTo(f,Math.PI,34,6.5,dt); S.hold-=dt; if(S.hold<=0) S.phase=3; }
+      else if(S.phase===3){ springTo(f,0,26,6,dt); if(f.x<0.03&&Math.abs(f.v)<1){ f.x=0; f.v=0; S.phase=0; } }
+      S.flash=approach(S.flash,0,2.2,dt);
+      const phi=S.phase?S.phi:+$('#fa').value*D2R;
+      $('#faV').textContent=fmt(phi*R2D,0)+'°';
+      // soft shadow
+      paperHalf(ctx,v,R*v.s,phi,false,1,S.creases,S.flash);
+      paperHalf(ctx,v,R*v.s,phi,true,Math.cos(f.x),S.creases,S.flash);
+      if(S.phase===0) wInf(v,ctx,C,P(Math.cos(phi),Math.sin(phi)),COL.yellow,2.2,[8,6],R*1.08);
+      const two=S.creases.length>=2 && Math.abs(Math.sin(S.creases[0].a-S.creases[1].a))>0.1;
+      if(two){ const pulse=(Math.sin(S.t*4)+1)/2; circ(ctx,v.X(0),v.Y(0),11+pulse*7,COL.red,null,2); dot(v,ctx,C,COL.red,'O  centre',34,-16,6.5); }
+      banner(ctx,w,'Edges coincide — the crease is a diameter ✓',COL.green,S.phase===2?1:0);
+      $('#ncr').textContent=S.creases.length+' / 2+'; const cEl=$('#cen'); cEl.textContent=two?'Found ✓':'—'; cEl.style.color=two?'var(--f-green)':'var(--text-3)';
+      $('#thr').textContent=S.creases.length?'The centre ✓':'—';
+      $('#fold').textContent=S.phase?'Folding…':'Fold';
+    }
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.3 CIRCLES THROUGH TWO POINTS
+   Centre O slides on the perpendicular bisector: R = √(a² + t²), a = AB/2.
+   ===================================================================== */
+function buildA3(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    sld('t','Centre O on the bisector',-7,7,0.05,2.5)+
+    sld('ab','Distance AB',2,8,0.1,4.4)+
+    grp(btn('sweep','⇅ Sweep O','play')+btn('dia','O → midpoint')+btn('all','Show all circles'))+
+    cards(card('Radius  OA = OB','R','var(--f-red)')+card('Smallest radius','Rm','var(--f-green)')+card('Circles through A, B','cnt',null,true));
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const S={t:{x:2.5,v:0},a:2.2,sweep:false,ph:0,all:0,allOn:false};
+  $('#sweep').onclick=()=>{ S.sweep=!S.sweep; if(S.sweep) S.ph=Math.asin(clamp(+$('#t').value/6,-1,1)); };
+  $('#dia').onclick=()=>{ S.sweep=false; $('#t').value=0; };
+  $('#all').onclick=()=>{ S.allOn=!S.allOn; $('#all').classList.toggle('active',S.allOn); };
+  $('#t').oninput=()=>{ S.sweep=false; };
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const v=view(w,h,18);
+    if(S.sweep){ S.ph+=dt*0.9; $('#t').value=6*Math.sin(S.ph); }
+    S.a=approach(S.a,+$('#ab').value/2,10,dt);
+    springTo(S.t,+$('#t').value,55,9,dt);
+    S.all=approach(S.all,S.allOn?1:0,2.4,dt);
+    const a=S.a, t=S.t.x, A=P(-a,0), B=P(a,0), O=P(0,t), R=Math.hypot(a,t);
+    // perpendicular bisector
+    wInf(v,ctx,P(0,0),P(0,1),COL.green,2.2,[9,6],12);
+    // every circle (centres stacked along the bisector)
+    if(S.all>0.02) for(let k=-9;k<=9;k++){ const tk=k*0.9; if(Math.abs(tk)>S.all*9) continue;
+      wCirc(v,ctx,P(0,tk),Math.hypot(a,tk),'rgba(47,143,224,0.30)',null,1.6); circ(ctx,v.X(0),v.Y(tk),2.8,null,'rgba(31,157,85,0.7)',1); }
+    if(S.all>0.02) wCirc(v,ctx,P(0,0),a,COL.green,null,2.2,[6,5]);
+    wCirc(v,ctx,O,R,COL.blue,FADE_B,3.4);
+    wLine(v,ctx,O,A,COL.red,2.6); wLine(v,ctx,O,B,COL.red,2.6);
+    wLine(v,ctx,A,B,COL.ink,3.2); ticks(v,ctx,O,A,1,COL.red); ticks(v,ctx,O,B,1,COL.red);
+    dot(v,ctx,A,COL.ink,'A',-16,-4); dot(v,ctx,B,COL.ink,'B',16,-4);
+    dot(v,ctx,O,COL.yellow,'O',16,-14,7);
+    const isDia=Math.abs(t)<0.06;
+    banner(ctx,w,'AB is a diameter — the smallest circle',COL.green,isDia?1:0);
+    $('#tV').textContent=fmt(t,2); $('#abV').textContent=fmt(a*2,1)+' cm';
+    $('#R').textContent=fmt(R,2)+' cm'; $('#Rm').textContent=fmt(a,2)+' cm (AB÷2)'; $('#cnt').textContent='Infinitely many';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.4 CIRCUMCIRCLE OF THREE POINTS
+   O = intersection of perpendicular bisectors. C follows its slider on a
+   spring, so presets visibly swing into place.
+   ===================================================================== */
+function buildA4(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    grp(btn('pa','Acute','small')+btn('pr','Right','small')+btn('po','Obtuse','small')+btn('pc','Collinear','small'))+
+    sld('cx','C  left ↔ right',-6,6,0.05,0.8)+
+    sld('cy','C  down ↔ up',-5,5.5,0.05,3.6)+
+    cards(card('Triangle','ty','var(--f-blue)')+card('Centre O is','io')+card('Radius  OA = OB = OC','R','var(--f-red)',true));
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const A=P(-3,-1.5), B=P(3,-1.5), S={cx:{x:0.8,v:0},cy:{x:3.6,v:0},grow:0};
+  const set=(x,y)=>{ $('#cx').value=x; $('#cy').value=y; };
+  $('#pa').onclick=()=>set(0.8,3.6); $('#pr').onclick=()=>set(0,1.5); $('#po').onclick=()=>set(0.5,-0.2); $('#pc').onclick=()=>set(4.5,-1.5);
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const v=view(w,h,16,0.5,0.46);
+    springTo(S.cx,+$('#cx').value,45,7,dt); springTo(S.cy,+$('#cy').value,45,7,dt); S.grow=approach(S.grow,1,1.6,dt);
+    const C=P(S.cx.x,S.cy.x), col=Math.abs(C.y-A.y)<0.03;
+    const O=col?null:circum(A,B,C);
+    // bisectors
+    [[A,B],[B,C],[C,A]].forEach(([p,q])=>{ const m=P((p.x+q.x)/2,(p.y+q.y)/2), d=vunit(vsub(q,p));
+      wInf(v,ctx,m,P(-d.y,d.x),COL.green,2,[8,6],40*S.grow);
+      dot(v,ctx,m,COL.green,'',0,0,3.2); });
+    // circle
+    if(O && O.r<60){ wCirc(v,ctx,O,O.r,COL.blue,FADE_B,3.4); [A,B,C].forEach(p=>wLine(v,ctx,O,p,COL.red,2,[6,5])); }
+    // triangle
+    const tri=[A,B,C]; ctx.save(); ctx.strokeStyle=COL.ink; ctx.lineWidth=3.2; ctx.lineJoin='round'; ctx.beginPath(); tri.forEach((p,i)=>{ if(i) ctx.lineTo(v.X(p.x),v.Y(p.y)); else ctx.moveTo(v.X(p.x),v.Y(p.y)); }); ctx.closePath(); ctx.stroke(); ctx.restore();
+    const angs=col?[0,0,180]:[angBetween(A,B,C).deg,angBetween(B,C,A).deg,angBetween(C,A,B).deg];
+    const mx=Math.max(...angs), type=col?'Collinear':Math.abs(mx-90)<1.2?'Right':mx>90?'Obtuse':'Acute';
+    if(type==='Right'){ const k=angs.indexOf(mx), V=[A,B,C][k]; rightMark(v,ctx,V,tri[(k+1)%3],tri[(k+2)%3],14,COL.red); }
+    dot(v,ctx,A,COL.ink,'A',-16,10); dot(v,ctx,B,COL.ink,'B',16,10); dot(v,ctx,C,COL.yellow,'C',0,-18,7);
+    if(O){ const pulse=type==='Right'?(Math.sin(performance.now()/260)+1)/2:0; if(pulse) circ(ctx,v.X(O.x),v.Y(O.y),10+pulse*6,COL.red,null,1.8); dot(v,ctx,O,COL.red,'O',14,-14,6.5); }
+    banner(ctx,w,'No circle — the bisectors never meet',COL.red,col?1:0);
+    $('#cxV').textContent=fmt(C.x,2); $('#cyV').textContent=fmt(C.y,2);
+    $('#ty').textContent=type;
+    const io=$('#io'); io.textContent=col?'—':type==='Right'?'On the hypotenuse':type==='Obtuse'?'Outside':'Inside'; io.style.color=type==='Right'?'var(--f-green)':'var(--text-1)';
+    $('#R').textContent=O&&O.r<60?fmt(O.r,2)+' cm':'—';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.5 EQUAL CHORDS ↔ EQUAL ANGLES AT THE CENTRE
+   chord = 2R·sin(θ/2). A thread across a wheel; the wheel spins down
+   under friction and the thread keeps its length and its angle.
+   ===================================================================== */
+function buildA5(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    sld('th','Thread angle ∠ACB',10,180,1,70)+
+    sld('rho','Turn the wheel',0,360,1,0)+
+    sld('rad','Radius  r',3,8,0.1,5)+
+    grp(btn('spin','↻ Spin the wheel','play'))+
+    cards(card('Thread AB','l1','var(--f-green)')+card('Thread DE','l2','var(--f-green)')+card('∠ACB','a1','var(--f-red)')+card('∠DCE','a2','var(--f-red)'));
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const S={th:70*D2R,rho:0,om:0,rad:5};
+  $('#spin').onclick=()=>{ S.om=10; };
+  $('#rho').oninput=()=>{ S.om=0; };
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    S.th=approach(S.th,+$('#th').value*D2R,10,dt); S.rad=approach(S.rad,+$('#rad').value,9,dt);
+    if(S.om>0.02){ S.om=spinDown(S.om,dt); S.rho+=S.om*dt; $('#rho').value=((S.rho*R2D)%360+360)%360; }
+    else { S.om=0; S.rho=approachAng(S.rho,+$('#rho').value*D2R,8,dt); }
+    const R=S.rad, v=view(w,h,Math.max(16,R*2.7)), C=P(0,0), th=S.th, c0=Math.PI/2;
+    const A=polar(R,c0+th/2), B=polar(R,c0-th/2), D=polar(R,c0+th/2+S.rho), E=polar(R,c0-th/2+S.rho);
+    // wheel: tyre, spokes, valve — all turn with rho
+    wCirc(v,ctx,C,R,COL.blue,'#fff',3.6); wCirc(v,ctx,C,R*0.88,'rgba(47,143,224,0.35)',null,1.6);
+    for(let k=0;k<6;k++) wLine(v,ctx,polar(R*0.1,S.rho+k*Math.PI/3),polar(R*0.88,S.rho+k*Math.PI/3),'rgba(129,149,171,0.55)',2);
+    circ(ctx,v.X(0),v.Y(0),9,COL.ink,'#fff',2.4);
+    const vv=polar(R*0.94,S.rho+0.5); circ(ctx,v.X(vv.x),v.Y(vv.y),4,null,COL.ink,1);
+    // before: ghost thread
+    wLine(v,ctx,C,A,'rgba(217,67,43,0.3)',2,[6,5]); wLine(v,ctx,C,B,'rgba(217,67,43,0.3)',2,[6,5]); wLine(v,ctx,A,B,'rgba(31,157,85,0.45)',2.4,[7,6]);
+    textAt(ctx,'A',v.X(A.x)-14,v.Y(A.y)-8,{size:13,weight:700,color:COL.mid,align:'center'}); textAt(ctx,'B',v.X(B.x)+14,v.Y(B.y)-8,{size:13,weight:700,color:COL.mid,align:'center'});
+    // after: turned thread
+    angMark(v,ctx,C,c0-th/2+S.rho,th,Math.min(46,R*v.s*0.35),COL.red,fmt(th*R2D,0)+'°',FADE_R);
+    wLine(v,ctx,C,D,COL.red,2.8); wLine(v,ctx,C,E,COL.red,2.8); wLine(v,ctx,D,E,COL.green,4.2);
+    ticks(v,ctx,A,B,2,'rgba(31,157,85,0.6)'); ticks(v,ctx,D,E,2,COL.green);
+    [[D,'D',c0+th/2+S.rho],[E,'E',c0-th/2+S.rho]].forEach(([p,l,a])=>{
+      dot(v,ctx,p,COL.yellow,'',0,0,6.5);
+      textAt(ctx,l,v.X(p.x)+20*Math.cos(a),v.Y(p.y)-20*Math.sin(a),{size:13,weight:700,color:COL.yellow,align:'center',baseline:'middle'}); });
+    dot(v,ctx,C,COL.red,'C',-14,14,5);
+    const len=chordLen(R,R*Math.cos(th/2));
+    $('#thV').textContent=fmt(th*R2D,0)+'°'; $('#rhoV').textContent=fmt(((S.rho*R2D)%360+360)%360,0)+'°'; $('#radV').textContent=fmt(R,1)+' cm';
+    $('#l1').textContent=fmt(vlen(vsub(A,B)),2)+' cm'; $('#l2').textContent=fmt(vlen(vsub(D,E)),2)+' cm';
+    $('#a1').textContent=fmt(angBetween(C,A,B).deg,0)+'°'; $('#a2').textContent=fmt(angBetween(C,D,E).deg,0)+'°';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.6 CENTRE → MIDPOINT OF A CHORD
+   P slides along the chord on a spring. CP ⟂ AB exactly when AP = PB.
+   ===================================================================== */
+function buildA6(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    sld('d','Chord distance from C',0.3,4.6,0.05,2)+
+    sld('tilt','Tilt of chord',0,360,1,25)+
+    sld('s','Point P along chord',-0.95,0.95,0.01,0.55)+
+    grp(btn('mid','P → midpoint','play'))+
+    cards(card('AP','ap','var(--f-blue)')+card('PB','pb','var(--f-blue)')+card('∠CPB','ang',null,true));
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const S={d:{x:2,v:0},s:{x:0.55,v:0},tilt:25*D2R};
+  $('#mid').onclick=()=>{ $('#s').value=0; };
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const v=view(w,h,14), R=5, C=P(0,0);
+    springTo(S.d,+$('#d').value,70,10,dt); springTo(S.s,+$('#s').value,85,8,dt); S.tilt=approachAng(S.tilt,+$('#tilt').value*D2R,10,dt);
+    const d=clamp(S.d.x,0.05,4.9), hh=Math.sqrt(R*R-d*d), n=polar(1,S.tilt), tv=P(-n.y,n.x);
+    const M=vmul(n,d), A=vsub(M,vmul(tv,hh)), B=vadd(M,vmul(tv,hh)), Pp=vadd(M,vmul(tv,S.s.x*hh));
+    wCirc(v,ctx,C,R,COL.blue,FADE_B,3.4);
+    wLine(v,ctx,C,A,'rgba(217,67,43,0.45)',1.8,[5,5]); wLine(v,ctx,C,B,'rgba(217,67,43,0.45)',1.8,[5,5]);
+    wLine(v,ctx,A,Pp,COL.blue,4.2); wLine(v,ctx,Pp,B,COL.green,4.2);
+    const dg=angBetween(Pp,C,B).deg, perp=Math.abs(dg-90)<0.8;
+    wLine(v,ctx,C,Pp,perp?COL.green:COL.red,3);
+    if(perp) rightMark(v,ctx,Pp,C,B,16,COL.green);
+    else { const ab=angBetween(Pp,C,B); angMark(v,ctx,Pp,ab.a0,ab.sweep,24,COL.red,fmt(dg,0)+'°',FADE_R); }
+    if(perp){ ticks(v,ctx,A,Pp,1,COL.blue); ticks(v,ctx,Pp,B,1,COL.green); }
+    dot(v,ctx,C,COL.red,'C',-14,14); dot(v,ctx,A,COL.ink,'',0,0);
+    textAt(ctx,'A',v.X(A.x)-18*tv.x,v.Y(A.y)+18*tv.y,{size:13,weight:700,color:COL.ink,align:'center',baseline:'middle'});
+    dot(v,ctx,B,COL.ink,'',0,0);
+    textAt(ctx,'B',v.X(B.x)+18*tv.x,v.Y(B.y)-18*tv.y,{size:13,weight:700,color:COL.ink,align:'center',baseline:'middle'});
+    dot(v,ctx,Pp,COL.yellow,'P',-n.x*18,n.y*18,6.5);
+    banner(ctx,w,'AP = PB  and  CP ⟂ AB ✓',COL.green,perp?1:0);
+    $('#dV').textContent=fmt(d,2)+' cm'; $('#tiltV').textContent=fmt(((S.tilt*R2D)%360+360)%360,0)+'°'; $('#sV').textContent=fmt(S.s.x,2);
+    $('#ap').textContent=fmt(hh*(1+S.s.x),2)+' cm'; $('#pb').textContent=fmt(hh*(1-S.s.x),2)+' cm';
+    const aEl=$('#ang'); aEl.textContent=fmt(dg,1)+'°'+(perp?'  = 90° ✓':''); aEl.style.color=perp?'var(--f-green)':'var(--f-red)';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.7 EQUAL CHORDS ARE EQUIDISTANT
+   A tracing-paper copy of chord + perpendicular turns about C like a
+   flywheel (friction spin-down). Its midpoint traces a circle of radius d.
+   ===================================================================== */
+function buildA7(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    sld('L','Chord length',1,10,0.1,8)+
+    sld('rho','Turn the tracing paper',0,360,1,0)+
+    grp(btn('spin','↻ Spin the paper','play')+btn('back','Back to start'))+
+    cards(card('Chord','cl','var(--f-blue)')+card('Distance from C','dd','var(--f-green)')+card('After the turn, distance is','d2','var(--f-green)',true));
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const S={L:8,rho:0,om:0}, n0=0.95, R=5;
+  $('#spin').onclick=()=>{ S.om=11; };
+  $('#back').onclick=()=>{ S.om=0; $('#rho').value=0; };
+  $('#rho').oninput=()=>{ S.om=0; };
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const v=view(w,h,15), C=P(0,0);
+    S.L=approach(S.L,+$('#L').value,10,dt);
+    if(S.om>0.02){ S.om=spinDown(S.om,dt); S.rho+=S.om*dt; $('#rho').value=((S.rho*R2D)%360+360)%360; }
+    else { S.om=0; S.rho=approachAng(S.rho,+$('#rho').value*D2R,8,dt); }
+    const hf=S.L/2, d=Math.sqrt(Math.max(0,R*R-hf*hf)), n=polar(1,n0), tv=P(-n.y,n.x);
+    // base paper
+    wCirc(v,ctx,C,R,COL.blue,'#fff',3.4);
+    const M0=vmul(n,d), A0=vsub(M0,vmul(tv,hf)), B0=vadd(M0,vmul(tv,hf));
+    wLine(v,ctx,A0,B0,'rgba(47,143,224,0.55)',3,[8,6]); wLine(v,ctx,C,M0,'rgba(31,157,85,0.5)',2,[4,5]);
+    // trace of the midpoint
+    wArc(v,ctx,C,d,n0,clamp(S.rho,-TAU,TAU),COL.green,3.2);
+    // tracing paper (turned)
+    ctx.save(); ctx.translate(v.cx,v.cy); ctx.rotate(-S.rho);
+    const sq=(R+1.4)*v.s; ctx.fillStyle='rgba(217,160,23,0.07)'; ctx.strokeStyle=COL.yellow; ctx.lineWidth=2; ctx.setLineDash([9,6]); rrect(ctx,-sq,-sq,2*sq,2*sq,14); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(0,0,R*v.s,0,TAU); ctx.strokeStyle='rgba(217,160,23,0.8)'; ctx.lineWidth=2; ctx.stroke();
+    const pa=(p)=>[p.x*v.s,-p.y*v.s];
+    ctx.strokeStyle=COL.green; ctx.lineWidth=4.2; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(...pa(A0)); ctx.lineTo(...pa(B0)); ctx.stroke();
+    ctx.lineWidth=2.6; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(...pa(M0)); ctx.stroke();
+    ctx.restore();
+    const Mr=polar(d,n0+S.rho), Ar=polar(R,0);
+    dot(v,ctx,C,COL.red,'C',-14,14); dot(v,ctx,M0,'#8195ab','',0,0,4); dot(v,ctx,Mr,COL.green,'',0,0,6.5);
+    textAt(ctx,'d = '+fmt(d,2),v.X(Mr.x/2)+Math.cos(n0+S.rho+Math.PI/2)*16*-1,v.Y(Mr.y/2)+Math.sin(n0+S.rho+Math.PI/2)*16,{size:13,weight:700,color:COL.green,align:'center',baseline:'middle'});
+    $('#LV').textContent=fmt(S.L,1)+' cm'; $('#rhoV').textContent=fmt(((S.rho*R2D)%360+360)%360,0)+'°';
+    $('#cl').textContent=fmt(S.L,2)+' cm'; $('#dd').textContent=fmt(d,2)+' cm'; $('#d2').textContent=fmt(vlen(Mr),2)+' cm  (unchanged ✓)';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.8 LONGER CHORD, CLOSER TO THE CENTRE  (the textbook's Table 1)
+   Pushing / pulling glides the chord on a slow spring; length = 2√(r²−d²).
+   ===================================================================== */
+function buildA8(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    sld('d','Distance of chord from C',0,5,0.05,3.5)+
+    grp(btn('push','Push away ↑')+btn('pull','Pull in ↓'))+
+    grp(btn('rec','＋ Record','play')+btn('clr','Clear'))+
+    `<div class="control-group"><table class="log"><thead><tr><th>#</th><th>Length of chord</th><th>Distance from C</th></tr></thead><tbody id="rows"></tbody></table></div>`+
+    cards(card('Chord now','cl','var(--f-blue)')+card('Distance now','dd','var(--f-green)'));
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const R=5, S={d:{x:3.5,v:0},tgt:3.5,slow:false,rec:[]};
+  const rows=()=>{ $('#rows').innerHTML=S.rec.map((r,i)=>`<tr><td>${i+1}</td><td>${fmt(r.L,2)}</td><td>${fmt(r.d,2)}</td></tr>`).join('')||'<tr><td colspan="3">—</td></tr>'; };
+  rows();
+  $('#d').oninput=()=>{ S.tgt=+$('#d').value; S.slow=false; };
+  $('#push').onclick=()=>{ S.tgt=R; $('#d').value=R; S.slow=true; };
+  $('#pull').onclick=()=>{ S.tgt=0; $('#d').value=0; S.slow=true; };
+  $('#rec').onclick=()=>{ if(S.rec.length<8){ const d=clamp(S.d.x,0,R); S.rec.push({d,L:chordLen(R,d)}); rows(); } };
+  $('#clr').onclick=()=>{ S.rec=[]; rows(); };
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const v=view(w,h,14), C=P(0,0);
+    if(S.slow) springTo(S.d,S.tgt,7,5.5,dt); else springTo(S.d,S.tgt,70,10,dt);
+    S.d.x=clamp(S.d.x,0,R);
+    const d=S.d.x, L=chordLen(R,d);
+    wCirc(v,ctx,C,R,COL.blue,FADE_B,3.4);
+    S.rec.forEach((r,i)=>{ const hf=r.L/2; wLine(v,ctx,P(-hf,r.d),P(hf,r.d),'rgba(47,143,224,0.55)',2.4); textAt(ctx,'#'+(i+1),v.X(hf)+12,v.Y(r.d)+4,{size:11,weight:700,color:COL.blue}); });
+    const dia=d<0.05;
+    wLine(v,ctx,C,P(0,d),COL.green,3); if(d>0.25) rightMark(v,ctx,P(0,d),C,P(1,d),12,COL.green);
+    wLine(v,ctx,P(-L/2,d),P(L/2,d),dia?COL.green:COL.blue,5);
+    dot(v,ctx,C,COL.red,'C',-14,14); dot(v,ctx,P(0,d),COL.yellow,'',0,0,6);
+    textAt(ctx,'d = '+fmt(d,2),v.X(0)+10,v.Y(d/2)+4,{size:13,weight:700,color:COL.green});
+    textAt(ctx,fmt(L,2)+' cm',v.X(0),v.Y(d)-12,{size:13,weight:700,color:dia?COL.green:COL.blue,align:'center'});
+    banner(ctx,w,dia?'Diameter — the longest chord ✓':d>R-0.06?'The chord shrinks to a point':'',dia?COL.green:COL.red,(dia||d>R-0.06)?1:0);
+    $('#dV').textContent=fmt(S.tgt,2)+' cm'; $('#cl').textContent=fmt(L,2)+' cm'; $('#dd').textContent=fmt(d,2)+' cm';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.9 ARC AT THE CENTRE vs ON THE CIRCLE
+   K sits at the top; arc AKB sweeps α. Points P, Q, R lie on the rest
+   of the circle. The angles are measured from the drawn geometry.
+   ===================================================================== */
+function buildA9(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    sld('al','Arc AKB at the centre',20,340,1,100)+
+    sld('u1','Point P',0.05,0.95,0.01,0.2)+sld('u2','Point Q',0.05,0.95,0.01,0.55)+sld('u3','Point R',0.05,0.95,0.01,0.85)+
+    grp(btn('sw','⇄ Sweep P','play')+btn('dia','Diameter'))+
+    cards(card('At centre ∠AOB','ac','var(--f-red)')+card('∠APB','ap','var(--f-green)')+card('∠AQB','aq','var(--f-green)')+card('∠ARB','ar','var(--f-green)')+card('Centre ÷ circle','rt','var(--f-blue)',true));
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const S={al:{x:100*D2R,v:0},sweep:false,ph:0,u:[0.2,0.55,0.85]};
+  $('#sw').onclick=()=>{ S.sweep=!S.sweep; S.ph=Math.asin(clamp((+$('#u1').value-0.5)/0.4,-1,1)); $('#sw').classList.toggle('active',S.sweep); };
+  $('#u1').oninput=()=>{ S.sweep=false; $('#sw').classList.remove('active'); };
+  $('#dia').onclick=()=>{ $('#al').value=180; };
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const v=view(w,h,14), R=5, O=P(0,0);
+    if(S.sweep){ S.ph+=dt*1.1; $('#u1').value=0.5+0.4*Math.sin(S.ph); }
+    springTo(S.al,+$('#al').value*D2R,60,9,dt);
+    ['u1','u2','u3'].forEach((id,i)=>{ S.u[i]=approach(S.u[i],+$('#'+id).value,S.sweep&&i===0?30:12,dt); });
+    const al=S.al.x, A=polar(R,Math.PI/2+al/2), B=polar(R,Math.PI/2-al/2), K=polar(R,Math.PI/2);
+    wArc(v,ctx,O,R,Math.PI/2+al/2,TAU-al,COL.blue,3.2);
+    wArc(v,ctx,O,R,Math.PI/2-al/2,al,COL.red,6);
+    // centre angle
+    wLine(v,ctx,O,A,COL.red,2.6); wLine(v,ctx,O,B,COL.red,2.6);
+    const cdeg=al*R2D; angMark(v,ctx,O,Math.PI/2-al/2,al,26,COL.red,fmt(cdeg,0)+'°',FADE_R);
+    // points on the rest of the circle
+    const pts=S.u.map(u=>polar(R,Math.PI/2+al/2+u*(TAU-al))), names=['P','Q','R'], degs=[];
+    pts.forEach((p,i)=>{
+      const col=i===0?COL.green:'rgba(31,157,85,0.6)', ab=angBetween(p,A,B); degs.push(ab.deg);
+      wLine(v,ctx,p,A,col,i===0?2.6:1.9,i?[6,5]:null); wLine(v,ctx,p,B,col,i===0?2.6:1.9,i?[6,5]:null);
+      angMark(v,ctx,p,ab.a0,ab.sweep,i===0?30:24,COL.green,fmt(ab.deg,0)+'°',i===0?FADE_G:null);
+      dot(v,ctx,p,COL.yellow,'',0,0,6);
+      const a=Math.atan2(p.y,p.x); textAt(ctx,names[i],v.X(p.x)+Math.cos(a)*(i===0?44:38)*0.6,v.Y(p.y)-Math.sin(a)*(i===0?44:38)*0.6,{size:13,weight:700,color:COL.yellow,align:'center',baseline:'middle'});
+    });
+    dot(v,ctx,A,COL.ink,'',0,0,5.5); dot(v,ctx,B,COL.ink,'',0,0,5.5); dot(v,ctx,K,COL.red,'K',0,-16,4); dot(v,ctx,O,COL.red,'O',-14,16,4.5);
+    [[A,'A'],[B,'B']].forEach(([p,l])=>{ const a=Math.atan2(p.y,p.x); textAt(ctx,l,v.X(p.x)+Math.cos(a)*18,v.Y(p.y)-Math.sin(a)*18,{size:13,weight:700,color:COL.ink,align:'center',baseline:'middle'}); });
+    $('#alV').textContent=fmt(cdeg,0)+'°'; ['u1','u2','u3'].forEach(id=>$('#'+id+'V').textContent='');
+    $('#ac').textContent=fmt(cdeg,1)+'°'; $('#ap').textContent=fmt(degs[0],1)+'°'; $('#aq').textContent=fmt(degs[1],1)+'°'; $('#ar').textContent=fmt(degs[2],1)+'°';
+    $('#rt').textContent='2 × ('+fmt(degs[0],1)+'°) = '+fmt(cdeg,1)+'°';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.10 ANGLE IN A SEMICIRCLE
+   P rides the circle (or is pushed off it on a spring): 90° only on it.
+   ===================================================================== */
+function buildA10(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    sld('ph','Position of P round the circle',8,352,1,70)+
+    sld('k','P: distance from centre',0.5,1.5,0.01,1)+
+    grp(btn('sw','⟳ Sweep P','play')+btn('on','Put P on circle'))+
+    cards(card('∠APB','ap',null,true)+card('∠A','aa','var(--f-blue)')+card('∠B','ab','var(--f-blue)'));
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const S={ph:70*D2R,k:{x:1,v:0},sweep:false,om:0,trail:[]};
+  $('#sw').onclick=()=>{ S.sweep=!S.sweep; $('#sw').classList.toggle('active',S.sweep); };
+  $('#ph').oninput=()=>{ S.sweep=false; $('#sw').classList.remove('active'); };
+  $('#on').onclick=()=>{ $('#k').value=1; };
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const v=view(w,h,14), R=5, O=P(0,0), A=P(-R,0), B=P(R,0);
+    if(S.sweep){ S.om=approach(S.om,1.3,2.5,dt); } else S.om=approach(S.om,0,5,dt);
+    if(S.om>0.01){ let p=(+$('#ph').value*D2R+S.om*dt); let deg=p*R2D; if(deg>352) deg=8+(deg-352); $('#ph').value=deg; }
+    S.ph=approachAng(S.ph,+$('#ph').value*D2R,S.sweep?30:10,dt);
+    springTo(S.k,+$('#k').value,60,6,dt);
+    const Pp=polar(R*S.k.x,S.ph);
+    S.trail.push(Pp); if(S.trail.length>16) S.trail.shift();
+    wCirc(v,ctx,O,R,COL.blue,FADE_B,3.4); wLine(v,ctx,A,B,COL.red,3.2);
+    if(S.sweep||S.om>0.2) S.trail.forEach((q,i)=>{ const a=i/S.trail.length*0.28; wLine(v,ctx,q,A,'rgba(31,157,85,'+a+')',1.6); wLine(v,ctx,q,B,'rgba(31,157,85,'+a+')',1.6); });
+    const ab=angBetween(Pp,A,B), deg=ab.deg, ok=Math.abs(deg-90)<0.6;
+    wLine(v,ctx,Pp,A,ok?COL.green:COL.red,3); wLine(v,ctx,Pp,B,ok?COL.green:COL.red,3);
+    if(ok) rightMark(v,ctx,Pp,A,B,15,COL.green); else angMark(v,ctx,Pp,ab.a0,ab.sweep,26,COL.red,fmt(deg,0)+'°',FADE_R);
+    dot(v,ctx,A,COL.ink,'A',-16,0); dot(v,ctx,B,COL.ink,'B',16,0); dot(v,ctx,O,COL.red,'O',0,16,4.5);
+    const pa=S.ph; dot(v,ctx,Pp,COL.yellow,'',0,0,7); textAt(ctx,'P',v.X(Pp.x)+Math.cos(pa)*20,v.Y(Pp.y)-Math.sin(pa)*20,{size:13,weight:700,color:COL.yellow,align:'center',baseline:'middle'});
+    banner(ctx,w,'The angle in a semicircle is 90° ✓',COL.green,ok?1:0);
+    $('#phV').textContent=fmt(S.ph*R2D%360,0)+'°'; $('#kV').textContent=fmt(S.k.x,2)+' × r';
+    const e=$('#ap'); e.textContent=fmt(deg,1)+'°'+(ok?'  ✓':S.k.x>1?'  (outside → less)':'  (inside → more)'); e.style.color=ok?'var(--f-green)':'var(--f-red)';
+    $('#aa').textContent=fmt(angBetween(A,B,Pp).deg,1)+'°'; $('#ab').textContent=fmt(angBetween(B,A,Pp).deg,1)+'°';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.11 CONCYCLIC POINTS
+   Circle through A, B, C. D joins it only when ∠ADB = ∠ACB (same side).
+   ===================================================================== */
+function buildA11(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    sld('cx','C  left ↔ right',-5,5,0.05,-1)+
+    sld('dx','D  left ↔ right',-8,8,0.05,4.2)+
+    sld('dy','D  down ↔ up',0.6,7.5,0.05,2)+
+    grp(btn('snap','Snap D onto circle','play'))+
+    cards(card('∠ACB','ac','var(--f-red)')+card('∠ADB','ad','var(--f-red)')+card('D is','st',null,true));
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const A=P(-3,0), B=P(3,0), CY=3.5, S={cx:{x:-1,v:0},dx:{x:4.2,v:0},dy:{x:2,v:0},ok:0};
+  $('#snap').onclick=()=>{
+    const O=circum(A,B,P(+$('#cx').value,CY)); if(!O) return;
+    let x=+$('#dx').value, dxo=x-O.x; if(Math.abs(dxo)>O.r*0.98){ x=O.x+Math.sign(dxo)*O.r*0.98; dxo=x-O.x; }
+    const yy=Math.sqrt(Math.max(0,O.r*O.r-dxo*dxo)), c=[O.y+yy,O.y-yy].filter(y=>y>=0.6&&y<=7.5);
+    if(c.length){ $('#dx').value=x; $('#dy').value=Math.max(...c); }
+  };
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const v=view(w,h,14.5,0.5,0.62);
+    springTo(S.cx,+$('#cx').value,55,8,dt); springTo(S.dx,+$('#dx').value,55,8,dt); springTo(S.dy,+$('#dy').value,55,8,dt);
+    const C=P(S.cx.x,CY), D=P(S.dx.x,S.dy.x), O=circum(A,B,C);
+    const ac=angBetween(C,A,B), ad=angBetween(D,A,B), eq=Math.abs(ac.deg-ad.deg)<0.4;
+    S.ok=approach(S.ok,eq?1:0,9,dt);
+    wLine(v,ctx,A,B,COL.ink,3.4);
+    if(O&&O.r<40) wCirc(v,ctx,O,O.r,eq?COL.green:COL.blue,eq?FADE_G:FADE_B,3+S.ok*1.6);
+    [[C,ac,1],[D,ad,0]].forEach(([p,a,isC])=>{
+      const col=eq?COL.green:COL.red;
+      wLine(v,ctx,p,A,col,2.6); wLine(v,ctx,p,B,col,2.6);
+      angMark(v,ctx,p,a.a0,a.sweep,isC?30:24,col,fmt(a.deg,1)+'°',eq?FADE_G:FADE_R);
+    });
+    dot(v,ctx,A,COL.ink,'A',-16,12); dot(v,ctx,B,COL.ink,'B',16,12);
+    dot(v,ctx,C,COL.yellow,'C',0,-18,6.5); dot(v,ctx,D,eq?COL.green:COL.yellow,'D',0,-18,7);
+    if(O) dot(v,ctx,O,'rgba(129,149,171,0.9)','',0,0,3);
+    banner(ctx,w,'∠ACB = ∠ADB → A, B, C, D lie on one circle ✓',COL.green,S.ok);
+    const rel=O?Math.hypot(D.x-O.x,D.y-O.y)-O.r:0, stt=Math.abs(rel)<0.07?'On the circle':rel<0?'Inside':'Outside';
+    $('#cxV').textContent=fmt(C.x,2); $('#dxV').textContent=fmt(D.x,2); $('#dyV').textContent=fmt(D.y,2);
+    $('#ac').textContent=fmt(ac.deg,1)+'°'; $('#ad').textContent=fmt(ad.deg,1)+'°';
+    const e=$('#st'); e.textContent=eq?'On the circle ✓':(stt==='On the circle'?'Almost on…':stt+(rel<0?' → ∠ADB larger':' → ∠ADB smaller')); e.style.color=eq?'var(--f-green)':'var(--f-red)';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.12 CYCLIC QUADRILATERAL
+   Interior angle at a vertex V: π − turning angle of the boundary.
+   D can be pushed off the circle: then the pairs stop adding to 180°.
+   ===================================================================== */
+function buildA12(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    sld('a0','Turn the quadrilateral',0,360,1,30)+
+    sld('g1','Arc AB',40,150,1,90)+sld('g2','Arc BC',40,150,1,80)+sld('g3','Arc CD',40,150,1,100)+
+    sld('k','Push D off the circle',0.6,1.4,0.01,1)+
+    grp(btn('on','Put D on circle','play'))+
+    cards(card('∠A','qa','var(--f-red)')+card('∠C','qc','var(--f-red)')+card('∠B','qb','var(--f-green)')+card('∠D','qd','var(--f-green)')+card('∠A + ∠C','s1',null)+card('∠B + ∠D','s2',null));
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const S={a0:30*D2R,g:[90*D2R,80*D2R,100*D2R],k:{x:1,v:0}};
+  $('#on').onclick=()=>{ $('#k').value=1; };
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const v=view(w,h,13), R=4.5, O=P(0,0);
+    S.a0=approachAng(S.a0,+$('#a0').value*D2R,10,dt);
+    const gt=['g1','g2','g3'].map(id=>+$('#'+id).value*D2R), gs=gt[0]+gt[1]+gt[2], f=gs>320*D2R?320*D2R/gs:1;
+    for(let i=0;i<3;i++) S.g[i]=approach(S.g[i],gt[i]*f,10,dt);
+    springTo(S.k,+$('#k').value,60,6,dt);
+    const aA=S.a0, aB=aA+S.g[0], aC=aB+S.g[1], aD=aC+S.g[2];
+    const V=[polar(R,aA),polar(R,aB),polar(R,aC),polar(R*S.k.x,aD)], nm=['A','B','C','D'];
+    wCirc(v,ctx,O,R,COL.blue,FADE_B,3.4);
+    ctx.save(); ctx.beginPath(); V.forEach((p,i)=>{ if(i) ctx.lineTo(v.X(p.x),v.Y(p.y)); else ctx.moveTo(v.X(p.x),v.Y(p.y)); }); ctx.closePath();
+    ctx.fillStyle='rgba(19,42,68,0.05)'; ctx.fill(); ctx.strokeStyle=COL.ink; ctx.lineWidth=3.4; ctx.lineJoin='round'; ctx.stroke(); ctx.restore();
+    const ang=V.map((p,i)=>{ const pr=V[(i+3)%4], nx=V[(i+1)%4], e1=vsub(p,pr), e2=vsub(nx,p);
+      const turn=Math.atan2(e1.x*e2.y-e1.y*e2.x,e1.x*e2.x+e1.y*e2.y); return {deg:(Math.PI-turn)*R2D,a0:angOf(p,nx)}; });
+    ang.forEach((a,i)=>{ const col=i%2?COL.green:COL.red; angMark(v,ctx,V[i],a.a0,a.deg*D2R,i%2?24:24,col,fmt(a.deg,0)+'°',i%2?FADE_G:FADE_R); });
+    V.forEach((p,i)=>{ const out=vunit(vsub(p,O)); dot(v,ctx,p,i===3?COL.yellow:COL.ink,'',0,0,6);
+      textAt(ctx,nm[i],v.X(p.x)+out.x*22,v.Y(p.y)-out.y*22,{size:14,weight:700,color:i===3?COL.yellow:COL.ink,align:'center',baseline:'middle'}); });
+    dot(v,ctx,O,'rgba(129,149,171,0.9)','',0,0,3);
+    const s1=ang[0].deg+ang[2].deg, s2=ang[1].deg+ang[3].deg, ok1=Math.abs(s1-180)<0.3, ok2=Math.abs(s2-180)<0.3;
+    banner(ctx,w,'Opposite angles add to 180° ✓',COL.green,(ok1&&ok2)?1:0);
+    $('#a0V').textContent=fmt(((S.a0*R2D)%360+360)%360,0)+'°'; ['g1','g2','g3'].forEach((id,i)=>$('#'+id+'V').textContent=fmt(S.g[i]*R2D,0)+'°'); $('#kV').textContent=fmt(S.k.x,2)+' × r';
+    ['qa','qb','qc','qd'].forEach((id,i)=>{ $('#'+id).textContent=fmt(ang[i].deg,1)+'°'; });
+    [['s1',s1,ok1],['s2',s2,ok2]].forEach(([id,s,ok])=>{ const e=$('#'+id); e.textContent=fmt(s,1)+'°'+(ok?'  ✓':''); e.style.color=ok?'var(--f-green)':'var(--f-red)'; });
+  });
+  return wrap;
+}
+
+/* ---------------------------------------------------------------------
+   TEXTBOOK SELF-CHECK  (silent unless a formula is wrong)
+   --------------------------------------------------------------------- */
+(function selfCheck(){
+  const near=(a,b)=>Math.abs(a-b)<1e-9;
+  console.assert(near(chordLen(13,5),24),'r=13,d=5 should give 24');
+  console.assert(near(chordLen(15,9),24),'r=15,d=9 should give 24');
+  console.assert(near(chordLen(7,6),2*Math.sqrt(13)),'r=7,d=6');
+  console.assert(near(Math.sqrt(8*8+6*6),10),'chord 16, d=6 → r=10');
+  console.assert(near(2*12*Math.sin(30*D2R),12),'central 60°, r=12 → chord 12');
+  console.assert(near(Math.sqrt(13*13-12*12),5),'diameter 26, chord 24 → d=5');
+  const O=circum(P(-3,-1.5),P(3,-1.5),P(0,1.5));
+  console.assert(near(O.x,0)&&near(O.y,-1.5)&&near(O.r,3),'right triangle → O at midpoint of hypotenuse');
+})();
+
+/* ---------------------------------------------------------------------
+   INIT
+   --------------------------------------------------------------------- */
+render();
+</script>
+<script src="../../tracking/activity-tracker.js"></script>
+<script src="../../nav/back-button.js"></script>
+</body>
+</html>

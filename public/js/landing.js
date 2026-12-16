@@ -96,7 +96,7 @@
   // ------------------------------------------------------------------ how it works (tabs)
   var HOW = [
     { tab: 'Pick', n: '01', title: 'Choose your class and chapter', text: 'Open the class you study in and pick a chapter from your NCERT book. Every chapter is a set of small labs, one for each idea.',
-      ticks: ['Classes 6 to 12: science, then Physics, Chemistry and Maths', 'Chapters named exactly like your book', 'Start where your class is today'],
+      ticks: ['Classes 6 to 10: science and Maths. Classes 11 and 12: Physics, Chemistry and Maths', 'Chapters named exactly like your book', 'Start where your class is today'],
       mock: function () { return h('div', { class: 'glow-card' }, h('div', { class: 'tag', text: 'Your class', style: 'margin-bottom:10px' }),
         h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px' }, [6, 7, 8, 9, 10, 11, 12].map(function (c) { return h('span', { class: 'tab' + (c === 8 ? ' on' : ''), text: 'Class ' + c }); })),
         [['Exploring the Investigative World of Science', 4], ['The Invisible Living World', 9], ['Health: The Ultimate Treasure', 7]].map(function (tc, i) { var t = tc[0]; return h('div', { class: 'ch', style: 'margin-bottom:8px' }, h('span', { class: 'n', text: i + 1 }), h('div', null, h('div', { class: 't', text: t }), h('div', { class: 'meta', text: tc[1] + ' activities' })), h('span', { class: 'badge ' + (i === 0 ? 'green' : 'grey'), text: i === 0 ? 'Free' : 'Plan' })); })); } },
@@ -143,7 +143,7 @@
     var span = function (d) { return d % 365 === 0 ? 'year' : d % 30 === 0 ? (d / 30) + ' months' : d + ' days'; };
     var GROUPS = [['junior', 'Classes 6 to 10'], ['senior', 'Classes 11 and 12']];
     function cardsFor(tk) {
-      var free = tk === 'senior' ? ['The first chapter of Physics, Chemistry and Maths', 'In Class 11 and in Class 12', 'Every simulation in those chapters'] : ['Chapter 1 of every class (6 to 10)', 'Every simulation in those chapters', 'Progress tracking'];
+      var free = tk === 'senior' ? ['The first chapter of Physics, Chemistry and Maths', 'In Class 11 and in Class 12', 'Every simulation in those chapters'] : ['Chapter 1 of Science and of Maths in every class (6 to 10)', 'Every simulation in those chapters', 'Progress tracking'];
       var cards = [h('div', { class: 'price' }, h('h3', { text: 'Free trial' }), h('div', { class: 'tg', text: tk === 'senior' ? 'Try Class 11 and 12, no card needed' : 'Taste every class, no card needed' }),
         h('div', { class: 'amt' }, '₹0', h('small', { text: ' forever' })),
         h('ul', null, free.map(function (t) { return h('li', { text: t }); })),
@@ -184,8 +184,8 @@
 
   // ------------------------------------------------------------------ faq
   var FAQ = [
-    ['What is Botclub Labs?', 'It is NCERT learning for Classes 6 to 12 (science for 6 to 10; Physics, Chemistry and Mathematics for 11 and 12), turned into interactive simulations. Instead of only reading, you change values, watch the result and check yourself with quick questions.'],
-    ['Which classes and chapters are covered?', 'Classes 6 to 10 (science) and Classes 11 and 12 (Physics, Chemistry and Mathematics): {chapters} chapters and {activities} activities in all, following the NCERT textbooks.'],
+    ['What is Botclub Labs?', 'It is NCERT learning for Classes 6 to 12 (science and Maths for 6 to 10; Physics, Chemistry and Mathematics for 11 and 12), turned into interactive simulations. Instead of only reading, you change values, watch the result and check yourself with quick questions.'],
+    ['Which classes and chapters are covered?', 'Classes 6 to 10 (science and Maths) and Classes 11 and 12 (Physics, Chemistry and Mathematics): {chapters} chapters and {activities} activities in all, following the NCERT textbooks.'],
     ['What is free?', 'Chapter 1 of every class is free once you make an account. No card is needed.'],
     ['How do the plans work?', 'You pay once for a full year: either one class of your choice, or all five classes. There is no auto-renewal. When the year ends, you can renew if you want to.'],
     ['How do I pay?', 'Securely online with UPI, cards or net banking. We never see or store your card details.'],
@@ -254,7 +254,7 @@
     });
     junPanel.replaceChildren(tiles, panel); show(classes[0]);
     var jl = document.getElementById('juniorLead');
-    if (jl) jl.textContent = 'The NCERT science textbooks for Classes 6 to 10: ' + tc + ' chapters and ' + ta + ' activities you can try, not just read.';
+    if (jl) jl.textContent = 'The NCERT science and Maths textbooks for Classes 6 to 10: ' + tc + ' chapters and ' + ta + ' activities you can try, not just read.';
   }, function () { junPanel.replaceChildren(h('div', { class: 'empty', text: 'The chapter list could not be loaded. Please refresh the page.' })); });
 
   // ------------------------------------------------------------------ numbers from the server, hero counters, example school report

@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 10 · Chapter 12 — Surface Areas and Volumes | Botclub Labs</title>
+<link href="../../vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --navy-1:#0f2640; --navy-2:#1a3a5c; --navy-3:#234a73;
+  --accent:#2f8fe0; --accent-2:#5cc8ff;
+  --bg:#eef2f8; --surface-0:#ffffff; --surface-1:#f6f9fc; --surface-2:#eef2f8;
+  --border:#dbe4f0; --border-strong:#c2d1e5;
+  --text-1:#132a44; --text-2:#4c6178; --text-3:#8195ab;
+  --f-red:#d9432b; --f-blue:#2f8fe0; --f-green:#1f9d55; --f-yellow:#d9a017;
+  --radius:14px; --radius-sm:9px;
+  --fs-xs:clamp(10px,0.62vw,12px); --fs-sm:clamp(11px,0.72vw,13.5px);
+  --fs-md:clamp(12.5px,0.85vw,15px); --fs-lg:clamp(15px,1.15vw,19px);
+  --fs-xl:clamp(18px,1.5vw,25px);
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px; --sp-6:30px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{ font-family:'Poppins',system-ui,sans-serif; background:var(--bg); color:var(--text-1); overflow:hidden; }
+button, input, select{font-family:inherit;}
+
+.app{height:100vh; display:flex; flex-direction:column; min-height:0;}
+.topbar{
+  flex:0 0 auto; background:linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+  color:#fff; padding:clamp(9px,1vh,16px) clamp(14px,1.6vw,28px);
+  display:flex; align-items:center; gap:var(--sp-4); box-shadow:0 2px 10px rgba(15,38,64,0.25); z-index:5;
+}
+.topbar .brand-badge{
+  width:clamp(32px,2.4vw,40px); height:clamp(32px,2.4vw,40px); border-radius:10px; background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center;
+  font-size:clamp(15px,1.3vw,20px); flex:0 0 auto;
+}
+.topbar .chip{
+  display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28);
+  border-radius:6px; padding:2px 9px; font-size:var(--fs-xs); letter-spacing:0.06em; text-transform:uppercase; font-weight:600; margin-bottom:3px;
+}
+.topbar h1{font-size:var(--fs-lg); font-weight:600; line-height:1.2; white-space:nowrap;}
+.topbar .spacer{flex:1;}
+.topbar .legend{display:flex; gap:14px; font-size:var(--fs-xs); color:rgba(255,255,255,0.85); align-items:center;}
+.topbar .legend span{display:inline-flex; align-items:center; gap:5px;}
+.topbar .legend i{width:12px; height:4px; border-radius:2px; display:inline-block;}
+
+.body-wrap{flex:1; display:flex; min-height:0; overflow:hidden;}
+.sidenav{
+  flex:0 0 clamp(170px,13.5vw,230px); background:var(--surface-0); border-right:1px solid var(--border);
+  overflow-y:auto; padding:var(--sp-2); display:flex; flex-direction:column; gap:4px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:8px; text-align:left; width:100%;
+  border:1px solid var(--border); background:var(--surface-1); border-radius:var(--radius-sm); padding:7px 10px; cursor:pointer; transition:all .15s ease;
+}
+.nav-item:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.nav-item.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.nav-item .n-num{font-size:var(--fs-xs); font-weight:700; color:var(--accent); flex:0 0 auto; min-width:26px;}
+.nav-item.active .n-num{color:var(--accent-2);}
+.nav-item .n-title{font-size:var(--fs-sm); font-weight:600; line-height:1.25;}
+
+.content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden;}
+.panel-head{flex:0 0 auto; padding:var(--sp-3) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface-0); display:flex; align-items:baseline; gap:12px;}
+.panel-badge{background:var(--navy-2); color:#fff; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:6px;}
+.panel-head h2{font-size:var(--fs-lg); font-weight:600; color:var(--text-1);}
+.panel-head p{font-size:var(--fs-sm); color:var(--text-2); flex:1; text-align:right;}
+.panel-body{flex:1; min-height:0; overflow:hidden; padding:var(--sp-3) var(--sp-5); display:flex;}
+
+.lab-view{flex:1; display:flex; gap:var(--sp-4); min-height:0; min-width:0;}
+.lab-canvas-wrap{flex:7 1 0; min-width:0; min-height:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); position:relative; overflow:hidden;}
+.lab-canvas-wrap canvas{width:100%; height:100%; display:block;}
+.lab-side{flex:3 1 0; min-width:230px; display:flex; flex-direction:column; gap:var(--sp-3); min-height:0; overflow-y:auto; padding-right:2px;}
+.side-sub{display:flex; flex-direction:column; gap:var(--sp-3);}
+
+.control-group{background:var(--surface-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+.control-group label{font-size:var(--fs-sm); font-weight:600; color:var(--text-1); display:flex; justify-content:space-between;}
+.control-group label .val{color:var(--accent); font-weight:700;}
+.control-group input[type=range]{width:100%; margin-top:7px; accent-color:var(--navy-2); cursor:pointer;}
+.toggle-group{display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;}
+.toggle-btn{flex:1; min-width:56px; padding:7px 5px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:600; cursor:pointer; text-align:center; color:var(--text-2);}
+.toggle-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.toggle-btn.small{font-size:10.5px; padding:6px 3px;}
+.toggle-btn.play{background:var(--f-green); border-color:var(--f-green); color:#fff;}
+.toggle-btn.navy{background:var(--navy-2); border-color:var(--navy-2); color:#fff; width:100%; margin-top:9px;}
+.toggle-btn:disabled{opacity:.5; cursor:not-allowed;}
+.chip-btn{display:inline-flex; align-items:center; gap:5px; padding:6px 11px; margin:3px 3px 0 0; border:1px solid var(--border-strong); background:var(--surface-1); border-radius:18px; cursor:pointer; font-size:var(--fs-sm); font-weight:600; color:var(--text-2);}
+.chip-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.chip-btn.ok{border-color:var(--f-green);} .chip-btn.bad{border-color:var(--f-red);}
+.chip-wrap{display:flex; flex-wrap:wrap; margin-top:3px;}
+
+.role-row{display:flex; align-items:center; gap:8px; margin-top:7px; font-size:var(--fs-sm); font-weight:600;}
+.role-row .rdot{width:10px; height:10px; border-radius:50%; flex:0 0 auto; display:inline-block;}
+.role-row .rname{width:70px; flex:0 0 auto; color:var(--text-2);}
+.role-row select{flex:1; min-width:0; padding:6px 7px; border:1px solid var(--border-strong); border-radius:7px; font-size:var(--fs-sm); background:var(--surface-1); color:var(--text-1); cursor:pointer;}
+
+.step-row{display:flex; gap:5px;}
+.step-pill{flex:1; padding:6px 4px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:10.5px; font-weight:700; color:var(--text-3); cursor:pointer;}
+.step-pill.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.step-pill.done{border-color:var(--f-green); color:var(--f-green);}
+.step-pill.active.done{color:#fff;}
+.opt-btn{display:block; width:100%; text-align:left; margin-top:6px; padding:7px 9px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:500; color:var(--text-1); cursor:pointer; line-height:1.3;}
+.opt-btn.active{border-color:var(--navy-2); background:#e3ecf7; font-weight:600;}
+.var-row{display:flex; align-items:center; gap:6px; margin-top:7px;}
+.var-row .vname{flex:0 0 88px; font-size:var(--fs-sm); font-weight:600;}
+.var-row .toggle-group{margin-top:0; flex:1;}
+
+.result-cards{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.result-cards.three{grid-template-columns:1fr 1fr 1fr;}
+.rcard{background:var(--surface-0); border:1px solid var(--border); border-radius:9px; padding:7px 9px;}
+.rcard .rlabel{font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); font-weight:600;}
+.rcard .rval{font-size:var(--fs-md); font-weight:700; color:var(--text-1); margin-top:1px;}
+.rcard.wide{grid-column:1/-1;}
+.hint{font-size:var(--fs-xs); color:var(--text-3); margin-top:6px; line-height:1.4;}
+.fb{font-size:var(--fs-xs); font-weight:600; margin-top:6px; padding:5px 8px; border-radius:7px;}
+.fb.ok{background:#e4f7ec; color:#1f6b3d;}
+.fb.bad{background:#fdece7; color:#a4331c;}
+.fb.warn{background:#fdf4dc; color:#8a6410;}
+.log{width:100%; border-collapse:collapse; font-size:10.5px; margin-top:4px;}
+.log th{text-align:left; color:var(--text-3); font-weight:600; text-transform:uppercase; font-size:9px; letter-spacing:.04em; padding:3px 4px; border-bottom:1px solid var(--border);}
+.log td{padding:4px; border-bottom:1px solid var(--surface-2); color:var(--text-2);}
+.log td.r-ok{color:var(--f-green); font-weight:700;} .log td.r-bad{color:var(--f-red); font-weight:700;} .log td.r-warn{color:var(--f-yellow); font-weight:700;}
+.hidden{display:none !important;}
+
+@media (max-width:1000px) and (orientation:portrait), (max-width:1000px) and (min-height:601px){
+  .body-wrap{flex-direction:column;}
+  .sidenav{flex:0 0 auto; width:100%; height:auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); padding:6px;}
+  .nav-item{flex:0 0 auto; width:150px;}
+  .panel-body{overflow-y:auto;}
+  .lab-view{flex-direction:column;}
+  .lab-canvas-wrap{min-height:320px;}
+  .lab-side{min-width:0;}
+  .content{overflow-y:auto;}
+  .topbar .legend{display:none;}
+  .topbar h1{white-space:normal;}
+}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-badge">📐</div>
+    <div>
+      <div class="chip">Grade 10 · Ch 12</div>
+      <h1>Surface Areas and Volumes</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="legend">
+      <span><i style="background:var(--f-yellow)"></i>What you change</span>
+      <span><i style="background:var(--f-blue)"></i>Hemisphere · Liquid</span>
+      <span><i style="background:var(--f-green)"></i>Cylinder · Cuboid</span>
+      <span><i style="background:var(--f-red)"></i>Cone · Hidden face</span>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <nav class="sidenav" id="sideNav"></nav>
+    <main class="content">
+      <div class="panel-head">
+        <div class="panel-badge" id="panelBadge">12.1</div>
+        <h2 id="panelTitle">Select an activity</h2>
+        <p id="panelDesc"></p>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   GRADE 10 — CHAPTER 12: SURFACE AREAS AND VOLUMES (combination of solids)
+   Every activity runs a continuous animation loop: sliders/buttons set a
+   TARGET; the drawn solid eases, springs or falls under gravity toward it
+   every frame — nothing jumps. All numbers are checked against the textbook:
+     12.1 capsule        TSA = 4πr² + 2πrh                 (Ex 12.1 Q6)
+     12.2 top            39.6 cm²   (π = 22/7)             (Example 1)
+     12.3 block + dome   163.86 cm²                        (Example 2)
+     12.4 rocket         63.585 / 195.465 cm²  (π = 3.14)  (Example 3)
+     12.5 bird-bath      33000 cm² = 3.3 m²                (Example 4)
+     12.6 shed           1128.75 m³ → 827.15 m³ of air     (Example 5)
+     12.7 glass          196.25 − 32.71 = 163.54 cm³       (Example 6)
+     12.8 toy            25.12 cm³ ; cylinder − toy = 25.12 (Example 7)
+     12.9 lead shots     100 shots displace ¼ of the cone  (Exercise 12.2 Q5)
+   ========================================================================= */
+const COL = {red:'#d9432b', blue:'#2f8fe0', green:'#1f9d55', yellow:'#d9a017', ink:'#132a44', muted:'#4c6178', mid:'#8195ab'};
+const GREY = '#b9c8dc';
+
+/* ---------------------------------------------------------------------
+   0. CANVAS HELPERS
+   --------------------------------------------------------------------- */
+function fitCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = Math.max(160, r.height);
+  if(canvas._w!==w || canvas._h!==h || canvas._dpr!==dpr){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas._w=w; canvas._h=h; canvas._dpr=dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||2; ctx.lineCap='round';
+  if(dash) ctx.setLineDash(dash); else ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function arrowHead(ctx,x,y,ang,color,size){
+  size=size||7; ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,size*0.42); ctx.lineTo(-size,-size*0.42); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function dimArrow(ctx,x,y1,y2,color){ line(ctx,x,y1,x,y2,color,1.8); arrowHead(ctx,x,y1,-Math.PI/2,color,6); arrowHead(ctx,x,y2,Math.PI/2,color,6); }
+function textAt(ctx,txt,x,y,opts){
+  opts=opts||{}; ctx.save();
+  ctx.font=(opts.weight||500)+' '+(opts.size||12)+'px Poppins, sans-serif';
+  ctx.fillStyle=opts.color||COL.ink; ctx.textAlign=opts.align||'left'; ctx.textBaseline=opts.baseline||'alphabetic';
+  if(opts.alpha!==undefined) ctx.globalAlpha=opts.alpha;
+  ctx.fillText(txt,x,y); ctx.restore();
+}
+function circ(ctx,x,y,r,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; ctx.beginPath(); ctx.arc(x,y,Math.max(0.1,r),0,Math.PI*2); if(fill){ctx.fillStyle=fill; ctx.fill();} if(stroke){ctx.strokeStyle=stroke; ctx.stroke();} ctx.restore(); }
+function rrect(ctx,x,y,w,h,r){ r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function fmt(x,d){ if(!isFinite(x)) return '—'; d=d===undefined?2:d; return Number(x.toFixed(d)).toString(); }
+function hexRgb(h){ const n=parseInt(h.slice(1),16); return [n>>16&255, n>>8&255, n&255]; }
+function mixCol(a,b,t){ const A=hexRgb(a),B=hexRgb(b); t=clamp(t,0,1); return 'rgb('+A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')+')'; }
+function smooth01(a,b,x){ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); }
+function pill(ctx,x,y,txt,col){
+  ctx.save(); ctx.font='700 12px Poppins, sans-serif'; const tw=ctx.measureText(txt).width;
+  rrect(ctx,x-tw/2-5,y-10,tw+10,20,6); ctx.fillStyle='rgba(255,255,255,0.94)'; ctx.fill(); ctx.strokeStyle=col; ctx.lineWidth=1.3; ctx.stroke(); ctx.restore();
+  textAt(ctx,txt,x,y+4,{align:'center',size:12,weight:700,color:col});
+}
+/* leader-line label outside the object */
+function tag(ctx,px,py,tx,ty,txt,col){
+  const W=ctx.canvas._w||800;
+  ctx.save(); ctx.font='700 12px Poppins, sans-serif'; const tw=ctx.measureText(txt).width; ctx.restore();
+  let bx=tx+4; if(bx+tw+10>W-4) bx=W-tw-14;
+  line(ctx,px,py,bx,ty,col,1.5); circ(ctx,px,py,3,col,col,1);
+  ctx.save(); rrect(ctx,bx,ty-10,tw+10,20,6); ctx.fillStyle='rgba(255,255,255,0.95)'; ctx.fill(); ctx.strokeStyle=col; ctx.lineWidth=1.4; ctx.stroke(); ctx.restore();
+  textAt(ctx,txt,bx+5,ty+4,{size:12,weight:700,color:col});
+}
+function bigNumber(ctx,txt,cap,col){
+  textAt(ctx,cap,22,28,{size:11,weight:600,color:COL.mid});
+  textAt(ctx,txt,22,56,{size:24,weight:700,color:col||COL.ink});
+}
+
+/* ---------------------------------------------------------------------
+   0b. ANIMATION ENGINE
+   --------------------------------------------------------------------- */
+let activeStops = [];
+function stopAllLoops(){ activeStops.forEach(s=>{ try{ s(); }catch(e){} }); activeStops=[]; }
+function animLoop(tick){
+  let last = performance.now(), raf;
+  function frame(now){
+    const dt = Math.max(0, Math.min(0.04, (now-last)/1000));
+    last = now; tick(dt); raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const stop = ()=>cancelAnimationFrame(raf);
+  activeStops.push(stop); return stop;
+}
+/** Exponential ease — frame-rate independent. */
+function approach(cur,tgt,rate,dt){ return cur + (tgt-cur)*(1-Math.exp(-rate*dt)); }
+/** Spring-damper — natural overshoot and settle. */
+function springTo(s,target,k,damping,dt){ s.v += ((target-s.x)*k - s.v*damping)*dt; s.x += s.v*dt; return s.x; }
+
+/* ---------------------------------------------------------------------
+   0c. A SMALL 3-D LINE-DIAGRAM ENGINE
+   Solids are drawn as wireframes (rings + generators). Lines on the near
+   half are solid, lines on the far half are faint — so the solid reads as
+   a real, rotating object. Surfaces are built as rings ordered the way
+   paint is applied; U[i] = fraction of that surface's area up to ring i.
+   --------------------------------------------------------------------- */
+function mkView(){ return {yaw:0.7, pitch:0.4, spin:true, s:0, ym:0}; }
+function camFrame(V,w,h,dt,R,H,ym,opt){
+  opt=opt||{};
+  const cp=Math.cos(V.pitch), sp=Math.sin(V.pitch);
+  const tg=Math.min(w*0.72/(2*R), h*0.78/(H*cp+2*R*sp));
+  if(!V.s){ V.s=tg; V.ym=ym; }
+  V.s=approach(V.s,tg,5,dt); V.ym=approach(V.ym,ym,5,dt);
+  if(V.spin && !opt.nospin) V.yaw+=dt*0.5;
+  const cyw=Math.cos(V.yaw), syw=Math.sin(V.yaw), s=V.s, cx0=w*(opt.cx||0.5), cy0=h*0.5+(opt.dy||0), tl=opt.tilt;
+  return {s, R, ctx:null, ym:V.ym,
+    p(x,y,z){
+      if(tl){ const ca=Math.cos(tl.a), sa=Math.sin(tl.a), x1=x*ca-y*sa, y1=x*sa+y*ca, cph=Math.cos(tl.phi), sph=Math.sin(tl.phi);
+        x=x1*cph+z*sph; z=-x1*sph+z*cph; y=y1; }
+      y-=V.ym; const X=x*cyw+z*syw, Z=-x*syw+z*cyw;
+      return [cx0+X*s, cy0-(y*cp-Z*sp)*s, Z];
+    }};
+}
+/** segs: array of [pointA,pointB] in 3-D. */
+function L3(ctx,C,segs,col,lw,aF,aB,dash){
+  if(!segs.length) return;
+  const f=new Path2D(), b=new Path2D();
+  for(const sg of segs){ const a=C.p(sg[0][0],sg[0][1],sg[0][2]), c=C.p(sg[1][0],sg[1][1],sg[1][2]); const P=((a[2]+c[2])/2>=0)?f:b; P.moveTo(a[0],a[1]); P.lineTo(c[0],c[1]); }
+  ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.setLineDash(dash||[]);
+  ctx.globalAlpha=(aB===undefined?0.26:aB); ctx.stroke(b); ctx.globalAlpha=(aF===undefined?1:aF); ctx.stroke(f); ctx.restore();
+}
+function ringSegs(pts){ const o=[], n=pts.length; for(let i=0;i<n;i++) o.push([pts[i],pts[(i+1)%n]]); return o; }
+function ringPts(r,y,J,cx,cz){ const a=[]; J=J||32; for(let j=0;j<J;j++){ const th=j/J*Math.PI*2; a.push([(cx||0)+r*Math.cos(th),y,(cz||0)+r*Math.sin(th)]); } return a; }
+function dim3(ctx,C,a,b,label,col){
+  const A=C.p(a[0],a[1],a[2]), B=C.p(b[0],b[1],b[2]);
+  line(ctx,A[0],A[1],B[0],B[1],col,2.6); circ(ctx,A[0],A[1],3.2,col,col,1); circ(ctx,B[0],B[1],3.2,col,col,1);
+  pill(ctx,(A[0]+B[0])/2,(A[1]+B[1])/2-12,label,col);
+}
+function floorRing(ctx,C,r,y){ L3(ctx,C,ringSegs(ringPts(r,y,48)),'#cdd9e8',1.6,1,1); L3(ctx,C,ringSegs(ringPts(r*0.55,y,40)),'#e1e9f3',1.2,1,1); }
+
+const NJ=32;
+/* surfaces: {G: rings, U: cumulative area fraction per ring} */
+function surfCyl(r,h,y0,o){ o=o||{}; const N=o.N||12, G=[], U=[];
+  const side=2*Math.PI*r*h, disc=o.base?Math.PI*r*r:0, tot=side+disc;
+  for(let i=0;i<=N;i++){ const u=i/N; G.push(ringPts(r,o.fromTop?y0+h*(1-u):y0+h*u,NJ)); U.push(u*side/tot); }
+  if(o.base) for(let k=1;k<=4;k++){ G.push(ringPts(r*Math.sqrt(1-k/4),o.fromTop?y0:y0+h,NJ)); U.push((side+disc*k/4)/tot); }
+  return {G,U,A:tot};
+}
+/* cone painted from the apex towards the base; optional annulus (cone base wider than what it sits on) */
+function surfCone(r,hc,yApex,dir,N,r1){
+  const l=Math.hypot(r,hc), lat=Math.PI*r*l, ann=(r1!==undefined)?Math.PI*(r*r-r1*r1):0, tot=lat+ann, G=[], U=[];
+  for(let i=0;i<=N;i++){ const u=i/N, s=Math.sqrt(u); G.push(ringPts(r*s,yApex+dir*hc*s,NJ)); U.push(u*lat/tot); }
+  if(ann>0) for(let k=1;k<=4;k++){ G.push(ringPts(Math.sqrt(r*r-(r*r-r1*r1)*k/4),yApex+dir*hc,NJ)); U.push((lat+ann*k/4)/tot); }
+  return {G,U,A:tot,l};
+}
+/* hemisphere, base-plane centre at y0, dome up (dir=+1) or down (dir=-1). fromPole: paint starts at the pole */
+function surfHemi(r,y0,dir,N,fromPole){
+  const G=[], U=[];
+  for(let i=0;i<=N;i++){ const u=i/N, z=(fromPole?1-u:u)*r, rad=Math.sqrt(Math.max(0,r*r-z*z)); G.push(ringPts(rad,y0+dir*z,NJ)); U.push(u); }
+  return {G,U,A:2*Math.PI*r*r};
+}
+function drawSurf(ctx,C,S,f,col,lwp){
+  const G=S.G, U=S.U, N=G.length, J=G[0].length, pr=[], un=[], mp=[], mu=[];
+  for(let i=0;i<N;i++) (U[i]<=f+1e-9?pr:un).push(...ringSegs(G[i]));
+  const step=Math.max(1,Math.round(J/16));
+  for(let j=0;j<J;j+=step) for(let i=0;i<N-1;i++){ const sg=[G[i][j],G[i+1][j]]; (U[i+1]<=f+1e-9?mp:mu).push(sg); }
+  L3(ctx,C,un,GREY,1.1,0.8,0.22); L3(ctx,C,mu,GREY,1.1,0.8,0.22);
+  L3(ctx,C,pr,col,lwp||2.4,1,0.38); L3(ctx,C,mp,col,1.5,1,0.3);
+  if(f>0.001&&f<0.999){ let k=0; while(k<N-1&&U[k]<f) k++; L3(ctx,C,ringSegs(G[k]),COL.yellow,4,1,0.6); }
+}
+
+/* ---------------------------------------------------------------------
+   0d. UI HELPERS
+   --------------------------------------------------------------------- */
+function labShell(){
+  const wrap=document.createElement('div'); wrap.className='lab-view';
+  wrap.innerHTML = `<div class="lab-canvas-wrap"><canvas></canvas></div><div class="lab-side"></div>`;
+  return wrap;
+}
+const sl=(id,label,min,max,step,val)=>`<div class="control-group"><label>${label} <span class="val" id="${id}V"></span></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+const card=(label,id,color,wide)=>`<div class="rcard${wide?' wide':''}"><div class="rlabel">${label}</div><div class="rval" id="${id}"${color?` style="color:${color}"`:''}>—</div></div>`;
+const cards=(arr,hint)=>`<div class="control-group"><div class="result-cards">${arr.join('')}</div>${hint?`<p class="hint">${hint}</p>`:''}</div>`;
+const btn=(id,txt,cls)=>`<button class="toggle-btn ${cls||''}" id="${id}" style="padding:10px">${txt}</button>`;
+const bgrp=(...b)=>`<div class="toggle-group" style="margin-top:0">${b.join('')}</div>`;
+const CB='var(--f-blue)', CG='var(--f-green)', CR='var(--f-red)', CY='var(--f-yellow)';
+function rig(wrap){
+  const $=s=>wrap.querySelector(s);
+  return {$, val(id,unit,dec){ const v=+$('#'+id).value; $('#'+id+'V').textContent=fmt(v,dec===undefined?1:dec)+(unit||''); return v; }, set(id,txt){ $('#'+id).textContent=txt; }};
+}
+function Painter(btnEl,secs){
+  const P={F:0,run:false};
+  btnEl.onclick=()=>{ if(P.F>=1){ P.F=0; P.run=false; } else P.run=!P.run; };
+  P.step=dt=>{ if(P.run){ P.F+=dt/(secs||4.5); if(P.F>=1){ P.F=1; P.run=false; } }
+    btnEl.textContent=P.F>=1?'↺ Clear paint':P.run?'⏸ Painting…':(P.F>0?'▶ Continue':'🖌 Paint it'); };
+  P.split=areas=>{ const tot=areas.reduce((a,b)=>a+b,0), A=P.F*tot; let c=0; return areas.map(a=>{ const s=c; c+=a; return a>0?clamp((A-s)/a,0,1):1; }); };
+  return P;
+}
+function Joiner(btnEl,txtJoin,txtApart){
+  const J={joined:true,s:{x:0,v:0},e:1};
+  btnEl.onclick=()=>{ J.joined=!J.joined; };
+  J.upd=dt=>{ springTo(J.s,J.joined?1:0,70,7.5,dt); btnEl.textContent=J.joined?txtApart:txtJoin; J.e=1-J.s.x; return J.e; };
+  return J;
+}
+function spinWire(btnEl,V){
+  btnEl.classList.toggle('active',V.spin);
+  btnEl.onclick=()=>{ V.spin=!V.spin; btnEl.classList.toggle('active',V.spin); };
+}
+
+/* =====================================================================
+   12.1 THE CAPSULE   (Fig 12.4 / Exercise 12.1 Q6, mm)
+   TSA = CSA(hemisphere) + CSA(cylinder) + CSA(hemisphere) = 2πr² + 2πrh + 2πr²
+   Pulled apart, each flat circle is exposed: 4 circles of πr² vanish when joined.
+   Check: r = 2.5 mm, h = 14 − 5 = 9 mm → 220 mm²   (π = 22/7)
+   ===================================================================== */
+function buildA1(){
+  const wrap=labShell(), PI=22/7, R=rig(wrap), $=R.$;
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('r','Radius r',1,4,0.1,2.5)+sl('h','Cylinder height h',0,14,0.5,9)+
+    bgrp(btn('jn',''),btn('pt','','play'))+bgrp(btn('sp','⟳ Spin'))+
+    cards([card('Hemispheres ×2','c1',CB),card('Cylinder','c2',CG),card('Hidden circles','c3',CR),card('Total surface','c4',null,true)],'TSA = 4πr² + 2πrh &nbsp;·&nbsp; π = 22/7');
+  const V=mkView(), Jn=Joiner($('#jn'),'⇱ Join them','⇲ Pull apart'), P=Painter($('#pt')); spinWire($('#sp'),V);
+  const D={r:2.5,h:9}, canvas=$('canvas');
+  animLoop(dt=>{
+    D.r=approach(D.r,R.val('r',' mm'),9,dt); D.h=approach(D.h,R.val('h',' mm'),9,dt);
+    const r=D.r, h=D.h, e=Jn.upd(dt), g=e*(r+1.4); P.step(dt);
+    const {ctx,w,h:ch}=fitCanvas(canvas); ctx.clearRect(0,0,w,ch);
+    const C=camFrame(V,w,ch,dt,r*1.25+0.5,h+2*r+2*Math.max(g,0)+0.4,h/2);
+    const areas=[2*PI*r*r,2*PI*r*h,2*PI*r*r], tot=areas[0]+areas[1]+areas[2], fp=P.split(areas);
+    drawSurf(ctx,C,surfHemi(r,-g,-1,10,true),fp[0],COL.blue);
+    drawSurf(ctx,C,surfCyl(r,h,0,{N:12}),fp[1],COL.green);
+    drawSurf(ctx,C,surfHemi(r,h+g,1,10,false),fp[2],COL.blue);
+    const ha=clamp(e*2.2,0,1);
+    if(ha>0.02) [-g,0,h,h+g].forEach(y=>{ [1,0.66,0.33].forEach(k=>L3(ctx,C,ringSegs(ringPts(r*k,y,28)),COL.red,1.8,ha,ha*0.5,[5,4])); });
+    // dimensions
+    const ym=h/2; dim3(ctx,C,[0,h+g+0.0,r*0],[r,h+g,0],'r = '+fmt(r,1),COL.yellow);
+    dim3(ctx,C,[r*1.28,0,0],[r*1.28,h,0],'h = '+fmt(h,1),COL.yellow);
+    // part labels
+    const lab=(y,txt,col)=>{ const p=C.p(r*0.6,y,r*0.7); tag(ctx,p[0],p[1],w*0.82,p[1],txt,col); };
+    lab(-g-r*0.6,'Hemisphere '+fmt(areas[0],1),COL.blue); lab(h*0.5,'Cylinder '+fmt(areas[1],1),COL.green); lab(h+g+r*0.6,'Hemisphere '+fmt(areas[2],1),COL.blue);
+    bigNumber(ctx,fmt(P.F*tot,1)+' mm²','surface painted so far',COL.ink);
+    R.set('c1',fmt(areas[0]*2,1)); R.set('c2',fmt(areas[1],1)); R.set('c3',fmt(4*PI*r*r*Math.max(e,0),1)); R.set('c4',fmt(tot,1)+' mm²');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   12.2 THE SPINNING TOP   (Fig 12.5, Example 1; cm, π = 22/7)
+   TSA = CSA(hemisphere) + CSA(cone) = 2πr² + πrl,  l = √(r² + h²),  h = H − r
+   Check: H = 5, d = 3.5 → l = 3.69, TSA = 19.25 + 20.30 = 39.6 cm²
+   Spin: ω eases up; wobble (precession) grows as ω falls.
+   ===================================================================== */
+function buildA2(){
+  const wrap=labShell(), PI=22/7, R=rig(wrap), $=R.$;
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('d','Diameter d',2,5,0.1,3.5)+sl('H','Total height H',3,9,0.1,5)+
+    bgrp(btn('jn',''),btn('pt','','play'))+bgrp(btn('sp','🌀 Spin the top'))+
+    cards([card('Hemisphere 2πr²','c1',CB),card('Cone πrl','c2',CR),card('Slant l','c3',CY),card('Cone height h','c4',CG),card('Total surface','c5',null,true)],'TSA ≠ sum of both solids\' full surfaces &nbsp;·&nbsp; π = 22/7');
+  const V=mkView(); V.spin=false; const Jn=Joiner($('#jn'),'⇱ Join them','⇲ Pull apart'), P=Painter($('#pt'));
+  let spinOn=true, om=0, ph=0; $('#sp').classList.add('active'); $('#sp').onclick=()=>{ spinOn=!spinOn; $('#sp').classList.toggle('active',spinOn); };
+  const D={d:3.5,H:5}, canvas=$('canvas');
+  animLoop(dt=>{
+    D.d=approach(D.d,R.val('d',' cm'),9,dt); D.H=approach(D.H,R.val('H',' cm'),9,dt);
+    const r=D.d/2, Hh=Math.max(D.H,r+0.4), hc=Hh-r, l=Math.hypot(r,hc), e=Jn.upd(dt), g=e*(r+1); P.step(dt);
+    om=approach(om,spinOn?1:0.0,spinOn?2.2:0.7,dt); V.yaw+=dt*(0.6+om*16); ph+=dt*(1.5+(1-om)*5);
+    const tilt={a:0.015+0.2*Math.pow(1-om,2.2)*(spinOn?0.6:1), phi:ph};
+    const {ctx,w,h:ch}=fitCanvas(canvas); ctx.clearRect(0,0,w,ch);
+    const C=camFrame(V,w,ch,dt,r*1.4+0.6,Hh+g+0.6,(Hh+g)/2,{nospin:true,tilt});
+    const areas=[2*PI*r*l*0+PI*r*l, 2*PI*r*r], tot=areas[0]+areas[1], fp=P.split(areas);
+    drawSurf(ctx,C,surfCone(r,hc,0,1,12),fp[0],COL.red);
+    drawSurf(ctx,C,surfHemi(r,hc+g,1,10,false),fp[1],COL.blue);
+    const ha=clamp(e*2.2,0,1);
+    if(ha>0.02){ [1,0.66,0.33].forEach(k=>{ L3(ctx,C,ringSegs(ringPts(r*k,hc,28)),COL.red,1.8,ha,ha*0.5,[5,4]); L3(ctx,C,ringSegs(ringPts(r*k,hc+g,28)),COL.red,1.8,ha,ha*0.5,[5,4]); }); }
+    L3(ctx,C,[[[0,0,0],[r,hc,0]]],COL.red,3,1,0.4,[7,5]);
+    dim3(ctx,C,[0,hc+g,0],[r,hc+g,0],'r = '+fmt(r,2),COL.yellow);
+    dim3(ctx,C,[-r*1.35,0,0],[-r*1.35,Hh+g,0],'H = '+fmt(Hh,1),COL.yellow);
+    const lab=(y,txt,col)=>{ const p=C.p(r*0.5,y,r*0.6); tag(ctx,p[0],p[1],w*0.8,p[1],txt,col); };
+    lab(hc*0.45,'Cone '+fmt(areas[0],1),COL.red); lab(hc+g+r*0.5,'Hemisphere '+fmt(areas[1],1),COL.blue);
+    bigNumber(ctx,fmt(P.F*tot,2)+' cm²','area to colour',COL.ink);
+    R.set('c1',fmt(areas[1],2)); R.set('c2',fmt(areas[0],2)); R.set('c3',fmt(l,2)); R.set('c4',fmt(hc,2)); R.set('c5',fmt(tot,1)+' cm²');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   12.3 BLOCK + DOME   (Example 2; cm, π = 22/7)
+   TSA = 6a² − πr² + 2πr²   (the covered circle is lost, the dome is added)
+   Check: a = 5, d = 4.2 → 150 − 13.86 + 27.72 = 163.86 cm²
+   The dome FALLS under gravity (g, bounce 0.3) and clunks onto the cube.
+   ===================================================================== */
+function buildA3(){
+  const wrap=labShell(), PI=22/7, R=rig(wrap), $=R.$;
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('a','Cube edge a',3,9,0.5,5)+sl('d','Dome diameter d',1,5,0.1,4.2)+
+    bgrp(btn('dr',''),btn('pt','','play'))+bgrp(btn('sp','⟳ Spin'))+
+    cards([card('Cube 6a²','c1',CG),card('Covered −πr²','c2',CR),card('Dome +2πr²','c3',CB),card('Total surface','c4',null,true)],'TSA = 6a² − πr² + 2πr² &nbsp;·&nbsp; π = 22/7');
+  const V=mkView(), P=Painter($('#pt')); spinWire($('#sp'),V);
+  let mode='drop', Y={x:7,v:0}, flash=0, A=5;
+  $('#dr').onclick=()=>{ mode=(mode==='hold')?'drop':'hold'; if(mode==='hold') Y.v=0; };
+  const canvas=$('canvas');
+  animLoop(dt=>{
+    const aT=R.val('a',' cm'); $('#d').max=aT; A=approach(A,aT,9,dt);
+    const dT=Math.min(R.val('d',' cm'),aT), r=dT/2; A=Math.max(A,0.5);
+    const H0=A*0.9+3;
+    if(mode==='hold'){ springTo(Y,H0,30,7,dt); }
+    else { Y.v-=70*dt; Y.x+=Y.v*dt; if(Y.x<=0){ if(Y.v<-6) flash=1; Y.x=0; Y.v=Math.abs(Y.v)>2.5?-Y.v*0.32:0; } }
+    $('#dr').textContent=mode==='hold'?'⬇ Drop the dome':'⬆ Lift the dome';
+    flash=Math.max(0,flash-dt*1.4); P.step(dt);
+    const cov=clamp(1-Y.x/0.6,0,1);
+    const {ctx,w,h:ch}=fitCanvas(canvas); ctx.clearRect(0,0,w,ch);
+    const C=camFrame(V,w,ch,dt,A*0.78+0.4,A+Math.max(Y.x,0)+r+0.5,(A+Math.max(Y.x,0)+r)/2-0.2);
+    floorRing(ctx,C,A*0.95,0);
+    // cube faces (order: bottom, front, right, back, left, top)
+    const h2=A/2, faces=[
+      {O:[-h2,0,-h2],U:[A,0,0],V:[0,0,A]}, {O:[-h2,0,h2],U:[A,0,0],V:[0,A,0]}, {O:[h2,0,h2],U:[0,0,-A],V:[0,A,0]},
+      {O:[h2,0,-h2],U:[-A,0,0],V:[0,A,0]}, {O:[-h2,0,-h2],U:[0,0,A],V:[0,A,0]}, {O:[-h2,A,-h2],U:[A,0,0],V:[0,0,A]}];
+    const fa=faces.map((f,i)=>A*A-(i===5?PI*r*r*cov:0)), cubeA=fa.reduce((a,b)=>a+b,0), domeA=2*PI*r*r;
+    const split=P.split([cubeA,domeA]), cubeP=split[0]*cubeA;
+    const grid=[], edges=[]; let cum=0;
+    faces.forEach((f,i)=>{
+      const q=[f.O,[f.O[0]+f.U[0],f.O[1]+f.U[1],f.O[2]+f.U[2]],[f.O[0]+f.U[0]+f.V[0],f.O[1]+f.U[1]+f.V[1],f.O[2]+f.U[2]+f.V[2]],[f.O[0]+f.V[0],f.O[1]+f.V[1],f.O[2]+f.V[2]]];
+      const n=Math.round(A);
+      for(let k=1;k<n;k++){ const t=k/n; grid.push([[f.O[0]+f.U[0]*t,f.O[1]+f.U[1]*t,f.O[2]+f.U[2]*t],[f.O[0]+f.V[0]+f.U[0]*t,f.O[1]+f.V[1]+f.U[1]*t,f.O[2]+f.V[2]+f.U[2]*t]]);
+        grid.push([[f.O[0]+f.V[0]*t,f.O[1]+f.V[1]*t,f.O[2]+f.V[2]*t],[f.O[0]+f.U[0]+f.V[0]*t,f.O[1]+f.U[1]+f.V[1]*t,f.O[2]+f.U[2]+f.V[2]*t]]); }
+      const frac=fa[i]>0?clamp((cubeP-cum)/fa[i],0,1):1; cum+=fa[i];
+      if(frac>0.005){ const sp=q.map(p=>C.p(p[0],p[1],p[2]));
+        ctx.save(); ctx.beginPath(); sp.forEach((p,j)=>j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath();
+        if(i===5&&cov>0.01){ const hole=ringPts(r,A,40).map(p=>C.p(p[0],p[1],p[2])); hole.forEach((p,j)=>j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath(); }
+        ctx.fillStyle='rgba(31,157,85,'+(0.34*frac).toFixed(3)+')'; ctx.fill('evenodd'); ctx.restore(); }
+      for(let j=0;j<4;j++) edges.push([q[j],q[(j+1)%4]]);
+    });
+    L3(ctx,C,grid,COL.green,1,0.42,0.14); L3(ctx,C,edges,COL.green,2.8,1,0.4);
+    // covered circle (hidden face)
+    if(cov>0.02){ const ha=Math.max(cov,flash);
+      [1,0.66,0.33].forEach(k=>L3(ctx,C,ringSegs(ringPts(r*k,A,30)),COL.red,2,ha,ha*0.6,[5,4])); }
+    drawSurf(ctx,C,surfHemi(r,A+Y.x,1,10,false),split[1],COL.blue);
+    dim3(ctx,C,[0,A+Y.x,0],[r,A+Y.x,0],'r = '+fmt(r,2),COL.yellow);
+    dim3(ctx,C,[A/2+0.3,0,A/2+0.3],[A/2+0.3,A,A/2+0.3],'a = '+fmt(A,1),COL.yellow);
+    const lab=(p3,txt,col)=>{ const p=C.p(p3[0],p3[1],p3[2]); tag(ctx,p[0],p[1],w*0.82,p[1],txt,col); };
+    lab([A/2,A*0.4,A/2],'Cube '+fmt(cubeA,2),COL.green); lab([r*0.6,A+Y.x+r*0.55,r*0.6],'Dome '+fmt(domeA,2),COL.blue);
+    bigNumber(ctx,fmt(P.F*(cubeA+domeA),2)+' cm²','surface painted so far',COL.ink);
+    R.set('c1',fmt(6*A*A,2)); R.set('c2','− '+fmt(PI*r*r*cov,2)); R.set('c3',fmt(domeA,2)); R.set('c4',fmt(cubeA+domeA,2)+' cm²');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   12.4 THE TOY ROCKET   (Example 3; cm, π = 3.14)
+   Cone paint  = πrl + πr² − πr₁²   (cone base is wider than the cylinder → a ring shows)
+   Cylinder    = 2πr₁h + πr₁²       (one base)
+   Check: r = 2.5, h = 6, l = 6.5, r₁ = 1.5, h₁ = 20 → 63.585 and 195.465 cm²
+   Launch: thrust spring lifts the rocket off the pad; exhaust puffs drift and fade.
+   ===================================================================== */
+function buildA4(){
+  const wrap=labShell(), PI=3.14, R=rig(wrap), $=R.$;
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('D','Cone base diameter',3,6,0.1,5)+sl('hc','Cone height',3,9,0.5,6)+sl('d','Cylinder diameter',1,5,0.1,3)+sl('hy','Cylinder height',8,28,1,20)+
+    bgrp(btn('jn',''),btn('pt','','play'))+bgrp(btn('lf','🚀 Fire engine'),btn('sp','⟳ Spin'))+
+    cards([card('Cone portion','c1',CR),card('Cylinder portion','c2',CG),card('Slant l','c3',CY),card('Height','c4'),card('Rocket paint','c5',null,true)],'cone: πrl + πr² − πr₁² &nbsp;·&nbsp; cylinder: 2πr₁h + πr₁² &nbsp;·&nbsp; π = 3.14');
+  const V=mkView(); V.pitch=0.3; const Jn=Joiner($('#jn'),'⇱ Join them','⇲ Pull apart'), P=Painter($('#pt')); spinWire($('#sp'),V);
+  let fire=false, th=0, lift={x:0,v:0}, puffs=[], t=0; const D={D:5,hc:6,d:3,hy:20};
+  $('#lf').onclick=()=>{ fire=!fire; $('#lf').classList.toggle('active',fire); };
+  const canvas=$('canvas');
+  animLoop(dt=>{
+    t+=dt; D.D=approach(D.D,R.val('D',' cm'),9,dt); D.hc=approach(D.hc,R.val('hc',' cm'),9,dt); D.hy=approach(D.hy,R.val('hy',' cm',0),9,dt);
+    const dT=Math.min(R.val('d',' cm'),R.val('D')); D.d=approach(D.d,dT,9,dt);
+    const r=D.D/2, r1=Math.min(D.d/2,r), hc=D.hc, hy=D.hy, l=Math.hypot(r,hc), e=Jn.upd(dt), g=e*(hy*0.12+2); P.step(dt);
+    th=approach(th,fire?1:0,fire?3:1.5,dt);
+    springTo(lift,fire?hy*0.18:0,fire?6:30,fire?2.4:8,dt);
+    const jit=fire?Math.sin(t*61)*0.05*th:0, oy=Math.max(0,lift.x)+jit;
+    const {ctx,w,h:ch}=fitCanvas(canvas); ctx.clearRect(0,0,w,ch);
+    const H=hy+hc+g+hy*0.2;
+    const C=camFrame(V,w,ch,dt,Math.max(r*1.5,hy*0.12)+0.5,H,(hy+hc)/2+hy*0.05);
+    floorRing(ctx,C,Math.max(r*2.2,hy*0.16),0);
+    const aCone=PI*r*l+PI*(r*r-r1*r1), aCyl=2*PI*r1*hy+PI*r1*r1, tot=aCone+aCyl, fp=P.split([aCone,aCyl]);
+    // paint order: cone first (apex → base ring), then cylinder top → bottom
+    drawSurf(ctx,C,surfCone(r,hc,hy+hc+g+oy,-1,12,r1),fp[0],COL.red);
+    drawSurf(ctx,C,surfCyl(r1,hy,oy,{N:14,fromTop:true,base:true}),fp[1],COL.green);
+    // hidden: cylinder top face (covered by cone) + the cone base disc inside r1
+    const ha=clamp(e*2.2,0,1);
+    if(ha>0.02){ [1,0.6,0.25].forEach(k=>{ L3(ctx,C,ringSegs(ringPts(r1*k,hy+oy,26)),COL.red,1.8,ha,ha*0.5,[5,4]); L3(ctx,C,ringSegs(ringPts(r1*k,hy+g+oy,26)),COL.red,1.8,ha,ha*0.5,[5,4]); }); }
+    // fins
+    for(let i=0;i<3;i++){ const a=i*Math.PI*2/3+Math.PI/6, c=Math.cos(a), s=Math.sin(a), fw=r1*1.9, fh=Math.min(5,hy*0.28);
+      L3(ctx,C,[[[c*r1,oy+fh,s*r1],[c*(r1+fw*0.7),oy-0.2,s*(r1+fw*0.7)]],[[c*(r1+fw*0.7),oy-0.2,s*(r1+fw*0.7)],[c*r1,oy,s*r1]]],COL.green,2.2,1,0.4); }
+    // flame + exhaust
+    if(th>0.02){ const n0=C.p(0,oy,0);
+      for(let q=0;q<3;q++){ const fl=(1.2+th*5.5)*(0.75+0.25*Math.sin(t*38+q*2)); const k=1-q*0.28;
+        L3(ctx,C,ringSegs([[ -r1*0.7*k,oy,0],[0,oy-fl*k,0],[r1*0.7*k,oy,0],[0,oy+0.01,r1*0.7*k]].slice(0,3)),q?COL.yellow:COL.red,q?2.4:3,1,0.6); }
+      if(Math.random()<dt*70*th) puffs.push({x:n0[0]+(Math.random()-0.5)*6,y:n0[1]+6,vx:(Math.random()-0.5)*60,vy:60+Math.random()*90,r:3,a:1}); }
+    puffs=puffs.filter(p=>{ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy*=0.985; p.r+=dt*14; p.a-=dt*0.9; if(p.a<=0) return false; ctx.save(); ctx.globalAlpha=p.a*0.7; circ(ctx,p.x,p.y,p.r,COL.mid,null,1.6); ctx.restore(); return true; });
+    dim3(ctx,C,[0,hy+oy,0],[r,hy+oy,0],'r = '+fmt(r,1),COL.yellow);
+    dim3(ctx,C,[r1*1.0,oy,r1*1.0],[r1*1.0,hy+oy,r1*1.0],'h = '+fmt(hy,0),COL.yellow);
+    const lab=(y,txt,col,x)=>{ const p=C.p(x*0.7,y+oy,x*0.7); tag(ctx,p[0],p[1],w*0.78,p[1],txt,col); };
+    lab(hy+hc*0.4+g,'Cone '+fmt(aCone*1,2),COL.red,r); lab(hy*0.45,'Cylinder '+fmt(aCyl,2),COL.green,r1);
+    bigNumber(ctx,fmt(P.F*tot,2)+' cm²','paint used so far',COL.ink);
+    R.set('c1',fmt(aCone,3)); R.set('c2',fmt(aCyl,3)); R.set('c3',fmt(l,2)); R.set('c4',fmt(hy+hc,1)+' cm'); R.set('c5',fmt(tot,2)+' cm²');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   12.5 THE BIRD-BATH   (Example 4; cm, π = 22/7)
+   Cylinder with a hemispherical depression: TSA = 2πrh + 2πr² = 2πr(h + r)
+   Check: r = 30, h = 145 → 33000 cm² = 3.3 m²
+   Water: level rises as a damped spring (slight slosh); drops fall under gravity and ripple.
+   ===================================================================== */
+function buildA5(){
+  const wrap=labShell(), PI=22/7, R=rig(wrap), $=R.$;
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('r','Radius r',15,45,1,30)+sl('h','Cylinder height h',60,200,5,145)+
+    bgrp(btn('pt','','play'),btn('fl','💧 Fill the dip'))+bgrp(btn('sp','⟳ Spin'))+
+    cards([card('Cylinder 2πrh','c1',CG),card('Dip 2πr²','c2',CB),card('Total (cm²)','c3'),card('Total (m²)','c4',CY)],'TSA = 2πr(h + r) &nbsp;·&nbsp; π = 22/7');
+  const V=mkView(); V.pitch=0.5; const P=Painter($('#pt')); spinWire($('#sp'),V);
+  let filling=false, wl={x:0,v:0}, drops=[], ripples=[], t=0; const D={r:30,h:145};
+  $('#fl').onclick=()=>{ filling=!filling; $('#fl').classList.toggle('active',filling); $('#fl').textContent=filling?'🕳 Drain the dip':'💧 Fill the dip'; };
+  const canvas=$('canvas');
+  animLoop(dt=>{
+    t+=dt; D.r=approach(D.r,R.val('r',' cm',0),9,dt); D.h=approach(D.h,R.val('h',' cm',0),9,dt);
+    const r=D.r, h=D.h; P.step(dt);
+    const tgt=filling?r*0.82:0; springTo(wl,tgt,filling?3.2:5,filling?2.2:6,dt); const dep=clamp(wl.x,0,r*0.98);
+    const {ctx,w,h:ch}=fitCanvas(canvas); ctx.clearRect(0,0,w,ch);
+    const C=camFrame(V,w,ch,dt,r*1.5,h+r*1.9,(h+r*1.2)/2-r*0.1);
+    floorRing(ctx,C,r*1.35,0);
+    const aCyl=2*PI*r*h, aDip=2*PI*r*r, tot=aCyl+aDip, fp=P.split([aCyl,aDip]);
+    drawSurf(ctx,C,surfCyl(r,h,0,{N:16}),fp[0],COL.green);
+    drawSurf(ctx,C,surfHemi(r,h,-1,10,false),fp[1],COL.blue);
+    // water in the dip
+    const ys=h-dep, rw=Math.sqrt(Math.max(0,r*r-dep*dep));
+    if(dep>0.5){ const segs=[]; for(let k=1;k<=5;k++){ const rr=rw*k/5; const pts=ringPts(rr,ys,36).map((p,j)=>[p[0],p[1]+Math.sin(t*5-k*1.1+j*0.5)*r*0.006,p[2]]); segs.push(...ringSegs(pts)); }
+      L3(ctx,C,segs,COL.blue,2.1,1,0.5);
+      const cc=C.p(0,ys,0); ctx.save(); ctx.beginPath(); ringPts(rw,ys,40).forEach((p,j)=>{ const q=C.p(p[0],p[1],p[2]); j?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]); }); ctx.closePath(); ctx.fillStyle='rgba(47,143,224,0.14)'; ctx.fill(); ctx.restore(); }
+    // falling drops
+    const inflow=filling&&Math.abs(tgt-wl.x)>r*0.04;
+    if(inflow && Math.random()<dt*22 && rw+r*0.4>0){ const a=Math.random()*6.28, rr=Math.sqrt(Math.random())*Math.max(rw,r*0.5)*0.8; drops.push({x:Math.cos(a)*rr,z:Math.sin(a)*rr,y:h+r*1.7,v:0}); }
+    drops=drops.filter(d=>{ d.v-=r*55*dt; d.y+=d.v*dt; const yw=h-dep+0.0;
+      if(d.y<=yw){ ripples.push({x:d.x,z:d.z,y:yw,a:0}); return false; }
+      const q=C.p(d.x,d.y,d.z); line(ctx,q[0],q[1]-9,q[0],q[1],COL.blue,2.6); return true; });
+    ripples=ripples.filter(rp=>{ rp.a+=dt; if(rp.a>0.9) return false; const al=1-rp.a/0.9; L3(ctx,C,ringSegs(ringPts(r*0.02+rp.a*r*0.22,rp.y,18,rp.x,rp.z)),COL.blue,1.8,al,al*0.5); return true; });
+    dim3(ctx,C,[0,h,0],[r,h,0],'r = '+fmt(r,0),COL.yellow);
+    dim3(ctx,C,[r*1.08,0,0],[r*1.08,h,0],'h = '+fmt(h,0),COL.yellow);
+    const lab=(p3,txt,col)=>{ const p=C.p(p3[0],p3[1],p3[2]); tag(ctx,p[0],p[1],w*0.8,p[1],txt,col); };
+    lab([r*0.7,h*0.5,r*0.7],'Cylinder '+fmt(aCyl/10000,2)+' m²',COL.green); lab([r*0.3,h-r*0.6,r*0.4],'Dip '+fmt(aDip/10000,2)+' m²',COL.blue);
+    bigNumber(ctx,fmt(P.F*tot/10000,2)+' m²','surface painted so far',COL.ink);
+    R.set('c1',fmt(aCyl,0)); R.set('c2',fmt(aDip,0)); R.set('c3',fmt(tot,0)); R.set('c4',fmt(tot/10000,2));
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   12.6 THE FACTORY SHED   (Example 5; m, π = 22/7)
+   V = l·b·h + ½·π·(b/2)²·l      Air = V − machinery − workers × 0.08
+   Check: 15 × 7 × 8 + ½·(22/7)·3.5²·15 = 840 + 288.75 = 1128.75 m³ ; air = 827.15 m³
+   Air molecules drift through the shed; workers walk the floor; the red block is the machinery.
+   ===================================================================== */
+function buildA6(){
+  const wrap=labShell(), PI=22/7, R=rig(wrap), $=R.$;
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('L','Length l',8,20,1,15)+sl('b','Width b (= diameter)',4,10,0.5,7)+sl('hh','Wall height h',4,10,0.5,8)+sl('vm','Machinery volume',0,330,10,300)+sl('nw','Workers',0,40,1,20)+
+    bgrp(btn('sp','⟳ Spin'))+
+    cards([card('Cuboid','c1',CG),card('Half-cylinder','c2',CB),card('Shed volume','c3'),card('Air left','c4',CY)],'V = lbh + ½π(b/2)²l &nbsp;·&nbsp; worker = 0.08 m³ &nbsp;·&nbsp; π = 22/7');
+  const V=mkView(); V.pitch=0.36; spinWire($('#sp'),V);
+  const D={L:15,b:7,hh:8,vm:300,nw:20,bar:[0,0,0]}; let t=0;
+  const air=[]; for(let i=0;i<150;i++) air.push({u:Math.random(),v:Math.random(),w:Math.random(),ph:Math.random()*6.28,sp:0.3+Math.random()*0.7});
+  const canvas=$('canvas');
+  animLoop(dt=>{
+    t+=dt; D.L=approach(D.L,R.val('L',' m',0),9,dt); D.b=approach(D.b,R.val('b',' m'),9,dt); D.hh=approach(D.hh,R.val('hh',' m'),9,dt);
+    const Vmt=R.val('vm',' m³',0), nwt=R.val('nw','',0); D.vm=approach(D.vm,Vmt,9,dt); D.nw=approach(D.nw,nwt,9,dt);
+    const L=D.L, b=D.b, hh=D.hh, rr=b/2;
+    const vC=L*b*hh, vH=0.5*PI*rr*rr*L, vT=vC+vH, vW=Math.round(D.nw)*0.08, vM=Math.min(D.vm,vT*0.8), vAir=vT-vM-vW;
+    const {ctx,w,h:ch}=fitCanvas(canvas); ctx.clearRect(0,0,w,ch);
+    const C=camFrame(V,w,ch,dt,Math.hypot(L/2,b/2)*1.05,hh+rr,(hh+rr)/2,{dy:-ch*0.07});
+    floorRing(ctx,C,Math.hypot(L/2,b/2)*1.12,0);
+    // walls + floor
+    const e=[], X=b/2, Z=L/2; const cs=[[-X,-Z],[X,-Z],[X,Z],[-X,Z]];
+    for(let i=0;i<4;i++){ const a=cs[i], c=cs[(i+1)%4]; e.push([[a[0],0,a[1]],[c[0],0,c[1]]]); e.push([[a[0],0,a[1]],[a[0],hh,a[1]]]); e.push([[a[0],hh,a[1]],[c[0],hh,c[1]]]); }
+    L3(ctx,C,e,COL.green,2.8,1,0.4);
+    // curved roof: arcs across the width at several z, generators along the length
+    const arcs=[], K=Math.max(3,Math.round(L/2.5)), M=12;
+    for(let k=0;k<=K;k++){ const z=-Z+L*k/K; for(let m=0;m<M;m++){ const a0=Math.PI*m/M, a1=Math.PI*(m+1)/M; arcs.push([[rr*Math.cos(a0),hh+rr*Math.sin(a0),z],[rr*Math.cos(a1),hh+rr*Math.sin(a1),z]]); } }
+    L3(ctx,C,arcs,COL.blue,2.4,1,0.4);
+    const gens=[]; for(let m=1;m<M;m++){ const a=Math.PI*m/M; gens.push([[rr*Math.cos(a),hh+rr*Math.sin(a),-Z],[rr*Math.cos(a),hh+rr*Math.sin(a),Z]]); }
+    L3(ctx,C,gens,COL.blue,1.2,0.8,0.25);
+    // machinery block (red) standing against the left wall
+    let mw=b*0.5, md=L*0.4, mh=vM/(mw*md); if(mh>hh*0.95){ const k=Math.sqrt(mh/(hh*0.95)); mw=Math.min(b*0.62,mw*k); md=Math.min(L*0.8,md*k); mh=Math.min(hh*0.95,vM/(mw*md)); }
+    if(vM>1){ const x0=-X+0.25, x1=x0+mw, z0=-Z+0.6, z1=z0+md, q=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]], me=[];
+      for(let i=0;i<4;i++){ const a=q[i], c=q[(i+1)%4]; me.push([[a[0],0,a[1]],[c[0],0,c[1]]]); me.push([[a[0],0,a[1]],[a[0],mh,a[1]]]); me.push([[a[0],mh,a[1]],[c[0],mh,c[1]]]); }
+      const sp=[[x0,mh,z0],[x1,mh,z0],[x1,mh,z1],[x0,mh,z1]].map(p=>C.p(p[0],p[1],p[2]));
+      ctx.save(); ctx.beginPath(); sp.forEach((p,j)=>j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath(); ctx.fillStyle='rgba(217,67,43,0.2)'; ctx.fill(); ctx.restore();
+      L3(ctx,C,me,COL.red,2.6,1,0.4); const lp=C.p(x1,mh,(z0+z1)/2); tag(ctx,lp[0],lp[1],w*0.8,lp[1]-34,'Machinery '+fmt(vM,0)+' m³',COL.red); }
+    // workers (yellow stick figures) walking in the free strip
+    const nW=Math.round(D.nw), xs=-X+0.25+mw+0.45, lanes=Math.max(1,Math.floor((X-0.3-xs)/0.5)+1);
+    for(let i=0;i<nW;i++){ const lane=i%lanes, x=Math.min(X-0.3,xs+lane*0.5), per=Math.ceil(nW/lanes), idx=Math.floor(i/lanes);
+      const sp2=0.9+0.4*((i*7)%5)/5, ph=(t*sp2*0.35+i*0.618)%1, tri=ph<0.5?ph*2:2-ph*2, z=-Z+0.6+tri*(L-1.2), dir=ph<0.5?1:-1;
+      const sw=Math.sin(t*7*sp2+i)*0.28, f=[];
+      const hd=ringPts(0.16,1.55,10,x,z);
+      f.push(...ringSegs(hd)); f.push([[x,1.39,z],[x,0.85,z]]); f.push([[x,0.85,z],[x,0.45+0.0,z+dir*sw]]); f.push([[x,0.85,z],[x,0.0,z-dir*sw+dir*0.12]]);
+      f.push([[x,1.25,z],[x,0.95,z+dir*sw*1.4]]); f.push([[x,1.25,z],[x,0.95,z-dir*sw*1.4]]);
+      f[f.length-4]=[[x,0.85,z],[x,0.0,z+dir*sw*1.6]]; f[f.length-3]=[[x,0.85,z],[x,0.0,z-dir*sw*1.6]];
+      L3(ctx,C,f,COL.yellow,2,1,0.5); }
+    // drifting air (blue dots)
+    const nA=Math.round(150*clamp(vAir/vT,0,1));
+    ctx.save(); ctx.fillStyle=COL.blue;
+    for(let i=0;i<nA;i++){ const a=air[i], u=(a.u+0.03*Math.sin(t*a.sp+a.ph))%1, v=(a.v+0.03*Math.sin(t*a.sp*1.3+a.ph*2))%1, ww=(a.w+t*0.02*a.sp)%1;
+      const x=(u-0.5)*b*0.92, z=(ww-0.5)*L*0.96; let y=v*(hh+rr*0.7); const roof=hh+Math.sqrt(Math.max(0,rr*rr-x*x)); if(y>roof-0.2) y=roof-0.2;
+      const q=C.p(x,y,z); ctx.globalAlpha=0.35+0.4*(q[2]>0); ctx.beginPath(); ctx.arc(q[0],q[1],2.2,0,6.283); ctx.fill(); }
+    ctx.restore();
+    // volume bar
+    const bw=Math.min(w*0.62,640), bx=w/2-bw/2, by=ch-52;
+    D.bar[0]=approach(D.bar[0],vAir,8,dt); D.bar[1]=approach(D.bar[1],vM,8,dt); D.bar[2]=approach(D.bar[2],vW,8,dt);
+    const tot=Math.max(1,D.bar[0]+D.bar[1]+D.bar[2]); let cx=bx;
+    [[D.bar[0],COL.green,'Air '+fmt(vAir,2)],[D.bar[1],COL.red,'Machinery '+fmt(vM,0)],[D.bar[2],COL.yellow,'']].forEach(([val,col,txt],i)=>{ const ww=bw*val/tot;
+      ctx.save(); ctx.fillStyle=col; ctx.globalAlpha=0.9; ctx.fillRect(cx,by,Math.max(ww,val>0?2:0),16); ctx.restore(); if(txt&&ww>70) textAt(ctx,txt+' m³',cx+ww/2,by+32,{align:'center',size:11.5,weight:700,color:col}); cx+=ww; });
+    rrectStroke(ctx,bx,by,bw,16,COL.ink);
+    textAt(ctx,'Workers '+nW+' × 0.08 = '+fmt(vW,2)+' m³',bx+bw,by-6,{align:'right',size:11,weight:700,color:COL.yellow});
+    bigNumber(ctx,fmt(vT,2)+' m³','shed volume (no people, no machinery)',COL.ink);
+    R.set('c1',fmt(vC,2)); R.set('c2',fmt(vH,2)); R.set('c3',fmt(vT,2)+' m³'); R.set('c4',fmt(vAir,2)+' m³');
+  });
+  return wrap;
+}
+function rrectStroke(ctx,x,y,w,h,col){ ctx.save(); rrect(ctx,x,y,w,h,4); ctx.strokeStyle=col; ctx.lineWidth=1.6; ctx.stroke(); ctx.restore(); }
+
+/* =====================================================================
+   12.7 THE JUICE GLASS   (Example 6; cm, π = 3.14)   side cross-section
+   Apparent capacity = πr²h ; hump = ⅔πr³ ; actual = apparent − hump
+   Check: r = 2.5, h = 10 → 196.25 − 32.71 = 163.54 cm³
+   Level from volume (hump radius = glass radius):  V = πy³/3 for y ≤ r ;  V = πr³/3 + πr²(y − r) above.
+   Surface is a real 1-D wave (spring chain); the jug tips on a spring and the stream is a true parabola.
+   ===================================================================== */
+function buildA7(){
+  const wrap=labShell(), PI=3.14, R=rig(wrap), $=R.$;
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('gd','Glass diameter',3,8,0.5,5)+sl('gh','Glass height',6,14,0.5,10)+
+    bgrp(btn('po','🥤 Pour juice','play'),btn('em','Empty'))+
+    cards([card('Apparent πr²h','c1',CG),card('Hump ⅔πr³','c2',CB),card('Actual capacity','c3',CY),card('Juice in glass','c4')],'actual = apparent − hump &nbsp;·&nbsp; π = 3.14');
+  let Vj=0, pouring=false, drain=false, full=false, tilt={x:0,v:0}, t=0, splash=[];
+  const NW=44, hg=new Array(NW).fill(0), vg=new Array(NW).fill(0); const D={gd:5,gh:10};
+  $('#po').onclick=()=>{ if(full){ return; } pouring=!pouring; drain=false; };
+  $('#em').onclick=()=>{ drain=true; pouring=false; full=false; };
+  const canvas=$('canvas');
+  animLoop(dt=>{
+    t+=dt; D.gd=approach(D.gd,R.val('gd',' cm'),9,dt); D.gh=approach(D.gh,R.val('gh',' cm'),9,dt);
+    const r=D.gd/2, gh=D.gh, app=PI*r*r*gh, hump=2/3*PI*r*r*r, cap=app-hump;
+    if(Vj>cap) Vj=cap;
+    springTo(tilt,pouring?1:0,38,8.5,dt);
+    const flow=pouring?clamp((tilt.x-0.4)/0.6,0,1)*cap/3.4:0;
+    if(pouring&&flow>0){ Vj+=flow*dt; if(Vj>=cap){ Vj=cap; pouring=false; full=true; } }
+    if(drain){ Vj=Math.max(0,Vj-cap*dt/1.3); if(Vj<=0) drain=false; }
+    $('#po').textContent=full?'✓ Brim reached':pouring?'⏸ Stop':'🥤 Pour juice';
+    const {ctx,w,h:ch}=fitCanvas(canvas); ctx.clearRect(0,0,w,ch);
+    const k=Math.min(ch*0.56/gh,w*0.3/D.gd), gx=w*0.6, yb=ch*0.86, rk=r*k, top=yb-gh*k;
+    const lvl=(Vj<=PI*r*r*r/3)?Math.cbrt(3*Vj/PI):r+(Vj-PI*r*r*r/3)/(PI*r*r), ys=yb-lvl*k;
+    // wave chain
+    const imp=Math.floor(NW/2);
+    if(flow>0.1){ vg[imp]+= (Math.random()-0.5)*260*dt*flow/(cap/3.4)+60*dt; vg[imp+1]-=40*dt; }
+    for(let s=0;s<2;s++){ for(let i=0;i<NW;i++){ const a=hg[Math.max(0,i-1)], c=hg[Math.min(NW-1,i+1)]; vg[i]+=(88*(a+c-2*hg[i])-2.3*vg[i])*dt*0.5; }
+      for(let i=0;i<NW;i++){ hg[i]=clamp(hg[i]+vg[i]*dt*0.5,-7,7); } }
+    // liquid
+    const X0=gx-rk, X1=gx+rk;
+    if(lvl>0.02){ ctx.save(); ctx.beginPath(); ctx.moveTo(X0,yb); ctx.lineTo(X0,ys-hg[0]);
+      for(let i=0;i<NW;i++) ctx.lineTo(X0+2*rk*i/(NW-1),ys-hg[i]); ctx.lineTo(X1,yb); ctx.closePath(); ctx.fillStyle='rgba(47,143,224,0.2)'; ctx.fill();
+      ctx.beginPath(); for(let i=0;i<NW;i++){ const x=X0+2*rk*i/(NW-1); i?ctx.lineTo(x,ys-hg[i]):ctx.moveTo(x,ys-hg[i]); } ctx.strokeStyle=COL.blue; ctx.lineWidth=2.6; ctx.stroke(); ctx.restore(); }
+    // hump (solid hemisphere standing on the base) with hatching
+    ctx.save(); ctx.beginPath(); ctx.arc(gx,yb,rk,Math.PI,0,false); ctx.closePath(); ctx.fillStyle='#eaf2fb'; ctx.fill(); ctx.clip();
+    ctx.strokeStyle='rgba(47,143,224,0.55)'; ctx.lineWidth=1.2; for(let q=-rk*2;q<rk*2;q+=9){ ctx.beginPath(); ctx.moveTo(gx+q,yb); ctx.lineTo(gx+q+rk,yb-rk); ctx.stroke(); } ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.arc(gx,yb,rk,Math.PI,0,false); ctx.strokeStyle=COL.blue; ctx.lineWidth=3; ctx.stroke(); ctx.restore();
+    // glass walls
+    ctx.save(); ctx.strokeStyle=COL.ink; ctx.lineWidth=3.2; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(X0-5,top-4); ctx.lineTo(X0-5,yb+4); ctx.lineTo(X1+5,yb+4); ctx.lineTo(X1+5,top-4); ctx.stroke();
+    ctx.strokeStyle='rgba(19,42,68,0.28)'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(X0,top); ctx.lineTo(X0,yb); ctx.lineTo(X1,yb); ctx.lineTo(X1,top); ctx.stroke(); ctx.restore();
+    // apparent capacity ghost + brim line
+    line(ctx,X0-5,top,X1+5,top,COL.green,2.2,[7,5]); textAt(ctx,'brim',X1+14,top+4,{size:11,weight:700,color:COL.green});
+    dimArrow(ctx,X1+44,top,yb,COL.yellow); pill(ctx,X1+44,(top+yb)/2,'h = '+fmt(gh,1),COL.yellow);
+    line(ctx,X0,yb+24,X1,yb+24,COL.yellow,1.8); arrowHead(ctx,X0,yb+24,Math.PI,COL.yellow,6); arrowHead(ctx,X1,yb+24,0,COL.yellow,6); pill(ctx,gx,yb+24,'d = '+fmt(D.gd,1),COL.yellow);
+    tag(ctx,gx,yb-rk*0.45,X1+95,yb-rk*0.9,'Hump '+fmt(hump,2),COL.blue);
+    if(full){ line(ctx,X0,ys,X1,ys,COL.red,2,[4,4]); textAt(ctx,'actual '+fmt(cap,2)+' cm³',gx,top-14,{align:'center',size:13,weight:700,color:COL.green}); }
+    // jug on a spring: lip stays over the glass, body swings away as it tips
+    const lx=gx-rk-14, ly=top-Math.max(22,gh*k*0.12)-6, ang=tilt.x*1.0;
+    const M=ctx.getTransform();
+    ctx.save(); ctx.translate(lx,ly); ctx.rotate(ang);
+    const jp=()=>{ ctx.beginPath(); ctx.moveTo(10,-7); ctx.lineTo(0,0); ctx.lineTo(0,76); ctx.quadraticCurveTo(0,92,-16,92); ctx.lineTo(-62,92); ctx.quadraticCurveTo(-78,92,-78,76); ctx.lineTo(-78,0); ctx.lineTo(-2,0); };
+    jp(); ctx.save(); ctx.clip(); ctx.setTransform(M);
+    const fj=1-Vj/(cap*1.5), yj=ly+16+(1-fj)*72-tilt.x*26; ctx.fillStyle='rgba(47,143,224,0.28)'; ctx.fillRect(lx-160,yj,320,200); ctx.restore();
+    jp(); ctx.strokeStyle=COL.ink; ctx.lineWidth=3; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-78,14); ctx.bezierCurveTo(-112,14,-112,68,-78,68); ctx.stroke();
+    ctx.restore();
+    // stream (parabola from lip to centre of the glass surface)
+    if(flow>0.05){ const G=1400, x0=lx+Math.cos(ang)*4, y0=ly+Math.sin(ang)*4, dy=Math.max(10,(ys-hg[imp])-y0), T=Math.sqrt(2*dy/G), vx=(gx-x0)/T;
+      ctx.save(); ctx.beginPath(); for(let q=0;q<=20;q++){ const tt=T*q/20; const x=x0+vx*tt, y=y0+0.5*G*tt*tt; q?ctx.lineTo(x,y):ctx.moveTo(x,y); }
+      ctx.strokeStyle='rgba(47,143,224,0.9)'; ctx.lineWidth=3+5*(flow/(cap/3.4)); ctx.lineCap='round'; ctx.stroke();
+      ctx.strokeStyle='#ffffff'; ctx.lineWidth=1.2; ctx.setLineDash([5,10]); ctx.lineDashOffset=-t*160; ctx.stroke(); ctx.restore();
+      if(Math.random()<dt*40) splash.push({x:gx+(Math.random()-0.5)*8,y:ys-hg[imp],vx:(Math.random()-0.5)*130,vy:-90-Math.random()*130}); }
+    splash=splash.filter(s=>{ s.vy+=900*dt; s.x+=s.vx*dt; s.y+=s.vy*dt; if(s.y>ys+2||s.x<X0||s.x>X1) return false; circ(ctx,s.x,s.y,2.4,COL.blue,'#fff',1.4); return true; });
+    R.set('c1',fmt(app,2)); R.set('c2',fmt(hump,2)); R.set('c3',fmt(cap,2)+' cm³'); R.set('c4',fmt(Vj,1));
+    bigNumber(ctx,fmt(Vj,1)+' cm³','juice poured',COL.blue);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   12.8 THE TOY IN A TUBE   (Example 7; cm, π = 3.14)   side cross-section
+   Toy = hemisphere + cone, V = ⅔πr³ + ⅓πr²h ; the circumscribing cylinder has V = πr²(r + h).
+   Lower the toy into the brim-full cylinder: the spilled water = volume of the toy below the brim,
+   so what is LEFT in the cylinder = cylinder − toy.   (r = h = 2 → toy 25.12, cylinder 50.24, left 25.12)
+   Immersed volume: cap πd²(3r−d)/3 while d ≤ r, then hemisphere + cone slice.
+   ===================================================================== */
+function buildA8(){
+  const wrap=labShell(), PI=3.14, R=rig(wrap), $=R.$;
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('r','Radius r',1,3,0.1,2)+sl('h','Cone height h',1,5,0.1,2)+
+    bgrp(btn('lw','⬇ Lower the toy','play'),btn('rf','↺ Refill'))+
+    cards([card('Toy volume','c1',CB),card('Cylinder volume','c2',CG),card('Water spilled','c3',CY),card('Water left','c4',CR)],'toy = ⅔πr³ + ⅓πr²h &nbsp;·&nbsp; cylinder = πr²(r+h) &nbsp;·&nbsp; π = 3.14');
+  let down=false, dd=-0.6, sw={x:0,v:0}, Smax=0, landed=0, acc=0, drops=[], ripple={x:0,v:0}, t=0; const D={r:2,h:2};
+  $('#lw').onclick=()=>{ down=!down; };
+  $('#rf').onclick=()=>{ Smax=0; landed=0; acc=0; drops=[]; down=false; };
+  const sub=(d,r,h)=>{ if(d<=0) return 0; if(d<=r) return PI*d*d*(3*r-d)/3; const z=Math.min(d-r,h); return 2*PI*r*r*r/3+PI*r*r*h/3*(1-Math.pow(1-z/h,3)); };
+  const canvas=$('canvas');
+  animLoop(dt=>{
+    t+=dt; D.r=approach(D.r,R.val('r',' cm'),9,dt); D.h=approach(D.h,R.val('h',' cm'),9,dt);
+    const r=D.r, h=D.h, H=r+h, Vt=2*PI*r*r*r/3+PI*r*r*h/3, Vc=PI*r*r*H;
+    const dtg=down?H:-0.6, prev=dd;
+    const vmax=H*(down?1.1:1.6); dd+=clamp((dtg-dd)*3.2,-vmax,vmax)*dt;
+    if(down&&dd>=H-0.003){ dd=H; } if(prev<H-0.01&&dd>=H-0.01&&down){ sw.v+=0.4; ripple.v+=3; }
+    $('#lw').textContent=down?'⬆ Lift the toy out':'⬇ Lower the toy';
+    const inside=clamp((dd+0.2)/0.5,0,1), Sv=sub(Math.max(dd,0),r,h); if(Sv>Smax) acc+=(Sv-Smax), Smax=Sv;
+    springTo(sw,0,16,1.9,dt);
+    const {ctx,w,h:ch}=fitCanvas(canvas); ctx.clearRect(0,0,w,ch);
+    const k=Math.min(ch*0.62/(2*H+1.2),w*0.2/r), tx=w*0.38, tb=ch*0.84, tt=tb-H*k, wr=r*k;
+    // table
+    line(ctx,w*0.05,tb+8,w*0.95,tb+8,COL.ink,3);
+    // crane + hook
+    const hx=tx, hy=ch*0.07; line(ctx,hx-80,hy-18,hx+80,hy-18,COL.ink,3.4); line(ctx,hx,hy-18,hx,hy-4,COL.ink,3);
+    const apexY=tt+dd*k-H*k, stringLen=apexY-hy-(r*0)-0;
+    const pulley=circ; circ(ctx,hx,hy,10,COL.ink,'#fff',2.6); line(ctx,hx,hy,hx+Math.cos(-dd*2.2)*8,hy+Math.sin(-dd*2.2)*8,COL.yellow,2.4);
+    // water level (drops below brim when the toy is lifted out)
+    const wh=H-(Smax-Sv)/(PI*r*r), wy=tb-clamp(wh,0,H)*k;
+    ctx.save(); ctx.beginPath(); ctx.rect(tx-wr,wy,2*wr,tb-wy); ctx.fillStyle='rgba(47,143,224,0.2)'; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.beginPath(); const nR=24; for(let i=0;i<=nR;i++){ const x=tx-wr+2*wr*i/nR; const y=wy+Math.sin(t*6+i*0.9)*ripple.x*2.2+Math.sin(i*0.5+t*3)*0.6; i?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.strokeStyle=COL.blue; ctx.lineWidth=2.6; ctx.stroke(); ctx.restore();
+    springTo(ripple,0,10,2.2,dt);
+    // toy hanging by its apex; swings on the string while above the tank
+    const toyAng=sw.x*(1-inside)*1.0, ax=hx, ay=apexY;
+    ctx.save(); ctx.translate(ax,ay); ctx.rotate(toyAng);
+    line(ctx,0,-(ay-hy),0,0,COL.mid,1.8);
+    // toy local coords: apex at (0,0), base circle centre at (0,h*k), hemisphere below
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(r*k,h*k); ctx.lineTo(-r*k,h*k); ctx.closePath(); ctx.fillStyle='rgba(217,67,43,0.14)'; ctx.fill(); ctx.strokeStyle=COL.red; ctx.lineWidth=3; ctx.lineJoin='round'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0,h*k,r*k,0,Math.PI,false); ctx.fillStyle='rgba(47,143,224,0.16)'; ctx.fill(); ctx.strokeStyle=COL.blue; ctx.lineWidth=3; ctx.stroke();
+    ctx.restore();
+    // tank walls (front of water so they stay crisp)
+    ctx.save(); ctx.strokeStyle=COL.green; ctx.lineWidth=3.4; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(tx-wr-3,tt-6); ctx.lineTo(tx-wr-3,tb+3); ctx.lineTo(tx+wr+3,tb+3); ctx.lineTo(tx+wr+3,tt-6); ctx.stroke(); ctx.restore();
+    line(ctx,tx-wr-3,tt,tx+wr+3,tt,COL.green,1.6,[6,5]); textAt(ctx,'brim',tx-wr-12,tt+4,{align:'right',size:11,weight:700,color:COL.green});
+    dimArrow(ctx,tx-wr-46,tt,tb,COL.yellow); pill(ctx,tx-wr-46,(tt+tb)/2,'r + h = '+fmt(H,1),COL.yellow);
+    // spilled drops: generated from the immersed volume, fall as projectiles into the beaker
+    const bx=w*0.66, bw=r*k, bTop=tb-0.9*H*k, bH=tb-bTop;
+    const dv=Vc/36; let nd=Math.floor(acc/dv); acc-=nd*dv;
+    for(let q=0;q<nd;q++) drops.push({x:tx+wr+4,y:tt-2,vx:(bx-(tx+wr+4))/0.5*(0.8+Math.random()*0.4),vy:-40+Math.random()*30});
+    drops=drops.filter(d=>{ d.vy+=1100*dt; d.x+=d.vx*dt; d.y+=d.vy*dt; const lv=tb-Math.min(landed/(PI*r*r),0.98*bH/k)*k; if(d.y>=Math.max(bTop,lv)&&d.x>bx-bw){ landed+=dv; return false; } if(d.y>tb+30) return false; circ(ctx,d.x,d.y,3.2,COL.blue,'#fff',1.6); return true; });
+    const lv=Math.min(landed/(PI*r*r),0.98*bH/k);
+    ctx.save(); ctx.fillStyle='rgba(47,143,224,0.22)'; ctx.fillRect(bx-bw,tb-lv*k,2*bw,lv*k); ctx.restore(); line(ctx,bx-bw,tb-lv*k,bx+bw,tb-lv*k,COL.blue,2.4);
+    ctx.save(); ctx.strokeStyle=COL.ink; ctx.lineWidth=3; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(bx-bw-3,bTop); ctx.lineTo(bx-bw-3,tb+3); ctx.lineTo(bx+bw+3,tb+3); ctx.lineTo(bx+bw+3,bTop); ctx.stroke(); ctx.restore();
+    for(let q=1;q<=4;q++){ const yy=tb-bH*q/5; line(ctx,bx+bw+3,yy,bx+bw+10,yy,COL.ink,1.4); }
+    textAt(ctx,'spilled water',bx,tb+30,{align:'center',size:12,weight:700,color:COL.blue});
+    textAt(ctx,'cylinder',tx,tb+30,{align:'center',size:12,weight:700,color:COL.green});
+    R.set('c1',fmt(Vt,2)); R.set('c2',fmt(Vc,2)); R.set('c3',fmt(Smax,2)); R.set('c4',fmt(Vc-Smax,2));
+    bigNumber(ctx,fmt(Vc-Smax,2)+' cm³','water left in the cylinder',COL.red);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   12.9 LEAD SHOTS IN THE CONE   (Exercise 12.2 Q5; cm)
+   Cone vessel: h = 8, r = 5 → V = ⅓π·25·8 ; one shot: 4/3·π·rs³.
+   Water pushed out = n × shot volume ; ¼ of V flows out when  n = V ÷ (4 × shot) = 100 (rs = 0.5).
+   Real 2-D rigid-circle physics: gravity, drag in water, wall + shot-on-shot collisions.
+   ===================================================================== */
+function buildA9(){
+  const wrap=labShell(), R=rig(wrap), $=R.$, PI=Math.PI;
+  wrap.querySelector('.lab-side').innerHTML =
+    sl('rs','Shot radius',0.3,0.8,0.05,0.5)+
+    bgrp(btn('go','▶ Drop shots','play'),btn('rs2','↺ Reset'))+
+    cards([card('Shots dropped','c1'),card('Needed for ¼','c2',CG),card('Water out','c3',CB),card('Vessel water','c4',CY)],'n = (¼ · ⅓πR²H) ÷ (4/3 · πr³)');
+  const HC=8, RC=5, VC=PI*RC*RC*HC/3, LW=Math.hypot(RC,HC);
+  let bodies=[], n=0, spilled=0, running=false, acc=0, spAcc=0, drops=[], landed=0, splash=[], t=0, done=false;
+  const NW=40, hg=new Array(NW).fill(0), vg=new Array(NW).fill(0);
+  const reset=()=>{ bodies=[]; n=0; spilled=0; running=false; acc=0; spAcc=0; drops=[]; landed=0; splash=[]; done=false; };
+  $('#rs').addEventListener('input',reset); $('#rs2').onclick=reset;
+  $('#go').onclick=()=>{ if(done) reset(); running=!running; };
+  const canvas=$('canvas');
+  animLoop(dt=>{
+    t+=dt; const rs=R.val('rs',' cm',2), vS=4/3*PI*rs*rs*rs, nStar=VC/4/vS, rate=Math.min(40,nStar/7);
+    const CAP=Math.min(60,Math.floor(0.85*0.625*5.6*5.6/(PI*rs*rs)));
+    if(running){ acc+=dt*rate; while(acc>=1&&n<Math.floor(nStar+1e-6)){ acc-=1; n++; const live=bodies.filter(b=>!b.ghost).length; bodies.push({x:(Math.random()-0.5)*1.6,y:HC+4+Math.random()*1.5,vx:(Math.random()-0.5)*2,vy:-8,r:rs,ghost:live>=CAP,cnt:false,a:1}); } }
+    // physics (2 substeps)
+    for(let s=0;s<2;s++){ const h=dt/2;
+      bodies.forEach(b=>{ const inW=b.y<HC; b.vy-=150*h; const dr=inW?Math.exp(-3*h):Math.exp(-0.2*h); b.vx*=dr; b.vy*=dr; b.x+=b.vx*h; b.y+=b.vy*h; });
+      for(let it=0;it<3;it++){
+        bodies.forEach(b=>{ if(b.ghost) return;
+          let d=(RC*b.y-HC*b.x)/LW; if(d<b.r){ const nx=-HC/LW, ny=RC/LW; b.x+=nx*(b.r-d); b.y+=ny*(b.r-d); const vn=b.vx*nx+b.vy*ny; if(vn<0){ b.vx-=1.15*vn*nx; b.vy-=1.15*vn*ny; } }
+          d=(RC*b.y+HC*b.x)/LW; if(d<b.r){ const nx=HC/LW, ny=RC/LW; b.x+=nx*(b.r-d); b.y+=ny*(b.r-d); const vn=b.vx*nx+b.vy*ny; if(vn<0){ b.vx-=1.15*vn*nx; b.vy-=1.15*vn*ny; } } });
+        for(let i=0;i<bodies.length;i++){ const a=bodies[i]; if(a.ghost) continue; for(let j=i+1;j<bodies.length;j++){ const c=bodies[j]; if(c.ghost) continue;
+          const dx=c.x-a.x, dy=c.y-a.y, dd2=dx*dx+dy*dy, md=a.r+c.r; if(dd2<md*md&&dd2>1e-9){ const dd=Math.sqrt(dd2), nx=dx/dd, ny=dy/dd, ov=(md-dd)/2; a.x-=nx*ov; a.y-=ny*ov; c.x+=nx*ov; c.y+=ny*ov;
+            const vn=(a.vx-c.vx)*nx+(a.vy-c.vy)*ny; if(vn>0){ const j2=1.1*vn/2; a.vx-=j2*nx; a.vy-=j2*ny; c.vx+=j2*nx; c.vy+=j2*ny; } } } } }
+    }
+    const {ctx,w,h:ch}=fitCanvas(canvas); ctx.clearRect(0,0,w,ch);
+    const k=Math.min(ch*0.5/HC,w*0.24/RC), cx=w*0.34, rimY=ch*0.36, apY=rimY+HC*k;
+    const X=x=>cx+x*k, Y=y=>apY-y*k;
+    // chute
+    const jig=running?Math.sin(t*40)*1.6:0; line(ctx,cx-26+jig,rimY-3.6*k,cx-9,rimY-3.0*k,COL.ink,3); line(ctx,cx+26+jig,rimY-3.6*k,cx+9,rimY-3.0*k,COL.ink,3); line(ctx,cx-9,rimY-3.0*k,cx-9,rimY-2.6*k,COL.ink,3); line(ctx,cx+9,rimY-3.0*k,cx+9,rimY-2.6*k,COL.ink,3);
+    // water in the cone with surface wave
+    for(let s=0;s<2;s++){ for(let i=0;i<NW;i++){ const a=hg[Math.max(0,i-1)], c=hg[Math.min(NW-1,i+1)]; vg[i]+=(95*(a+c-2*hg[i])-2.4*vg[i])*dt*0.5; } for(let i=0;i<NW;i++) hg[i]=clamp(hg[i]+vg[i]*dt*0.5,-8,8); }
+    ctx.save(); ctx.beginPath(); ctx.moveTo(cx,apY); ctx.lineTo(cx-RC*k,rimY-hg[0]); for(let i=0;i<NW;i++) ctx.lineTo(cx-RC*k+2*RC*k*i/(NW-1),rimY-hg[i]); ctx.lineTo(cx+RC*k,rimY-hg[NW-1]); ctx.closePath(); ctx.fillStyle='rgba(47,143,224,0.16)'; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.beginPath(); for(let i=0;i<NW;i++){ const x=cx-RC*k+2*RC*k*i/(NW-1); i?ctx.lineTo(x,rimY-hg[i]):ctx.moveTo(x,rimY-hg[i]); } ctx.strokeStyle=COL.blue; ctx.lineWidth=2.6; ctx.stroke(); ctx.restore();
+    // shots
+    bodies=bodies.filter(b=>{
+      if(!b.cnt&&b.y<HC-b.r){ b.cnt=true; spilled+=vS; spAcc+=vS; const col=clamp(Math.round((b.x+RC)/(2*RC)*(NW-1)),0,NW-1); vg[col]-=60; vg[Math.max(0,col-1)]+=25; vg[Math.min(NW-1,col+1)]+=25;
+        for(let q=0;q<4;q++) splash.push({x:X(b.x),y:Y(HC),vx:(Math.random()-0.5)*150,vy:-90-Math.random()*130}); }
+      if(b.ghost&&b.y<HC-b.r-0.2) b.a-=dt*4; if(b.a<=0) return false;
+      ctx.save(); ctx.globalAlpha=b.a*(b.ghost?0.6:1); circ(ctx,X(b.x),Y(b.y),b.r*k,COL.ink,'#5b6f86',2); ctx.restore(); return true; });
+    splash=splash.filter(s=>{ s.vy+=900*dt; s.x+=s.vx*dt; s.y+=s.vy*dt; if(s.y>rimY+2) return false; circ(ctx,s.x,s.y,2.2,COL.blue,'#fff',1.3); return true; });
+    // cone walls (drawn over the shots)
+    ctx.save(); ctx.strokeStyle=COL.red; ctx.lineWidth=3.6; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(cx-RC*k-4,rimY-6); ctx.lineTo(cx-RC*k,rimY); ctx.lineTo(cx,apY+1); ctx.lineTo(cx+RC*k,rimY); ctx.lineTo(cx+RC*k+4,rimY-6); ctx.stroke(); ctx.restore();
+    dimArrow(ctx,cx-RC*k-34,rimY,apY,COL.yellow); pill(ctx,cx-RC*k-34,(rimY+apY)/2,'H = 8',COL.yellow);
+    line(ctx,cx,rimY-12,cx+RC*k,rimY-12,COL.yellow,1.8); arrowHead(ctx,cx+RC*k,rimY-12,0,COL.yellow,6); pill(ctx,cx+RC*k*0.5,rimY-12,'R = 5',COL.yellow);
+    // overflow drops from the right rim into the beaker
+    const bx=w*0.76, rb=1.924, bw=rb*k, bH=6*k, bTop=rimY+2.5*k, bB=bTop+bH;
+    const dropV=VC/80; let nd=Math.floor(spAcc/dropV); spAcc-=nd*dropV;
+    for(let q=0;q<nd;q++){ const x0=cx+RC*k+5, T=Math.sqrt(2*2.5*k/900)*(0.9+Math.random()*0.3); drops.push({x:x0,y:rimY,vx:(bx+(Math.random()-0.5)*bw*0.9-x0)/T,vy:-30}); }
+    drops=drops.filter(d=>{ d.vy+=900*dt; d.x+=d.vx*dt; d.y+=d.vy*dt; const lvY=bB-landed/(PI*rb*rb)*k; if(d.y>=Math.max(bTop,lvY)&&d.x>bx-bw){ landed+=dropV; return false; } if(d.y>bB+40) return false; circ(ctx,d.x,d.y,3.2,COL.blue,'#fff',1.6); return true; });
+    const lvH=Math.min(landed/(PI*rb*rb),6)*k;
+    ctx.save(); ctx.fillStyle='rgba(47,143,224,0.24)'; ctx.fillRect(bx-bw,bB-lvH,2*bw,lvH); ctx.restore(); line(ctx,bx-bw,bB-lvH,bx+bw,bB-lvH,COL.blue,2.4);
+    ctx.save(); ctx.strokeStyle=COL.ink; ctx.lineWidth=3; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(bx-bw-3,bTop); ctx.lineTo(bx-bw-3,bB+3); ctx.lineTo(bx+bw+3,bB+3); ctx.lineTo(bx+bw+3,bTop); ctx.stroke(); ctx.restore();
+    const qy=bB-(VC/4)/(PI*rb*rb)*k; line(ctx,bx-bw-12,qy,bx+bw+12,qy,COL.green,2.2,[6,4]); textAt(ctx,'¼ of the vessel',bx,qy-8,{align:'center',size:11.5,weight:700,color:COL.green});
+    textAt(ctx,'water out',bx,bB+28,{align:'center',size:12,weight:700,color:COL.blue});
+    if(spilled>=VC/4-1e-6){ done=true; running=false; textAt(ctx,'¼ reached with '+n+' shots ✓',cx,apY+44,{align:'center',size:15,weight:700,color:COL.green}); }
+    $('#go').textContent=done?'↺ Again':running?'⏸ Pause':(n>0?'▶ Continue':'▶ Drop shots');
+    R.set('c1',n); R.set('c2',fmt(nStar,0)); R.set('c3',fmt(spilled/VC*100,1)+' %'); R.set('c4',fmt((1-spilled/VC)*100,1)+' %');
+    bigNumber(ctx,fmt(spilled,1)+' cm³','water pushed out',COL.blue);
+  });
+  return wrap;
+}
+
+/* ---------------------------------------------------------------------
+   1. ACTIVITIES + ROUTER
+   --------------------------------------------------------------------- */
+const activities = [
+  { num:'12.1', title:'The Capsule',     desc:'Join the pieces · count the surface', build: buildA1 },
+  { num:'12.2', title:'Spinning Top',    desc:'Cone + hemisphere', build: buildA2 },
+  { num:'12.3', title:'Block + Dome',    desc:'Drop a hemisphere on a cube', build: buildA3 },
+  { num:'12.4', title:'Toy Rocket',      desc:'Cone on a narrower cylinder', build: buildA4 },
+  { num:'12.5', title:'Bird-Bath',       desc:'A hemispherical dip', build: buildA5 },
+  { num:'12.6', title:'Factory Shed',    desc:'How much air is left?', build: buildA6 },
+  { num:'12.7', title:'Juice Glass',     desc:'Apparent vs actual capacity', build: buildA7 },
+  { num:'12.8', title:'Toy in a Tube',   desc:'Displaced water', build: buildA8 },
+  { num:'12.9', title:'Lead Shots',      desc:'Fill the cone until ¼ spills', build: buildA9 },
+];
+let currentIndex = 0;
+function buildNav(){
+  const nav = document.getElementById('sideNav'); nav.innerHTML='';
+  activities.forEach((a,i)=>{
+    const b = document.createElement('button');
+    b.className = 'nav-item'+(i===currentIndex?' active':'');
+    b.innerHTML = `<span class="n-num">${a.num}</span><span class="n-title">${a.title}</span>`;
+    b.onclick = ()=>{ currentIndex=i; render(); };
+    nav.appendChild(b);
+  });
+}
+function render(){
+  stopAllLoops(); buildNav();
+  const a = activities[currentIndex];
+  document.getElementById('panelBadge').textContent = a.num;
+  document.getElementById('panelTitle').textContent = a.title;
+  document.getElementById('panelDesc').textContent = a.desc||'';
+  const body = document.getElementById('panelBody'); body.innerHTML='';
+  body.appendChild(a.build());
+}
+render();
+</script>
+<script src="../../tracking/activity-tracker.js"></script>
+<script src="../../nav/back-button.js"></script>
+</body>
+</html>

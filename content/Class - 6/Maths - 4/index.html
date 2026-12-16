@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 6 · Chapter 4 — Data Handling and Presentation | Botclub Labs</title>
+<link href="../../vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --navy-1:#0f2640; --navy-2:#1a3a5c; --navy-3:#234a73;
+  --accent:#2f8fe0; --accent-2:#5cc8ff;
+  --bg:#eef2f8; --surface-0:#ffffff; --surface-1:#f6f9fc; --surface-2:#eef2f8;
+  --border:#dbe4f0; --border-strong:#c2d1e5;
+  --text-1:#132a44; --text-2:#4c6178; --text-3:#8195ab;
+  --f-red:#d9432b; --f-blue:#2f8fe0; --f-green:#1f9d55; --f-yellow:#d9a017;
+  --radius:14px; --radius-sm:9px;
+  --fs-xs:clamp(10px,0.62vw,12px); --fs-sm:clamp(11px,0.72vw,13.5px);
+  --fs-md:clamp(12.5px,0.85vw,15px); --fs-lg:clamp(15px,1.15vw,19px);
+  --fs-xl:clamp(18px,1.5vw,25px);
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px; --sp-6:30px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{ font-family:'Poppins',system-ui,sans-serif; background:var(--bg); color:var(--text-1); overflow:hidden; }
+button, input, select{font-family:inherit;}
+
+.app{height:100vh; display:flex; flex-direction:column; min-height:0;}
+.topbar{
+  flex:0 0 auto; background:linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+  color:#fff; padding:clamp(9px,1vh,16px) clamp(14px,1.6vw,28px);
+  display:flex; align-items:center; gap:var(--sp-4); box-shadow:0 2px 10px rgba(15,38,64,0.25); z-index:5;
+}
+.topbar .brand-badge{
+  width:clamp(32px,2.4vw,40px); height:clamp(32px,2.4vw,40px); border-radius:10px; background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center;
+  font-size:clamp(15px,1.3vw,20px); flex:0 0 auto;
+}
+.topbar .chip{
+  display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28);
+  border-radius:6px; padding:2px 9px; font-size:var(--fs-xs); letter-spacing:0.06em; text-transform:uppercase; font-weight:600; margin-bottom:3px;
+}
+.topbar h1{font-size:var(--fs-lg); font-weight:600; line-height:1.2; white-space:nowrap;}
+.topbar .spacer{flex:1;}
+.topbar .legend{display:flex; gap:14px; font-size:var(--fs-xs); color:rgba(255,255,255,0.85); align-items:center;}
+.topbar .legend span{display:inline-flex; align-items:center; gap:5px;}
+.topbar .legend i{width:12px; height:4px; border-radius:2px; display:inline-block;}
+
+.body-wrap{flex:1; display:flex; min-height:0; overflow:hidden;}
+.sidenav{
+  flex:0 0 clamp(170px,13.5vw,230px); background:var(--surface-0); border-right:1px solid var(--border);
+  overflow-y:auto; padding:var(--sp-2); display:flex; flex-direction:column; gap:4px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:8px; text-align:left; width:100%;
+  border:1px solid var(--border); background:var(--surface-1); border-radius:var(--radius-sm); padding:7px 10px; cursor:pointer; transition:all .15s ease;
+}
+.nav-item:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.nav-item.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.nav-item .n-num{font-size:var(--fs-xs); font-weight:700; color:var(--accent); flex:0 0 auto; min-width:26px;}
+.nav-item.active .n-num{color:var(--accent-2);}
+.nav-item .n-title{font-size:var(--fs-sm); font-weight:600; line-height:1.25;}
+
+.content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden;}
+.panel-head{flex:0 0 auto; padding:var(--sp-3) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface-0); display:flex; align-items:baseline; gap:12px;}
+.panel-badge{background:var(--navy-2); color:#fff; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:6px;}
+.panel-head h2{font-size:var(--fs-lg); font-weight:600; color:var(--text-1);}
+.panel-head p{font-size:var(--fs-sm); color:var(--text-2); flex:1; text-align:right;}
+.panel-body{flex:1; min-height:0; overflow:hidden; padding:var(--sp-3) var(--sp-5); display:flex;}
+
+.lab-view{flex:1; display:flex; gap:var(--sp-4); min-height:0; min-width:0;}
+.lab-canvas-wrap{flex:7 1 0; min-width:0; min-height:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); position:relative; overflow:hidden;}
+.lab-canvas-wrap canvas{width:100%; height:100%; display:block;}
+.lab-side{flex:3 1 0; min-width:230px; display:flex; flex-direction:column; gap:var(--sp-3); min-height:0; overflow-y:auto; padding-right:2px;}
+.side-sub{display:flex; flex-direction:column; gap:var(--sp-3);}
+
+.control-group{background:var(--surface-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+.control-group label{font-size:var(--fs-sm); font-weight:600; color:var(--text-1); display:flex; justify-content:space-between;}
+.control-group label .val{color:var(--accent); font-weight:700;}
+.control-group input[type=range]{width:100%; margin-top:7px; accent-color:var(--navy-2); cursor:pointer;}
+.toggle-group{display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;}
+.toggle-btn{flex:1; min-width:56px; padding:7px 5px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:600; cursor:pointer; text-align:center; color:var(--text-2);}
+.toggle-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.toggle-btn.small{font-size:10.5px; padding:6px 3px;}
+.toggle-btn.play{background:var(--f-green); border-color:var(--f-green); color:#fff;}
+.toggle-btn.navy{background:var(--navy-2); border-color:var(--navy-2); color:#fff; width:100%; margin-top:9px;}
+.toggle-btn:disabled{opacity:.5; cursor:not-allowed;}
+.chip-btn{display:inline-flex; align-items:center; gap:5px; padding:6px 11px; margin:3px 3px 0 0; border:1px solid var(--border-strong); background:var(--surface-1); border-radius:18px; cursor:pointer; font-size:var(--fs-sm); font-weight:600; color:var(--text-2);}
+.chip-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.chip-btn.ok{border-color:var(--f-green);} .chip-btn.bad{border-color:var(--f-red);}
+.chip-wrap{display:flex; flex-wrap:wrap; margin-top:3px;}
+
+.role-row{display:flex; align-items:center; gap:8px; margin-top:7px; font-size:var(--fs-sm); font-weight:600;}
+.role-row .rdot{width:10px; height:10px; border-radius:50%; flex:0 0 auto; display:inline-block;}
+.role-row .rname{width:70px; flex:0 0 auto; color:var(--text-2);}
+.role-row select{flex:1; min-width:0; padding:6px 7px; border:1px solid var(--border-strong); border-radius:7px; font-size:var(--fs-sm); background:var(--surface-1); color:var(--text-1); cursor:pointer;}
+
+.step-row{display:flex; gap:5px;}
+.step-pill{flex:1; padding:6px 4px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:10.5px; font-weight:700; color:var(--text-3); cursor:pointer;}
+.step-pill.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.step-pill.done{border-color:var(--f-green); color:var(--f-green);}
+.step-pill.active.done{color:#fff;}
+.opt-btn{display:block; width:100%; text-align:left; margin-top:6px; padding:7px 9px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:500; color:var(--text-1); cursor:pointer; line-height:1.3;}
+.opt-btn.active{border-color:var(--navy-2); background:#e3ecf7; font-weight:600;}
+.var-row{display:flex; align-items:center; gap:6px; margin-top:7px;}
+.var-row .vname{flex:0 0 88px; font-size:var(--fs-sm); font-weight:600;}
+.var-row .toggle-group{margin-top:0; flex:1;}
+
+.result-cards{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.result-cards.three{grid-template-columns:1fr 1fr 1fr;}
+.rcard{background:var(--surface-0); border:1px solid var(--border); border-radius:9px; padding:7px 9px;}
+.rcard .rlabel{font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); font-weight:600;}
+.rcard .rval{font-size:var(--fs-md); font-weight:700; color:var(--text-1); margin-top:1px;}
+.rcard.wide{grid-column:1/-1;}
+.hint{font-size:var(--fs-xs); color:var(--text-3); margin-top:6px; line-height:1.4;}
+.fb{font-size:var(--fs-xs); font-weight:600; margin-top:6px; padding:5px 8px; border-radius:7px;}
+.fb.ok{background:#e4f7ec; color:#1f6b3d;}
+.fb.bad{background:#fdece7; color:#a4331c;}
+.fb.warn{background:#fdf4dc; color:#8a6410;}
+.log{width:100%; border-collapse:collapse; font-size:10.5px; margin-top:4px;}
+.log th{text-align:left; color:var(--text-3); font-weight:600; text-transform:uppercase; font-size:9px; letter-spacing:.04em; padding:3px 4px; border-bottom:1px solid var(--border);}
+.log td{padding:4px; border-bottom:1px solid var(--surface-2); color:var(--text-2);}
+.log td.r-ok{color:var(--f-green); font-weight:700;} .log td.r-bad{color:var(--f-red); font-weight:700;} .log td.r-warn{color:var(--f-yellow); font-weight:700;}
+.hidden{display:none !important;}
+
+@media (max-width:1000px) and (orientation:portrait), (max-width:1000px) and (min-height:601px){
+  .body-wrap{flex-direction:column;}
+  .sidenav{flex:0 0 auto; width:100%; height:auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); padding:6px;}
+  .nav-item{flex:0 0 auto; width:150px;}
+  .panel-body{overflow-y:auto;}
+  .lab-view{flex-direction:column;}
+  .lab-canvas-wrap{min-height:320px;}
+  .lab-side{min-width:0;}
+  .content{overflow-y:auto;}
+  .topbar .legend{display:none;}
+  .topbar h1{white-space:normal;}
+}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+</style>
+<style>
+.lab-side .control-group{flex:0 0 auto;}
+.toggle-group.wrap .toggle-btn{flex:1 1 40%;}
+.big-btn{font-size:var(--fs-md) !important; padding:10px 6px !important;}
+.sel{width:100%; margin-top:6px; padding:7px; border:1px solid var(--border-strong); border-radius:7px; font-size:var(--fs-sm); background:var(--surface-1); color:var(--text-1); cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-badge">📊</div>
+    <div>
+      <div class="chip">Grade 6 · Ch 4</div>
+      <h1>Data Handling and Presentation</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="legend">
+      <span><i style="background:var(--f-yellow)"></i>What you change</span>
+      <span><i style="background:var(--f-blue)"></i>Data · bars · tally</span>
+      <span><i style="background:var(--f-green)"></i>Correct · fits</span>
+      <span><i style="background:var(--f-red)"></i>Mistake · too big · extra</span>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <nav class="sidenav" id="sideNav"></nav>
+    <main class="content">
+      <div class="panel-head">
+        <div class="panel-badge" id="panelBadge">4.1</div>
+        <h2 id="panelTitle">Select an activity</h2>
+        <p id="panelDesc"></p>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   GRADE 6 — CHAPTER 4: DATA HANDLING AND PRESENTATION
+   Every activity runs a continuous animation loop. Sliders and buttons only
+   set a TARGET; tally strokes draw themselves, cards slide on springs, bars
+   grow with overshoot, the die tumbles and bounces under real gravity.
+   ========================================================================= */
+const COL = {red:'#d9432b', blue:'#2f8fe0', green:'#1f9d55', yellow:'#d9a017', ink:'#132a44', muted:'#4c6178', mid:'#8195ab'};
+const PAL = [COL.blue, COL.green, COL.red, COL.yellow, COL.ink, COL.mid];
+
+/* ---------- canvas + drawing helpers ---------- */
+function fitCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = Math.max(160, r.height);
+  if(canvas._w!==w || canvas._h!==h || canvas._dpr!==dpr){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas._w=w; canvas._h=h; canvas._dpr=dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||2; ctx.lineCap='round';
+  ctx.setLineDash(dash||[]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function arrowHead(ctx,x,y,ang,color,size){
+  size=size||7; ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,size*0.42); ctx.lineTo(-size,-size*0.42); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function dimArrow(ctx,x,y1,y2,color){ line(ctx,x,y1,x,y2,color,1.8); arrowHead(ctx,x,y1,y1<y2?-Math.PI/2:Math.PI/2,color,6); arrowHead(ctx,x,y2,y1<y2?Math.PI/2:-Math.PI/2,color,6); }
+function textAt(ctx,txt,x,y,o){
+  o=o||{}; ctx.save();
+  ctx.font=(o.weight||500)+' '+(o.size||12)+'px Poppins, sans-serif';
+  ctx.fillStyle=o.color||COL.ink; ctx.textAlign=o.align||'left'; ctx.textBaseline=o.baseline||'alphabetic';
+  if(o.alpha!==undefined) ctx.globalAlpha=o.alpha;
+  if(o.rot){ ctx.translate(x,y); ctx.rotate(o.rot); ctx.fillText(txt,0,0); } else ctx.fillText(txt,x,y);
+  ctx.restore();
+}
+function circ(ctx,x,y,r,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; ctx.beginPath(); ctx.arc(x,y,Math.max(0.1,r),0,Math.PI*2); if(fill){ctx.fillStyle=fill; ctx.fill();} if(stroke){ctx.strokeStyle=stroke; ctx.stroke();} ctx.restore(); }
+function rrect(ctx,x,y,w,h,r){ r=Math.max(0,Math.min(r,w/2,h/2)); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function fmt(x,d){ if(!isFinite(x)) return '—'; d=d===undefined?2:d; return Number(x.toFixed(d)).toString(); }
+function hexRgb(h){ const n=parseInt(h.slice(1),16); return [n>>16&255, n>>8&255, n&255]; }
+function mixCol(a,b,t){ const A=hexRgb(a),B=hexRgb(b); t=clamp(t,0,1); return 'rgb('+A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')+')'; }
+function rng(seed){ let s=(seed>>>0)||1; return ()=>{ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/4294967296; }; }
+
+/* ---------- animation engine ---------- */
+let activeStops = [];
+function stopAllLoops(){ activeStops.forEach(s=>{ try{ s(); }catch(e){} }); activeStops=[]; }
+function animLoop(tick){
+  let last = performance.now(), raf;
+  function frame(now){
+    const dt = Math.max(0, Math.min(0.04, (now-last)/1000)); last = now;
+    tick(dt); raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const stop = ()=>cancelAnimationFrame(raf); activeStops.push(stop); return stop;
+}
+/** frame-rate independent exponential ease */
+function approach(cur,tgt,rate,dt){ return cur + (tgt-cur)*(1-Math.exp(-rate*dt)); }
+/** spring-damper with natural overshoot; sub-stepped so it stays stable */
+function springTo(s,target,k,damp,dt){
+  const n=Math.max(1,Math.ceil(dt/0.008)), h=dt/n;
+  for(let i=0;i<n;i++){ s.v += ((target-s.x)*k - s.v*damp)*h; s.x += s.v*h; }
+  return s.x;
+}
+function toggleWire(btns,cb){ btns.forEach(b=>b.onclick=()=>{ btns.forEach(x=>x.classList.remove('active')); b.classList.add('active'); cb(b); }); }
+
+/* ---------- shared drawing pieces ---------- */
+/** Tally marks that draw themselves stroke by stroke; every fifth stroke is the red strike. */
+function tallyDraw(ctx,x,yMid,ht,n,prog,dt,gap){
+  gap=gap||9; const gw=gap*4+18;
+  prog.length=n;
+  for(let k=0;k<n;k++){ prog[k]=approach(prog[k]||0,1,15,dt); }
+  for(let k=0;k<n;k++){
+    const g=Math.floor(k/5), j=k%5, gx=x+g*gw, p=prog[k];
+    if(j<4){ const xx=gx+j*gap; line(ctx,xx,yMid-ht/2,xx,yMid-ht/2+ht*p,COL.blue,2.8); }
+    else { const x0=gx-6, x1=gx+4*gap+4; line(ctx,x0,yMid+ht*0.32,x0+(x1-x0)*p,yMid+ht*0.32-ht*0.64*p,COL.red,2.8); }
+  }
+}
+function tallyX(x,k,gap){ gap=gap||9; const gw=gap*4+18; return x+Math.floor(k/5)*gw+(k%5)*gap; }
+function stickFig(ctx,x,y,s,col,al){
+  ctx.save(); ctx.globalAlpha=al===undefined?1:al; ctx.strokeStyle=col; ctx.fillStyle='#fff'; ctx.lineWidth=Math.max(1.6,s*.07); ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.beginPath(); ctx.arc(x,y-s*.3,s*.15,0,6.283); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x,y-s*.15); ctx.lineTo(x,y+s*.12); ctx.moveTo(x-s*.2,y-s*.02); ctx.lineTo(x,y-s*.1); ctx.lineTo(x+s*.2,y-s*.02);
+  ctx.moveTo(x,y+s*.12); ctx.lineTo(x-s*.14,y+s*.38); ctx.moveTo(x,y+s*.12); ctx.lineTo(x+s*.14,y+s*.38); ctx.stroke(); ctx.restore();
+}
+function icoPerson(ctx,x,y,s,col){ stickFig(ctx,x,y,s,col,1); }
+function icoPaw(ctx,x,y,s,col){
+  ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=Math.max(1.6,s*.07); ctx.lineCap='round';
+  ctx.beginPath(); ctx.ellipse(x,y+s*.14,s*.22,s*.17,0,0,6.283); ctx.stroke();
+  [[-.3,-.08],[-.11,-.27],[.11,-.27],[.3,-.08]].forEach(p=>{ ctx.beginPath(); ctx.ellipse(x+p[0]*s,y+p[1]*s,s*.075,s*.1,p[0]*1.2,0,6.283); ctx.stroke(); });
+  ctx.restore();
+}
+function icoKite(ctx,x,y,s,col){
+  ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=Math.max(1.6,s*.07); ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.beginPath(); ctx.moveTo(x,y-s*.42); ctx.lineTo(x+s*.26,y-s*.08); ctx.lineTo(x,y+s*.2); ctx.lineTo(x-s*.26,y-s*.08); ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x,y-s*.42); ctx.lineTo(x,y+s*.2); ctx.moveTo(x-s*.26,y-s*.08); ctx.lineTo(x+s*.26,y-s*.08); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x,y+s*.2); ctx.quadraticCurveTo(x+s*.16,y+s*.3,x,y+s*.38); ctx.quadraticCurveTo(x-s*.12,y+s*.45,x+s*.04,y+s*.52); ctx.stroke(); ctx.restore();
+}
+const ICONS={person:icoPerson, paw:icoPaw, kite:icoKite};
+/** draw a symbol filled only to `frac` of its width (half symbol = 0.5) */
+function partialIcon(ctx,kind,x,y,s,col,frac){
+  if(frac<0.995){ ctx.save(); ctx.globalAlpha=0.22; ICONS[kind](ctx,x,y,s,COL.mid); ctx.restore(); }
+  if(frac<=0.005) return;
+  ctx.save(); ctx.beginPath(); ctx.rect(x-s/2,y-s/2-6,s*frac,s+12); ctx.clip(); ICONS[kind](ctx,x,y,s,col); ctx.restore();
+}
+function statusBox(ctx,x,y,txt,col){
+  ctx.save(); ctx.font='700 12px Poppins, sans-serif'; const tw=ctx.measureText(txt).width; ctx.restore();
+  ctx.save(); rrect(ctx,x,y,tw+18,26,7); ctx.fillStyle='rgba(255,255,255,0.95)'; ctx.fill(); ctx.lineWidth=1.6; ctx.strokeStyle=col; ctx.stroke(); ctx.restore();
+  textAt(ctx,txt,x+9,y+17,{size:12,weight:700,color:col});
+}
+function labShell(){
+  const wrap=document.createElement('div'); wrap.className='lab-view';
+  wrap.innerHTML = `<div class="lab-canvas-wrap"><canvas></canvas></div><div class="lab-side"></div>`;
+  return wrap;
+}
+
+/* ---------------------------------------------------------------------
+   ACTIVITIES + ROUTER
+   --------------------------------------------------------------------- */
+const activities = [
+  { num:'4.1', title:'Tally Marks', desc:'Count votes · groups of five', build: buildA1 },
+  { num:'4.2', title:'Order the Data', desc:'Sort shoe sizes · ask questions', build: buildA2 },
+  { num:'4.3', title:'Pictograph Key', desc:'Choose the key · read the symbols', build: buildA3 },
+  { num:'4.4', title:'Bar Graph Scale', desc:'Pick a scale · bars fit or not', build: buildA4 },
+  { num:'4.5', title:'Missing Bars', desc:'Find the scale · fix the graph', build: buildA5 },
+  { num:'4.6', title:'Roll the Die', desc:'Roll · tally · most and least', build: buildA6 },
+  { num:'4.7', title:'Rows to Columns', desc:'Tallest mountains · turn the bars', build: buildA7 },
+];
+let currentIndex = 0;
+function buildNav(){
+  const nav = document.getElementById('sideNav'); nav.innerHTML='';
+  activities.forEach((a,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'nav-item'+(i===currentIndex?' active':'');
+    btn.innerHTML = `<span class="n-num">${a.num}</span><span class="n-title">${a.title}</span>`;
+    btn.onclick = ()=>{ currentIndex=i; render(); };
+    nav.appendChild(btn);
+  });
+}
+function render(){
+  stopAllLoops(); buildNav();
+  const a = activities[currentIndex];
+  document.getElementById('panelBadge').textContent = a.num;
+  document.getElementById('panelTitle').textContent = a.title;
+  document.getElementById('panelDesc').textContent = a.desc||'';
+  const body = document.getElementById('panelBody'); body.innerHTML=''; body.appendChild(a.build());
+}
+
+/* =====================================================================
+   4.1 TALLY MARKS
+   Each student's vote flies from the queue to its row and a tally stroke
+   draws itself. Four blue strokes, then the red strike makes five.
+   ===================================================================== */
+const SEQ_GAMES='K S K S H B F F K S C H S H S F K H H C H C C H H K B C F K C'.split(' ').map(c=>'KSHBFC'.indexOf(c));
+function shuffleCounts(counts,seed){
+  const a=[]; counts.forEach((n,i)=>{ for(let k=0;k<n;k++) a.push(i); });
+  const R=rng(seed); for(let i=a.length-1;i>0;i--){ const j=Math.floor(R()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a;
+}
+const SURVEYS={
+  games:{cats:['Kabaddi','Satoliya','Hockey','Badminton','Football','Cricket'], seq:SEQ_GAMES},
+  sweets:{cats:['Jalebi','Gulab jamun','Gujiya','Barfi','Rasgulla'], seq:shuffleCounts([6,9,13,3,7],11)}
+};
+function buildA1(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML = `
+    <div class="control-group"><label style="margin-bottom:6px;">Survey</label>
+      <div class="toggle-group" id="dsB"><button class="toggle-btn active" data-k="games">Games</button><button class="toggle-btn" data-k="sweets">Sweets</button></div></div>
+    <div class="control-group"><label>Counting speed <span class="val" id="spV"></span></label><input type="range" id="spR" min="1" max="12" step="1" value="4"></div>
+    <div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="playB">⏸ Pause</button><button class="toggle-btn" id="rstB">↺ Restart</button></div></div>
+    <div class="control-group"><div class="result-cards">
+      <div class="rcard"><div class="rlabel">Counted</div><div class="rval" id="cV" style="color:var(--f-blue)">0</div></div>
+      <div class="rcard"><div class="rlabel">Most popular</div><div class="rval" id="mV">—</div></div></div></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  let key='games', S, idx, timer, tokens, cnt, sc, prog, pop, playing, rate=4, t=0;
+  function reset(){
+    S=SURVEYS[key]; idx=0; timer=0; tokens=[]; cnt=S.cats.map(()=>0); sc=S.cats.map(()=>0); prog=S.cats.map(()=>[]); pop=S.cats.map(()=>0);
+    playing=true; $('#playB').textContent='⏸ Pause';
+  }
+  reset();
+  toggleWire(wrap.querySelectorAll('#dsB button'),b=>{ key=b.dataset.k; reset(); });
+  $('#spR').oninput=e=>{ rate=+e.target.value; $('#spV').textContent=rate+' / s'; }; $('#spV').textContent='4 / s';
+  $('#playB').onclick=()=>{ playing=!playing; $('#playB').textContent=playing?'⏸ Pause':'▶ Play'; };
+  $('#rstB').onclick=reset;
+
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h); t+=dt;
+    const N=S.seq.length, nc=S.cats.length;
+    if(playing && idx<N){ timer+=dt*rate; while(timer>=1 && idx<N){ timer-=1; const c=S.seq[idx]; tokens.push({i:idx,c,k:sc[c]++,t:0}); idx++; } }
+    // geometry
+    const perRow=Math.ceil(N/2), sp=Math.min(48,(w-50)/perRow), fs=Math.min(sp*0.95,40);
+    const spos=i=>({x:(w-sp*perRow)/2+sp*(i%perRow)+sp/2, y:46+Math.floor(i/perRow)*66});
+    const tableTop=160, rowH=Math.min(58,(h-tableTop-46)/nc), nameX=26, tx=Math.max(150,w*0.2), fx=w-70;
+    const rowY=r=>tableTop+30+r*rowH+rowH/2;
+    // students
+    for(let i=0;i<N;i++){
+      const p=spos(i), c=S.seq[i], gone=i<idx;
+      stickFig(ctx,p.x,p.y,fs,gone?COL.mid:PAL[c],gone?0.28:1);
+    }
+    if(idx<N){ const p=spos(idx); const bob=Math.sin(t*8)*3;
+      circ(ctx,p.x,p.y-fs*0.05,fs*0.6,COL.yellow,'rgba(217,160,23,0.12)',2.4); arrowHead(ctx,p.x,p.y-fs*0.62+bob,Math.PI/2,COL.yellow,9); }
+    // table header
+    line(ctx,16,tableTop,w-16,tableTop,COL.ink,2);
+    textAt(ctx,'Choice',nameX,tableTop+20,{size:12,weight:700,color:COL.muted});
+    textAt(ctx,'Tally marks',tx,tableTop+20,{size:12,weight:700,color:COL.muted});
+    textAt(ctx,'Frequency',fx+22,tableTop+20,{size:12,weight:700,color:COL.muted,align:'center'});
+    const finished = idx>=N && tokens.length===0;
+    const mx=Math.max.apply(null,cnt);
+    // tokens
+    for(let q=tokens.length-1;q>=0;q--){
+      const k=tokens[q]; k.t+=dt/0.55;
+      if(k.t>=1){ cnt[k.c]++; pop[k.c]=1; tokens.splice(q,1); }
+    }
+    // rows
+    for(let r=0;r<nc;r++){
+      const y=rowY(r);
+      const win = finished && cnt[r]===mx;
+      if(win){ const a=0.10+0.05*Math.sin(t*4); ctx.fillStyle='rgba(31,157,85,'+a+')'; ctx.fillRect(16,y-rowH/2,w-32,rowH); }
+      line(ctx,16,y+rowH/2,w-16,y+rowH/2,'#dbe4f0',1.2);
+      circ(ctx,nameX+6,y,6,PAL[r],PAL[r],1);
+      textAt(ctx,S.cats[r],nameX+20,y+5,{size:14,weight:600});
+      tallyDraw(ctx,tx,y,rowH*0.6,cnt[r],prog[r],dt);
+      pop[r]=approach(pop[r],0,9,dt);
+      textAt(ctx,String(cnt[r]),fx+22,y+7,{size:20+pop[r]*8,weight:700,color:win?COL.green:COL.ink,align:'center'});
+      if(win) textAt(ctx,'✓ most',fx-26,y+5,{size:12,weight:700,color:COL.green,align:'right'});
+    }
+    // flying votes (drawn on top)
+    tokens.forEach(k=>{
+      const a=spos(k.i), c=k.c, y=rowY(c), bx=tallyX(tx,k.k)+4;
+      const e=k.t*k.t*(3-2*k.t), x=lerp(a.x,bx,e), yy=lerp(a.y+fs*0.2,y,e)-Math.sin(e*Math.PI)*70;
+      circ(ctx,x,yy,8,COL.ink,PAL[c],1.6);
+    });
+    const total=cnt.reduce((a,b)=>a+b,0);
+    $('#cV').textContent=total+' / '+N;
+    $('#mV').textContent=finished? S.cats.filter((_,i)=>cnt[i]===mx).join(', ') : '—';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   4.2 ORDER THE DATA — 27 shoe sizes
+   Cards slide on springs between raw order, ascending order and stacks.
+   ===================================================================== */
+function buildA2(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML = `
+    <div class="control-group"><label style="margin-bottom:6px;">Arrange</label>
+      <div class="toggle-group" id="mB"><button class="toggle-btn active" data-m="raw">Raw</button><button class="toggle-btn" data-m="sorted">Ascending</button><button class="toggle-btn" data-m="stack">Stacks</button></div></div>
+    <div class="control-group"><label style="margin-bottom:6px;">Find</label>
+      <div class="toggle-group wrap" id="qB"><button class="toggle-btn active" data-q="max">Largest</button><button class="toggle-btn" data-q="min">Smallest</button><button class="toggle-btn" data-q="eq">Size = ?</button><button class="toggle-btn" data-q="gt">Larger than ?</button></div></div>
+    <div class="control-group"><label>Size <span class="val" id="szV">5</span></label><input type="range" id="szR" min="3" max="7" step="1" value="5"></div>
+    <div class="control-group"><div class="result-cards"><div class="rcard wide"><div class="rlabel" id="aL">Largest size</div><div class="rval" id="aV" style="color:var(--f-red)">7</div></div></div></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const raw=[4,5,3,4,3,4,5,5,4, 5,5,4,5,6,4,3,5,6, 4,6,4,5,7,5,6,4,5];
+  const cards=raw.map((v,i)=>({v,id:i,x:{x:0,v:0},y:{x:0,v:0},delay:0,ready:false,ox:0,oy:0}));
+  let mode='raw', q='max', size=5, t=0, lastMode='';
+  toggleWire(wrap.querySelectorAll('#mB button'),b=>mode=b.dataset.m);
+  toggleWire(wrap.querySelectorAll('#qB button'),b=>q=b.dataset.q);
+  $('#szR').oninput=e=>{ size=+e.target.value; $('#szV').textContent=size; };
+  const match=v=> q==='max'?v===7 : q==='min'?v===3 : q==='eq'?v===size : v>size;
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h); t+=dt;
+    const cw=Math.min(66,(w-60)/9.8), ch=Math.min(cw*0.74,(h-170)/10.8), gap=cw*0.14;
+    const order = mode==='raw' ? cards.slice() : cards.slice().sort((a,b)=>a.v-b.v||a.id-b.id);
+    const tg=new Array(cards.length);
+    if(mode==='stack'){
+      const colW=(w-80)/5, base=h-72, cnt={};
+      order.forEach(c=>{ const si=c.v-3; const j=cnt[c.v]=(cnt[c.v]||0); cnt[c.v]++; tg[c.id]={x:40+colW*(si+0.5), y:base-(j+0.5)*(ch+2)}; });
+    } else {
+      const x0=(w-(9*cw+8*gap))/2, y0=h*0.44-(3*(ch+gap))/2;
+      order.forEach((c,k)=>{ tg[c.id]={x:x0+(k%9)*(cw+gap)+cw/2, y:y0+Math.floor(k/9)*(ch+gap)+ch/2}; });
+    }
+    if(mode!==lastMode){ order.forEach((c,k)=>c.delay=cards[0].ready?k*0.025:0); lastMode=mode; }
+    cards.forEach(c=>{
+      if(!c.ready){ c.x.x=tg[c.id].x; c.y.x=tg[c.id].y; c.ready=true; }
+      if(c.delay>0) c.delay-=dt; else { springTo(c.x,tg[c.id].x,95,13,dt); springTo(c.y,tg[c.id].y,95,13,dt); }
+    });
+    // stack labels
+    if(mode==='stack'){
+      const colW=(w-80)/5, base=h-72;
+      line(ctx,30,base,w-30,base,COL.ink,2.4);
+      for(let s=3;s<=7;s++){ const cx=40+colW*(s-2.5), n=raw.filter(v=>v===s).length;
+        textAt(ctx,'Size '+s,cx,base+22,{size:13,weight:700,align:'center'});
+        textAt(ctx,String(n),cx,base-n*(ch+2)-8,{size:15,weight:700,color:COL.blue,align:'center'}); }
+    }
+    // cards: draw non-matching first, matching on top
+    const draw=(c,m)=>{
+      const sp=Math.hypot(c.x.v,c.y.v), s=1+Math.min(0.22,sp/1200);
+      const pulse=0.5+0.5*Math.sin(t*6+c.id), lift=m?-4*pulse:0;
+      ctx.save(); ctx.translate(c.x.x,c.y.x+lift); ctx.scale(s,s);
+      if(!m) ctx.globalAlpha=0.38;
+      rrect(ctx,-cw/2,-ch/2,cw,ch,7); ctx.fillStyle=m?'rgba(217,67,43,0.12)':mixCol('#ffffff',PAL[(c.v-3)%4],0.14); ctx.fill();
+      ctx.lineWidth=m?3.4:2; ctx.strokeStyle=m?COL.red:COL.ink; ctx.stroke();
+      textAt(ctx,String(c.v),0,ch*0.2,{size:Math.max(12,ch*0.56),weight:700,align:'center',color:m?COL.red:COL.ink});
+      ctx.restore();
+    };
+    cards.forEach(c=>{ if(!match(c.v)) draw(c,false); });
+    cards.forEach(c=>{ if(match(c.v)) draw(c,true); });
+    textAt(ctx,mode==='raw'?'As collected':mode==='sorted'?'Ascending order':'Stacked by size',28,32,{size:14,weight:700,color:COL.muted});
+    // answer
+    const hit=raw.filter(match).length;
+    let L,V;
+    if(q==='max'){ L='Largest size'; V='7'; } else if(q==='min'){ L='Smallest size'; V='3'; }
+    else if(q==='eq'){ L='Students with size '+size; V=String(hit); } else { L='Students larger than '+size; V=String(hit); }
+    $('#aL').textContent=L; $('#aV').textContent=V;
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   4.3 PICTOGRAPH KEY
+   rows = value ÷ key symbols. A half symbol fills to exactly half.
+   ===================================================================== */
+const PICT={
+  present:{name:'Students present',unit:'students',ico:'person',labels:['I','II','III','IV','V','VI','VII','VIII'],vals:[30,35,20,25,30,25,30,20],keys:[1,5,10],edit:[0,60,1],pre:'Class '},
+  absent:{name:'Students absent',unit:'students',ico:'person',labels:['I','II','III','IV','V','VI','VII','VIII'],vals:[3,5,4,2,0,1,5,7],keys:[1,2,5],edit:[0,12,1],pre:'Class '},
+  dogs:{name:'Mudhol hounds',unit:'dogs',ico:'paw',labels:['Village A','Village B','Village C','Village D','Village E','Village F'],vals:[18,36,12,48,18,24],keys:[1,6,12],edit:[0,60,1],pre:''},
+  kites:{name:'Kites sold',unit:'kites',ico:'kite',labels:['Chaman','Rani','Rukhsana','Jasmeet','Jetha Lal','Poonam Ben'],vals:[250,300,100,450,250,700],keys:[50,100,250],edit:[0,800,25],pre:''}
+};
+function buildA3(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML = `
+    <div class="control-group"><label style="margin-bottom:6px;">Data</label>
+      <div class="toggle-group wrap" id="dsB"><button class="toggle-btn active" data-k="present">Present</button><button class="toggle-btn" data-k="absent">Absent</button><button class="toggle-btn" data-k="dogs">Hounds</button><button class="toggle-btn" data-k="kites">Kites</button></div></div>
+    <div class="control-group"><label>Key: 1 symbol = <span class="val" id="kV"></span></label><input type="range" id="kR" min="0" max="2" step="1" value="1"></div>
+    <div class="control-group"><label>Change first row <span class="val" id="eV"></span></label><input type="range" id="eR"></div>
+    <div class="control-group"><label>Read row <span class="val" id="rV"></span></label><input type="range" id="rR" min="0" max="7" step="1" value="2">
+      <div class="rcard" style="margin-top:8px"><div class="rlabel">Value</div><div class="rval" id="calc" style="font-size:var(--fs-sm)">—</div></div></div>
+    <div class="control-group"><div class="result-cards">
+      <div class="rcard"><div class="rlabel">Symbols</div><div class="rval" id="symV" style="color:var(--f-blue)">—</div></div>
+      <div class="rcard"><div class="rlabel">Reads</div><div class="rval" id="okV">—</div></div></div></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  let key='present', D, vals, ki=1, sel=2, dv=[], kPop=0, t=0;
+  function load(){
+    D=PICT[key]; vals=D.vals.slice(); dv=vals.map(()=>0); ki=1;
+    $('#kR').value=1; $('#rR').max=vals.length-1; sel=Math.min(sel,vals.length-1); $('#rR').value=sel;
+    const e=$('#eR'); e.min=D.edit[0]; e.max=D.edit[1]; e.step=D.edit[2]; e.value=vals[0]; $('#eV').textContent=vals[0];
+    updText();
+  }
+  function updText(){ $('#kV').textContent=D.keys[ki]+' '+D.unit; $('#rV').textContent=D.pre+D.labels[sel]; }
+  toggleWire(wrap.querySelectorAll('#dsB button'),b=>{ key=b.dataset.k; load(); });
+  $('#kR').oninput=e=>{ ki=+e.target.value; kPop=1; updText(); };
+  $('#eR').oninput=e=>{ vals[0]=+e.target.value; $('#eV').textContent=vals[0]; };
+  $('#rR').oninput=e=>{ sel=+e.target.value; updText(); };
+  load();
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h); t+=dt;
+    const n=vals.length, K=D.keys[ki], top=64, rh=Math.min(58,(h-top-24)/n), s=Math.min(rh*0.82,32), sp=s*1.14;
+    const labW=Math.max(96,w*0.12), ax=28+labW, areaW=w-ax-34, cap=Math.floor(areaW/sp);
+    kPop=approach(kPop,0,6,dt);
+    textAt(ctx,D.name,28,34,{size:15,weight:700,color:COL.ink});
+    // key box
+    const kt='= '+K+' '+D.unit, ks=26+kPop*10;
+    ctx.save(); ctx.font='700 13px Poppins, sans-serif'; const kw=ctx.measureText(kt).width+ks+34; ctx.restore();
+    ctx.save(); rrect(ctx,w-kw-24,12,kw,36,9); ctx.fillStyle='#fff'; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=COL.yellow; ctx.stroke(); ctx.restore();
+    ICONS[D.ico](ctx,w-kw-24+22,30,ks,COL.yellow);
+    textAt(ctx,kt,w-kw-24+22+ks/2+10,35,{size:13,weight:700});
+    line(ctx,ax-8,top-6,ax-8,top+n*rh,COL.ink,2.2);
+    let total=0, fits=true, exact=true, partial=false;
+    for(let r=0;r<n;r++){
+      const y=top+r*rh+rh/2, tgt=vals[r]/K;
+      if(r===sel){ ctx.fillStyle='rgba(217,160,23,0.14)'; ctx.fillRect(16,y-rh/2,w-32,rh); }
+      line(ctx,16,y+rh/2,w-16,y+rh/2,'#e6edf6',1);
+      textAt(ctx,D.pre+D.labels[r],ax-20,y+5,{size:13,weight:600,align:'right',color:r===sel?COL.ink:COL.muted});
+      dv[r]=approach(dv[r],tgt,6,dt);
+      const over=tgt>cap+1e-6; if(over) fits=false;
+      const rem=vals[r]%K; if(rem!==0){ if(rem*2===K) {} else { exact=false; partial=true; } }
+      const nSym=Math.ceil(tgt-1e-6); total+=Math.min(nSym,cap);
+      const shown=Math.min(Math.ceil(dv[r]-0.001),cap);
+      for(let i=0;i<shown;i++){
+        const frac=clamp(dv[r]-i,0,1), bump=frac<1?1+0.16*Math.sin(frac*Math.PI):1;
+        partialIcon(ctx,D.ico,ax+sp*(i+0.5),y,s*bump,over?COL.red:COL.blue,frac);
+      }
+      if(over) textAt(ctx,'+'+fmt(tgt-cap,1)+' more →',w-30,y+5,{size:12,weight:700,color:COL.red,align:'right'});
+    }
+    // status banner
+    if(!fits) statusBox(ctx,w-170,h-38,'Does not fit',COL.red);
+    else if(partial) statusBox(ctx,w-190,h-38,'Odd part-symbols',COL.yellow);
+    else statusBox(ctx,w-150,h-38,'Reads clearly',COL.green);
+    // reading card
+    const v=vals[sel], full=Math.floor(v/K), rem=v%K;
+    $('#calc').textContent = rem===0 ? `${full} × ${K} = ${v}` : rem*2===K ? `${full} × ${K} + ½ × ${K} = ${v}` : `${full} × ${K} + ${rem} left over`;
+    $('#symV').textContent=total;
+    const ok=$('#okV'); ok.textContent=!fits?'No fit':partial?'Partial':'Yes'; ok.style.color=!fits?COL.red:partial?COL.yellow:COL.green;
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   4.4 BAR GRAPH SCALE
+   bar height (units) = value ÷ scale. Axis shows 20 unit lengths.
+   ===================================================================== */
+const BARS={
+  sweets:{name:'Sweet preferences',yl:'Number of students',unit:'students',labels:['Jalebi','Gulab jamun','Gujiya','Barfi','Rasgulla'],vals:[6,9,13,3,7],scales:[1,2,5,10]},
+  runs:{name:'Runs scored by Smriti',yl:'Runs',unit:'runs',labels:['M1','M2','M3','M4','M5','M6','M7','M8'],vals:[80,50,10,100,90,0,90,50],scales:[1,5,10,20,50]},
+  spend:{name:'Imran’s monthly expenditure',yl:'Expenditure (₹)',unit:'₹',labels:['House rent','Food','Education','Electricity','Transport','Misc.'],vals:[3000,3400,800,400,600,1200],scales:[50,100,200,500,1000]},
+  pop:{name:'Population of India',yl:'Population (crores)',unit:'crore',labels:['1951','1961','1971','1981','1991','2001'],vals:[36,44,54,68,84,102],scales:[1,5,10,20]},
+  free:{name:'Free-time activities',yl:'Number of students',unit:'students',labels:['Playing','Reading','TV','Music','Painting'],vals:[45,30,20,10,15],scales:[1,5,10,20]}
+};
+function buildA4(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML = `
+    <div class="control-group"><label style="margin-bottom:6px;">Data</label>
+      <div class="toggle-group wrap" id="dsB"><button class="toggle-btn active" data-k="sweets">Sweets</button><button class="toggle-btn" data-k="runs">Runs</button><button class="toggle-btn" data-k="spend">Spending</button><button class="toggle-btn" data-k="pop">Population</button><button class="toggle-btn" data-k="free">Free time</button></div></div>
+    <div class="control-group"><label>1 unit length = <span class="val" id="sV"></span></label><input type="range" id="sR" min="0" max="3" step="1" value="0"></div>
+    <div class="control-group"><label>Bar <span class="val" id="bV"></span></label><input type="range" id="bR" min="0" max="4" step="1" value="0">
+      <div class="rcard" style="margin-top:8px"><div class="rlabel">Height</div><div class="rval" id="calc" style="font-size:var(--fs-sm)">—</div></div></div>
+    <div class="control-group"><div class="result-cards"><div class="rcard wide"><div class="rlabel">Graph</div><div class="rval" id="stV">—</div></div></div></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  let key='sweets', D, si=0, sel=0, hs=[], t=0;
+  function load(){
+    D=BARS[key]; si=0; hs=D.vals.map((_,i)=>({x:0,v:0,d:i*0.07}));
+    $('#sR').max=D.scales.length-1; $('#sR').value=0; $('#bR').max=D.vals.length-1; sel=0; $('#bR').value=0; upd();
+  }
+  function upd(){ $('#sV').textContent=D.scales[si]+' '+D.unit; $('#bV').textContent=D.labels[sel]; }
+  toggleWire(wrap.querySelectorAll('#dsB button'),b=>{ key=b.dataset.k; load(); });
+  $('#sR').oninput=e=>{ si=+e.target.value; upd(); };
+  $('#bR').oninput=e=>{ sel=+e.target.value; upd(); };
+  load();
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h); t+=dt;
+    const n=D.vals.length, N=D.scales[si], U=20;
+    const ml=84, mr=30, mt=48, mb=58, pw=w-ml-mr, ph=h-mt-mb, up=ph/U, base=h-mb, slot=pw/n, bw=Math.min(78,slot*0.6);
+    textAt(ctx,D.name,ml,28,{size:15,weight:700});
+    // grid + axis
+    const stepL = up>=15?1:2;
+    for(let k=0;k<=U;k++){
+      const y=base-k*up;
+      line(ctx,ml,y,w-mr,y,k%5===0?'#c2d1e5':'#e6edf6',k%5===0?1.2:0.8);
+      if(k%stepL===0) textAt(ctx,fmt(k*N,2),ml-10,y+4,{size:11,weight:600,color:COL.muted,align:'right'});
+    }
+    line(ctx,ml,mt-6,ml,base,COL.ink,2.4); line(ctx,ml,base,w-mr+6,base,COL.ink,2.4);
+    textAt(ctx,D.yl,24,mt+ph/2,{size:12,weight:700,color:COL.muted,align:'center',rot:-Math.PI/2});
+    // bars
+    let maxU=0;
+    for(let i=0;i<n;i++){
+      const v=D.vals[i], tu=v/N; maxU=Math.max(maxU,tu);
+      const st=hs[i]; if(st.d>0) st.d-=dt; else springTo(st,tu,60,10,dt);
+      const cx=ml+(i+0.5)*slot, hu=Math.max(0,st.x), over=hu>U+0.02, hh=Math.min(hu,U+0.6)*up;
+      const isSel=i===sel;
+      if(hh>0.5){
+        ctx.save(); ctx.beginPath(); ctx.rect(cx-bw/2,base-hh,bw,hh); ctx.fillStyle=over?'rgba(217,67,43,0.14)':'rgba(47,143,224,0.18)'; ctx.fill();
+        ctx.lineWidth=isSel?3.4:2.4; ctx.strokeStyle=over?COL.red:(isSel?COL.yellow:COL.blue); ctx.strokeRect(cx-bw/2,base-hh,bw,hh); ctx.restore();
+        if(over){ ctx.save(); ctx.strokeStyle=COL.red; ctx.lineWidth=2.4; ctx.beginPath(); const yy=base-U*up-4; ctx.moveTo(cx-bw/2-4,yy+8); for(let z=0;z<6;z++) ctx.lineTo(cx-bw/2-4+(bw+8)*(z+1)/6,yy+(z%2?8:-2)); ctx.stroke(); ctx.restore(); }
+      }
+      const labY=Math.min(base-hh,base-U*up+6)-8;
+      textAt(ctx,fmt(v*Math.min(1,(st.x/Math.max(tu,1e-9))),0),cx,over?base-U*up+24:labY,{size:12,weight:700,align:'center',color:over?COL.red:COL.ink});
+      textAt(ctx,D.labels[i],cx,base+20,{size:12,weight:600,align:'center',color:isSel?COL.ink:COL.muted});
+      if(isSel && hh>6){ const ax=cx+bw/2+12; dimArrow(ctx,ax,base-hh,base,COL.yellow); textAt(ctx,fmt(tu,2)+' u',ax+6,base-hh/2+4,{size:12,weight:700,color:COL.yellow}); }
+    }
+    // status
+    const tooTall=maxU>U, tooShort=maxU<6;
+    $('#calc').textContent=`${D.vals[sel]} ÷ ${N} = ${fmt(D.vals[sel]/N,2)} units`;
+    const sv=$('#stV'); sv.textContent=tooTall?'Off the page':tooShort?'Too short':'Fits nicely'; sv.style.color=tooTall?COL.red:tooShort?COL.yellow:COL.green;
+    statusBox(ctx,w-mr-(tooTall?150:tooShort?130:140),12,sv.textContent,tooTall?COL.red:tooShort?COL.yellow:COL.green);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   4.5 MISSING BARS — Pooja's erased graph
+   Vidisha = 6 units = 24 tickets, so 1 unit = 4 tickets.
+   ===================================================================== */
+function buildA5(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML = `
+    <div class="control-group"><label>1 unit = <span class="val" id="sV">?</span></label>
+      <div class="toggle-group" id="sB"><button class="toggle-btn" data-s="2">2</button><button class="toggle-btn" data-s="3">3</button><button class="toggle-btn" data-s="4">4</button><button class="toggle-btn" data-s="5">5</button><button class="toggle-btn" data-s="8">8</button></div></div>
+    <div class="control-group"><label style="margin-bottom:6px;">Fix bar</label>
+      <div class="toggle-group" id="cB"><button class="toggle-btn active" data-c="2">Seoni</button><button class="toggle-btn" data-c="3">Indore</button><button class="toggle-btn" data-c="4">Sagar</button></div>
+      <div class="toggle-group"><button class="toggle-btn big-btn" id="dnB">▼ −1</button><button class="toggle-btn big-btn" id="upB">▲ +1</button></div></div>
+    <div class="control-group"><div class="result-cards"><div class="rcard"><div class="rlabel">Correct bars</div><div class="rval" id="okV">0 / 5</div></div><div class="rcard"><div class="rlabel">Tickets</div><div class="rval" id="tkV" style="color:var(--f-blue)">—</div></div></div></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const names=['Vidisha','Jabalpur','Seoni','Indore','Sagar'], truth=[24,20,16,28,16];
+  const units=[6,5,5,6,0], fixed=[true,true,false,false,false];
+  const hs=units.map(u=>({x:0,v:0,d:0}));
+  let scale=null, sel=2, t=0, doneT=0;
+  toggleWire(wrap.querySelectorAll('#sB button'),b=>{ scale=+b.dataset.s; $('#sV').textContent=scale+' tickets'; });
+  toggleWire(wrap.querySelectorAll('#cB button'),b=>sel=+b.dataset.c);
+  $('#upB').onclick=()=>{ units[sel]=Math.min(9,units[sel]+1); };
+  $('#dnB').onclick=()=>{ units[sel]=Math.max(0,units[sel]-1); };
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h); t+=dt;
+    const U=9, ml=84, mr=30, mt=48, mb=58, pw=w-ml-mr, ph=h-mt-mb, up=ph/U, base=h-mb, slot=pw/5, bw=Math.min(84,slot*0.6);
+    textAt(ctx,'Tickets sold at Bhopal station',ml,28,{size:15,weight:700});
+    for(let k=0;k<=U;k++){ const y=base-k*up; line(ctx,ml,y,w-mr,y,'#e6edf6',0.9);
+      textAt(ctx,scale?String(k*scale):(k===0?'0':''),ml-10,y+4,{size:11,weight:600,color:COL.muted,align:'right'}); if(!scale&&k>0) textAt(ctx,'·',ml-10,y+4,{size:14,color:COL.mid,align:'right'}); }
+    line(ctx,ml,mt-6,ml,base,COL.ink,2.4); line(ctx,ml,base,w-mr+6,base,COL.ink,2.4);
+    textAt(ctx,'No. of tickets',24,mt+ph/2,{size:12,weight:700,color:COL.muted,align:'center',rot:-Math.PI/2});
+    let good=0;
+    for(let i=0;i<5;i++){
+      const st=hs[i]; springTo(st,units[i],70,10,dt);
+      const cx=ml+(i+0.5)*slot, hh=Math.max(0,st.x)*up;
+      const val=scale?units[i]*scale:null, ok=scale!==null && val===truth[i];
+      if(ok) good++;
+      if(units[i]===0){ ctx.save(); ctx.setLineDash([6,5]); ctx.lineWidth=2.4; ctx.strokeStyle=COL.yellow; ctx.strokeRect(cx-bw/2,base-up*1.2,bw,up*1.2); ctx.restore();
+        textAt(ctx,'erased',cx,base-up*0.55,{size:12,weight:700,color:COL.yellow,align:'center'}); }
+      else {
+        const col=scale===null?COL.blue:ok?COL.green:COL.red, bounce=(ok&&doneT>0)?Math.sin(t*6+i)*2:0;
+        ctx.save(); ctx.fillStyle=scale===null?'rgba(47,143,224,0.18)':ok?'rgba(31,157,85,0.16)':'rgba(217,67,43,0.14)'; ctx.fillRect(cx-bw/2,base-hh+bounce,bw,hh);
+        ctx.lineWidth=(i===sel&&!fixed[i])?3.6:2.4; ctx.strokeStyle=col; ctx.strokeRect(cx-bw/2,base-hh+bounce,bw,hh); ctx.restore();
+        textAt(ctx,val===null?'?':String(val),cx,base-hh-8+bounce,{size:13,weight:700,align:'center',color:col});
+      }
+      textAt(ctx,names[i],cx,base+20,{size:12,weight:700,align:'center',color:(i===sel&&!fixed[i])?COL.ink:COL.muted});
+      if(i===sel && !fixed[i]) arrowHead(ctx,cx,base+30,-Math.PI/2,COL.yellow,9);
+      if(fixed[i]) textAt(ctx,'given',cx,base+38,{size:10,weight:600,color:COL.mid,align:'center'});
+      if(units[i]>0){ textAt(ctx,units[i]+' u',cx+bw/2+6,base-hh/2+4,{size:11,weight:700,color:COL.yellow}); }
+    }
+    const allOk=good===5; doneT=allOk?doneT+dt:0;
+    $('#okV').textContent=good+' / 5';
+    $('#tkV').textContent=scale?`${units[sel]} × ${scale} = ${units[sel]*scale}`:'—';
+    if(allOk) statusBox(ctx,w-mr-190,12,'✓ Graph repaired',COL.green);
+    else if(scale!==null && scale!==4) statusBox(ctx,w-mr-250,12,'6 × '+scale+' ≠ 24: wrong scale',COL.red);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   4.6 ROLL THE DIE
+   Real tumble: gravity, restitution, the lowest corner decides contact.
+   A fixed random axis spin decays to the chosen face on top.
+   ===================================================================== */
+const I3=[[1,0,0],[0,1,0],[0,0,1]];
+function mm(A,B){ const R=[[0,0,0],[0,0,0],[0,0,0]]; for(let i=0;i<3;i++) for(let j=0;j<3;j++) R[i][j]=A[i][0]*B[0][j]+A[i][1]*B[1][j]+A[i][2]*B[2][j]; return R; }
+function mv(M,v){ return [M[0][0]*v[0]+M[0][1]*v[1]+M[0][2]*v[2], M[1][0]*v[0]+M[1][1]*v[1]+M[1][2]*v[2], M[2][0]*v[0]+M[2][1]*v[1]+M[2][2]*v[2]]; }
+function mT(M){ return [[M[0][0],M[1][0],M[2][0]],[M[0][1],M[1][1],M[2][1]],[M[0][2],M[1][2],M[2][2]]]; }
+function rotAx(a,ang){ const c=Math.cos(ang), s=Math.sin(ang), t=1-c, x=a[0], y=a[1], z=a[2];
+  return [[t*x*x+c,t*x*y-s*z,t*x*z+s*y],[t*x*y+s*z,t*y*y+c,t*y*z-s*x],[t*x*z-s*y,t*y*z+s*x,t*z*z+c]]; }
+function rotTo(f,to){
+  const d=f[0]*to[0]+f[1]*to[1]+f[2]*to[2];
+  if(d>0.9999) return I3; if(d<-0.9999) return rotAx([1,0,0],Math.PI);
+  let a=[f[1]*to[2]-f[2]*to[1], f[2]*to[0]-f[0]*to[2], f[0]*to[1]-f[1]*to[0]]; const l=Math.hypot(a[0],a[1],a[2]); a=a.map(v=>v/l);
+  return rotAx(a,Math.acos(d));
+}
+function axisAngle(R){ // returns {a, th}
+  const th=Math.acos(clamp((R[0][0]+R[1][1]+R[2][2]-1)/2,-1,1)); const s=2*Math.sin(th);
+  if(Math.abs(s)<1e-4) return {a:[0,1,0],th:0};
+  return {a:[(R[2][1]-R[1][2])/s,(R[0][2]-R[2][0])/s,(R[1][0]-R[0][1])/s],th};
+}
+const FACES=[{v:1,n:[0,1,0],u:[1,0,0],w:[0,0,1]},{v:6,n:[0,-1,0],u:[1,0,0],w:[0,0,-1]},{v:2,n:[0,0,1],u:[1,0,0],w:[0,1,0]},
+  {v:5,n:[0,0,-1],u:[-1,0,0],w:[0,1,0]},{v:3,n:[1,0,0],u:[0,0,-1],w:[0,1,0]},{v:4,n:[-1,0,0],u:[0,0,1],w:[0,1,0]}];
+const PIPS={1:[[0,0]],2:[[-.5,-.5],[.5,.5]],3:[[-.5,-.5],[0,0],[.5,.5]],4:[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]],
+  5:[[-.5,-.5],[.5,-.5],[0,0],[-.5,.5],[.5,.5]],6:[[-.5,-.55],[-.5,0],[-.5,.55],[.5,-.55],[.5,0],[.5,.55]]};
+const TILT=0.62;
+function buildA6(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML = `
+    <div class="control-group"><div class="toggle-group"><button class="toggle-btn play big-btn" id="r1B">🎲 Roll once</button></div>
+      <div class="toggle-group"><button class="toggle-btn navy big-btn" id="r30B" style="margin-top:0">Roll 30 times</button></div>
+      <div class="toggle-group"><button class="toggle-btn" id="rstB">↺ Clear</button></div></div>
+    <div class="control-group"><label>Speed <span class="val" id="spV">1×</span></label><input type="range" id="spR" min="1" max="8" step="1" value="1"></div>
+    <div class="control-group"><div class="result-cards">
+      <div class="rcard"><div class="rlabel">Rolls</div><div class="rval" id="nV" style="color:var(--f-blue)">0</div></div>
+      <div class="rcard"><div class="rlabel">Last</div><div class="rval" id="lV">—</div></div>
+      <div class="rcard"><div class="rlabel">Most</div><div class="rval" id="mxV" style="color:var(--f-green)">—</div></div>
+      <div class="rcard"><div class="rlabel">Least</div><div class="rval" id="mnV" style="color:var(--f-red)">—</div></div>
+      <div class="rcard wide"><div class="rlabel">Equal counts</div><div class="rval" id="eqV" style="font-size:var(--fs-sm)">—</div></div></div></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const T=1.7;
+  const die={M:mm(rotAx([0,1,0],0.5),I3), x:0, z:0, y:1};
+  let roll=null, speed=1, counts=[0,0,0,0,0,0], prog=[[],[],[],[],[],[]], pop=[0,0,0,0,0,0], total=0, last=null, autoTarget=0, gap=0, t=0;
+  $('#spR').oninput=e=>{ speed=+e.target.value; $('#spV').textContent=speed+'×'; };
+  $('#r1B').onclick=()=>{ if(!roll) start(); };
+  $('#r30B').onclick=()=>{ autoTarget=total+30-(total%30); if(!roll) start(); };
+  $('#rstB').onclick=()=>{ counts=[0,0,0,0,0,0]; prog=[[],[],[],[],[],[]]; total=0; last=null; autoTarget=0; };
+  function start(){
+    const v=1+Math.floor(Math.random()*6), F=FACES.find(f=>f.v===v);
+    const fin=mm(rotAx([0,1,0],Math.random()*6.283), rotTo(F.n,[0,1,0]));
+    const Q=mm(die.M,mT(fin)), aa=axisAngle(Q);
+    let ax=aa.a, th=aa.th; if(th<1e-3){ ax=[Math.random()-.5,Math.random()+.2,Math.random()-.5]; const l=Math.hypot(ax[0],ax[1],ax[2]); ax=ax.map(q=>q/l); }
+    roll={v,fin,ax,A0:th+2*Math.PI*(2+Math.floor(Math.random()*2)),t:0,y:die.y,vy:9.5,
+      x0:die.x,x1:clamp(die.x+(Math.random()-.5)*3,-2.2,2.2),z0:die.z,z1:clamp((Math.random()-.5)*2,-1,1)};
+  }
+  function lowest(M){ let m=1e9; for(const sx of[-1,1])for(const sy of[-1,1])for(const sz of[-1,1]) m=Math.min(m,mv(M,[sx,sy,sz])[1]); return m; }
+  const proj=(P,sc,ox,oy)=>{ const c=Math.cos(TILT), s=Math.sin(TILT); return [ox+P[0]*sc, oy-(P[1]*c-P[2]*s)*sc, P[1]*s+P[2]*c]; };
+  function drawDie(ctx,sc,ox,oy){
+    const c=Math.cos(TILT), s=Math.sin(TILT);
+    const P=v=>{ const r=mv(die.M,v); return proj([r[0]+die.x,r[1]+die.y,r[2]+die.z],sc,ox,oy); };
+    const vis=[];
+    FACES.forEach(f=>{ const n=mv(die.M,f.n); const nd=n[1]*s+n[2]*c; if(nd>0) vis.push({f,nd}); });
+    vis.forEach(({f,nd})=>{
+      const cn=[[1,1],[1,-1],[-1,-1],[-1,1]].map(k=>P([f.n[0]+f.u[0]*k[0]+f.w[0]*k[1], f.n[1]+f.u[1]*k[0]+f.w[1]*k[1], f.n[2]+f.u[2]*k[0]+f.w[2]*k[1]]));
+      ctx.beginPath(); cn.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath();
+      ctx.fillStyle=mixCol('#ffffff','#2f8fe0',0.04+0.10*(1-nd)); ctx.fill(); ctx.lineWidth=2.6; ctx.lineJoin='round'; ctx.strokeStyle=COL.ink; ctx.stroke();
+      PIPS[f.v].forEach(pp=>{
+        const r=f.v===1?0.26:0.15; ctx.beginPath();
+        for(let k=0;k<=14;k++){ const a=k/14*6.283, ca=Math.cos(a)*r, sa=Math.sin(a)*r;
+          const q=P([f.n[0]*1.0+f.u[0]*(pp[0]+ca)+f.w[0]*(pp[1]+sa), f.n[1]+f.u[1]*(pp[0]+ca)+f.w[1]*(pp[1]+sa), f.n[2]+f.u[2]*(pp[0]+ca)+f.w[2]*(pp[1]+sa)]);
+          k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]); }
+        ctx.closePath(); ctx.fillStyle=f.v===1?COL.red:COL.ink; ctx.fill();
+      });
+    });
+  }
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h); t+=dt;
+    // ---- physics ----
+    if(roll){
+      let sim=dt*speed; const steps=Math.max(1,Math.ceil(sim/0.008)), hh=sim/steps;
+      for(let s=0;s<steps && roll;s++){
+        roll.t+=hh; const u=Math.min(1,roll.t/T);
+        const ang=roll.A0*(1-u)*(1-u);
+        die.M=mm(rotAx(roll.ax,ang),roll.fin);
+        const e=1-(1-u)*(1-u); die.x=lerp(roll.x0,roll.x1,e); die.z=lerp(roll.z0,roll.z1,e);
+        roll.vy-=18*hh; roll.y+=roll.vy*hh;
+        const lo=lowest(die.M);
+        if(roll.y+lo<0){ roll.y=-lo; if(roll.vy<0){ roll.vy=-roll.vy*0.42; if(Math.abs(roll.vy)<1.4) roll.vy=0; } }
+        die.y=roll.y;
+        if(u>=1){ die.M=roll.fin; die.y=1; counts[roll.v-1]++; total++; last=roll.v; pop[roll.v-1]=1; roll=null; gap=0.25; }
+      }
+    } else if(autoTarget>total){ gap-=dt*speed; if(gap<=0) start(); }
+    // ---- stage ----
+    const stageW=w*0.46, sc=Math.min(stageW/7.2,h/8.5), ox=stageW/2, oy=h*0.72;
+    const gx0=14, gx1=stageW-6;
+    line(ctx,gx0,oy,gx1,oy,COL.ink,2.4);
+    for(let k=0;k<9;k++){ const x=gx0+(gx1-gx0)*k/8; line(ctx,x,oy,x-10,oy+10,COL.mid,1.2); }
+    const sp=proj([die.x,0,die.z],sc,ox,oy), hgt=clamp(1-(die.y-1)/4,0.25,1);
+    ctx.save(); ctx.beginPath(); ctx.ellipse(sp[0],sp[1],sc*1.5*hgt,sc*1.5*hgt*Math.sin(TILT),0,0,6.283); ctx.fillStyle='rgba(19,42,68,'+(0.13*hgt)+')'; ctx.fill(); ctx.restore();
+    drawDie(ctx,sc,ox,oy);
+    // ---- frequency table ----
+    const x0=stageW+14, rowH=Math.min(66,(h-120)/6), top=62;
+    textAt(ctx,'Number',x0,top-14,{size:12,weight:700,color:COL.muted}); textAt(ctx,'Tally marks',x0+78,top-14,{size:12,weight:700,color:COL.muted}); textAt(ctx,'Count',w-48,top-14,{size:12,weight:700,color:COL.muted,align:'center'});
+    line(ctx,x0-4,top-4,w-16,top-4,COL.ink,2);
+    const mx=Math.max.apply(null,counts), mn=Math.min.apply(null,counts);
+    for(let r=0;r<6;r++){
+      const y=top+r*rowH+rowH/2;
+      if(total>0 && mx!==mn){ if(counts[r]===mx){ ctx.fillStyle='rgba(31,157,85,0.12)'; ctx.fillRect(x0-4,y-rowH/2,w-x0-12,rowH); } else if(counts[r]===mn){ ctx.fillStyle='rgba(217,67,43,0.10)'; ctx.fillRect(x0-4,y-rowH/2,w-x0-12,rowH); } }
+      line(ctx,x0-4,y+rowH/2,w-16,y+rowH/2,'#dbe4f0',1.2);
+      // mini die face
+      const fs=Math.min(rowH*0.72,38); ctx.save(); rrect(ctx,x0+4,y-fs/2,fs,fs,6); ctx.fillStyle='#fff'; ctx.fill(); ctx.lineWidth=(last===r+1&&!roll)?3:2; ctx.strokeStyle=(last===r+1&&!roll)?COL.yellow:COL.ink; ctx.stroke(); ctx.restore();
+      PIPS[r+1].forEach(pp=>circ(ctx,x0+4+fs/2+pp[0]*fs*0.62,y+pp[1]*fs*0.62,fs*0.075,null,r===0?COL.red:COL.ink,1)||0);
+      tallyDraw(ctx,x0+78,y,rowH*0.56,counts[r],prog[r],dt,8);
+      pop[r]=approach(pop[r],0,9,dt);
+      textAt(ctx,String(counts[r]),w-48,y+7,{size:20+pop[r]*8,weight:700,align:'center',color:(total>0&&mx!==mn&&counts[r]===mx)?COL.green:COL.ink});
+    }
+    // ---- readouts ----
+    $('#nV').textContent=total; $('#lV').textContent=last||'—';
+    const ids=f=>counts.map((c,i)=>f(c)?i+1:null).filter(Boolean).join(', ');
+    $('#mxV').textContent=total?ids(c=>c===mx):'—'; $('#mnV').textContent=total?ids(c=>c===mn):'—';
+    let eq='—'; if(total){ const g={}; counts.forEach((c,i)=>{ (g[c]=g[c]||[]).push(i+1); }); const ties=Object.keys(g).filter(k=>g[k].length>1).map(k=>g[k].join(' & ')+' ('+k+')'); eq=ties.length?ties.join(' · '):'None'; }
+    $('#eqV').textContent=eq;
+    $('#r1B').disabled=!!roll||autoTarget>total; $('#r30B').disabled=autoTarget>total;
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   4.7 ROWS TO COLUMNS — tallest mountain on each continent
+   One morph parameter p: 0 = horizontal bars, 1 = vertical columns.
+   Each bar is a 5-point polygon, so the column grows a peak as it turns.
+   ===================================================================== */
+const MT=[['Asia','Everest',8848],['S. America','Aconcagua',6962],['N. America','Denali',6194],['Africa','Kilimanjaro',5895],['Europe','Elbrus',5642],['Antarctica','Vinson',4892],['Australia','Kosciuszko',2228]];
+function buildA7(){
+  const wrap=labShell();
+  const opts=MT.map((m,i)=>`<option value="${i}">${m[1]} (${m[0]})</option>`).join('');
+  wrap.querySelector('.lab-side').innerHTML = `
+    <div class="control-group"><label style="margin-bottom:6px;">Bars point</label>
+      <div class="toggle-group" id="oB"><button class="toggle-btn active" data-o="0">→ Sideways</button><button class="toggle-btn" data-o="1">↑ Upwards</button></div></div>
+    <div class="control-group"><label>Compare</label>
+      <div class="role-row"><span class="rdot" style="background:var(--f-blue)"></span><select id="aS">${opts}</select></div>
+      <div class="role-row"><span class="rdot" style="background:var(--f-red)"></span><select id="bS">${opts}</select></div></div>
+    <div class="control-group"><div class="result-cards"><div class="rcard wide"><div class="rlabel">Difference</div><div class="rval" id="dV" style="font-size:var(--fs-sm)">—</div></div></div></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const P={x:0,v:0}, G={x:0,v:0};
+  let orient=0, A=0, B=6, t=0;
+  $('#aS').value=0; $('#bS').value=6;
+  toggleWire(wrap.querySelectorAll('#oB button'),b=>orient=+b.dataset.o);
+  $('#aS').onchange=e=>A=+e.target.value; $('#bS').onchange=e=>B=+e.target.value;
+  animLoop(dt=>{
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h); t+=dt;
+    springTo(P,orient,34,7.5,dt); springTo(G,1,22,6,dt);
+    const p=P.x, pc=clamp(p,0,1), MAX=10000, n=7;
+    const ml=lerp(150,76,pc), mb=lerp(48,92,pc), mt=50, mr=30, pw=w-ml-mr, ph=h-mt-mb, base=h-mb;
+    const mixp=(H,V)=>[lerp(H[0],V[0],p),lerp(H[1],V[1],p)];
+    textAt(ctx,'Tallest mountain on each continent',ml-4,30,{size:15,weight:700});
+    // grid + axes (each tick morphs between the bottom axis and the left axis)
+    for(let v=0;v<=MAX;v+=2000){
+      const a=mixp([ml+v/MAX*pw,mt],[ml,base-v/MAX*ph]), b=mixp([ml+v/MAX*pw,base],[w-mr,base-v/MAX*ph]);
+      line(ctx,a[0],a[1],b[0],b[1],v===0?COL.ink:'#e1e9f3',v===0?2.4:1);
+      const l=mixp([ml+v/MAX*pw,base+18],[ml-10,base-v/MAX*ph+4]);
+      textAt(ctx,String(v),l[0],l[1],{size:11,weight:600,color:COL.muted,align:pc>0.5?'right':'center'});
+    }
+    line(ctx,ml,mt-4,ml,base,COL.ink,2.4); line(ctx,ml,base,w-mr+4,base,COL.ink,2.4);
+    textAt(ctx,'Height (m)',lerp(ml+pw/2,24,pc),lerp(h-8,mt+ph/2,pc),{size:12,weight:700,color:COL.muted,align:'center',rot:-Math.PI/2*pc});
+    // polygons
+    const poly=i=>{
+      const v=MT[i][2]*G.x, rowH=ph/n, cy=mt+(i+0.5)*rowH, bh=rowH*0.6, L=v/MAX*pw;
+      const colW=pw/n, cx=ml+(i+0.5)*colW, bw=colW*0.66, Hh=v/MAX*ph, ps=Math.min(bw*0.5,Hh*0.5);
+      const Hp=[[ml,cy-bh/2],[ml+L,cy-bh/2],[ml+L,cy],[ml+L,cy+bh/2],[ml,cy+bh/2]];
+      const Vp=[[cx-bw/2,base],[cx-bw/2,base-Hh+ps],[cx,base-Hh],[cx+bw/2,base-Hh+ps],[cx+bw/2,base]];
+      return Hp.map((q,k)=>mixp(q,Vp[k]));
+    };
+    const path=pts=>{ ctx.beginPath(); pts.forEach((q,k)=>k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])); ctx.closePath(); };
+    const hi=MT[A][2]>=MT[B][2]?A:B, lo=hi===A?B:A;
+    // difference overlay (clipped to the taller one)
+    const gh=poly(hi);
+    ctx.save(); path(gh); ctx.clip();
+    const lv=MT[lo][2]*G.x, hv=MT[hi][2]*G.x;
+    const r0=mixp([ml+lv/MAX*pw,mt],[ml,base-lv/MAX*ph]), r1=mixp([ml+hv/MAX*pw+4,base],[w-mr,base-hv/MAX*ph-4]);
+    ctx.fillStyle='rgba(217,67,43,0.28)'; ctx.fillRect(Math.min(r0[0],r1[0]),Math.min(r0[1],r1[1]),Math.abs(r1[0]-r0[0]),Math.abs(r1[1]-r0[1]));
+    ctx.restore();
+    // guide line at the lower height
+    const g0=mixp([ml+lv/MAX*pw,mt],[ml,base-lv/MAX*ph]), g1=mixp([ml+lv/MAX*pw,base],[w-mr,base-lv/MAX*ph]);
+    line(ctx,g0[0],g0[1],g1[0],g1[1],COL.red,1.8,[7,5]);
+    for(let i=0;i<n;i++){
+      const pts=poly(i), isA=i===A, isB=i===B;
+      path(pts); ctx.fillStyle=isA?'rgba(47,143,224,0.30)':isB?'rgba(217,67,43,0.14)':'rgba(47,143,224,0.12)'; ctx.fill();
+      ctx.lineWidth=(isA||isB)?3.2:2.2; ctx.lineJoin='round'; ctx.strokeStyle=isB?COL.red:COL.blue; ctx.stroke();
+      const al=clamp((pc-0.45)*2.2,0,1);
+      if(al>0.02){ // snow-cap zigzag
+        const l=[lerp(pts[2][0],pts[1][0],0.5),lerp(pts[2][1],pts[1][1],0.5)], r=[lerp(pts[2][0],pts[3][0],0.5),lerp(pts[2][1],pts[3][1],0.5)];
+        ctx.save(); ctx.globalAlpha=al; ctx.strokeStyle=isB?COL.red:COL.blue; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(l[0],l[1]);
+        for(let z=1;z<=4;z++) ctx.lineTo(lerp(l[0],r[0],z/4),l[1]+(z%2?7:-1)); ctx.stroke(); ctx.restore();
+      }
+      // labels
+      const H0=1-clamp(p*2.2,0,1), V0=clamp(p*2.2-1.2,0,1);
+      const rowH=ph/n, cy=mt+(i+0.5)*rowH, cx=ml+(i+0.5)*pw/n;
+      textAt(ctx,MT[i][0]+' · '+MT[i][1],ml-10,cy+4,{size:12,weight:600,align:'right',alpha:H0,color:(isA||isB)?COL.ink:COL.muted});
+      textAt(ctx,MT[i][0],cx,base+18,{size:11,weight:700,align:'center',alpha:V0,color:(isA||isB)?COL.ink:COL.muted});
+      textAt(ctx,MT[i][1],cx,base+32,{size:10,weight:500,align:'center',alpha:V0,color:COL.muted});
+      const tip=pts[2], vl=MT[i][2]+' m';
+      textAt(ctx,vl,pc>0.5?tip[0]:tip[0]+8,pc>0.5?tip[1]-8:tip[1]+4,{size:12,weight:700,align:pc>0.5?'center':'left'});
+    }
+    const dm=MT[A][2]-MT[B][2];
+    $('#dV').textContent = A===B ? 'Same mountain' : `${MT[hi][1]} − ${MT[lo][1]}\n= ${MT[hi][2]} − ${MT[lo][2]} = ${Math.abs(dm)} m`;
+    $('#dV').style.whiteSpace='pre-line';
+  });
+  return wrap;
+}
+
+render();
+window.addEventListener('resize',()=>{});
+</script>
+<script src="../../tracking/activity-tracker.js"></script>
+<script src="../../nav/back-button.js"></script>
+</body>
+</html>

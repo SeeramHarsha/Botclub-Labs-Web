@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 7 · Part 2 · Chapter 6 — Constructions and Tilings | Botclub Labs</title>
+<link href="../../vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --navy-1:#0f2640; --navy-2:#1a3a5c; --navy-3:#234a73;
+  --accent:#2f8fe0; --accent-2:#5cc8ff;
+  --bg:#eef2f8; --surface-0:#ffffff; --surface-1:#f6f9fc; --surface-2:#eef2f8;
+  --border:#dbe4f0; --border-strong:#c2d1e5;
+  --text-1:#132a44; --text-2:#4c6178; --text-3:#8195ab;
+  --f-red:#d9432b; --f-blue:#2f8fe0; --f-green:#1f9d55; --f-yellow:#d9a017;
+  --radius:14px; --radius-sm:9px;
+  --fs-xs:clamp(10px,0.62vw,12px); --fs-sm:clamp(11px,0.72vw,13.5px);
+  --fs-md:clamp(12.5px,0.85vw,15px); --fs-lg:clamp(15px,1.15vw,19px);
+  --fs-xl:clamp(18px,1.5vw,25px);
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px; --sp-6:30px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{ font-family:'Poppins',system-ui,sans-serif; background:var(--bg); color:var(--text-1); overflow:hidden; }
+button, input, select{font-family:inherit;}
+
+.app{height:100vh; display:flex; flex-direction:column; min-height:0;}
+.topbar{
+  flex:0 0 auto; background:linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+  color:#fff; padding:clamp(9px,1vh,16px) clamp(14px,1.6vw,28px);
+  display:flex; align-items:center; gap:var(--sp-4); box-shadow:0 2px 10px rgba(15,38,64,0.25); z-index:5;
+}
+.topbar .brand-badge{
+  width:clamp(32px,2.4vw,40px); height:clamp(32px,2.4vw,40px); border-radius:10px; background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center;
+  font-size:clamp(15px,1.3vw,20px); flex:0 0 auto;
+}
+.topbar .chip{
+  display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28);
+  border-radius:6px; padding:2px 9px; font-size:var(--fs-xs); letter-spacing:0.06em; text-transform:uppercase; font-weight:600; margin-bottom:3px;
+}
+.topbar h1{font-size:var(--fs-lg); font-weight:600; line-height:1.2; white-space:nowrap;}
+.topbar .spacer{flex:1;}
+.topbar .legend{display:flex; gap:14px; font-size:var(--fs-xs); color:rgba(255,255,255,0.85); align-items:center;}
+.topbar .legend span{display:inline-flex; align-items:center; gap:5px;}
+.topbar .legend i{width:12px; height:4px; border-radius:2px; display:inline-block;}
+
+.body-wrap{flex:1; display:flex; min-height:0; overflow:hidden;}
+.sidenav{
+  flex:0 0 clamp(170px,13.5vw,230px); background:var(--surface-0); border-right:1px solid var(--border);
+  overflow-y:auto; padding:var(--sp-2); display:flex; flex-direction:column; gap:4px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:8px; text-align:left; width:100%;
+  border:1px solid var(--border); background:var(--surface-1); border-radius:var(--radius-sm); padding:7px 10px; cursor:pointer; transition:all .15s ease;
+}
+.nav-item:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.nav-item.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.nav-item .n-num{font-size:var(--fs-xs); font-weight:700; color:var(--accent); flex:0 0 auto; min-width:26px;}
+.nav-item.active .n-num{color:var(--accent-2);}
+.nav-item .n-title{font-size:var(--fs-sm); font-weight:600; line-height:1.25;}
+
+.content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden;}
+.panel-head{flex:0 0 auto; padding:var(--sp-3) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface-0); display:flex; align-items:baseline; gap:12px;}
+.panel-badge{background:var(--navy-2); color:#fff; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:6px;}
+.panel-head h2{font-size:var(--fs-lg); font-weight:600; color:var(--text-1);}
+.panel-head p{font-size:var(--fs-sm); color:var(--text-2); flex:1; text-align:right;}
+.panel-body{flex:1; min-height:0; overflow:hidden; padding:var(--sp-3) var(--sp-5); display:flex;}
+
+.lab-view{flex:1; display:flex; gap:var(--sp-4); min-height:0; min-width:0;}
+.lab-canvas-wrap{flex:7 1 0; min-width:0; min-height:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); position:relative; overflow:hidden;}
+.lab-canvas-wrap canvas{width:100%; height:100%; display:block;}
+.lab-side{flex:3 1 0; min-width:230px; display:flex; flex-direction:column; gap:var(--sp-3); min-height:0; overflow-y:auto; padding-right:2px;}
+.side-sub{display:flex; flex-direction:column; gap:var(--sp-3);}
+
+.control-group{background:var(--surface-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+.control-group label{font-size:var(--fs-sm); font-weight:600; color:var(--text-1); display:flex; justify-content:space-between;}
+.control-group label .val{color:var(--accent); font-weight:700;}
+.control-group input[type=range]{width:100%; margin-top:7px; accent-color:var(--navy-2); cursor:pointer;}
+.toggle-group{display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;}
+.toggle-btn{flex:1; min-width:56px; padding:7px 5px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:600; cursor:pointer; text-align:center; color:var(--text-2);}
+.toggle-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.toggle-btn.small{font-size:10.5px; padding:6px 3px;}
+.toggle-btn.play{background:var(--f-green); border-color:var(--f-green); color:#fff;}
+.toggle-btn.navy{background:var(--navy-2); border-color:var(--navy-2); color:#fff; width:100%; margin-top:9px;}
+.toggle-btn:disabled{opacity:.5; cursor:not-allowed;}
+.chip-btn{display:inline-flex; align-items:center; gap:5px; padding:6px 11px; margin:3px 3px 0 0; border:1px solid var(--border-strong); background:var(--surface-1); border-radius:18px; cursor:pointer; font-size:var(--fs-sm); font-weight:600; color:var(--text-2);}
+.chip-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.chip-btn.ok{border-color:var(--f-green);} .chip-btn.bad{border-color:var(--f-red);}
+.chip-wrap{display:flex; flex-wrap:wrap; margin-top:3px;}
+
+.role-row{display:flex; align-items:center; gap:8px; margin-top:7px; font-size:var(--fs-sm); font-weight:600;}
+.role-row .rdot{width:10px; height:10px; border-radius:50%; flex:0 0 auto; display:inline-block;}
+.role-row .rname{width:70px; flex:0 0 auto; color:var(--text-2);}
+.role-row select{flex:1; min-width:0; padding:6px 7px; border:1px solid var(--border-strong); border-radius:7px; font-size:var(--fs-sm); background:var(--surface-1); color:var(--text-1); cursor:pointer;}
+
+.step-row{display:flex; gap:5px;}
+.step-pill{flex:1; padding:6px 4px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:10.5px; font-weight:700; color:var(--text-3); cursor:pointer;}
+.step-pill.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.step-pill.done{border-color:var(--f-green); color:var(--f-green);}
+.step-pill.active.done{color:#fff;}
+.opt-btn{display:block; width:100%; text-align:left; margin-top:6px; padding:7px 9px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:500; color:var(--text-1); cursor:pointer; line-height:1.3;}
+.opt-btn.active{border-color:var(--navy-2); background:#e3ecf7; font-weight:600;}
+.var-row{display:flex; align-items:center; gap:6px; margin-top:7px;}
+.var-row .vname{flex:0 0 88px; font-size:var(--fs-sm); font-weight:600;}
+.var-row .toggle-group{margin-top:0; flex:1;}
+
+.result-cards{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.result-cards.three{grid-template-columns:1fr 1fr 1fr;}
+.rcard{background:var(--surface-0); border:1px solid var(--border); border-radius:9px; padding:7px 9px;}
+.rcard .rlabel{font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); font-weight:600;}
+.rcard .rval{font-size:var(--fs-md); font-weight:700; color:var(--text-1); margin-top:1px;}
+.rcard.wide{grid-column:1/-1;}
+.hint{font-size:var(--fs-xs); color:var(--text-3); margin-top:6px; line-height:1.4;}
+.fb{font-size:var(--fs-xs); font-weight:600; margin-top:6px; padding:5px 8px; border-radius:7px;}
+.fb.ok{background:#e4f7ec; color:#1f6b3d;}
+.fb.bad{background:#fdece7; color:#a4331c;}
+.fb.warn{background:#fdf4dc; color:#8a6410;}
+.log{width:100%; border-collapse:collapse; font-size:10.5px; margin-top:4px;}
+.log th{text-align:left; color:var(--text-3); font-weight:600; text-transform:uppercase; font-size:9px; letter-spacing:.04em; padding:3px 4px; border-bottom:1px solid var(--border);}
+.log td{padding:4px; border-bottom:1px solid var(--surface-2); color:var(--text-2);}
+.log td.r-ok{color:var(--f-green); font-weight:700;} .log td.r-bad{color:var(--f-red); font-weight:700;} .log td.r-warn{color:var(--f-yellow); font-weight:700;}
+.hidden{display:none !important;}
+
+@media (max-width:1000px) and (orientation:portrait), (max-width:1000px) and (min-height:601px){
+  .body-wrap{flex-direction:column;}
+  .sidenav{flex:0 0 auto; width:100%; height:auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); padding:6px;}
+  .nav-item{flex:0 0 auto; width:150px;}
+  .panel-body{overflow-y:auto;}
+  .lab-view{flex-direction:column;}
+  .lab-canvas-wrap{min-height:320px;}
+  .lab-side{min-width:0;}
+  .content{overflow-y:auto;}
+  .topbar .legend{display:none;}
+  .topbar h1{white-space:normal;}
+}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-badge">📐</div>
+    <div>
+      <div class="chip">Grade 7 · Part 2 · Ch 6</div>
+      <h1>Constructions and Tilings</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="legend">
+      <span><i style="background:var(--f-yellow)"></i>What you change</span>
+      <span><i style="background:var(--f-blue)"></i>First arc · point</span>
+      <span><i style="background:var(--f-green)"></i>Second arc · point</span>
+      <span><i style="background:var(--f-red)"></i>Result · bisector</span>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <nav class="sidenav" id="sideNav"></nav>
+    <main class="content">
+      <div class="panel-head">
+        <div class="panel-badge" id="panelBadge">6.1</div>
+        <h2 id="panelTitle">Select an activity</h2>
+        <p id="panelDesc"></p>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   GRADE 7 · PART 2 · CHAPTER 6 — CONSTRUCTIONS AND TILINGS
+   Every activity runs a continuous animation loop. Sliders and buttons only
+   set a TARGET; the drawn object (compass, rope, tiles, wedges) eases, springs
+   or integrates toward it every frame. Constructions are replayed by a real
+   compass / ruler that sweeps each arc and line — never an instant jump.
+   ========================================================================= */
+const COL = {red:'#d9432b', blue:'#2f8fe0', green:'#1f9d55', yellow:'#d9a017', ink:'#132a44', muted:'#4c6178', mid:'#8195ab', faint:'#dbe4f0'};
+const D2R = Math.PI/180;
+
+/* ---------------------------------------------------------------------
+   0. CANVAS HELPERS
+   --------------------------------------------------------------------- */
+function fitCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = Math.max(160, r.height);
+  if(canvas._w!==w || canvas._h!==h || canvas._dpr!==dpr){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas._w=w; canvas._h=h; canvas._dpr=dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||2; ctx.lineCap='round';
+  ctx.setLineDash(dash||[]); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function lineP(ctx,p,q,color,width,dash){ line(ctx,p.x,p.y,q.x,q.y,color,width,dash); }
+function arrowHead(ctx,x,y,ang,color,size){
+  size=size||7; ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,size*0.42); ctx.lineTo(-size,-size*0.42); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function dim(ctx,p,q,color,label){ // dimension line with arrowheads at both ends
+  lineP(ctx,p,q,color,1.6); const a=Math.atan2(q.y-p.y,q.x-p.x);
+  arrowHead(ctx,p.x,p.y,a+Math.PI,color,6); arrowHead(ctx,q.x,q.y,a,color,6);
+  if(label) textAt(ctx,label,(p.x+q.x)/2+8,(p.y+q.y)/2-6,{size:11,weight:700,color});
+}
+function textAt(ctx,txt,x,y,opts){
+  opts=opts||{}; ctx.save();
+  ctx.font=(opts.weight||500)+' '+(opts.size||12)+'px Poppins, sans-serif';
+  ctx.fillStyle=opts.color||COL.ink; ctx.textAlign=opts.align||'left'; ctx.textBaseline=opts.baseline||'alphabetic';
+  if(opts.alpha!==undefined) ctx.globalAlpha=opts.alpha;
+  ctx.fillText(txt,x,y); ctx.restore();
+}
+function circ(ctx,x,y,r,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; ctx.beginPath(); ctx.arc(x,y,Math.max(0.1,r),0,Math.PI*2); if(fill){ctx.fillStyle=fill; ctx.fill();} if(stroke){ctx.strokeStyle=stroke; ctx.stroke();} ctx.restore(); }
+function dot(ctx,p,col,r){ circ(ctx,p.x,p.y,r||4.2,col,col,1); }
+function polyPath(ctx,pts){ ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); }
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function fmt(x,d){ if(!isFinite(x)) return '—'; d=d===undefined?1:d; return Number(x.toFixed(d)).toString(); }
+function ease(u){ return u*u*(3-2*u); }
+function rng(seed){ let s=(seed>>>0)||1; return ()=>{ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/4294967296; }; }
+
+/* geometry — angles are MATH angles (counter-clockwise, y up); screen y is down */
+const P = (x,y)=>({x,y});
+const polar = (o,a,r)=>({x:o.x+r*Math.cos(a), y:o.y-r*Math.sin(a)});
+const angOf = (o,p)=>Math.atan2(o.y-p.y, p.x-o.x);
+const dist  = (p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+const mid   = (p,q)=>P((p.x+q.x)/2,(p.y+q.y)/2);
+function arcPath(ctx,c,r,a0,a1){ ctx.arc(c.x,c.y,r,-a0,-a1,a1>a0); }
+function circInter(c0,r0,c1,r1){ // [upper, lower] intersection points (by screen y) or null
+  const dx=c1.x-c0.x, dy=c1.y-c0.y, d=Math.hypot(dx,dy);
+  if(d<1e-6||d>r0+r1||d<Math.abs(r0-r1)) return null;
+  const a=(r0*r0-r1*r1+d*d)/(2*d), hh=Math.sqrt(Math.max(0,r0*r0-a*a));
+  const mx=c0.x+dx*a/d, my=c0.y+dy*a/d;
+  const p1=P(mx+hh*dy/d, my-hh*dx/d), p2=P(mx-hh*dy/d, my+hh*dx/d);
+  return p1.y<p2.y?[p1,p2]:[p2,p1];
+}
+function lineInter(p1,p2,p3,p4){
+  const d=(p1.x-p2.x)*(p3.y-p4.y)-(p1.y-p2.y)*(p3.x-p4.x); if(Math.abs(d)<1e-9) return null;
+  const a=p1.x*p2.y-p1.y*p2.x, b=p3.x*p4.y-p3.y*p4.x;
+  return P((a*(p3.x-p4.x)-(p1.x-p2.x)*b)/d,(a*(p3.y-p4.y)-(p1.y-p2.y)*b)/d);
+}
+function angDeg(a){ return a/D2R; }
+
+/* ---------------------------------------------------------------------
+   0b. ANIMATION ENGINE
+   --------------------------------------------------------------------- */
+let activeStops = [];
+function stopAllLoops(){ activeStops.forEach(s=>{ try{ s(); }catch(e){} }); activeStops=[]; }
+function animLoop(tick){
+  let last = performance.now(), raf;
+  function frame(now){
+    const dt = Math.max(0, Math.min(0.04, (now-last)/1000)); last = now;
+    tick(dt); raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const stop = ()=>cancelAnimationFrame(raf); activeStops.push(stop); return stop;
+}
+function approach(cur,tgt,rate,dt){ return cur + (tgt-cur)*(1-Math.exp(-rate*dt)); }
+function springTo(s,target,k,damping,dt){
+  const n=Math.max(1,Math.ceil(dt/0.008)), h=dt/n;
+  for(let i=0;i<n;i++){ s.v += ((target-s.x)*k - s.v*damping)*h; s.x += s.v*h; }
+  return s.x;
+}
+function toggleWire(btns,cb){ btns.forEach(b=>b.onclick=()=>{ btns.forEach(x=>x.classList.remove('active')); b.classList.add('active'); cb(b); }); }
+
+/* ---------------------------------------------------------------------
+   0c. CONSTRUCTION ENGINE — a real compass sweeps every arc, a ruler and
+   pencil draw every line. A construction is a list of steps; progress P
+   (seconds) walks through them. Steps are rebuilt every frame from the
+   current slider values, so dragging a slider reshapes the drawing live.
+   --------------------------------------------------------------------- */
+const st = {
+  arc:  (c,r,a0,a1,col,dur,lw)=>({k:'arc',c,r,a0,a1,col,dur:dur||1.1,lw}),
+  arcAt:(c,p,len,col,dur)=>{ const r=dist(c,p), a=angOf(c,p), hf=len/(2*r); return {k:'arc',c,r,a0:a-hf,a1:a+hf,col,dur:dur||0.8}; },
+  seg:  (p,q,col,dur,lw,dash)=>({k:'seg',p,q,col,dur:dur||0.8,lw,dash}),
+  pt:   (p,label,col,off)=>({k:'pt',p,label,col,off:off||[9,-9],dur:0.28}),
+  poly: (pts,col,alpha,dur)=>({k:'poly',pts,col,alpha:alpha===undefined?0.14:alpha,dur:dur||0.6}),
+  right:(o,a1,a2,col)=>({k:'right',o,a1,a2,col:col||COL.red,dur:0.35}),
+  angle:(o,a0,a1,r,col,label)=>({k:'angle',o,a0,a1,r,col,label,dur:0.45}),
+  cmp:  (n0,p0,n1,p1,dur)=>({k:'cmp',n0,p0,n1,p1,dur:dur||1.0}),
+  wait: (dur)=>({k:'wait',dur:dur||0.3}),
+};
+function stepsTotal(steps){ let s=0; steps.forEach(x=>s+=x.dur); return s; }
+function compass(ctx,n,p,col){
+  const d=Math.max(2,dist(n,p)), L=Math.max(d*0.78,115);
+  const mx=(n.x+p.x)/2, my=(n.y+p.y)/2, hh=Math.sqrt(Math.max(1,L*L-d*d/4));
+  let nx=-(p.y-n.y)/d, ny=(p.x-n.x)/d; if(ny>0){nx=-nx;ny=-ny;}
+  const H=P(mx+nx*hh,my+ny*hh);
+  ctx.save(); ctx.lineCap='round';
+  ctx.strokeStyle='rgba(19,42,68,0.9)'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(H.x,H.y); ctx.lineTo(n.x,n.y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(H.x,H.y); ctx.lineTo(p.x,p.y); ctx.stroke();
+  ctx.strokeStyle=col||COL.red; ctx.lineWidth=3.2; // pencil lead
+  const u=P((p.x-H.x)/L,(p.y-H.y)/L);
+  ctx.beginPath(); ctx.moveTo(p.x-u.x*14,p.y-u.y*14); ctx.lineTo(p.x,p.y); ctx.stroke();
+  circ(ctx,H.x,H.y,5,COL.ink,'#fff',2.2);
+  line(ctx,H.x,H.y,H.x+nx*16,H.y+ny*16,COL.ink,3);
+  circ(ctx,n.x,n.y,3,COL.ink,COL.ink,1);
+  ctx.restore();
+}
+function ruler(ctx,p,q,u){ // transparent ruler laid beside the line being drawn
+  const a=Math.atan2(q.y-p.y,q.x-p.x), L=dist(p,q)+90;
+  ctx.save(); ctx.translate((p.x+q.x)/2,(p.y+q.y)/2); ctx.rotate(a);
+  ctx.fillStyle='rgba(47,143,224,0.10)'; ctx.strokeStyle=COL.mid; ctx.lineWidth=1.2;
+  ctx.fillRect(-L/2,2,L,20); ctx.strokeRect(-L/2,2,L,20);
+  ctx.beginPath(); for(let i=0;i<=L/10;i++){ const x=-L/2+i*10; ctx.moveTo(x,2); ctx.lineTo(x,i%5?8:13); } ctx.stroke();
+  ctx.restore();
+}
+function drawSteps(ctx,steps,Pg,t){
+  let acc=0, active=null;
+  for(const s of steps){
+    const u=clamp((Pg-acc)/s.dur,0,1), ue=ease(u); acc+=s.dur;
+    if(u<=0) continue;
+    ctx.save();
+    switch(s.k){
+      case 'arc': {
+        const a1=s.a0+(s.a1-s.a0)*ue;
+        ctx.strokeStyle=s.col; ctx.lineWidth=s.lw||2.5; ctx.lineCap='round';
+        ctx.beginPath(); arcPath(ctx,s.c,s.r,s.a0,a1); ctx.stroke();
+        if(u<1) active={t:'arc',c:s.c,p:polar(s.c,a1,s.r),col:s.col};
+        break; }
+      case 'seg': {
+        const q=P(lerp(s.p.x,s.q.x,ue),lerp(s.p.y,s.q.y,ue));
+        ctx.strokeStyle=s.col; ctx.lineWidth=s.lw||2.6; ctx.lineCap='round'; if(s.dash) ctx.setLineDash(s.dash);
+        ctx.beginPath(); ctx.moveTo(s.p.x,s.p.y); ctx.lineTo(q.x,q.y); ctx.stroke();
+        if(u<1) active={t:'seg',p:s.p,q:s.q,tip:q,col:s.col};
+        break; }
+      case 'pt': {
+        dot(ctx,s.p,s.col,4.4+(1-u)*7);
+        if(s.label) textAt(ctx,s.label,s.p.x+s.off[0],s.p.y+s.off[1],{size:14,weight:700,color:s.col,alpha:u});
+        break; }
+      case 'poly': {
+        ctx.globalAlpha=u; polyPath(ctx,s.pts); ctx.fillStyle=s.col; ctx.save(); ctx.globalAlpha=u*s.alpha; ctx.fill(); ctx.restore();
+        ctx.strokeStyle=s.col; ctx.lineWidth=1.6; ctx.stroke(); break; }
+      case 'right': {
+        const z=16*ue, d1=P(Math.cos(s.a1),-Math.sin(s.a1)), d2=P(Math.cos(s.a2),-Math.sin(s.a2));
+        ctx.strokeStyle=s.col; ctx.lineWidth=2; ctx.beginPath();
+        ctx.moveTo(s.o.x+d1.x*z,s.o.y+d1.y*z); ctx.lineTo(s.o.x+(d1.x+d2.x)*z,s.o.y+(d1.y+d2.y)*z); ctx.lineTo(s.o.x+d2.x*z,s.o.y+d2.y*z); ctx.stroke(); break; }
+      case 'angle': {
+        ctx.strokeStyle=s.col; ctx.lineWidth=2.2; ctx.beginPath(); arcPath(ctx,s.o,s.r,s.a0,s.a0+(s.a1-s.a0)*ue); ctx.stroke();
+        if(s.label){ const am=(s.a0+s.a1)/2, lp=polar(s.o,am,s.r+16); textAt(ctx,s.label,lp.x,lp.y+4,{size:12,weight:700,color:s.col,align:'center',alpha:u}); }
+        break; }
+      case 'cmp': {
+        if(u<1){ const hop=Math.sin(Math.PI*ue)*18;
+          active={t:'cmp',n:P(lerp(s.n0.x,s.n1.x,ue),lerp(s.n0.y,s.n1.y,ue)-hop),p:P(lerp(s.p0.x,s.p1.x,ue),lerp(s.p0.y,s.p1.y,ue)-hop),col:COL.yellow}; }
+        break; }
+    }
+    ctx.restore();
+  }
+  if(active){
+    if(active.t==='seg'){ ruler(ctx,active.p,active.q); circ(ctx,active.tip.x,active.tip.y,4,active.col,'#fff',2); }
+    else if(active.t==='arc') compass(ctx,active.c,active.p,active.col);
+    else compass(ctx,active.n,active.p,active.col);
+  }
+}
+/* replay / skip buttons + progress clock */
+function playerHTML(){ return `<div class="control-group"><div class="toggle-group" style="margin-top:0"><button class="toggle-btn play" data-act="replay">▶ Replay</button><button class="toggle-btn" data-act="end">⏭ Skip</button></div></div>`; }
+function player(wrap){
+  const o={P:0};
+  const rp=wrap.querySelector('[data-act=replay]'), en=wrap.querySelector('[data-act=end]');
+  if(rp) rp.onclick=()=>{ o.P=-0.35; };
+  if(en) en.onclick=()=>{ o.P=1e9; };
+  o.tick=(dt,total)=>{ o.P=Math.min(o.P+dt,total+0.01); return Math.max(0,o.P); };
+  o.done=total=>o.P>=total;
+  return o;
+}
+/* slider helper: <input> + live value label (#lab-id) */
+function slider(id,label,min,max,step,val,unit){
+  return `<div class="control-group"><label>${label} <span class="val" id="lab-${id}"></span></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" data-unit="${unit||''}"></div>`;
+}
+function syncLabels(wrap){
+  wrap.querySelectorAll('input[type=range]').forEach(r=>{
+    const l=wrap.querySelector('#lab-'+r.id); if(!l) return;
+    const dec=(r.step.split('.')[1]||'').length; l.textContent=(+r.value).toFixed(dec)+(r.dataset.unit||'');
+  });
+}
+function cards(arr,three){
+  return `<div class="control-group"><div class="result-cards${three?' three':''}">`+arr.map(c=>`<div class="rcard${c[3]?' wide':''}"><div class="rlabel">${c[1]}</div><div class="rval" id="${c[0]}" ${c[2]?`style="color:${c[2]}"`:''}>—</div></div>`).join('')+`</div></div>`;
+}
+function labShell(){
+  const wrap=document.createElement('div'); wrap.className='lab-view';
+  wrap.innerHTML = `<div class="lab-canvas-wrap"><canvas></canvas></div><div class="lab-side"></div>`;
+  return wrap;
+}
+function setFb(el,ok,text){ el.className='rval'; el.style.color=ok?COL.green:COL.red; el.textContent=text; }
+
+/* =====================================================================
+   6.1  EYE SHAPES — centres A, B must be equidistant from X and Y
+   ===================================================================== */
+function buildEye(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML = playerHTML()
+    + slider('hh','Distance of A, B from XY',0.15,1.4,0.01,0.7,' × ½XY')
+    + slider('sh','Slide A sideways',-0.6,0.6,0.01,0,'')
+    + cards([['aX','AX',COL.blue],['aY','AY',COL.green],['bX','BX',COL.blue],['bY','BY',COL.green],['ok','Eye closes at Y?',null,true]])
+    + `<p class="hint">AX = AY = BX = BY only when A, B lie on the perpendicular bisector of XY.</p>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), pl=player(wrap);
+  const H={x:0.7,v:0}, S={x:0,v:0}; let t=0;
+  animLoop(dt=>{
+    t+=dt; syncLabels(wrap);
+    springTo(H,+$('#hh').value,70,13,dt); springTo(S,+$('#sh').value,70,13,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const hw=Math.min(w*0.34,h*0.3), cx=w/2, cy=h/2, cm=hw/3;
+    const X=P(cx-hw,cy), Y=P(cx+hw,cy), A=P(cx+S.x*hw,cy-H.x*hw), B=P(cx,cy+H.x*hw);
+    const rA=dist(A,X), rB=dist(B,X), Xp=P(2*A.x-X.x,cy);
+    const steps=[
+      st.pt(A,'A',COL.blue,[10,-8]), st.pt(B,'B',COL.green,[10,16]),
+      st.arc(A,rA,angOf(A,X),angOf(A,Xp),COL.blue,1.7,3.2),
+      st.arc(B,rB,angOf(B,X),angOf(B,Y),COL.green,1.7,3.2),
+    ];
+    const total=stepsTotal(steps), Pg=pl.tick(dt,total), done=pl.done(total);
+    line(ctx,X.x-50,cy,Y.x+50,cy,COL.mid,1.4,[6,5]);
+    dot(ctx,X,COL.ink); dot(ctx,Y,COL.ink);
+    textAt(ctx,'X',X.x-18,cy+18,{size:15,weight:700}); textAt(ctx,'Y',Y.x+10,cy+18,{size:15,weight:700});
+    const closes=Math.abs(Xp.x-Y.x)<2;
+    if(Pg>2.1){ // support lines
+      const a=clamp((Pg-2.1)/0.6,0,1);
+      ctx.save(); ctx.globalAlpha=a;
+      lineP(ctx,A,X,COL.blue,1.8,[7,5]); lineP(ctx,A,Y,COL.green,1.8,[7,5]);
+      lineP(ctx,B,X,COL.blue,1.8,[7,5]); lineP(ctx,B,Y,COL.green,1.8,[7,5]);
+      lineP(ctx,A,B,COL.red,2,[3,5]); ctx.restore();
+    }
+    drawSteps(ctx,steps,Pg,t);
+    if(done){
+      if(closes){ // iris looks around inside the eye
+        ctx.save(); ctx.beginPath(); arcPath(ctx,A,rA,angOf(A,X),angOf(A,Xp)); arcPath(ctx,B,rB,angOf(B,Y),angOf(B,X)); ctx.clip();
+        const sag=rA-H.x*hw, ir=clamp(sag*0.78,8,hw*0.34);
+        const ix=cx+Math.sin(t*0.9)*hw*0.28, iy=cy+Math.sin(t*1.6)*Math.max(0,sag-ir)*0.5;
+        circ(ctx,ix,iy,ir,COL.blue,'#eaf4fd',3); circ(ctx,ix,iy,ir*0.42,COL.ink,COL.ink,1);
+        ctx.restore();
+      } else {
+        dot(ctx,Xp,COL.red,6); textAt(ctx,'gap',(Xp.x+Y.x)/2,cy-12,{size:12,weight:700,color:COL.red,align:'center'});
+        line(ctx,Xp.x,cy,Y.x,cy,COL.red,3.4);
+      }
+      const O=lineInter(A,B,X,Y);
+      if(O && Math.abs(S.x)<0.02){ dot(ctx,O,COL.red,4); textAt(ctx,'O',O.x+8,O.y-8,{size:13,weight:700,color:COL.red}); }
+    }
+    $('#aX').textContent=fmt(dist(A,X)/cm,2)+' cm'; $('#aY').textContent=fmt(dist(A,Y)/cm,2)+' cm';
+    $('#bX').textContent=fmt(dist(B,X)/cm,2)+' cm'; $('#bY').textContent=fmt(dist(B,Y)/cm,2)+' cm';
+    setFb($('#ok'),closes,closes?'Yes ✓  symmetric eye':'No ✗  A is off the bisector');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   6.2  PERPENDICULAR BISECTOR with ruler and compass
+   ===================================================================== */
+function buildBisector(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML = playerHTML()
+    + `<div class="control-group"><label style="margin-bottom:6px;">Arcs</label><div class="toggle-group" id="mdB">
+        <button class="toggle-btn small active" data-m="std">Same radius, both sides</button>
+        <button class="toggle-btn small" data-m="diff">Different radius above / below</button>
+        <button class="toggle-btn small" data-m="same">Both pairs on one side</button>
+        <button class="toggle-btn small" data-m="bad">Unequal radii in a pair</button></div></div>`
+    + slider('len','Length XY',4,10,0.1,7,' cm') + slider('rad','Arc radius',1,9,0.1,5,' cm')
+    + cards([['ang','∠AOY',COL.red],['xo','XO : OY'],['ok','Perpendicular bisector?',null,true]]);
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), pl=player(wrap);
+  let mode='std'; toggleWire(wrap.querySelectorAll('#mdB button'),b=>{ mode=b.dataset.m; pl.P=-0.35; });
+  const Ls={x:7,v:0}, Rs={x:5,v:0};
+  animLoop(dt=>{
+    syncLabels(wrap); springTo(Ls,+$('#len').value,70,13,dt); springTo(Rs,+$('#rad').value,70,13,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const kk=Math.min(w/17,h/12), cx=w/2, cy=h/2, L=Ls.x*kk;
+    const X=P(cx-L/2,cy), Y=P(cx+L/2,cy), r=Math.max(Rs.x*kk,L/2*1.06+6);
+    let rX1=r,rY1=r,rX2=r,rY2=r;
+    if(mode==='diff'){ rX2=rY2=r*1.45; } if(mode==='same'){ rX2=rY2=r*1.5; } if(mode==='bad'){ rY1=r*0.7; }
+    const up=circInter(X,rX1,Y,rY1), lo=circInter(X,rX2,Y,rY2);
+    line(ctx,X.x-60,cy,Y.x+60,cy,COL.ink,2.6); dot(ctx,X,COL.ink); dot(ctx,Y,COL.ink);
+    textAt(ctx,'X',X.x-16,cy+20,{size:15,weight:700}); textAt(ctx,'Y',Y.x+8,cy+20,{size:15,weight:700});
+    if(!up||!lo){
+      circ(ctx,X.x,X.y,rX1,COL.blue,null,1.5); circ(ctx,Y.x,Y.y,rY1,COL.green,null,1.5);
+      textAt(ctx,'Arcs do not meet — increase the radius',cx,h-24,{align:'center',size:13,weight:700,color:COL.red});
+      setFb($('#ok'),false,'Arcs miss each other'); return;
+    }
+    const A=up[0], B=(mode==='same')?lo[0]:lo[1];
+    const u=P((B.x-A.x)/dist(A,B),(B.y-A.y)/dist(A,B)), A2=P(A.x-u.x*34,A.y-u.y*34), B2=P(B.x+u.x*34,B.y+u.y*34);
+    const O=lineInter(A,B,X,Y);
+    const steps=[
+      st.arcAt(X,A,Math.min(230,r*1.2),COL.blue,0.95), st.arcAt(Y,A,Math.min(230,r*1.2),COL.green,0.95), st.pt(A,'A',COL.red,[10,-8]),
+      st.arcAt(X,B,Math.min(230,rX2*1.2),COL.blue,0.95), st.arcAt(Y,B,Math.min(230,rX2*1.2),COL.green,0.95), st.pt(B,'B',COL.red,[10,16]),
+      st.seg(A2,B2,COL.red,1.1,3.2),
+    ];
+    const angle=O? Math.abs(angDeg(angOf(O,A)-angOf(O,Y))) : 0, ang=angle>180?360-angle:angle;
+    const perp=O && Math.abs(ang-90)<0.7 && Math.abs(dist(O,X)-dist(O,Y))<1.5;
+    if(O){ steps.push(st.pt(O,'O',COL.red,[10,18])); if(Math.abs(ang-90)<0.7) steps.push(st.right(O,0,Math.PI/2,COL.red)); else steps.push(st.angle(O,0,ang*D2R,30,COL.red,fmt(ang,0)+'°')); }
+    const total=stepsTotal(steps), Pg=pl.tick(dt,total);
+    drawSteps(ctx,steps,Pg,0);
+    if(pl.done(total)){ // marching highlight on the result
+      ctx.save(); ctx.strokeStyle=COL.red; ctx.lineWidth=1.6; ctx.setLineDash([2,9]); ctx.lineDashOffset=-performance.now()/40;
+      ctx.beginPath(); ctx.moveTo(A2.x,A2.y); ctx.lineTo(B2.x,B2.y); ctx.stroke(); ctx.restore();
+      if(O){ dim(ctx,P(X.x,cy+46),P(O.x,cy+46),COL.blue); dim(ctx,P(O.x,cy+46),P(Y.x,cy+46),COL.green); }
+    }
+    $('#ang').textContent=O?fmt(ang,1)+'°':'—';
+    $('#xo').textContent=O?fmt(dist(X,O)/kk,1)+' : '+fmt(dist(O,Y)/kk,1)+' cm':'—';
+    setFb($('#ok'),perp,perp?'Yes ✓':'No ✗');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   6.3  ŚULBA ROPE — Kātyāyana's perpendicular bisector (verlet rope)
+   ===================================================================== */
+function buildRope(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    `<div class="control-group"><label style="margin-bottom:6px;">Pull the rope's midpoint</label><div class="toggle-group">
+       <button class="toggle-btn play" id="pUp">▲ Pull up</button><button class="toggle-btn play" id="pDn">▼ Pull down</button></div>
+     <div class="toggle-group"><button class="toggle-btn" id="pRel">Release</button><button class="toggle-btn" id="pClr">Clear marks</button></div></div>`
+    + slider('gap','Distance between pegs XY',3,8,0.1,5,' m') + slider('rl','Rope length',1.2,2.4,0.01,1.5,' × XY')
+    + cards([['xa','XA = AY (up)',COL.blue],['xb','XB = BY (down)',COL.green],['tn','Rope',null],['ok','AB ⊥ XY?',null]],false);
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const N=25, M=12; let pts=[], dir=0, handY=0, t=0, stable=0, marks={A:null,B:null}, markT={A:0,B:0};
+  let kk=30, lastGap=-1;
+  $('#pUp').onclick=()=>{ dir=1; stable=0; }; $('#pDn').onclick=()=>{ dir=-1; stable=0; };
+  $('#pRel').onclick=()=>{ dir=0; }; $('#pClr').onclick=()=>{ marks={A:null,B:null}; markT={A:0,B:0}; };
+  function init(g,Lr){
+    pts=[]; for(let i=0;i<N;i++){ const s=i/(N-1); const x=-g/2+g*s, y=Math.sin(s*Math.PI*2)*0.5*Math.sqrt(Math.max(0,Lr*Lr-g*g))*0.55;
+      pts.push({x,y,px:x,py:y}); }
+  }
+  animLoop(dt=>{
+    t+=dt; syncLabels(wrap);
+    const g=+$('#gap').value, Lr=g*(+$('#rl').value), l=Lr/(N-1), reach=Math.sqrt(Math.max(0,(Lr/2)**2-(g/2)**2));
+    if(!pts.length) init(g,Lr);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const kT=Math.min(w*0.8/g, h*0.82/(2*reach+0.8)); kk=approach(kk,kT,3,dt);
+    const cx=w/2, cy=h/2, SX=x=>cx+x*kk, SY=y=>cy-y*kk;
+    /* ---------- physics: verlet + distance constraints ---------- */
+    const mid=pts[M];
+    if(dir===0) handY=mid.y; else handY=clamp(handY+dir*2.4*dt,-reach*1.2-0.5,reach*1.2+0.5);
+    const sub=10, hs=dt/sub;
+    for(let s=0;s<sub;s++){
+      for(let i=0;i<N;i++){ const p=pts[i]; const vx=(p.x-p.px)*0.985, vy=(p.y-p.py)*0.985; p.px=p.x; p.py=p.y; p.x+=vx; p.y+=vy; }
+      if(dir!==0){ mid.x+=(0-mid.x)*0.3; mid.y+=(handY-mid.y)*0.3; }
+      for(let it=0;it<40;it++){
+        pts[0].x=-g/2; pts[0].y=0; pts[N-1].x=g/2; pts[N-1].y=0;
+        for(let i=0;i<N-1;i++){ const a=pts[i], b=pts[i+1]; let dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy)||1e-6, k=(d-l)/d*0.5;
+          const fa=(i===0)?0:1, fb=(i+1===N-1)?0:1, sw=fa+fb; if(!sw) continue;
+          const ka=k*2*fa/sw, kb=k*2*fb/sw; a.x+=dx*ka; a.y+=dy*ka; b.x-=dx*kb; b.y-=dy*kb; }
+      }
+      pts[0].px=pts[0].x; pts[N-1].px=pts[N-1].x;
+    }
+    const spd=Math.hypot(mid.x-mid.px,mid.y-mid.py)/Math.max(hs,1e-4);
+    const dL=dist(P(-g/2,0),mid), dR=dist(mid,P(g/2,0)), taut=(dL+dR)>=Lr*0.985;
+    if(dir!==0 && taut && spd<0.25){ stable+=dt; } else stable=0;
+    if(stable>0.45){ const key=dir>0?'A':'B'; if(!marks[key]){ marks[key]=P(mid.x,mid.y); markT[key]=0; } }
+    /* ---------- drawing ---------- */
+    const X=P(SX(-g/2),SY(0)), Y=P(SX(g/2),SY(0));
+    line(ctx,X.x-40,cy,Y.x+40,cy,COL.faint,1.6,[6,6]);
+    for(const key of ['A','B']) if(marks[key]) markT[key]+=dt;
+    if(marks.A&&marks.B){ const A=P(SX(marks.A.x),SY(marks.A.y)), B=P(SX(marks.B.x),SY(marks.B.y)); lineP(ctx,A,B,COL.red,3.2);
+      const O=lineInter(A,B,X,Y); if(O){ dot(ctx,O,COL.red,4.4); textAt(ctx,'O',O.x+9,O.y-8,{size:13,weight:700,color:COL.red}); } }
+    for(const key of ['A','B']) if(marks[key]){ const m=marks[key], q=P(SX(m.x),SY(m.y)); dot(ctx,q,key==='A'?COL.blue:COL.green,5.5+Math.max(0,1-markT[key]*3)*8);
+      textAt(ctx,key,q.x+10,q.y+(key==='A'?-8:18),{size:15,weight:700,color:key==='A'?COL.blue:COL.green}); }
+    ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.lineWidth=4.2;
+    ctx.strokeStyle=COL.blue; ctx.beginPath(); for(let i=0;i<=M;i++){ const p=pts[i]; i?ctx.lineTo(SX(p.x),SY(p.y)):ctx.moveTo(SX(p.x),SY(p.y)); } ctx.stroke();
+    ctx.strokeStyle=COL.green; ctx.beginPath(); for(let i=M;i<N;i++){ const p=pts[i]; i>M?ctx.lineTo(SX(p.x),SY(p.y)):ctx.moveTo(SX(p.x),SY(p.y)); } ctx.stroke();
+    ctx.restore();
+    [X,Y].forEach((pg,i)=>{ circ(ctx,pg.x,pg.y,9,COL.ink,'#fff',3); line(ctx,pg.x-5,pg.y,pg.x+5,pg.y,COL.ink,1.4); line(ctx,pg.x,pg.y-5,pg.x,pg.y+5,COL.ink,1.4);
+      textAt(ctx,i?'Y':'X',pg.x+(i?14:-22),pg.y+22,{size:15,weight:700}); });
+    const mq=P(SX(mid.x),SY(mid.y)); circ(ctx,mq.x,mq.y,6,COL.red,'#fff',3);
+    if(dir!==0){ const L2=34+5*Math.sin(t*7); vec(ctx,mq.x,mq.y-dir*14,mq.x,mq.y-dir*(14+L2),COL.yellow); }
+    /* readouts */
+    $('#xa').textContent=marks.A?fmt(dist(P(-g/2,0),marks.A),2)+' | '+fmt(dist(marks.A,P(g/2,0)),2)+' m':'pull up…';
+    $('#xb').textContent=marks.B?fmt(dist(P(-g/2,0),marks.B),2)+' | '+fmt(dist(marks.B,P(g/2,0)),2)+' m':'pull down…';
+    $('#tn').textContent=taut?'Taut':'Slack'; $('#tn').style.color=taut?COL.green:COL.muted;
+    if(marks.A&&marks.B){ const a=Math.abs(marks.A.x)+Math.abs(marks.B.x)<0.06; setFb($('#ok'),a,a?'Yes ✓':'No'); } else { $('#ok').textContent='mark A and B'; $('#ok').style.color=COL.muted; }
+  });
+  return wrap;
+}
+function vec(ctx,x1,y1,x2,y2,color){ line(ctx,x1,y1,x2,y2,color,3); arrowHead(ctx,x2,y2,Math.atan2(y2-y1,x2-x1),color,9); }
+
+/* =====================================================================
+   6.4  90° AT A POINT ON A LINE
+   ===================================================================== */
+function buildPerp90(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML = playerHTML()
+    + slider('tilt','Tilt of the line',-35,35,1,0,'°') + slider('r1','Mark X and Y at',1,4,0.1,2.2,' cm') + slider('r2','Arc radius',1.2,7,0.1,3.6,' cm')
+    + cards([['ang','∠AOY',COL.red],['eq','OX : OY'],['ok','Right angle?',null,true]])
+    + `<p class="hint">O is already on the bisector, so one pair of arcs is enough.</p>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), pl=player(wrap);
+  const T={x:0,v:0}, R1={x:2.2,v:0}, R2={x:3.6,v:0};
+  animLoop(dt=>{
+    syncLabels(wrap); springTo(T,+$('#tilt').value,60,12,dt); springTo(R1,+$('#r1').value,70,13,dt); springTo(R2,+$('#r2').value,70,13,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const kk=Math.min(w/17,h/11), O=P(w/2,h*0.68), th=T.x*D2R, r1=R1.x*kk, r2=Math.max(R2.x*kk,r1*1.1+8);
+    const X=polar(O,th+Math.PI,r1), Y=polar(O,th,r1), A=polar(O,th+Math.PI/2,Math.sqrt(r2*r2-r1*r1));
+    const Lb=Math.min(w*0.46,h*0.9);
+    lineP(ctx,polar(O,th+Math.PI,Lb),polar(O,th,Lb),COL.ink,2.8);
+    const steps=[
+      st.pt(O,'O',COL.ink,[10,20]),
+      st.arcAt(O,Y,70,COL.yellow,0.7), st.arcAt(O,X,70,COL.yellow,0.7), st.pt(X,'X',COL.blue,[-16,22]), st.pt(Y,'Y',COL.green,[8,22]),
+      st.arcAt(X,A,Math.min(300,r2*1.1),COL.blue,1.0), st.arcAt(Y,A,Math.min(300,r2*1.1),COL.green,1.0), st.pt(A,'A',COL.red,[10,-6]),
+      st.seg(O,polar(O,th+Math.PI/2,dist(O,A)+30),COL.red,0.9,3.2), st.right(O,th,th+Math.PI/2,COL.red),
+    ];
+    const total=stepsTotal(steps), Pg=pl.tick(dt,total);
+    drawSteps(ctx,steps,Pg,0);
+    if(pl.done(total)){ dim(ctx,polar(X,-Math.PI/2+th,0),O,COL.blue); }
+    $('#ang').textContent='90.0°'; $('#eq').textContent=fmt(dist(O,X)/kk,1)+' : '+fmt(dist(O,Y)/kk,1)+' cm'; setFb($('#ok'),true,'Yes ✓');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   6.5  ANGLE BISECTION  +  the 8-petalled figure
+   ===================================================================== */
+function buildBisect2(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    `<div class="control-group"><div class="toggle-group" style="margin-top:0" id="bmB"><button class="toggle-btn active" data-m="bis">Bisect an angle</button><button class="toggle-btn" data-m="pet">8 petals</button></div></div>
+     <div id="gBis">${playerHTML()}${slider('th','Angle XOY',20,160,1,90,'°')}${slider('r','Mark A, B at',1.5,5,0.1,3,' cm')}${slider('r2','Arc radius',1,8,0.1,3.8,' cm')}
+       <div class="control-group"><div class="toggle-group" style="margin-top:0"><button class="toggle-btn navy" id="again" style="margin-top:0">Bisect the half again</button><button class="toggle-btn" id="rst">Reset</button></div></div>
+       ${cards([['a1','∠AOC',COL.red],['a2','∠COB',COL.red],['lv','Smallest angle',null,true]])}</div>
+     <div id="gPet" class="hidden">${slider('pw','Petal width',0.08,0.3,0.01,0.18,'')}${cards([['pa','Angle between lines',COL.blue],['pn','Petals',COL.red]])}
+       <p class="hint">360° ÷ 8 = 45° = 90° bisected once.</p></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), pl=player(wrap);
+  let mode='bis', lv=0, tp=0; const Th={x:90,v:0}, Rr={x:3,v:0}, R2={x:3.8,v:0}, Bl={x:0,v:0};
+  toggleWire(wrap.querySelectorAll('#bmB button'),b=>{ mode=b.dataset.m; $('#gBis').classList.toggle('hidden',mode!=='bis'); $('#gPet').classList.toggle('hidden',mode!=='pet'); pl.P=-0.35; tp=0; Bl.x=0; Bl.v=0; });
+  let starts=[0];
+  $('#again').onclick=()=>{ if(lv<2){ lv++; pl.P=starts[lv]-0.1; } };
+  $('#rst').onclick=()=>{ lv=0; pl.P=-0.3; };
+  const LC=[COL.red,COL.yellow,COL.ink];
+  animLoop(dt=>{
+    syncLabels(wrap); const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    if(mode==='pet'){ /* ---------- 8 petals ---------- */
+      tp+=dt; const pw=+$('#pw').value, O=P(w/2,h/2), R=Math.min(w,h)*0.43;
+      const order=[0,4,2,6,1,5,3,7];
+      springTo(Bl,tp>2.8?1:0,22,3.2,dt);
+      for(let k=0;k<8;k++){ const u=clamp((tp-order.indexOf(k)*0.3)/0.45,0,1);
+        lineP(ctx,O,polar(O,k*Math.PI/4,R*ease(u)),COL.mid,1.6,[6,5]); }
+      for(let k=0;k<8;k++){
+        const a=k*Math.PI/4, Rp=R*0.96*Math.max(0,Bl.x)*(1+0.015*Math.sin(performance.now()/500+k)), T=polar(O,a,Rp), Mp=polar(O,a,Rp/2);
+        const c1=polar(Mp,a+Math.PI/2,2*pw*Rp), c2=polar(Mp,a-Math.PI/2,2*pw*Rp), col=[COL.red,COL.yellow,COL.green,COL.blue][k%4];
+        if(Rp<2) continue;
+        ctx.save(); ctx.beginPath(); ctx.moveTo(O.x,O.y); ctx.quadraticCurveTo(c1.x,c1.y,T.x,T.y); ctx.quadraticCurveTo(c2.x,c2.y,O.x,O.y);
+        ctx.globalAlpha=0.16; ctx.fillStyle=col; ctx.fill(); ctx.globalAlpha=1; ctx.strokeStyle=col; ctx.lineWidth=2.6; ctx.stroke(); ctx.restore();
+      }
+      const ph=clamp((tp-1)/1,0,1); ctx.save(); ctx.globalAlpha=ph; ctx.strokeStyle=COL.blue; ctx.lineWidth=2.4; ctx.beginPath(); arcPath(ctx,O,46,0,Math.PI/4); ctx.stroke(); ctx.restore();
+      textAt(ctx,'45°',O.x+54,O.y-14,{size:14,weight:700,color:COL.blue,alpha:ph}); dot(ctx,O,COL.ink,4.5);
+      $('#pa').textContent='45°'; $('#pn').textContent='8'; return;
+    }
+    /* ---------- bisect ---------- */
+    springTo(Th,+$('#th').value,60,12,dt); springTo(Rr,+$('#r').value,70,13,dt); springTo(R2,+$('#r2').value,70,13,dt);
+    const kk=Math.min(w/16,h/11), O=P(w*0.26,h*0.78), th=Th.x*D2R, r=Rr.x*kk, RL=Math.min(w*0.66,h*0.95);
+    lineP(ctx,O,polar(O,0,RL),COL.ink,2.8); lineP(ctx,O,polar(O,th,RL),COL.ink,2.8);
+    textAt(ctx,'Y',polar(O,0,RL).x-6,O.y+22,{size:14,weight:700}); const xl=polar(O,th,RL); textAt(ctx,'X',xl.x+8,xl.y-4,{size:14,weight:700});
+    let steps=[st.pt(O,'O',COL.ink,[-18,20])]; starts=[0];
+    for(let L=0;L<=lv;L++){
+      const aE=th/Math.pow(2,L), aM=aE/2, A=polar(O,0,r), B=polar(O,aE,r);
+      const r2=Math.max(R2.x*kk,r*Math.sin(aM)*1.15+28), tt=r*Math.cos(aM)+Math.sqrt(r2*r2-r*r*Math.sin(aM)**2), C=polar(O,aM,tt);
+      starts[L]=stepsTotal(steps);
+      steps.push(st.arcAt(O,A,Math.min(90,r),COL.yellow,0.7), st.arcAt(O,B,Math.min(90,r),COL.yellow,0.7));
+      steps.push(st.pt(A,L?null:'A',COL.blue,[4,20]), st.pt(B,L?null:'B',COL.green,[-18,-6]));
+      steps.push(st.arcAt(A,C,Math.min(150,r2),COL.blue,0.9), st.arcAt(B,C,Math.min(150,r2),COL.green,0.9));
+      if(L===0) steps.push(st.pt(C,'C',LC[L],[8,-8]), st.poly([O,A,C],COL.blue,0.13,0.5), st.poly([O,B,C],COL.green,0.13,0.5));
+      steps.push(st.seg(O,polar(O,aM,tt+70),LC[L],0.9,3.2));
+      const ar=46+L*14;
+      steps.push(st.angle(O,0,aM,ar,LC[L],fmt(angDeg(aM),1).replace('.0','')+'°'), st.angle(O,aM,aE,ar,LC[L],null));
+    }
+    const total=stepsTotal(steps), Pg=pl.tick(dt,total);
+    drawSteps(ctx,steps,Pg,0);
+    const sm=th/Math.pow(2,lv+1);
+    $('#a1').textContent=fmt(angDeg(sm),1)+'°'; $('#a2').textContent=fmt(angDeg(sm),1)+'°'; $('#lv').textContent=fmt(angDeg(sm),2)+'°  (×'+(lv+1)+')';
+    $('#again').disabled=lv>=2;
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   6.6  COPY AN ANGLE — SSS congruence of the isosceles triangles
+   ===================================================================== */
+function buildCopyAngle(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML = playerHTML()
+    + slider('al','Angle to copy',20,150,1,55,'°') + slider('sr','Rotate the source',-40,40,1,0,'°')
+    + slider('nd','Direction of the new ray',-50,50,1,0,'°') + slider('rr','Arc radius',1.5,5,0.1,3,' cm')
+    + cards([['a1','∠A (given)',COL.blue],['a2','∠X (copy)',COL.red],['ch','Compass opening PQ'],['ok','Equal?']])
+    + `<p class="hint">△APQ ≅ △XZW by SSS, so ∠A = ∠X.</p>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), pl=player(wrap);
+  const V={al:{x:55,v:0},sr:{x:0,v:0},nd:{x:0,v:0},rr:{x:3,v:0}};
+  animLoop(dt=>{
+    syncLabels(wrap); for(const k in V) springTo(V[k],+$('#'+k).value,70,13,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const kk=Math.min(w/17,h/11), A=P(w*0.22,h*0.7), X=P(w*0.62,h*0.7), LA=Math.min(w*0.3,h*0.55);
+    const al=V.al.x*D2R, s0=V.sr.x*D2R, f0=V.nd.x*D2R, r=Math.min(V.rr.x*kk,LA*0.8);
+    const Pp=polar(A,s0,r), Qq=polar(A,s0+al,r), Z=polar(X,f0,r), W=polar(X,f0+al,r), d=dist(Pp,Qq), aZW=angOf(Z,W);
+    const Zs=polar(Z,aZW-0.4,d);
+    lineP(ctx,A,polar(A,s0,LA),COL.ink,2.8); lineP(ctx,A,polar(A,s0+al,LA),COL.ink,2.8); lineP(ctx,X,polar(X,f0,LA),COL.ink,2.8);
+    const steps=[
+      st.pt(A,'A',COL.ink,[-20,18]), st.pt(X,'X',COL.ink,[-20,18]),
+      st.arc(A,r,s0-0.2,s0+al+0.2,COL.blue,1.2), st.pt(Pp,'P',COL.blue,[6,18]), st.pt(Qq,'Q',COL.blue,[-6,-10]),
+      st.arc(X,r,f0-0.2,f0+al+0.3,COL.green,1.2), st.pt(Z,'Z',COL.green,[6,18]),
+      st.cmp(Pp,Qq,Z,Zs,1.2),
+      st.arc(Z,d,aZW-0.4,aZW+0.4,COL.yellow,0.9), st.pt(W,'W',COL.red,[-6,-10]),
+      st.seg(X,polar(X,f0+al,LA),COL.red,0.9,3.2),
+      st.angle(A,s0,s0+al,38,COL.blue,fmt(V.al.x,0)+'°'), st.angle(X,f0,f0+al,38,COL.red,fmt(V.al.x,0)+'°'),
+    ];
+    const total=stepsTotal(steps), Pg=pl.tick(dt,total);
+    drawSteps(ctx,steps,Pg,0);
+    $('#a1').textContent=fmt(V.al.x,0)+'°'; $('#a2').textContent=fmt(V.al.x,0)+'°'; $('#ch').textContent=fmt(d/kk,2)+' cm'; setFb($('#ok'),true,'Yes ✓');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   6.7  PARALLEL LINES — copy the corresponding angle at B
+   ===================================================================== */
+function buildParallel(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML = playerHTML()
+    + slider('al','Transversal angle',35,145,1,62,'°') + slider('db','Point B along l',2.5,7,0.1,5,' cm')
+    + slider('tl','Tilt of line m',-25,25,1,0,'°') + slider('rr','Arc radius',1,4,0.1,2,' cm') + slider('pr','Measure gap at',0,1,0.01,0.15,'')
+    + cards([['a1','Angle at A',COL.blue],['a2','Angle at B',COL.red],['d1','Gap (left probe)'],['d2','Gap (right probe)'],['ok','m ∥ n?',null,true]]);
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), pl=player(wrap);
+  const V={al:{x:62,v:0},db:{x:5,v:0},tl:{x:0,v:0},rr:{x:2,v:0},pr:{x:0.15,v:0}};
+  animLoop(dt=>{
+    syncLabels(wrap); for(const k in V) springTo(V[k],+$('#'+k).value,70,13,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const kk=Math.min(w/18,h/13), A=P(w*0.4,h*0.8), t0=V.tl.x*D2R, al=V.al.x*D2R, Lw=w*0.46;
+    const dB=V.db.x*kk, B=polar(A,t0+al,dB), r=Math.min(V.rr.x*kk,dB*0.78);
+    const C=polar(A,t0,r), D=polar(A,t0+al,r), E=polar(B,t0+al,r), F=polar(B,t0,r), d=dist(C,D), aEF=angOf(E,F), Es=polar(E,aEF-0.45,d);
+    lineP(ctx,polar(A,t0+Math.PI,Lw),polar(A,t0,Lw),COL.ink,2.8);
+    lineP(ctx,polar(A,t0+al+Math.PI,40),polar(A,t0+al,dB+70),COL.ink,2.8);
+    textAt(ctx,'m',polar(A,t0,Lw).x-14,polar(A,t0,Lw).y-10,{size:15,weight:700}); textAt(ctx,'l',polar(B,t0+al,70).x+10,polar(B,t0+al,70).y,{size:15,weight:700});
+    const n1=polar(B,t0+Math.PI,Lw*0.9), n2=polar(B,t0,Lw*0.9);
+    const steps=[
+      st.pt(A,'A',COL.ink,[-20,18]), st.pt(B,'B',COL.yellow,[10,-6]),
+      st.arc(A,r,t0-0.15,t0+al+0.15,COL.blue,1.1), st.pt(C,'C',COL.blue,[4,20]), st.pt(D,'D',COL.blue,[-18,-4]),
+      st.arc(B,r,t0-0.25,t0+al+0.15,COL.green,1.1), st.pt(E,'E',COL.green,[-18,-4]),
+      st.cmp(C,D,E,Es,1.2),
+      st.arc(E,d,aEF-0.45,aEF+0.45,COL.yellow,0.9), st.pt(F,'F',COL.red,[4,20]),
+      st.seg(B,n2,COL.red,0.9,3.2), st.seg(B,n1,COL.red,0.9,3.2),
+      st.angle(A,t0,t0+al,34,COL.blue,fmt(V.al.x,0)+'°'), st.angle(B,t0,t0+al,34,COL.red,fmt(V.al.x,0)+'°'),
+    ];
+    const total=stepsTotal(steps), Pg=pl.tick(dt,total);
+    drawSteps(ctx,steps,Pg,0);
+    const gap=dB*Math.sin(al);
+    if(pl.done(total)){
+      textAt(ctx,'n',n2.x-14,n2.y-10,{size:15,weight:700,color:COL.red});
+      const s1=-Lw*0.6+Lw*1.5*V.pr.x, s2=Lw*0.5;
+      [s1,s2].forEach((s,i)=>{ const M=polar(A,t0,s), N=polar(M,t0+Math.PI/2,gap); dim(ctx,M,N,i?COL.green:COL.yellow); });
+    }
+    $('#a1').textContent=fmt(V.al.x,0)+'°'; $('#a2').textContent=fmt(V.al.x,0)+'°';
+    $('#d1').textContent=fmt(gap/kk,2)+' cm'; $('#d2').textContent=fmt(gap/kk,2)+' cm'; setFb($('#ok'),true,'Yes ✓  gap never changes');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   6.8  ARCH DESIGNS — trefoil and pointed
+   ===================================================================== */
+function buildArch(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    `<div class="control-group"><div class="toggle-group" style="margin-top:0" id="arB"><button class="toggle-btn active" data-m="tre">Trefoil arch</button><button class="toggle-btn" data-m="poi">Pointed arch</button></div></div>${playerHTML()}
+     <div id="gT">${slider('th','Angle at A and D',60,120,1,84,'°')}${slider('ab','AB = CD',2,5,0.1,3.3,' cm')}${slider('wd','Base AD',4,8,0.1,6,' cm')}${slider('ro','Top arc radius',1,2,0.01,1.15,' × ½BC')}
+       ${cards([['t1','AB = CD',COL.blue],['t2','BC',COL.green],['t3','∠A = ∠D',COL.yellow]])}</div>
+     <div id="gP" class="hidden">${slider('w2','Width AD',3,8,0.1,6,' cm')}${slider('rk','Radius ÷ width',0.55,1.6,0.01,1,'')}
+       ${cards([['p1','Apex height',COL.red],['p2','Radius',COL.blue],['p3','Shape',null,true]])}</div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), pl=player(wrap);
+  let mode='tre'; toggleWire(wrap.querySelectorAll('#arB button'),b=>{ mode=b.dataset.m; $('#gT').classList.toggle('hidden',mode!=='tre'); $('#gP').classList.toggle('hidden',mode!=='poi'); pl.P=-0.35; });
+  const V={th:{x:84,v:0},ab:{x:3.3,v:0},wd:{x:6,v:0},ro:{x:1.15,v:0},w2:{x:6,v:0},rk:{x:1,v:0}};
+  animLoop(dt=>{
+    syncLabels(wrap); for(const k in V) springTo(V[k],+$('#'+k).value,70,13,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const kk=Math.min(w/12,h/8.5), cx=w/2, yb=h*0.86;
+    let steps;
+    if(mode==='tre'){
+      const th=V.th.x*D2R, W=V.wd.x*kk, Lk=V.ab.x*kk, A=P(cx-W/2,yb), D=P(cx+W/2,yb), B=polar(A,th,Lk), C=polar(D,Math.PI-th,Lk);
+      const half=(C.x-B.x)/2;
+      lineP(ctx,P(A.x-50,yb),P(D.x+50,yb),COL.ink,2.6);
+      if(half<8){ textAt(ctx,'B and C collide — shorten AB or widen AD',cx,h*0.4,{align:'center',size:13,weight:700,color:COL.red}); return; }
+      const Rt=V.ro.x*half, cen=P(cx,B.y+Math.sqrt(Rt*Rt-half*half)), M1=mid(A,B), M2=mid(D,C);
+      steps=[
+        st.pt(A,'A',COL.ink,[-20,18]), st.pt(D,'D',COL.ink,[10,18]),
+        st.seg(A,B,COL.blue,0.8,2.2,[7,5]), st.seg(D,C,COL.green,0.8,2.2,[7,5]),
+        st.angle(A,0,th,34,COL.yellow,fmt(V.th.x,0)+'°'), st.angle(D,Math.PI-th,Math.PI,34,COL.yellow,fmt(V.th.x,0)+'°'),
+        st.pt(B,'B',COL.blue,[-18,-6]), st.pt(C,'C',COL.green,[8,-6]), st.seg(B,C,COL.mid,0.5,1.6,[5,5]),
+        st.arc(M1,Lk/2,th+Math.PI,th,COL.red,1.2,4), st.arc(M2,Lk/2,-th,Math.PI-th,COL.red,1.2,4), st.arc(cen,Rt,angOf(cen,C),angOf(cen,B),COL.red,1.4,4),
+      ];
+      $('#t1').textContent=fmt(Lk/kk,1)+' cm'; $('#t2').textContent=fmt(2*half/kk,1)+' cm'; $('#t3').textContent=fmt(V.th.x,0)+'°';
+    } else {
+      const W=V.w2.x*kk, R=Math.max(V.rk.x*W,W/2*1.001), A=P(cx-W/2,yb), D=P(cx+W/2,yb), hgt=Math.sqrt(R*R-W*W/4), Ap=P(cx,yb-hgt);
+      lineP(ctx,P(A.x-50,yb),P(D.x+50,yb),COL.ink,2.6);
+      const aL=angOf(D,Ap), aR=angOf(A,Ap);
+      steps=[
+        st.pt(A,'A',COL.blue,[-20,18]), st.pt(D,'D',COL.green,[10,18]),
+        st.arc(A,R,0,aR+0.35,COL.blue,1.2,1.8), st.arc(D,R,Math.PI,aL-0.35,COL.green,1.2,1.8),
+        st.pt(Ap,'P',COL.red,[10,-6]), st.seg(A,Ap,COL.blue,0.5,1.6,[5,5]), st.seg(D,Ap,COL.green,0.5,1.6,[5,5]),
+        st.arc(D,R,Math.PI,aL,COL.red,1.1,4.4), st.arc(A,R,0,aR,COL.red,1.1,4.4),
+      ];
+      $('#p1').textContent=fmt(hgt/kk,2)+' cm'; $('#p2').textContent=fmt(R/kk,2)+' cm';
+      $('#p3').textContent=Math.abs(R-W)<W*0.012?'Equilateral arch (60°)':R<W?'Low, rounded':'Tall, pointed'; $('#p3').style.color=Math.abs(R-W)<W*0.012?COL.green:COL.ink;
+    }
+    const total=stepsTotal(steps), Pg=pl.tick(dt,total);
+    drawSteps(ctx,steps,Pg,0);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   6.9  ANGLES AROUND A POINT — will it fit the gap?
+   ===================================================================== */
+function buildAround(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    slider('ca','Angle to fit in',10,120,1,70,'°')
+    + `<div class="control-group"><label style="margin-bottom:6px;">Try</label><div class="toggle-group" id="chB"><button class="toggle-btn" data-a="50">50°</button><button class="toggle-btn" data-a="60">60°</button><button class="toggle-btn active" data-a="70">70°</button><button class="toggle-btn" data-a="120">120°</button></div>
+        <button class="toggle-btn navy" id="again">↻ Swing it in again</button></div>`
+    + cards([['sum','Angles so far'],['gap','Gap left',COL.blue],['cand','Your angle',COL.yellow],['res','Result',null,true]]);
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const WED=[40,60,50,30,40,90], SUM=310, GAP=50, cols=[COL.blue,COL.green,COL.yellow,COL.mid];
+  const S={x:0,v:0}; let t=0, init=false; const gs=SUM*D2R;
+  const kick=()=>{ S.x=gs+1.5; S.v=0; };
+  $('#again').onclick=kick;
+  toggleWire(wrap.querySelectorAll('#chB button'),b=>{ $('#ca').value=b.dataset.a; kick(); });
+  $('#ca').addEventListener('input',()=>{ wrap.querySelectorAll('#chB button').forEach(x=>x.classList.toggle('active',x.dataset.a===$('#ca').value)); kick(); });
+  function sector(ctx,O,R,a0,a1){ ctx.beginPath(); ctx.moveTo(O.x,O.y); arcPath(ctx,O,R,a0,a1); ctx.closePath(); }
+  animLoop(dt=>{
+    t+=dt; syncLabels(wrap); if(!init){ kick(); init=true; }
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const O=P(w/2,h/2), R0=Math.min(w,h)*0.4, ca=+$('#ca').value, c=ca*D2R;
+    springTo(S,gs,28,3.4,dt);
+    let a=0;
+    WED.forEach((deg,i)=>{
+      const R=R0*(1+0.012*Math.sin(t*2+i)), a0=a*D2R, a1=(a+deg)*D2R, col=cols[i%4];
+      sector(ctx,O,R,a0,a1); ctx.save(); ctx.globalAlpha=0.16; ctx.fillStyle=col; ctx.fill(); ctx.restore(); ctx.strokeStyle=col; ctx.lineWidth=2.4; ctx.stroke();
+      const lp=polar(O,(a0+a1)/2,R*0.62); textAt(ctx,deg+'°',lp.x,lp.y+5,{align:'center',size:14,weight:700,color:col}); a+=deg;
+    });
+    const fit=ca<=GAP, exact=ca===GAP, overlap=ca>GAP;
+    if(!exact){ // leftover gap or overlap
+      ctx.save(); ctx.setLineDash([6,5]);
+      if(fit){ sector(ctx,O,R0,gs+c,2*Math.PI); ctx.globalAlpha=0.1; ctx.fillStyle=COL.blue; ctx.fill(); ctx.globalAlpha=1; ctx.strokeStyle=COL.blue; ctx.lineWidth=2; ctx.stroke(); }
+      else { sector(ctx,O,R0,2*Math.PI,gs+c); ctx.globalAlpha=0.3; ctx.fillStyle=COL.red; ctx.fill(); ctx.globalAlpha=1; ctx.strokeStyle=COL.red; ctx.lineWidth=2.4; ctx.stroke(); }
+      ctx.restore();
+    }
+    const col=exact?COL.green:overlap?COL.red:COL.yellow;
+    sector(ctx,O,R0*1.0,S.x,S.x+c); ctx.save(); ctx.globalAlpha=0.2; ctx.fillStyle=col; ctx.fill(); ctx.restore(); ctx.strokeStyle=col; ctx.lineWidth=3.4; ctx.stroke();
+    const lp=polar(O,S.x+c/2,R0*0.62); textAt(ctx,ca+'°',lp.x,lp.y+5,{align:'center',size:14,weight:800,color:col});
+    dot(ctx,O,COL.ink,5);
+    const ex=ca-GAP;
+    $('#sum').textContent=SUM+'°'; $('#gap').textContent=GAP+'°'; $('#cand').textContent=ca+'°';
+    setFb($('#res'),exact,exact?'Fits exactly ✓':overlap?'Overlaps by '+ex+'° ✗':'Leaves '+(-ex)+'° gap');
+    if(!exact&&!overlap) $('#res').style.color=COL.blue;
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   6.10  REGULAR HEXAGON — 60° triangles, compass steps, 6-pointed star
+   ===================================================================== */
+function buildHex(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    `<div class="control-group"><div class="toggle-group" style="margin-top:0" id="hxB"><button class="toggle-btn small active" data-m="build">Compass</button><button class="toggle-btn small" data-m="fit">Fit 60° triangles</button><button class="toggle-btn small" data-m="star">6-pointed star</button></div></div>`
+    + `<div id="hxP">${playerHTML()}</div>`
+    + slider('sd','Side length',2,5,0.1,3.6,' cm')
+    + `<div id="hxN" class="hidden">${slider('nt','Triangles around the centre',1,7,1,3,'')}</div>`
+    + `<div id="hxS" class="hidden"><div class="control-group"><button class="toggle-btn navy" id="rot" style="margin-top:0">↻ Rotate by 60°</button></div></div>`
+    + `<div class="control-group"><div class="result-cards"><div class="rcard"><div class="rlabel" id="l1">Interior angle</div><div class="rval" id="c1" style="color:var(--f-blue)">—</div></div><div class="rcard"><div class="rlabel" id="l2">Sides</div><div class="rval" id="c2" style="color:var(--f-green)">—</div></div><div class="rcard wide"><div class="rlabel" id="l3">Result</div><div class="rval" id="c3">—</div></div></div></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), pl=player(wrap);
+  let mode='build', t=0; const TR=[], RT={x:0,v:0}, ST=[];
+  for(let k=0;k<7;k++){ TR.push({x:2.4,v:0}); ST.push({x:0,v:0}); } let rotT=0;
+  toggleWire(wrap.querySelectorAll('#hxB button'),b=>{ mode=b.dataset.m; $('#hxP').classList.toggle('hidden',mode!=='build'); $('#hxN').classList.toggle('hidden',mode!=='fit'); $('#hxS').classList.toggle('hidden',mode!=='star'); pl.P=-0.35; t=0; ST.forEach(s=>{s.x=0;s.v=0;}); });
+  $('#rot').onclick=()=>{ rotT+=Math.PI/3; };
+  const cols=[COL.blue,COL.green,COL.yellow];
+  animLoop(dt=>{
+    t+=dt; syncLabels(wrap);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const kk=Math.min(w/14,h/11), s=+$('#sd').value*kk, O=P(w/2,h/2), V=k=>polar(O,k*Math.PI/3,s);
+    const lbl=['A','B','C','D','E','F'];
+    if(mode==='build'){
+      const steps=[st.pt(O,'O',COL.ink,[-18,18]), st.arc(O,s,0,Math.PI*2,COL.blue,2.2,2.2), st.pt(V(0),'A',COL.red,[10,6])];
+      for(let k=1;k<=5;k++){ steps.push(st.arcAt(V(k-1),V(k),Math.min(70,s*0.7),COL.green,0.55), st.pt(V(k),lbl[k],COL.red,[Math.cos(k*Math.PI/3)*16-5,-Math.sin(k*Math.PI/3)*16+6])); }
+      steps.push(st.poly([O,V(0),V(1)],COL.yellow,0.2,0.5), st.angle(O,0,Math.PI/3,s*0.24,COL.yellow,'60°'));
+      for(let k=0;k<6;k++) steps.push(st.seg(V(k),V((k+1)%6),COL.red,0.32,3.6));
+      const total=stepsTotal(steps), Pg=pl.tick(dt,total); drawSteps(ctx,steps,Pg,0);
+      $('#l1').textContent='Interior angle'; $('#l2').textContent='Every side'; $('#l3').textContent='Check';
+      $('#c1').textContent='120°'; $('#c2').textContent=fmt(s/kk,1)+' cm'; setFb($('#c3'),true,'AB = BC = … = FA ✓');
+    } else if(mode==='fit'){
+      const n=+$('#nt').value;
+      for(let k=0;k<7;k++){ springTo(TR[k],k<n?0:2.6,34,k<n?5.5:9,dt); }
+      for(let k=6;k>=0;k--){
+        const off=TR[k].x; if(off>2.3) continue;
+        const a0=(k%6)*Math.PI/3+off, pts=[O,polar(O,a0,s),polar(O,a0+Math.PI/3,s)];
+        const over=k>=6, col=over?COL.red:cols[k%3];
+        polyPath(ctx,pts); ctx.save(); ctx.globalAlpha=over?0.3:0.16; ctx.fillStyle=col; ctx.fill(); ctx.restore(); ctx.strokeStyle=col; ctx.lineWidth=2.6; ctx.stroke();
+        const lp=polar(O,a0+Math.PI/6,s*0.42); textAt(ctx,'60°',lp.x,lp.y+4,{align:'center',size:12,weight:700,color:col,alpha:clamp(1-off,0,1)});
+      }
+      const tot=n*60, gap=360-tot;
+      if(gap>0){ ctx.save(); ctx.setLineDash([6,5]); ctx.beginPath(); ctx.moveTo(O.x,O.y); arcPath(ctx,O,s*0.98,n*Math.PI/3,2*Math.PI); ctx.closePath(); ctx.strokeStyle=COL.blue; ctx.lineWidth=2; ctx.stroke(); ctx.globalAlpha=0.08; ctx.fillStyle=COL.blue; ctx.fill(); ctx.restore(); }
+      if(n===6){
+        for(let k=0;k<6;k++) lineP(ctx,V(k),V((k+1)%6),COL.red,4);
+        for(let k=0;k<3;k++) lineP(ctx,V(k),V(k+3),[COL.blue,COL.green,COL.yellow][k],1.8,[7,5]);
+        for(let k=0;k<6;k++){ const p=polar(O,k*Math.PI/3,s+16); textAt(ctx,lbl[k],p.x-5,p.y+5,{size:14,weight:700,color:COL.red}); }
+      }
+      dot(ctx,O,COL.ink,4.5);
+      $('#l1').textContent='Angles at centre'; $('#l2').textContent='Gap'; $('#l3').textContent='Result';
+      $('#c1').textContent=n+' × 60° = '+tot+'°'; $('#c2').textContent=gap>0?gap+'°':gap<0?(-gap)+'° too many':'none';
+      const ok=n===6; setFb($('#c3'),ok,ok?'Closes: regular hexagon ✓':n>6?'Overlap ✗':'Gap remains ✗');
+    } else {
+      const sd=s*0.7; // star
+      for(let k=0;k<6;k++) springTo(ST[k],t>0.5+k*0.28?1:0,38,6.5,dt);
+      springTo(RT,rotT,26,6,dt);
+      const Rr=RT.x;
+      const rotP=(p)=>{ const dx=p.x-O.x, dy=p.y-O.y, c=Math.cos(-Rr), sn=Math.sin(-Rr); return P(O.x+dx*c-dy*sn,O.y+dx*sn+dy*c); };
+      const hexV=[...Array(6)].map((_,k)=>V(k));
+      const tip=k=>polar(O,k*Math.PI/3+Math.PI/6,sd*Math.sqrt(3));
+      const base=(k)=>mid(V(k),V((k+1)%6));
+      if(Math.abs(rotT)>0.01){ // ghost of the original orientation: a 60° turn lands exactly on it
+        ctx.save(); ctx.setLineDash([5,6]); ctx.strokeStyle=COL.blue; ctx.lineWidth=1.8; ctx.beginPath();
+        for(let k=0;k<6;k++){ const a=V(k), b=tip(k); ctx.lineTo(a.x,a.y); ctx.lineTo(b.x,b.y); } ctx.closePath(); ctx.stroke(); ctx.restore(); }
+      ctx.save();
+      for(let k=0;k<6;k++){
+        const p=ST[k].x, A1=rotP(V(k)), B1=rotP(V((k+1)%6)), T0=rotP(base(k)), T1=rotP(tip(k)), T=P(lerp(T0.x,T1.x,p),lerp(T0.y,T1.y,p));
+        polyPath(ctx,[A1,T,B1]); ctx.globalAlpha=0.18; ctx.fillStyle=COL.red; ctx.fill(); ctx.globalAlpha=1; ctx.strokeStyle=COL.red; ctx.lineWidth=3.2; ctx.lineJoin='round'; ctx.stroke();
+      }
+      polyPath(ctx,hexV.map(rotP)); ctx.strokeStyle=COL.ink; ctx.lineWidth=2.2; ctx.stroke();
+      ctx.restore();
+      const a1=rotP(V(0)), b1=rotP(V(1)), tp=rotP(tip(0)); void a1; void b1; void tp;
+      textAt(ctx,'60°',...(()=>{ const q=rotP(polar(O,Math.PI/6,sd*1.45)); return [q.x,q.y+4]; })(),{align:'center',size:12,weight:700,color:COL.red,alpha:ST[0].x});
+      $('#l1').textContent='Points'; $('#l2').textContent='Small triangles'; $('#l3').textContent='Each small triangle';
+      $('#c1').textContent='6'; $('#c2').textContent='equilateral'; setFb($('#c3'),true,'all angles 60° ✓');
+    }
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   6.11  TANGRAM — seven pieces, many figures (same area, every time)
+   Poses were solved by exact polygon clipping (no overlaps, no gaps).
+   ===================================================================== */
+const TAN_POSES = {"triangle":[{"n":"L1","k":0,"flip":0,"tx":0,"ty":0,"cx":2,"cy":0.6667},{"n":"L2","k":2,"flip":0,"tx":5.3333,"ty":-1.3333,"cx":0.6667,"cy":2},{"n":"M","k":0,"flip":0,"tx":0,"ty":-2,"cx":3.3333,"cy":3.3333},{"n":"P","k":2,"flip":0,"tx":3,"ty":-2,"cx":1.5,"cy":3.5},{"n":"Q","k":0,"flip":0,"tx":1,"ty":1,"cx":3,"cy":2},{"n":"S1","k":4,"flip":0,"tx":1.6667,"ty":1,"cx":3.6667,"cy":1},{"n":"S2","k":4,"flip":0,"tx":1,"ty":-0.3333,"cx":2,"cy":2.6667}],"rect":[{"n":"L1","k":1,"flip":0,"tx":-1.0572,"ty":1.219,"cx":2,"cy":0.6667},{"n":"L2","k":1,"flip":0,"tx":4.0474,"ty":-0.1144,"cx":0.6667,"cy":2},{"n":"M","k":1,"flip":0,"tx":-0.5049,"ty":-1.4477,"cx":3.3333,"cy":3.3333},{"n":"P","k":1,"flip":0,"tx":-0.0858,"ty":-2.7929,"cx":1.5,"cy":3.5},{"n":"Q","k":1,"flip":0,"tx":0.5355,"ty":-1.2929,"cx":3,"cy":2},{"n":"S1","k":1,"flip":0,"tx":1.0474,"ty":-0.5286,"cx":3.6667,"cy":1},{"n":"S2","k":1,"flip":0,"tx":0.357,"ty":-2.1953,"cx":2,"cy":2.6667}],"square":[{"n":"L1","k":0,"flip":0,"tx":0,"ty":0,"cx":2,"cy":0.6667},{"n":"L2","k":0,"flip":0,"tx":0,"ty":0,"cx":0.6667,"cy":2},{"n":"M","k":0,"flip":0,"tx":0,"ty":0,"cx":3.3333,"cy":3.3333},{"n":"P","k":0,"flip":0,"tx":0,"ty":0,"cx":1.5,"cy":3.5},{"n":"Q","k":0,"flip":0,"tx":0,"ty":0,"cx":3,"cy":2},{"n":"S1","k":0,"flip":0,"tx":0,"ty":0,"cx":3.6667,"cy":1},{"n":"S2","k":0,"flip":0,"tx":0,"ty":0,"cx":2,"cy":2.6667}]};
+const TAN_BASE = {
+  L1:{p:[[0,0],[4,0],[2,2]],col:COL.blue,ar:4}, L2:{p:[[0,0],[0,4],[2,2]],col:COL.green,ar:4},
+  S1:{p:[[4,0],[4,2],[3,1]],col:COL.green,ar:1}, Q:{p:[[2,2],[3,1],[4,2],[3,3]],col:COL.yellow,ar:2},
+  M:{p:[[4,2],[4,4],[2,4]],col:COL.red,ar:2}, P:{p:[[0,4],[2,4],[3,3],[1,3]],col:COL.blue,ar:2}, S2:{p:[[1,3],[3,3],[2,2]],col:COL.red,ar:1},
+};
+const TAN_NAMES=['L1','L2','M','P','Q','S1','S2'];
+function buildTangram(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    `<div class="control-group"><label style="margin-bottom:6px;">Make a figure</label><div class="toggle-group" id="fgB"><button class="toggle-btn active" data-f="square">Square</button><button class="toggle-btn" data-f="triangle">Triangle</button><button class="toggle-btn" data-f="rect">Rectangle</button></div>
+       <div class="toggle-group"><button class="toggle-btn play" id="asm">▶ Assemble</button><button class="toggle-btn" id="sca">Scatter</button></div></div>`
+    + cards([['fg','Figure'],['ar','Total area'],['sm','Pieces'],['ok','Gaps / overlaps',null,true]])
+    + `<p class="hint">Number on each piece = its area (small triangle = 1).</p>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  let fig='square', assembled=true, t=0, cam={x:4,y:2}, camT={x:4,y:2};
+  const SC=[[-2,-2.6,0.4],[9.6,-1.8,-0.5],[-2.6,5.4,1.2],[10,4.8,2.2],[4.2,7.6,0.7],[1,-3.2,-1.1],[7.2,-3.0,1.9]];
+  const pieces=TAN_NAMES.map((n,i)=>{
+    const b=TAN_BASE[n], cx=b.p.reduce((s,v)=>s+v[0],0)/b.p.length, cy=b.p.reduce((s,v)=>s+v[1],0)/b.p.length;
+    return {n,b,cx,cy,X:{x:SC[i][0],v:0},Y:{x:SC[i][1],v:0},A:{x:SC[i][2],v:0},tx:SC[i][0],ty:SC[i][1],ta:SC[i][2],delay:0};
+  });
+  function pose(n,f){ const q=TAN_POSES[f].find(o=>o.n===n); return {x:q.cx+q.tx,y:q.cy+q.ty,a:q.k*Math.PI/4}; }
+  function bboxCentre(f){ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    pieces.forEach(pc=>{ const q=pose(pc.n,f); pc.b.p.forEach(v=>{ const dx=v[0]-pc.cx, dy=v[1]-pc.cy, c=Math.cos(q.a), s=Math.sin(q.a); const X=q.x+dx*c-dy*s, Y=q.y+dx*s+dy*c; x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y); }); });
+    return {x:(x0+x1)/2,y:(y0+y1)/2}; }
+  function go(a){
+    assembled=a; t=0;
+    pieces.forEach((pc,i)=>{
+      if(a){ const q=pose(pc.n,fig); pc.tx=q.x; pc.ty=q.y; let d=q.a-pc.A.x; d=Math.atan2(Math.sin(d),Math.cos(d)); pc.ta=pc.A.x+d; }
+      else { pc.tx=SC[i][0]; pc.ty=SC[i][1]; pc.ta=SC[i][2]+Math.round(pc.A.x/6.283)*6.283; }
+      pc.delay=i*0.12;
+    });
+    camT=a?bboxCentre(fig):{x:4,y:2};
+  }
+  toggleWire(wrap.querySelectorAll('#fgB button'),b=>{ fig=b.dataset.f; go(true); });
+  $('#asm').onclick=()=>go(true); $('#sca').onclick=()=>go(false);
+  go(true);
+  animLoop(dt=>{
+    t+=dt; const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    cam.x=approach(cam.x,camT.x,4,dt); cam.y=approach(cam.y,camT.y,4,dt);
+    const s=Math.min(w/15,h/10.5), SX=x=>w/2+(x-cam.x)*s, SY=y=>h/2+(y-cam.y)*s;
+    let moving=0;
+    pieces.forEach((pc,i)=>{
+      if(t>=pc.delay){ const bob=assembled?0:Math.sin(performance.now()/700+i)*0.12;
+        springTo(pc.X,pc.tx,34,7.5,dt); springTo(pc.Y,pc.ty+bob,34,7.5,dt); springTo(pc.A,pc.ta,30,7,dt); }
+      moving+=Math.abs(pc.X.v)+Math.abs(pc.Y.v)+Math.abs(pc.A.v);
+    });
+    pieces.slice().sort((a,b)=>(Math.abs(b.X.v)+Math.abs(b.Y.v))-(Math.abs(a.X.v)+Math.abs(a.Y.v))).reverse().forEach(pc=>{
+      ctx.save(); ctx.translate(SX(pc.X.x),SY(pc.Y.x)); ctx.rotate(pc.A.x);
+      ctx.beginPath(); pc.b.p.forEach((v,k)=>{ const x=(v[0]-pc.cx)*s, y=(v[1]-pc.cy)*s; k?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.closePath();
+      ctx.globalAlpha=0.2; ctx.fillStyle=pc.b.col; ctx.fill(); ctx.globalAlpha=1; ctx.lineJoin='round'; ctx.strokeStyle=pc.b.col; ctx.lineWidth=3; ctx.stroke();
+      ctx.restore();
+      textAt(ctx,String(pc.b.ar),SX(pc.X.x),SY(pc.Y.x)+5,{align:'center',size:14,weight:700,color:pc.b.col});
+    });
+    const settled=moving<0.5;
+    $('#fg').textContent=assembled?({square:'Square',triangle:'Right triangle',rect:'Rectangle'})[fig]:'Scattered';
+    $('#ar').textContent='1+1+2+2+2+4+4 = 16'; $('#sm').textContent='7';
+    if(assembled&&settled) setFb($('#ok'),true,'None ✓'); else { $('#ok').textContent=assembled?'fitting…':'—'; $('#ok').style.color=COL.muted; }
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   6.12  TILING A GRID with 2 × 1 tiles — and the black / white trick
+   ===================================================================== */
+function buildDomino(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    slider('mr','Rows m',2,8,1,4,'') + slider('nc','Columns n',2,8,1,6,'')
+    + `<div class="control-group"><label style="margin-bottom:6px;">Remove a square?</label><div class="toggle-group" id="rmB"><button class="toggle-btn active" data-r="0">No</button><button class="toggle-btn" data-r="1">Yes</button></div>
+        <div id="rmS" class="hidden">${slider('rrow','Row',1,8,1,1,'')}${slider('rcol','Column',1,8,1,1,'')}</div></div>`
+    + `<div class="control-group"><div class="toggle-group" style="margin-top:0"><button class="toggle-btn" id="bw">◩ Black &amp; white</button><button class="toggle-btn navy" id="shuf" style="margin-top:0;width:auto;flex:1">↻ Tile again</button></div></div>`
+    + cards([['sq','Squares'],['bwc','Black : White'],['ok','Tileable?',null,true]]);
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  let removed=false, bw=false, seed=3, sig='', tiles=[], bad=[], t=0, info={sq:0,b:0,wh:0,full:false};
+  toggleWire(wrap.querySelectorAll('#rmB button'),b=>{ removed=b.dataset.r==='1'; $('#rmS').classList.toggle('hidden',!removed); });
+  $('#bw').onclick=()=>{ bw=!bw; $('#bw').classList.toggle('active',bw); };
+  $('#shuf').onclick=()=>{ seed=seed*7+11; };
+  function solve(m,n,rm){
+    const R=rng(seed), ok=(r,c)=>r>=0&&c>=0&&r<m&&c<n&&!(rm&&rm[0]===r&&rm[1]===c);
+    const mate={}, key=(r,c)=>r*10+c; const blacks=[];
+    for(let r=0;r<m;r++)for(let c=0;c<n;c++) if(ok(r,c)&&(r+c)%2===0) blacks.push([r,c]);
+    const nbr=(r,c)=>{ const a=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(q=>ok(q[0],q[1])); for(let i=a.length-1;i>0;i--){ const j=Math.floor(R()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+    const adj={}; blacks.forEach(b=>adj[key(b[0],b[1])]=nbr(b[0],b[1]));
+    function aug(b,seen){ for(const w of adj[key(b[0],b[1])]){ const k=key(w[0],w[1]); if(seen[k]) continue; seen[k]=1;
+        if(mate[k]===undefined||aug(mate[k],seen)){ mate[k]=b; return true; } } return false; }
+    blacks.forEach(b=>aug(b,{}));
+    const out=[]; const used={};
+    for(const k in mate){ const w=[Math.floor(+k/10),+k%10], b=mate[k]; out.push({a:b,b:w}); used[key(b[0],b[1])]=1; used[k]=1; }
+    const unc=[]; for(let r=0;r<m;r++)for(let c=0;c<n;c++) if(ok(r,c)&&!used[key(r,c)]) unc.push([r,c]);
+    return {tiles:out,unc};
+  }
+  animLoop(dt=>{
+    t+=dt; syncLabels(wrap);
+    const m=+$('#mr').value, n=+$('#nc').value, rm=removed?[clamp(+$('#rrow').value-1,0,m-1),clamp(+$('#rcol').value-1,0,n-1)]:null;
+    const s2=[m,n,rm&&rm.join(),seed].join('|');
+    if(s2!==sig){ sig=s2; const sol=solve(m,n,rm); bad=sol.unc;
+      const order=sol.tiles.map((_,i)=>i).sort(()=>Math.random()-0.5);
+      tiles=sol.tiles.map((tl,i)=>({a:tl.a,b:tl.b,y:{x:-600,v:0},d:order.indexOf(i)*0.07}));
+      let bk=0,wh=0; for(let r=0;r<m;r++)for(let c=0;c<n;c++){ if(rm&&rm[0]===r&&rm[1]===c) continue; ((r+c)%2===0)?bk++:wh++; }
+      info={sq:bk+wh,b:bk,wh,full:sol.unc.length===0,dom:sol.tiles.length}; t=0; }
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const cs=Math.min(w*0.82/n,h*0.82/m,96), x0=(w-cs*n)/2, y0=(h-cs*m)/2;
+    const CX=c=>x0+c*cs, CY=r=>y0+r*cs;
+    for(let r=0;r<m;r++)for(let c=0;c<n;c++){
+      const isRm=rm&&rm[0]===r&&rm[1]===c, black=(r+c)%2===0;
+      ctx.save();
+      if(isRm){ ctx.fillStyle='#eef2f8'; ctx.fillRect(CX(c),CY(r),cs,cs); ctx.strokeStyle=COL.mid; ctx.setLineDash([5,5]); ctx.lineWidth=1.6; ctx.strokeRect(CX(c)+2,CY(r)+2,cs-4,cs-4);
+        line(ctx,CX(c)+cs*0.3,CY(r)+cs*0.3,CX(c)+cs*0.7,CY(r)+cs*0.7,COL.mid,1.6); line(ctx,CX(c)+cs*0.7,CY(r)+cs*0.3,CX(c)+cs*0.3,CY(r)+cs*0.7,COL.mid,1.6); }
+      else { ctx.fillStyle=bw&&black?'#2b4f78':'#fff'; ctx.fillRect(CX(c),CY(r),cs,cs); ctx.strokeStyle=COL.faint; ctx.lineWidth=1.4; ctx.strokeRect(CX(c),CY(r),cs,cs); }
+      ctx.restore();
+    }
+    tiles.forEach(tl=>{
+      if(t>=tl.d) springTo(tl.y,0,95,10.5,dt); if(tl.y.x<-560) return;
+      const horiz=tl.a[0]===tl.b[0], r0=Math.min(tl.a[0],tl.b[0]), c0=Math.min(tl.a[1],tl.b[1]), tw=horiz?2:1, th=horiz?1:2, col=horiz?COL.green:COL.blue, pd=4;
+      ctx.save(); ctx.beginPath(); const x=CX(c0)+pd, y=CY(r0)+pd+tl.y.x, ww=cs*tw-2*pd, hh=cs*th-2*pd, rr=8;
+      ctx.moveTo(x+rr,y); ctx.arcTo(x+ww,y,x+ww,y+hh,rr); ctx.arcTo(x+ww,y+hh,x,y+hh,rr); ctx.arcTo(x,y+hh,x,y,rr); ctx.arcTo(x,y,x+ww,y,rr); ctx.closePath();
+      ctx.globalAlpha=bw?0.0:0.2; ctx.fillStyle=col; ctx.fill(); ctx.globalAlpha=1; ctx.strokeStyle=col; ctx.lineWidth=3.2; ctx.stroke();
+      if(bw){ [tl.a,tl.b].forEach(q=>{ const bk=(q[0]+q[1])%2===0; ctx.fillStyle=bk?'#2b4f78':'#fff'; ctx.fillRect(CX(q[1])+pd+3,CY(q[0])+pd+3+tl.y.x,cs-2*pd-6,cs-2*pd-6); }); ctx.beginPath(); ctx.moveTo(x+rr,y); ctx.arcTo(x+ww,y,x+ww,y+hh,rr); ctx.arcTo(x+ww,y+hh,x,y+hh,rr); ctx.arcTo(x,y+hh,x,y,rr); ctx.arcTo(x,y,x+ww,y,rr); ctx.closePath(); ctx.stroke(); }
+      ctx.restore();
+    });
+    const pulse=0.5+0.5*Math.sin(t*5);
+    bad.forEach(q=>{ ctx.save(); ctx.fillStyle='rgba(217,67,43,'+(0.12+0.18*pulse)+')'; ctx.fillRect(CX(q[1]),CY(q[0]),cs,cs); ctx.strokeStyle=COL.red; ctx.lineWidth=2.6; ctx.strokeRect(CX(q[1])+3,CY(q[0])+3,cs-6,cs-6); ctx.restore(); });
+    $('#sq').textContent=info.sq; $('#bwc').textContent=info.b+' : '+info.wh;
+    const odd=info.sq%2===1, unequal=info.b!==info.wh;
+    setFb($('#ok'),info.full,info.full?'Yes ✓ '+info.dom+' tiles':odd?'No ✗ odd number of squares':unequal?'No ✗ black ≠ white':'No ✗ pieces cannot meet');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   6.13  TILING THE ENTIRE PLANE — regular polygons around a point
+   ===================================================================== */
+function buildPlane(){
+  const wrap=labShell();
+  const names={3:'Triangle',4:'Square',5:'Pentagon',6:'Hexagon',7:'Heptagon',8:'Octagon'};
+  wrap.querySelector('.lab-side').innerHTML =
+    `<div class="control-group"><label style="margin-bottom:6px;">Regular polygon</label><div class="toggle-group" id="pgB">${[3,4,5,6,7,8].map(k=>`<button class="toggle-btn small${k===4?' active':''}" data-n="${k}">${names[k]}</button>`).join('')}</div></div>`
+    + slider('sp','Spread',1,8,1,3,'')
+    + `<div class="control-group"><button class="toggle-btn navy" id="grow" style="margin-top:0">▶ Grow the tiling</button></div>`
+    + cards([['ia','Interior angle',COL.blue],['cnt','Around a point',COL.green],['ok','Tiles the plane?',null,true]]);
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  let n=4, t=0, growing=0, tiles=[], fan=[];
+  const SQ3=Math.sqrt(3);
+  function lattice(k){
+    const out=[];
+    if(k===4){ for(let i=-10;i<10;i++)for(let j=-10;j<10;j++) out.push({v:[[i,j],[i+1,j],[i+1,j+1],[i,j+1]],c:(i+j)&1}); }
+    if(k===3){ const V=(i,j)=>[i+j/2,j*SQ3/2]; for(let i=-14;i<14;i++)for(let j=-14;j<14;j++){
+      out.push({v:[V(i,j),V(i+1,j),V(i,j+1)],c:0}); out.push({v:[V(i+1,j),V(i+1,j+1),V(i,j+1)],c:1}); } }
+    if(k===6){ for(let i=-8;i<8;i++)for(let j=-8;j<8;j++){ const cx=SQ3*(i+j/2)-SQ3/2, cy=1.5*j-0.5, v=[];
+      for(let q=0;q<6;q++) v.push([cx+Math.cos(Math.PI/6+q*Math.PI/3),cy+Math.sin(Math.PI/6+q*Math.PI/3)]); out.push({v,c:(((i-j)%3)+3)%3}); } }
+    out.forEach(o=>{ o.R=Math.max(...o.v.map(p=>Math.hypot(p[0],p[1]))); o.cen=[o.v.reduce((s,p)=>s+p[0],0)/o.v.length,o.v.reduce((s,p)=>s+p[1],0)/o.v.length]; o.s={x:0,v:0}; });
+    return out.filter(o=>o.R<10.5);
+  }
+  function setPoly(k){ n=k; tiles=[3,4,6].includes(k)?lattice(k):[]; fan=[]; for(let j=0;j<9;j++) fan.push({x:2.6,v:0});
+    const phi=180-360/k, fit=Math.floor(360/phi+1e-9); const sl=$('#sp'); if([3,4,6].includes(k)){ sl.min=1; sl.max=8; sl.value=3; } else { sl.min=1; sl.max=fit+1; sl.value=fit; } }
+  toggleWire(wrap.querySelectorAll('#pgB button'),b=>setPoly(+b.dataset.n));
+  $('#grow').onclick=()=>{ if(![3,4,6].includes(n)) return; $('#sp').value=1; growing=0.01; };
+  setPoly(4);
+  function polyVerts(a0,k){ // regular k-gon with a vertex at origin, first side along angle a0 (math coords, y up)
+    const ext=2*Math.PI/k, pts=[[0,0]]; let x=0,y=0,hd=a0;
+    for(let i=0;i<k-1;i++){ x+=Math.cos(hd); y+=Math.sin(hd); pts.push([x,y]); hd+=ext; } return pts;
+  }
+  const palette=[COL.blue,COL.green,COL.yellow];
+  animLoop(dt=>{
+    t+=dt; syncLabels(wrap);
+    if(growing>0){ growing+=dt; if(growing>0.75){ growing=0.01; const sl=$('#sp'); if(+sl.value<+sl.max) sl.value=+sl.value+1; else growing=0; } }
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const O=P(w/2,h/2), sp=+$('#sp').value, phi=180-360/n, tilesPlane=[3,4,6].includes(n);
+    if(tilesPlane){
+      const side=Math.min(w,h)/9.5, R=sp*1.25+0.9;
+      tiles.forEach(o=>{ springTo(o.s,o.R<=R?1:0,70,8,dt); });
+      tiles.forEach(o=>{
+        if(o.s.x<0.02) return; const sc=o.s.x, col=palette[o.c%3];
+        ctx.beginPath(); o.v.forEach((p,i)=>{ const x=o.cen[0]+(p[0]-o.cen[0])*sc, y=o.cen[1]+(p[1]-o.cen[1])*sc, X=O.x+x*side, Y=O.y-y*side; i?ctx.lineTo(X,Y):ctx.moveTo(X,Y); }); ctx.closePath();
+        ctx.save(); ctx.globalAlpha=0.2; ctx.fillStyle=col; ctx.fill(); ctx.restore(); ctx.lineJoin='round'; ctx.strokeStyle=col; ctx.lineWidth=2.6; ctx.stroke();
+      });
+      dot(ctx,O,COL.red,5.5);
+      const k=360/phi;
+      $('#cnt').textContent=k+' × '+Math.round(phi)+'° = 360°'; setFb($('#ok'),true,'Yes ✓  no gap, no overlap');
+    } else {
+      const side=Math.min(w,h)/(n===5?3.3:3.9), k=sp;
+      for(let j=0;j<9;j++) springTo(fan[j],j<k?0:2.6,38,j<k?6:9,dt);
+      for(let j=0;j<9;j++){
+        if(fan[j].x>2.4) continue;
+        const a0=j*phi*D2R+fan[j].x, vs=polyVerts(a0,n), over=(j+1)*phi>360+1e-6, col=over?COL.red:palette[j%3];
+        ctx.beginPath(); vs.forEach((p,i)=>{ const X=O.x+p[0]*side, Y=O.y-p[1]*side; i?ctx.lineTo(X,Y):ctx.moveTo(X,Y); }); ctx.closePath();
+        ctx.save(); ctx.globalAlpha=over?0.3:0.2; ctx.fillStyle=col; ctx.fill(); ctx.restore(); ctx.lineJoin='round'; ctx.strokeStyle=col; ctx.lineWidth=2.8; ctx.stroke();
+      }
+      const tot=k*phi;
+      if(tot<360-1e-6){ ctx.save(); ctx.setLineDash([6,5]); ctx.beginPath(); ctx.moveTo(O.x,O.y); arcPath(ctx,O,side*0.9,tot*D2R,2*Math.PI); ctx.closePath(); ctx.globalAlpha=0.16; ctx.fillStyle=COL.red; ctx.fill(); ctx.globalAlpha=1; ctx.strokeStyle=COL.red; ctx.lineWidth=2.2; ctx.stroke(); ctx.restore();
+        const lp=polar(O,(tot+(360-tot)/2)*D2R,side*0.62); textAt(ctx,fmt(360-tot,1)+'°',lp.x,lp.y+4,{align:'center',size:13,weight:700,color:COL.red}); }
+      dot(ctx,O,COL.ink,5.5);
+      $('#cnt').textContent=k+' × '+fmt(phi,1)+'° = '+fmt(tot,1)+'°';
+      setFb($('#ok'),false,tot<360-1e-6?'No ✗  gap of '+fmt(360-tot,1)+'°':'No ✗  overlaps by '+fmt(tot-360,1)+'°');
+    }
+    $('#ia').textContent=fmt(phi,1)+'°';
+  });
+  return wrap;
+}
+
+/* ---------------------------------------------------------------------
+   ACTIVITIES + ROUTER
+   --------------------------------------------------------------------- */
+const activities = [
+  { num:'6.1',  title:'Eye Shapes',            desc:'Pick the centres A and B · the eye closes only on the bisector', build: buildEye },
+  { num:'6.2',  title:'Perpendicular Bisector',desc:'Ruler and compass · try different radii',                       build: buildBisector },
+  { num:'6.3',  title:'The Śulba Rope',        desc:'Pull the midpoint of a rope up and down',                         build: buildRope },
+  { num:'6.4',  title:'90° at a Point',        desc:'Square corner at O on any line',                                  build: buildPerp90 },
+  { num:'6.5',  title:'Angle Bisection',       desc:'Halve any angle · the 8-petalled figure',                         build: buildBisect2 },
+  { num:'6.6',  title:'Copy an Angle',         desc:'Transfer an angle with only a compass',                           build: buildCopyAngle },
+  { num:'6.7',  title:'Parallel Lines',        desc:'Copy the corresponding angle at B',                               build: buildParallel },
+  { num:'6.8',  title:'Arch Designs',          desc:'Trefoil and pointed arches',                                      build: buildArch },
+  { num:'6.9',  title:'Angles Around a Point', desc:'Does the angle fit the gap?',                                     build: buildAround },
+  { num:'6.10', title:'Regular Hexagon',       desc:'Six 60° triangles · compass · star',                              build: buildHex },
+  { num:'6.11', title:'Tangram',               desc:'Seven pieces · one area · many figures',                          build: buildTangram },
+  { num:'6.12', title:'Tiling a Grid',         desc:'2 × 1 tiles · black and white squares',                           build: buildDomino },
+  { num:'6.13', title:'Tiling the Plane',      desc:'Which regular polygons fit without gaps?',                        build: buildPlane },
+];
+let currentIndex = 0;
+function buildNav(){
+  const nav = document.getElementById('sideNav'); nav.innerHTML='';
+  activities.forEach((a,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'nav-item'+(i===currentIndex?' active':'');
+    btn.innerHTML = `<span class="n-num">${a.num}</span><span class="n-title">${a.title}</span>`;
+    btn.onclick = ()=>{ currentIndex=i; render(); };
+    nav.appendChild(btn);
+  });
+}
+function render(){
+  stopAllLoops(); buildNav();
+  const a = activities[currentIndex];
+  document.getElementById('panelBadge').textContent = a.num;
+  document.getElementById('panelTitle').textContent = a.title;
+  document.getElementById('panelDesc').textContent = a.desc||'';
+  const body = document.getElementById('panelBody'); body.innerHTML='';
+  body.appendChild(a.build());
+}
+const _q=new URLSearchParams(location.search).get('a'); if(_q!==null) currentIndex=clamp(+_q,0,activities.length-1);
+render();
+</script>
+<script src="../../tracking/activity-tracker.js"></script>
+<script src="../../nav/back-button.js"></script>
+</body>
+</html>

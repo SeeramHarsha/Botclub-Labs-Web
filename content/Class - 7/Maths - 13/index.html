@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 7 · Part 2 · Chapter 5 — Connecting the Dots | Botclub Labs</title>
+<link href="../../vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --navy-1:#0f2640; --navy-2:#1a3a5c; --navy-3:#234a73;
+  --accent:#2f8fe0; --accent-2:#5cc8ff;
+  --bg:#eef2f8; --surface-0:#ffffff; --surface-1:#f6f9fc; --surface-2:#eef2f8;
+  --border:#dbe4f0; --border-strong:#c2d1e5;
+  --text-1:#132a44; --text-2:#4c6178; --text-3:#8195ab;
+  --f-red:#d9432b; --f-blue:#2f8fe0; --f-green:#1f9d55; --f-yellow:#d9a017;
+  --radius:14px; --radius-sm:9px;
+  --fs-xs:clamp(10px,0.62vw,12px); --fs-sm:clamp(11px,0.72vw,13.5px);
+  --fs-md:clamp(12.5px,0.85vw,15px); --fs-lg:clamp(15px,1.15vw,19px);
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{ font-family:'Poppins',system-ui,sans-serif; background:var(--bg); color:var(--text-1); overflow:hidden; }
+button, input, select{font-family:inherit;}
+
+.app{height:100vh; display:flex; flex-direction:column; min-height:0;}
+.topbar{
+  flex:0 0 auto; background:linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+  color:#fff; padding:clamp(9px,1vh,16px) clamp(14px,1.6vw,28px);
+  display:flex; align-items:center; gap:var(--sp-4); box-shadow:0 2px 10px rgba(15,38,64,0.25); z-index:5;
+}
+.topbar .brand-badge{
+  width:clamp(32px,2.4vw,40px); height:clamp(32px,2.4vw,40px); border-radius:10px; background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center;
+  font-size:clamp(15px,1.3vw,20px); flex:0 0 auto;
+}
+.topbar .chip{
+  display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28);
+  border-radius:6px; padding:2px 9px; font-size:var(--fs-xs); letter-spacing:0.06em; text-transform:uppercase; font-weight:600; margin-bottom:3px;
+}
+.topbar h1{font-size:var(--fs-lg); font-weight:600; line-height:1.2; white-space:nowrap;}
+.topbar .spacer{flex:1;}
+.topbar .legend{display:flex; gap:14px; font-size:var(--fs-xs); color:rgba(255,255,255,0.85); align-items:center;}
+.topbar .legend span{display:inline-flex; align-items:center; gap:5px;}
+.topbar .legend i{width:12px; height:4px; border-radius:2px; display:inline-block;}
+
+.body-wrap{flex:1; display:flex; min-height:0; overflow:hidden;}
+.sidenav{
+  flex:0 0 clamp(170px,13.5vw,230px); background:var(--surface-0); border-right:1px solid var(--border);
+  overflow-y:auto; padding:var(--sp-2); display:flex; flex-direction:column; gap:4px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:8px; text-align:left; width:100%;
+  border:1px solid var(--border); background:var(--surface-1); border-radius:var(--radius-sm); padding:7px 10px; cursor:pointer; transition:all .15s ease;
+}
+.nav-item:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.nav-item.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.nav-item .n-num{font-size:var(--fs-xs); font-weight:700; color:var(--accent); flex:0 0 auto; min-width:26px;}
+.nav-item.active .n-num{color:var(--accent-2);}
+.nav-item .n-title{font-size:var(--fs-sm); font-weight:600; line-height:1.25;}
+
+.content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden;}
+.panel-head{flex:0 0 auto; padding:var(--sp-3) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface-0); display:flex; align-items:baseline; gap:12px;}
+.panel-badge{background:var(--navy-2); color:#fff; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:6px;}
+.panel-head h2{font-size:var(--fs-lg); font-weight:600; color:var(--text-1);}
+.panel-head p{font-size:var(--fs-sm); color:var(--text-2); flex:1; text-align:right;}
+.panel-body{flex:1; min-height:0; overflow:hidden; padding:var(--sp-3) var(--sp-5); display:flex;}
+
+.lab-view{flex:1; display:flex; gap:var(--sp-4); min-height:0; min-width:0;}
+.lab-canvas-wrap{flex:7 1 0; min-width:0; min-height:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); position:relative; overflow:hidden;}
+.lab-canvas-wrap canvas{width:100%; height:100%; display:block;}
+.lab-side{flex:3 1 0; min-width:230px; display:flex; flex-direction:column; gap:var(--sp-3); min-height:0; overflow-y:auto; padding-right:2px;}
+
+.control-group{background:var(--surface-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+.control-group label{font-size:var(--fs-sm); font-weight:600; color:var(--text-1); display:flex; justify-content:space-between;}
+.control-group label .val{color:var(--accent); font-weight:700;}
+.control-group input[type=range]{width:100%; margin-top:7px; accent-color:var(--navy-2); cursor:pointer;}
+.control-group.yel{border-left:4px solid var(--f-yellow);}
+.toggle-group{display:flex; gap:6px; flex-wrap:wrap;}
+.toggle-btn{flex:1; min-width:56px; padding:7px 5px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:600; cursor:pointer; text-align:center; color:var(--text-2);}
+.toggle-btn:hover{border-color:var(--navy-2);}
+.toggle-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.toggle-btn.play{background:var(--f-green); border-color:var(--f-green); color:#fff;}
+.chip-btn{display:inline-flex; align-items:center; gap:5px; padding:6px 11px; margin:3px 3px 0 0; border:1px solid var(--border-strong); background:var(--surface-1); border-radius:18px; cursor:pointer; font-size:var(--fs-sm); font-weight:600; color:var(--text-2);}
+.chip-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.chip-wrap{display:flex; flex-wrap:wrap; margin-top:3px;}
+.result-cards{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.rcard{background:var(--surface-0); border:1px solid var(--border); border-radius:9px; padding:7px 9px;}
+.rcard .rlabel{font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); font-weight:600;}
+.rcard .rval{font-size:var(--fs-md); font-weight:700; color:var(--text-1); margin-top:1px;}
+.rcard.wide{grid-column:1/-1;}
+.hint{font-size:var(--fs-xs); color:var(--text-3); margin-top:6px; line-height:1.4;}
+.fb{font-size:var(--fs-xs); font-weight:600; padding:5px 8px; border-radius:7px; background:#eef2f8; color:var(--text-2);}
+.fb:empty{display:none;}
+.fb.ok{background:#e4f7ec; color:#1f6b3d;} .fb.bad{background:#fdece7; color:#a4331c;} .fb.warn{background:#fdf4dc; color:#8a6410;}
+.log{width:100%; border-collapse:collapse; font-size:11px;}
+.log th{text-align:right; color:var(--text-3); font-weight:600; text-transform:uppercase; font-size:9px; letter-spacing:.04em; padding:3px 4px; border-bottom:1px solid var(--border);}
+.log th:first-child,.log td:first-child{text-align:left;}
+.log td{padding:4px; border-bottom:1px solid var(--surface-2); color:var(--text-1); text-align:right; font-weight:600;}
+
+@media (max-width:1000px) and (orientation:portrait), (max-width:1000px) and (min-height:601px){
+  .body-wrap{flex-direction:column;}
+  .sidenav{flex:0 0 auto; width:100%; height:auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); padding:6px;}
+  .nav-item{flex:0 0 auto; width:150px;}
+  .panel-body{overflow-y:auto;}
+  .lab-view{flex-direction:column;}
+  .lab-canvas-wrap{min-height:340px;}
+  .lab-side{min-width:0;}
+  .content{overflow-y:auto;}
+  .topbar .legend{display:none;}
+  .topbar h1{white-space:normal;}
+}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-badge">📊</div>
+    <div>
+      <div class="chip">Grade 7 · Part 2 · Ch 5</div>
+      <h1>Connecting the Dots…</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="legend">
+      <span><i style="background:var(--f-yellow)"></i>What you change</span>
+      <span><i style="background:var(--f-green)"></i>Mean</span>
+      <span><i style="background:var(--f-blue)"></i>Median · Group A</span>
+      <span><i style="background:var(--f-red)"></i>Max · Min · Outlier · Group B</span>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <nav class="sidenav" id="sideNav"></nav>
+    <main class="content">
+      <div class="panel-head">
+        <div class="panel-badge" id="panelBadge">5.1</div>
+        <h2 id="panelTitle"></h2>
+        <p id="panelDesc"></p>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   GRADE 7 · PART 2 · CHAPTER 5 — CONNECTING THE DOTS
+   Every activity runs a continuous animation loop. Sliders and buttons only
+   set a TARGET; the drawn object moves toward it every frame — guavas fly
+   in arcs and land with a squash, dots fall under gravity and bounce, the
+   seesaw tips and wobbles on a spring-damper, figures grow with overshoot.
+   ========================================================================= */
+const COL = {red:'#d9432b', blue:'#2f8fe0', green:'#1f9d55', yellow:'#d9a017', ink:'#132a44', muted:'#4c6178', mid:'#8195ab', faint:'#dbe4f0'};
+
+/* ---------------------------------------------------------------------
+   0. CANVAS + MATH HELPERS
+   --------------------------------------------------------------------- */
+function fitCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = Math.max(160, r.height);
+  if(canvas._w!==w || canvas._h!==h || canvas._dpr!==dpr){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas._w=w; canvas._h=h; canvas._dpr=dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||2; ctx.lineCap='round';
+  ctx.setLineDash(dash||[]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function arrowHead(ctx,x,y,ang,color,size){
+  size=size||7; ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,size*0.42); ctx.lineTo(-size,-size*0.42); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function dimV(ctx,x,y1,y2,color){ line(ctx,x,y1,x,y2,color,1.6); arrowHead(ctx,x,y1,-Math.PI/2,color,5); arrowHead(ctx,x,y2,Math.PI/2,color,5); }
+function textAt(ctx,txt,x,y,o){
+  o=o||{}; ctx.save();
+  ctx.font=(o.weight||500)+' '+(o.size||12)+'px Poppins, sans-serif';
+  ctx.fillStyle=o.color||COL.ink; ctx.textAlign=o.align||'left'; ctx.textBaseline=o.baseline||'alphabetic';
+  if(o.alpha!==undefined) ctx.globalAlpha=o.alpha;
+  ctx.fillText(txt,x,y); ctx.restore();
+}
+function circ(ctx,x,y,r,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; ctx.beginPath(); ctx.arc(x,y,Math.max(0.1,r),0,Math.PI*2); if(fill){ctx.fillStyle=fill; ctx.fill();} if(stroke){ctx.strokeStyle=stroke; ctx.stroke();} ctx.restore(); }
+function rrect(ctx,x,y,w,h,r){ r=Math.max(0,Math.min(r,w/2,h/2)); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function fmt(x,d){ if(!isFinite(x)) return '—'; d=d===undefined?2:d; return Number(x.toFixed(d)).toString(); }
+function hexRgb(h){ const n=parseInt(h.slice(1),16); return [n>>16&255, n>>8&255, n&255]; }
+function tint(hex,a){ const c=hexRgb(hex); return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'; }
+const sum=a=>a.reduce((s,x)=>s+x,0);
+const mean=a=>a.length?sum(a)/a.length:NaN;
+function median(a){ if(!a.length) return NaN; const b=[...a].sort((x,y)=>x-y), n=b.length; return n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2; }
+const $=(r,s)=>r.querySelector(s);
+
+/* ---------------------------------------------------------------------
+   0b. ANIMATION ENGINE
+   --------------------------------------------------------------------- */
+let activeStops = [];
+function stopAllLoops(){ activeStops.forEach(s=>{ try{ s(); }catch(e){} }); activeStops=[]; }
+function animLoop(tick){
+  let last = performance.now(), raf;
+  function frame(now){
+    const dt = Math.max(0, Math.min(0.04, (now-last)/1000));
+    last = now; tick(dt); raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const stop = ()=>cancelAnimationFrame(raf);
+  activeStops.push(stop); return stop;
+}
+/** Exponential ease — frame-rate independent. */
+function approach(cur,tgt,rate,dt){ return cur + (tgt-cur)*(1-Math.exp(-rate*dt)); }
+/** Spring-damper — natural overshoot and settle. */
+function springTo(s,target,k,damping,dt){ s.v += ((target-s.x)*k - s.v*damping)*dt; s.x += s.v*dt; return s.x; }
+
+/* ---------------------------------------------------------------------
+   0c. CONTROL BUILDERS (right 30% column)
+   --------------------------------------------------------------------- */
+function sliderHTML(id,label,min,max,step,val,yel){
+  return `<div class="control-group${yel===false?'':' yel'}"><label>${label}<span class="val" id="${id}V"></span></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+}
+function chipsHTML(id,label,items,active){
+  const act=Array.isArray(active)?active:[active];
+  return `<div class="control-group"><label>${label}</label><div class="chip-wrap" id="${id}">${items.map((t,i)=>`<button class="chip-btn${act.includes(i)?' active':''}" data-i="${i}">${t}</button>`).join('')}</div></div>`;
+}
+function wireSlider(root,id,fmtFn,cb){
+  const el=$(root,'#'+id), v=$(root,'#'+id+'V');
+  const f=()=>{ v.textContent=fmtFn(+el.value); if(cb) cb(+el.value); };
+  el.addEventListener('input',f); v.textContent=fmtFn(+el.value); return {el,label:()=>{ v.textContent=fmtFn(+el.value); }};
+}
+function wireChips(root,id,cb){
+  const btns=[...root.querySelectorAll('#'+id+' .chip-btn')];
+  btns.forEach(b=>b.onclick=()=>{ btns.forEach(x=>x.classList.remove('active')); b.classList.add('active'); cb(+b.dataset.i); });
+  return btns;
+}
+function wireMulti(root,id,cb){
+  const btns=[...root.querySelectorAll('#'+id+' .chip-btn')];
+  btns.forEach(b=>b.onclick=()=>{ b.classList.toggle('active'); cb(+b.dataset.i,b.classList.contains('active')); });
+  return btns;
+}
+function setActive(root,id,idx){ root.querySelectorAll('#'+id+' .chip-btn').forEach((b,i)=>b.classList.toggle('active',i===idx)); }
+function card(label,val,color,wide){ return `<div class="rcard${wide?' wide':''}"><div class="rlabel">${label}</div><div class="rval"${color?` style="color:${color}"`:''}>${val}</div></div>`; }
+
+/* =====================================================================
+   1. ROUTER
+   ===================================================================== */
+const activities = [
+  { num:'5.1', title:'Fair Share',         desc:'Tall stacks give · short stacks receive',  build: buildFair },
+  { num:'5.2', title:'Balance Point',      desc:'Slide the fulcrum · drop an outlier',        build: buildBalance },
+  { num:'5.3', title:'Find the Middle',    desc:'Sort · pair off the ends · median',          build: buildMiddle },
+  { num:'5.4', title:'Dot Plot',           desc:'Drop the data on the line',                  build: buildDots },
+  { num:'5.5', title:'Zero vs No Value',   desc:'What counts in the average?',                build: buildZero },
+  { num:'5.6', title:'Clustered Columns',  desc:'Two graphs slide into one',                  build: buildColumns },
+  { num:'5.7', title:'Daylight Hours',     desc:'Tilted Earth · two cities · one year',       build: buildDaylight },
+  { num:'5.8', title:'Telling Tall Tales', desc:'Boys and girls grow, 1989 → 2019',           build: buildTall },
+];
+let currentIndex = 0;
+function buildNav(){
+  const nav=document.getElementById('sideNav'); nav.innerHTML='';
+  activities.forEach((a,i)=>{
+    const b=document.createElement('button'); b.className='nav-item'+(i===currentIndex?' active':'');
+    b.innerHTML=`<span class="n-num">${a.num}</span><span class="n-title">${a.title}</span>`;
+    b.onclick=()=>{ currentIndex=i; render(); }; nav.appendChild(b);
+  });
+}
+function render(){
+  stopAllLoops(); buildNav();
+  const a=activities[currentIndex];
+  document.getElementById('panelBadge').textContent=a.num;
+  document.getElementById('panelTitle').textContent=a.title;
+  document.getElementById('panelDesc').textContent=a.desc||'';
+  const body=document.getElementById('panelBody'); body.innerHTML=''; body.appendChild(a.build());
+}
+function labShell(){
+  const wrap=document.createElement('div'); wrap.className='lab-view';
+  wrap.innerHTML=`<div class="lab-canvas-wrap"><canvas></canvas></div><div class="lab-side"></div>`;
+  return wrap;
+}
+
+/* =====================================================================
+   5.1 FAIR SHARE
+   Mean = total ÷ count. Units fly from tall stacks to short stacks until
+   every stack is level — that level IS the mean.
+   Textbook check: Shreyas 30÷5 = 6 · Parag 30÷6 = 5 · Hibiscus 25÷5 = 5.
+   Runs: Shubman 110÷5 = 22 · Yashasvi 96÷4 = 24.
+   ===================================================================== */
+const FS_SETS=[
+  {name:'Guavas', unit:'guava', groups:[{n:"Shreyas's group of 5",v:[3,8,10,5,4],c:COL.blue},{n:"Parag's group of 6",v:[5,4,6,3,4,8],c:COL.red}]},
+  {name:'Hibiscus', unit:'flower', groups:[{n:'Flowers on 5 days',v:[2,7,9,4,3],c:COL.blue}]},
+  {name:'Ball bounces', unit:'ball', groups:[{n:'Bounces in 8 tries',v:[6,2,9,5,4,6,3,5],c:COL.blue}]},
+  {name:'Runs', unit:'slab', groups:[{n:'Shubman · 5 matches',v:[23,7,10,52,18],c:COL.blue},{n:'Yashasvi · 4 matches',v:[26,53,2,15],c:COL.red}]},
+];
+function drawUnit(ctx,kind,x,y,w,h,col,lw){
+  ctx.save(); ctx.lineWidth=lw||2.2; ctx.strokeStyle=col; ctx.fillStyle='#fff'; ctx.lineJoin='round';
+  if(kind==='slab'){ rrect(ctx,x-w/2,y-h/2,w,h,Math.min(3,h/3)); ctx.fill(); ctx.stroke(); }
+  else{
+    const r=w/2;
+    if(kind==='flower'){
+      for(let i=0;i<5;i++){ const a=i/5*Math.PI*2-Math.PI/2; ctx.beginPath(); ctx.arc(x+Math.cos(a)*r*0.54,y+Math.sin(a)*r*0.54,r*0.46,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
+      circ(ctx,x,y,r*0.24,col,COL.yellow,1.6);
+    } else {
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      if(kind==='guava'){
+        ctx.strokeStyle=COL.green; ctx.lineWidth=Math.max(1.4,lw*0.8);
+        ctx.beginPath(); ctx.moveTo(x,y-r); ctx.quadraticCurveTo(x+r*0.5,y-r*1.35,x+r*0.8,y-r*0.95); ctx.quadraticCurveTo(x+r*0.35,y-r*0.8,x,y-r); ctx.stroke();
+      } else if(kind==='ball'){
+        ctx.strokeStyle=col; ctx.lineWidth=1.4;
+        ctx.beginPath(); ctx.arc(x-r*1.05,y,r*0.8,-0.75,0.75); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x+r*1.05,y,r*0.8,Math.PI-0.75,Math.PI+0.75); ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+function buildFair(){
+  const wrap=labShell(), side=$(wrap,'.lab-side');
+  side.innerHTML=chipsHTML('ds','Data',FS_SETS.map(s=>s.name),0)
+    +`<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="go">▶ Share equally</button><button class="toggle-btn" id="rs">↺ Reset</button></div></div>`
+    +sliderHTML('spd','Sharing speed',0.5,2.5,0.1,1)
+    +`<div class="result-cards" id="res"></div>`;
+  const canvas=$(wrap,'canvas');
+  const S={si:0,cols:[],fl:[],clock:0,phase:'idle',lvl:0,spd:1};
+  const sp=wireSlider(wrap,'spd',v=>'×'+fmt(v,1),v=>S.spd=v);
+  function reset(){
+    const set=FS_SETS[S.si]; S.cols=[];
+    set.groups.forEach((g,gi)=>g.v.forEach((v,i)=>S.cols.push({g:gi,i,v,cnt:v,sq:{x:0,v:0}})));
+    S.fl=[]; S.clock=0; S.phase='idle'; S.lvl=0;
+    $(wrap,'#res').innerHTML=set.groups.map(g=>`<div class="rcard wide" style="border-left:4px solid ${g.c}"><div class="rlabel">${g.n}</div><div class="rval">${sum(g.v)} ÷ ${g.v.length} = <span style="color:var(--f-green)">${fmt(mean(g.v))}</span></div></div>`).join('');
+  }
+  function plan(){
+    const set=FS_SETS[S.si], lists=[];
+    set.groups.forEach((g,gi)=>{
+      const m=Math.round(mean(g.v)), cols=S.cols.filter(c=>c.g===gi);
+      const don=cols.filter(c=>c.v>m).map(c=>({c,ex:c.v-m,sent:0}));
+      const rec=cols.filter(c=>c.v<m).map(c=>({c,df:m-c.v,got:0}));
+      const L=[];
+      while(don.some(d=>d.ex>0)){
+        don.sort((a,b)=>b.ex-a.ex); rec.sort((a,b)=>b.df-a.df);
+        const d=don[0], r=rec[0];
+        L.push({from:d.c,to:r.c,si:d.c.v-1-d.sent,di:r.c.v+r.got});
+        d.sent++; d.ex--; r.got++; r.df--;
+      }
+      lists.push(L);
+    });
+    const all=[]; let k=0;
+    while(lists.some(l=>k<l.length)){ lists.forEach(l=>{ if(k<l.length) all.push(l[k]); }); k++; }
+    const delay=clamp(3/Math.max(1,all.length),0.035,0.22);
+    all.forEach((f,i)=>{ f.t0=i*delay; f.dur=0.8; });
+    S.fl=all; S.clock=0; S.phase=all.length?'share':'done';
+  }
+  wireChips(wrap,'ds',i=>{ S.si=i; reset(); });
+  $(wrap,'#go').onclick=()=>{ if(S.phase==='idle') plan(); };
+  $(wrap,'#rs').onclick=reset;
+  reset();
+
+  animLoop(dt=>{
+    const set=FS_SETS[S.si], G=set.groups.length, total=S.cols.length;
+    if(S.phase==='share'){
+      S.clock+=dt*S.spd;
+      for(const f of S.fl){
+        if(f.done) continue;
+        if(!f.launched && S.clock>=f.t0){ f.launched=true; f.from.cnt=f.si; }
+        if(f.launched && S.clock>=f.t0+f.dur){ f.done=true; f.to.cnt=Math.max(f.to.cnt,f.di+1); f.to.sq.v+=170; }
+      }
+      if(S.fl.every(f=>f.done)) S.phase='done';
+    }
+    if(S.phase!=='idle') S.lvl=approach(S.lvl,1,2.2,dt);
+    S.cols.forEach(c=>springTo(c.sq,0,240,13,dt));
+
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const gap=44, padX=34, slotW=Math.min(84,(w-padX*2-gap*(G-1))/total);
+    const baseY=h-64, topY=78, maxV=Math.max(...S.cols.map(c=>c.v));
+    let u=(baseY-topY)/(maxV+0.6); if(set.unit!=='slab') u=Math.min(u,42);
+    const tw=total*slotW+gap*(G-1); let x0=(w-tw)/2;
+    const uw=set.unit==='slab'?slotW*0.74:Math.min(u*0.92,slotW*0.84), uh=set.unit==='slab'?u-1.3:uw;
+    const gx0=[],gx1=[]; let ix=0;
+    set.groups.forEach((g,gi)=>{
+      gx0[gi]=x0+ix*slotW+gi*gap; gx1[gi]=gx0[gi]+g.v.length*slotW; ix+=g.v.length;
+    });
+    S.cols.forEach(c=>{ const gi=c.g; c.x=gx0[gi]+(c.i+0.5)*slotW; });
+
+    set.groups.forEach((g,gi)=>{
+      textAt(ctx,g.n,(gx0[gi]+gx1[gi])/2,36,{align:'center',size:13,weight:700,color:g.c});
+      line(ctx,gx0[gi]-6,baseY+1,gx1[gi]+6,baseY+1,COL.ink,2.6);
+      for(let i=0;i<g.v.length;i++) textAt(ctx,String(i+1),gx0[gi]+(i+0.5)*slotW,baseY+18,{align:'center',size:10,color:COL.mid});
+      const m=mean(g.v), my=baseY-m*u, startY=baseY-maxV*u-24;
+      if(S.phase!=='idle'){
+        const e=1-Math.pow(1-clamp(S.lvl,0,1),3), y=lerp(startY,my,e);
+        line(ctx,gx0[gi]-8,y,gx1[gi]+8,y,COL.green,2.6,[9,6]);
+        textAt(ctx,'mean = '+fmt(m),gx1[gi]+8,y-6,{align:'right',size:12,weight:700,color:COL.green});
+      }
+      textAt(ctx,sum(g.v)+' ÷ '+g.v.length+' = '+fmt(m),(gx0[gi]+gx1[gi])/2,baseY+42,{align:'center',size:13,weight:700,color:COL.ink});
+    });
+    S.cols.forEach(c=>{
+      const col=set.groups[c.g].c;
+      for(let k=0;k<c.cnt;k++){
+        const top=k===c.cnt-1, dy=top?clamp(c.sq.x,-8,10)*0.5:0;
+        drawUnit(ctx,set.unit,c.x,baseY-(k+0.5)*u+dy,uw,uh,col,set.unit==='slab'?1.6:2.2);
+      }
+    });
+    for(const f of S.fl){
+      if(!f.launched||f.done) continue;
+      const s=clamp((S.clock-f.t0)/f.dur,0,1);
+      const sx=f.from.x, sy=baseY-(f.si+0.5)*u, ex=f.to.x, ey=baseY-(f.di+0.5)*u, H=46+Math.abs(ex-sx)*0.32;
+      const pos=q=>[lerp(sx,ex,q), lerp(sy,ey,q)-4*H*q*(1-q)];
+      for(let q=1;q<=4;q++){ const p=pos(Math.max(0,s-q*0.055)); circ(ctx,p[0],p[1],2.6-q*0.4,null,tint(COL.yellow,0.6-q*0.12),0); }
+      const p=pos(s); drawUnit(ctx,set.unit,p[0],p[1],uw,uh,COL.yellow,2.8);
+    }
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.2 BALANCE POINT — mean is the balance point; median ignores the tail
+   Seesaw torque ∝ Σ(xᵢ − fulcrum) → zero exactly at the mean.
+   Textbook check: Poovizhi mean 160.2, median 170; Yaangba 164.3 / 164.5.
+   ===================================================================== */
+const BAL_SETS=[
+  {name:"Yaangba's family",unit:'cm',v:[169,173,155,165,160,164],vi:5,lo:100,hi:200,tick:10},
+  {name:"Poovizhi's family",unit:'cm',v:[170,173,165,118,175],vi:3,lo:100,hi:200,tick:10},
+  {name:'Newspaper pages',unit:'pages',v:[16,18,20,22,26,16,10],vi:6,lo:0,hi:40,tick:5},
+];
+function buildBalance(){
+  const wrap=labShell(), side=$(wrap,'.lab-side');
+  side.innerHTML=chipsHTML('ds','Data',BAL_SETS.map(s=>s.name),1)
+    +sliderHTML('fu','Fulcrum position',0,100,0.5,50)
+    +sliderHTML('ov','Move the yellow dot',0,100,0.5,50)
+    +`<div class="control-group"><div class="toggle-group"><button class="toggle-btn" id="snap">⚖ Balance at mean</button><button class="toggle-btn" id="drop">⬇ Drop the dot</button></div></div>`
+    +chipsHTML('mk','Show',['Mean','Median'],[0,1])
+    +`<div class="result-cards" id="res"></div><div class="fb" id="fb"></div>`;
+  const canvas=$(wrap,'canvas');
+  const S={d:1,vals:[],vi:0,f:150,fe:150,vv:118,ve:118,removed:false,th:{x:0,v:0},bw:1,mE:150,mdE:150,le:{},
+           ball:{mode:'beam',x:0,y:0,vx:0,vy:0,rot:0,wx:0,wy:0},showMean:true,showMed:true};
+  const fu=wireSlider(wrap,'fu',v=>fmt(v,1),v=>S.f=v);
+  const ov=wireSlider(wrap,'ov',v=>fmt(v,1),v=>S.vv=v);
+  function load(i){
+    const D=BAL_SETS[i]; S.d=i; S.vals=D.v.slice(); S.vi=D.vi; S.removed=false; S.ball.mode='beam'; S.bw=1; S.le={};
+    fu.el.min=ov.el.min=D.lo; fu.el.max=ov.el.max=D.hi; fu.el.step=ov.el.step=0.5;
+    fu.el.value=S.f=S.fe=(D.lo+D.hi)/2; ov.el.value=S.vv=S.ve=D.v[D.vi]; fu.label(); ov.label();
+    S.mE=mean(D.v); S.mdE=median(D.v); S.th.x=0; S.th.v=0; $(wrap,'#drop').textContent='⬇ Drop the dot';
+  }
+  wireChips(wrap,'ds',load);
+  wireMulti(wrap,'mk',(i,on)=>{ if(i===0) S.showMean=on; else S.showMed=on; });
+  $(wrap,'#snap').onclick=()=>{ fu.el.value=clamp(mean(curVals()),+fu.el.min,+fu.el.max); fu.label(); S.f=+fu.el.value; };
+  $(wrap,'#drop').onclick=()=>{
+    const b=S.ball;
+    if(!S.removed){
+      S.removed=true; b.mode='off'; b.x=b.wx; b.y=b.wy; b.vx=(Math.random()<0.5?-1:1)*(70+Math.random()*70); b.vy=-300; b.rot=0;
+      $(wrap,'#drop').textContent='⬆ Put it back';
+    } else {
+      S.removed=false; b.mode='in'; b.x=0; b.y=-30; b.vy=0; b.vx=0; $(wrap,'#drop').textContent='⬇ Drop the dot';
+    }
+  };
+  function curVals(){ const a=S.vals.slice(); a[S.vi]=S.vv; return a.filter((_,i)=>!(S.removed&&i===S.vi)); }
+  load(1);
+
+  let lastHTML='';
+  animLoop(dt=>{
+    const D=BAL_SETS[S.d], {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const L=52,Rr=36, ppu=(w-L-Rr)/(D.hi-D.lo), X=v=>L+(v-D.lo)*ppu;
+    const r=clamp(ppu*0.8,7,12);
+    S.fe=approach(S.fe,S.f,5,dt); S.ve=approach(S.ve,S.vv,7,dt);
+    const beamY=h*0.56, groundY=h-44, px=X(S.fe), py=beamY;
+    const xs=S.vals.map((v,i)=>i===S.vi?S.ve:v);
+    const aliveIdx=xs.map((_,i)=>i).filter(i=>!(S.removed&&i===S.vi));
+    // torque → target tilt (right side down when mass is to the right of the fulcrum)
+    S.bw=approach(S.bw,(!S.removed&&S.ball.mode==='beam')?1:0,10,dt);
+    let tor=0; aliveIdx.forEach(i=>{ tor+=(i===S.vi?S.bw:1)*(xs[i]-S.fe); });
+    const tgt=clamp(tor/aliveIdx.length/(D.hi-D.lo)*4.2,-0.33,0.33);
+    springTo(S.th,tgt,30,4.0,dt);
+    const th=S.th.x, cs=Math.cos(th), sn=Math.sin(th);
+
+    // stacking levels (eased so balls glide past each other)
+    const placed=[], order=aliveIdx.slice().sort((a,b)=>xs[a]-xs[b]);
+    order.forEach(i=>{ const sx=X(xs[i]); let lv=0; while(placed.some(p=>p.lv===lv&&Math.abs(p.sx-sx)<2*r-1)) lv++; placed.push({i,sx,lv}); S.le[i]=approach(S.le[i]===undefined?lv:S.le[i],lv,14,dt); });
+
+    // numbers
+    const cv=curVals(), mT=mean(cv), mdT=median(cv);
+    S.mE=approach(S.mE,mT,6,dt); S.mdE=approach(S.mdE,mdT,6,dt);
+
+    // ground + markers
+    line(ctx,16,groundY,w-16,groundY,COL.ink,2.4);
+    const topM=Math.max(30,beamY-210);
+    if(S.showMean){ const x=X(S.mE); line(ctx,x,groundY,x,topM,COL.green,2,[7,5]); textAt(ctx,'mean '+fmt(mT,1),x+(S.mE<=S.mdE?-6:6),topM-6,{align:S.mE<=S.mdE?'right':'left',size:12,weight:700,color:COL.green}); }
+    if(S.showMed){ const x=X(S.mdE); line(ctx,x,groundY,x,topM,COL.blue,2,[7,5]); textAt(ctx,'median '+fmt(mdT,1),x+(S.mE<=S.mdE?6:-6),topM-6,{align:S.mE<=S.mdE?'left':'right',size:12,weight:700,color:COL.blue}); }
+
+    // fulcrum
+    ctx.save(); ctx.lineJoin='round'; ctx.lineWidth=3; ctx.strokeStyle=COL.yellow; ctx.fillStyle='#fff8e2';
+    ctx.beginPath(); ctx.moveTo(px,py+4); ctx.lineTo(px-34,groundY); ctx.lineTo(px+34,groundY); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+
+    // beam + balls
+    ctx.save(); ctx.translate(px,py); ctx.rotate(th);
+    const bx0=X(D.lo)-px-14, bx1=X(D.hi)-px+14;
+    line(ctx,bx0,0,bx1,0,COL.ink,6);
+    for(let v=D.lo;v<=D.hi+1e-9;v+=D.tick){ const xl=X(v)-px; line(ctx,xl,3,xl,10,COL.ink,1.6); textAt(ctx,String(v),xl,24,{align:'center',size:10.5,color:COL.muted,weight:600}); }
+    const others=xs.filter((_,i)=>i!==S.vi), oMin=Math.min(...others), oMax=Math.max(...others), oR=Math.max(1,oMax-oMin);
+    const outlier=xs[S.vi]<oMin-0.5*oR||xs[S.vi]>oMax+0.5*oR;
+    aliveIdx.forEach(i=>{
+      const isVar=i===S.vi; if(isVar&&S.ball.mode!=='beam') return;
+      const xl=X(xs[i])-px, yl=-(4+r+(S.le[i]||0)*2*r);
+      if(isVar){ S.ball.wx=px+xl*cs-yl*sn; S.ball.wy=py+xl*sn+yl*cs; }
+      circ(ctx,xl,yl,r,isVar?(outlier?COL.red:COL.yellow):COL.ink,isVar?(outlier?'#fde8e3':'#fff3cf'):'#fff',isVar?3:2);
+    });
+    ctx.restore();
+    if(!S.removed&&S.ball.mode==='beam') textAt(ctx,fmt(S.ve,1)+(outlier?'  outlier':''),S.ball.wx,S.ball.wy-r-8,{align:'center',size:12,weight:700,color:outlier?COL.red:COL.yellow});
+
+    // the free ball: falling off, or dropped back in
+    const b=S.ball;
+    if(b.mode==='off'){
+      b.vy+=1500*dt; b.x+=b.vx*dt; b.y+=b.vy*dt; b.rot+=dt*4;
+      circ(ctx,b.x,b.y,r,outlier?COL.red:COL.yellow,'#fff3cf',3);
+      if(b.y>h+40) b.mode='gone';
+    } else if(b.mode==='in'){
+      b.x=X(S.ve); b.vy+=1500*dt; b.y+=b.vy*dt;
+      const lv=S.le[S.vi]===undefined?0:S.le[S.vi], surf=py+(b.x-px)*Math.tan(th), yc=surf-(4+r+lv*2*r)/cs;
+      if(b.y>=yc&&b.vy>0){ if(b.vy>170){ b.y=yc; b.vy=-b.vy*0.38; } else { b.mode='beam'; } }
+      circ(ctx,b.x,b.y,r,COL.yellow,'#fff3cf',3);
+    }
+
+    // cards
+    const diff=mT-mdT, close=Math.abs(diff)<0.03*(D.hi-D.lo);
+    const html=card('Mean',fmt(mT,2)+' '+D.unit,COL.green)+card('Median',fmt(mdT,2)+' '+D.unit,COL.blue);
+    if(html!==lastHTML){ lastHTML=html; $(wrap,'#res').innerHTML=html; }
+    const fb=$(wrap,'#fb'); const msg=close?'Mean ≈ median — no pull from the ends':(diff<0?'Mean < median — a low value drags the mean down':'Mean > median — a high value drags the mean up');
+    if(fb.textContent!==msg){ fb.textContent=msg; fb.className='fb '+(close?'ok':'warn'); }
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.3 FIND THE MIDDLE — sort, pair off smallest & largest, median left
+   Textbook check: Poovizhi 118,165,170,173,175 → 170;
+   Yaangba 155,160,164,165,169,173 → (164+165)÷2 = 164.5.
+   ===================================================================== */
+const MID_SETS=[
+  {name:"Poovizhi's family",unit:'cm',v:[170,173,165,118,175]},
+  {name:"Yaangba's family",unit:'cm',v:[169,173,155,165,160,164]},
+  {name:'Newspaper pages',unit:'pages',v:[16,18,20,22,26,16,10]},
+  {name:'Tap water',unit:'L',v:[5.6,8,3.09,12.9,6.5,12.1,11.3,20.5,7.4]},
+];
+function buildMiddle(){
+  const wrap=labShell(), side=$(wrap,'.lab-side');
+  side.innerHTML=chipsHTML('ds','Data',MID_SETS.map(s=>s.name),0)
+    +sliderHTML('st','Step',0,3,1,0)
+    +`<div class="control-group"><div class="toggle-group"><button class="toggle-btn" id="bk">◀ Back</button><button class="toggle-btn" id="nx">Next ▶</button><button class="toggle-btn play" id="au">▶ Auto</button></div></div>`
+    +chipsHTML('mk','Show',['Mean'],[])
+    +`<div class="result-cards" id="res"></div><div class="fb" id="fb"></div>`;
+  const canvas=$(wrap,'canvas');
+  const S={d:0,bars:[],step:0,pairs:0,maxStep:0,auto:false,acc:0,medA:0,meanA:0,avgA:0,showMean:false,t:0};
+  const stSl=wireSlider(wrap,'st',v=>String(v),v=>{ S.step=v; S.auto=false; setAuto(); });
+  function setAuto(){ const b=$(wrap,'#au'); b.textContent=S.auto?'❚❚ Pause':'▶ Auto'; }
+  function load(i){
+    S.d=i; const v=MID_SETS[i].v, n=v.length;
+    S.pairs=Math.floor((n-1)/2); S.maxStep=1+S.pairs+(n%2===0?1:0);
+    const ord=v.map((x,k)=>k).sort((a,b)=>v[a]-v[b]||a-b);
+    S.bars=v.map((x,k)=>({v:x,o:k,r:ord.indexOf(k),x:null,a:1,dy:0}));
+    S.step=0; S.auto=false; setAuto(); stSl.el.max=S.maxStep; stSl.el.value=0; stSl.label(); S.medA=0; S.avgA=0;
+  }
+  function go(s){ S.step=clamp(s,0,S.maxStep); stSl.el.value=S.step; stSl.label(); }
+  wireChips(wrap,'ds',load);
+  wireMulti(wrap,'mk',(i,on)=>S.showMean=on);
+  $(wrap,'#bk').onclick=()=>{ S.auto=false; setAuto(); go(S.step-1); };
+  $(wrap,'#nx').onclick=()=>{ S.auto=false; setAuto(); go(S.step+1); };
+  $(wrap,'#au').onclick=()=>{ S.auto=!S.auto; if(S.auto&&S.step>=S.maxStep) go(0); S.acc=0; setAuto(); };
+  load(0);
+
+  animLoop(dt=>{
+    S.t+=dt; const set=MID_SETS[S.d], n=set.v.length, {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    if(S.auto){ S.acc+=dt; if(S.acc>1.5){ S.acc=0; if(S.step<S.maxStep) go(S.step+1); else { S.auto=false; setAuto(); } } }
+    const s=S.step, removed=Math.min(Math.max(0,s-1),S.pairs);
+    const padX=40, sw=Math.min(96,(w-padX*2)/n), x0=(w-sw*n)/2, baseY=h-74, maxV=Math.max(...set.v), hs=(baseY-96)/maxV;
+    const slotX=k=>x0+(k+0.5)*sw, bw=sw*0.62;
+    const med=median(set.v), mn=mean(set.v);
+    const even=n%2===0, medLo=even?n/2-1:(n-1)/2, medHi=even?n/2:(n-1)/2;
+    line(ctx,x0-12,baseY+1,x0+sw*n+12,baseY+1,COL.ink,2.6);
+
+    S.bars.forEach(b=>{
+      const slot=s===0?b.o:b.r;
+      const gone=s>=2&&(b.r<removed||b.r>n-1-removed);
+      const tx=slotX(slot)+(gone?(b.r<n/2?-1:1)*28:0);
+      if(b.x===null) b.x=tx;
+      b.x=approach(b.x,tx,5,dt);
+      b.a=approach(b.a,gone?0:1,5,dt);
+      b.dy=approach(b.dy,gone?90:0,5,dt);
+    });
+    // pair-off highlight and final middle
+    const done=s>=1+S.pairs, hiPair=(s>=1&&s<=S.pairs)?s-1:-1;
+    S.bars.forEach(b=>{
+      if(b.a<0.02) return;
+      const hh=b.v*hs, lift=Math.min(54,Math.abs(b.x-(s===0?slotX(b.o):slotX(b.r)))*0.35);
+      let stroke=COL.ink, lw=2.2;
+      if(hiPair>=0&&s>=1&&(b.r===hiPair||b.r===n-1-hiPair)) { stroke=COL.red; lw=3.4; }
+      if(done&&s>=1&&(b.r===medLo||b.r===medHi)) { stroke=COL.blue; lw=3.6; }
+      ctx.save(); ctx.globalAlpha=b.a;
+      const y=baseY-hh-lift+b.dy;
+      rrect(ctx,b.x-bw/2,y,bw,hh,4); ctx.fillStyle=tint(stroke===COL.ink?COL.mid:stroke,0.12); ctx.fill(); ctx.lineWidth=lw; ctx.strokeStyle=stroke; ctx.stroke();
+      textAt(ctx,fmt(b.v,2),b.x,y-8,{align:'center',size:13,weight:700,color:stroke});
+      ctx.restore();
+    });
+    for(let k=0;k<n;k++) textAt(ctx,s===0?'#'+(k+1):(k+1)+(k===0?'st':k===1?'nd':k===2?'rd':'th'),slotX(k),baseY+20,{align:'center',size:10.5,color:COL.mid,weight:600});
+    textAt(ctx,s===0?'original order':'sorted: smallest → largest',w/2,baseY+44,{align:'center',size:12,weight:600,color:COL.muted});
+
+    // average of the two middle bars (even n)
+    S.avgA=approach(S.avgA,(even&&s>=S.maxStep)?1:0,5,dt);
+    if(S.avgA>0.02){
+      const cx=(slotX(medLo)+slotX(medHi))/2, hh=med*hs, y=baseY-hh;
+      ctx.save(); ctx.globalAlpha=S.avgA; rrect(ctx,cx-bw*0.3,y,bw*0.6,hh,4); ctx.fillStyle=tint(COL.blue,0.18); ctx.fill(); ctx.lineWidth=3.4; ctx.strokeStyle=COL.blue; ctx.stroke(); ctx.restore();
+      textAt(ctx,'('+fmt(set.v.slice().sort((a,b)=>a-b)[medLo],2)+' + '+fmt(set.v.slice().sort((a,b)=>a-b)[medHi],2)+') ÷ 2',cx,y-30,{align:'center',size:12,weight:700,color:COL.blue,alpha:S.avgA});
+    }
+    // lines
+    S.medA=approach(S.medA,done?1:0,4,dt); S.meanA=approach(S.meanA,S.showMean?1:0,6,dt);
+    if(S.medA>0.02){ const y=baseY-med*hs; line(ctx,x0-12,y,x0+sw*n+12,y,tint(COL.blue,S.medA),2.4,[9,6]); textAt(ctx,'median '+fmt(med,2),x0+sw*n+12,y-6,{align:'right',size:12,weight:700,color:COL.blue,alpha:S.medA}); }
+    if(S.meanA>0.02){ const y=baseY-mn*hs; line(ctx,x0-12,y,x0+sw*n+12,y,tint(COL.green,S.meanA),2.4,[3,5]); textAt(ctx,'mean '+fmt(mn,2),x0-12,y-6,{size:12,weight:700,color:COL.green,alpha:S.meanA}); }
+
+    const msg=s===0?'Original order':s===1?'Sorted — find the ends':(done?(even?(s>=S.maxStep?'Average the two middle values':'Two values left in the middle'):'One value left — the middle'):'Pair off the smallest and the largest');
+    const fb=$(wrap,'#fb'); if(fb.textContent!==msg){ fb.textContent=msg; fb.className='fb '+(done?'ok':''); }
+    const res=card('Median',fmt(med,2)+' '+set.unit,COL.blue)+card('Mean',fmt(mn,2)+' '+set.unit,COL.green)+card('Count',n+(even?' (even)':' (odd)'),null,true);
+    const r=$(wrap,'#res'); if(r._h!==res){ r._h=res; r.innerHTML=res; }
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.4 DOT PLOT — dots fall under gravity and bounce onto the number line
+   Textbook check: Yahapur total 458, Wahapur 450; Boys mean 142.94,
+   Girls mean 146.9.
+   ===================================================================== */
+const DOT_SETS=[
+  {name:'Onion prices',unit:'₹/kg',lo:10,hi:60,step:10,groups:[{n:'Yahapur',c:COL.blue,v:[25,24,26,28,30,35,39,43,49,56,59,44]},{n:'Wahapur',c:COL.red,v:[19,17,23,30,38,35,42,39,53,60,52,42]}]},
+  {name:'Class heights',unit:'cm',lo:125,hi:160,step:5,groups:[{n:'Boys',c:COL.blue,v:[147,135,130,154,128,135,134,158,155,146,146,142,140,141,144,145,150]},{n:'Girls',c:COL.red,v:[143,136,150,144,154,140,145,148,156,150,150]}]},
+  {name:'Palm trees',unit:'ft',lo:40,hi:70,step:5,groups:[{n:'Rintu’s trees',c:COL.blue,v:[50,45,43,52,61,63,46,55,60,55,59,56,56,49,54,65,66,51,44,58,60,54,52,57,61,62,60,60,67]}]},
+  {name:'Sudoku times',unit:'s',lo:200,hi:420,step:20,groups:[{n:'Week 1',c:COL.blue,v:[410,400,370,340,360,400,320,330,310]},{n:'Week 2',c:COL.red,v:[320,290,380,280,270,230,220,240]}]},
+  {name:'Newborn weights',unit:'kg',lo:2,hi:4.5,step:0.5,groups:[{n:'Boys',c:COL.blue,v:[3.5,4.1,2.6,3.2,3.4,3.8]},{n:'Girls',c:COL.red,v:[4.0,3.1,3.4,3.7,2.5,3.4]}]},
+];
+function buildDots(){
+  const wrap=labShell(), side=$(wrap,'.lab-side');
+  side.innerHTML=chipsHTML('ds','Data',DOT_SETS.map(s=>s.name),0)
+    +sliderHTML('nn','Data points dropped',0,12,1,0)
+    +`<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="rp">▶ Drop them again</button></div></div>`
+    +chipsHTML('md','View',['Separate','Merged'],0)
+    +chipsHTML('mk','Show',['Mean','Median','Range','Order #'],[0,1])
+    +`<div class="control-group"><table class="log" id="tb"></table></div>`;
+  const canvas=$(wrap,'canvas');
+  const S={si:0,merged:false,n:0,maxLen:12,auto:true,acc:0,dots:[],order:[],rows:[],show:[true,true,false,false]};
+  const nn=wireSlider(wrap,'nn',v=>String(v),v=>{ S.auto=false; S.n=v; });
+  function load(i){
+    S.si=i; const set=DOT_SETS[i]; S.dots=[];
+    set.groups.forEach((g,gi)=>g.v.forEach((v,k)=>S.dots.push({g:gi,i:k,v,alive:false,y:-60,vy:0,out:0,a:1,rank:0,x:0})));
+    S.order=S.dots.slice().sort((a,b)=>a.i-b.i||a.g-b.g);
+    S.maxLen=Math.max(...set.groups.map(g=>g.v.length)); nn.el.max=S.maxLen; S.n=0; nn.el.value=0; nn.label(); S.auto=true; S.acc=0; S.rows=[];
+  }
+  wireChips(wrap,'ds',load);
+  wireChips(wrap,'md',i=>S.merged=i===1);
+  wireMulti(wrap,'mk',(i,on)=>S.show[i]=on);
+  $(wrap,'#rp').onclick=()=>{ S.n=0; nn.el.value=0; nn.label(); S.auto=true; S.acc=0; };
+  load(0);
+
+  let lastTB='';
+  animLoop(dt=>{
+    const set=DOT_SETS[S.si], G=set.groups.length, {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    if(S.auto){ S.acc+=dt; if(S.acc>=0.26){ S.acc=0; if(S.n<S.maxLen){ S.n++; nn.el.value=S.n; nn.label(); } else S.auto=false; } }
+    S.dots.forEach(d=>{
+      const want=d.i<S.n;
+      if(want&&!d.alive){ d.alive=true; d.out=0; d.a=1; d.y=-24-Math.random()*30; d.vy=0; }
+      if(!want&&d.alive){ d.alive=false; d.out=1; }
+    });
+    const rows=S.merged?1:G, left=56, right=34, top=14, bot=h-12, rh=(bot-top)/rows;
+    const X=v=>left+(v-set.lo)/(set.hi-set.lo)*(w-left-right);
+    const ppu=(w-left-right)/(set.hi-set.lo);
+    const allv=[...new Set(set.groups.flatMap(g=>g.v.map(v=>Math.round(v*1000))))].sort((a,b)=>a-b);
+    let minGap=Infinity; for(let i=1;i<allv.length;i++) minGap=Math.min(minGap,(allv[i]-allv[i-1])/1000);
+    let maxStack=1; for(let r=0;r<rows;r++){ const c={}; set.groups.forEach((g,gi)=>{ if(S.merged||gi===r) g.v.forEach(v=>{ const k=Math.round(v*1000); c[k]=(c[k]||0)+1; maxStack=Math.max(maxStack,c[k]); }); }); }
+    const dd=clamp(Math.min(24,ppu*minGap*0.96,(rh-82)/maxStack),7,24);
+    const axisOf=r=>top+(r+1)*rh-30, rowTop=r=>top+r*rh;
+
+    // rank within the stack (arrival order)
+    const cnt={};
+    S.order.forEach(d=>{ if(!d.alive) return; const row=S.merged?0:d.g, k=row+'|'+Math.round(d.v*1000); d.rank=cnt[k]||0; cnt[k]=d.rank+1; d.row=row; });
+
+    // axes
+    for(let r=0;r<rows;r++){
+      const ay=axisOf(r);
+      line(ctx,left-10,ay,w-right+10,ay,COL.ink,2.4);
+      for(let v=set.lo;v<=set.hi+1e-9;v+=set.step){ const x=X(v); line(ctx,x,ay,x,ay+6,COL.ink,1.6); textAt(ctx,fmt(v,1),x,ay+22,{align:'center',size:11,weight:600,color:COL.muted}); }
+      const nm=S.merged?'All data':set.groups[r].n, cc=S.merged?COL.ink:set.groups[r].c;
+      textAt(ctx,nm+'  ('+set.unit+')',left-8,rowTop(r)+40,{size:13,weight:700,color:cc});
+    }
+
+    // markers, from the alive values of each row
+    const rowVals=[]; for(let r=0;r<rows;r++) rowVals.push(S.order.filter(d=>d.alive&&d.row===r).map(d=>d.v));
+    for(let r=0;r<rows;r++){
+      const vals=rowVals[r]; if(!vals.length){ S.rows[r]=null; continue; }
+      const m=mean(vals), md=median(vals), mn=Math.min(...vals), mx=Math.max(...vals);
+      const R=S.rows[r]||(S.rows[r]={m,md,mn,mx});
+      R.m=approach(R.m,m,7,dt); R.md=approach(R.md,md,7,dt); R.mn=approach(R.mn,mn,7,dt); R.mx=approach(R.mx,mx,7,dt);
+      const ay=axisOf(r), rt=rowTop(r)+30;
+      if(S.show[2]){ const y=rowTop(r)+8; line(ctx,X(R.mn),y,X(R.mx),y,COL.red,2.4); line(ctx,X(R.mn),y-5,X(R.mn),y+5,COL.red,2.4); line(ctx,X(R.mx),y-5,X(R.mx),y+5,COL.red,2.4); const rl='range '+fmt(mx-mn,2), fitR=X(R.mx)+84<w; textAt(ctx,rl,fitR?X(R.mx)+10:X(R.mn)-10,y+4,{align:fitR?'left':'right',size:11.5,weight:700,color:COL.red}); }
+      const meanLeft=R.m<=R.md;
+      if(S.show[1]){ const x=X(R.md); line(ctx,x,ay,x,rt,COL.blue,2,[6,5]); textAt(ctx,'median '+fmt(md,2),x+(meanLeft?7:-7),rt-3,{align:meanLeft?'left':'right',size:11.5,weight:700,color:COL.blue}); }
+      if(S.show[0]){ const x=X(R.m); line(ctx,x,ay,x,rt,COL.green,2,[3,4]);
+        ctx.save(); ctx.fillStyle=COL.green; ctx.beginPath(); ctx.moveTo(x,ay+2); ctx.lineTo(x-7,ay+11); ctx.lineTo(x+7,ay+11); ctx.closePath(); ctx.fill(); ctx.restore();
+        textAt(ctx,'mean '+fmt(m,2),x+(meanLeft?-7:7),rt-3,{align:meanLeft?'right':'left',size:11.5,weight:700,color:COL.green}); }
+    }
+
+    // dots
+    S.dots.forEach(d=>{
+      if(d.alive){
+        const row=d.row, ty=axisOf(row)-2-(d.rank+0.5)*dd, x=X(d.v);
+        d.x=d.x?approach(d.x,x,10,dt):x; if(d.y<-20&&d.vy===0) d.x=x;
+        if(d.y<ty){ d.vy+=1700*dt; d.y+=d.vy*dt; if(d.y>=ty){ d.y=ty; d.vy=-d.vy*0.4; if(Math.abs(d.vy)<90) d.vy=0; } }
+        else if(d.y>ty+0.5){ d.y=approach(d.y,ty,9,dt); d.vy=0; }
+        else { d.y=ty; d.vy=0; }
+      } else if(d.out>0){ d.y-=520*dt; d.a-=3*dt; if(d.a<=0) d.out=0; }
+      else return;
+      const gc=set.groups[d.g].c;
+      ctx.save(); ctx.globalAlpha=clamp(d.alive?1:d.a,0,1);
+      circ(ctx,d.x,d.y,dd/2-1,gc,tint(gc,0.2),2.2);
+      if(S.show[3]&&dd>=14) textAt(ctx,String(d.i+1),d.x,d.y+4,{align:'center',size:Math.min(11,dd*0.5),weight:700,color:gc});
+      ctx.restore();
+    });
+
+    // table
+    let tb='<tr><th></th><th>Min</th><th>Max</th><th>Mean</th><th>Median</th></tr>';
+    for(let r=0;r<rows;r++){ const v=rowVals[r]; const nm=S.merged?'All':set.groups[r].n, cc=S.merged?COL.ink:set.groups[r].c;
+      tb+=`<tr><td style="color:${cc}">${nm}</td>`+(v.length?`<td>${fmt(Math.min(...v),2)}</td><td>${fmt(Math.max(...v),2)}</td><td style="color:${COL.green}">${fmt(mean(v),2)}</td><td style="color:${COL.blue}">${fmt(median(v),2)}</td>`:'<td>—</td><td>—</td><td>—</td><td>—</td>')+'</tr>'; }
+    if(tb!==lastTB){ lastTB=tb; $(wrap,'#tb').innerHTML=tb; }
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.5 ZERO vs NO VALUE — what goes into the count?
+   Textbook check: (57+13+0+84+51+27) ÷ 6 = 38.67 (blank skipped);
+   mango season Mar–Jul: 94 ÷ 5 = 18.8.
+   ===================================================================== */
+const ZV_SETS=[
+  {name:'Player runs',unit:'runs',labels:['M1','M2','M3','M4','M5','M6','M7'],v:[57,13,0,84,null,51,27],modes:['Skip the match not played','Count it as 0'],
+    inc:(v,i,m)=>v!==null||m===1},
+  {name:'Mango tree',unit:'mangoes',labels:['J','F','M','A','M','J','J','A','S','O','N','D'],v:[0,0,8,24,41,16,5,0,0,0,0,0],modes:['All 12 months','Mango season only'],
+    inc:(v,i,m)=>m===0||(i>=2&&i<=6)},
+  {name:'Pets at home',unit:'pets',labels:Array.from({length:22},(_,i)=>String(i+1)),v:[0,1,0,4,8,0,0,2,1,1,5,3,4,0,0,null,10,25,2,null,2,4],modes:['Skip absent students','Count absent as 0'],
+    inc:(v,i,m)=>v!==null||m===1},
+];
+function buildZero(){
+  const wrap=labShell(), side=$(wrap,'.lab-side');
+  side.innerHTML=chipsHTML('ds','Data',ZV_SETS.map(s=>s.name),0)
+    +`<div class="control-group yel"><label>Count</label><div class="chip-wrap" id="md"></div></div>`
+    +`<div class="result-cards" id="res"></div><div class="fb" id="fb"></div>`;
+  const canvas=$(wrap,'canvas');
+  const S={d:0,mode:0,bars:[],mE:0,mdE:0};
+  function modeChips(){
+    const set=ZV_SETS[S.d]; $(wrap,'#md').innerHTML=set.modes.map((t,i)=>`<button class="chip-btn${i===S.mode?' active':''}" data-i="${i}">${t}</button>`).join('');
+    wireChips(wrap,'md',i=>S.mode=i);
+  }
+  function load(i){
+    S.d=i; S.mode=0; const set=ZV_SETS[i];
+    S.bars=set.v.map((v,k)=>({v,h:0,inc:1}));
+    modeChips(); S.mE=0; S.mdE=0;
+  }
+  wireChips(wrap,'ds',load);
+  load(0);
+
+  animLoop(dt=>{
+    const set=ZV_SETS[S.d], n=set.v.length, {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const vals=set.v.map(v=>v===null?0:v), maxV=Math.max(1,...vals);
+    const padX=46, sw=Math.min(84,(w-padX*2)/n), x0=(w-sw*n)/2, baseY=h-62, hs=(baseY-120)/maxV, bw=sw*0.64;
+    const used=[]; set.v.forEach((v,i)=>{ if(set.inc(v,i,S.mode)) used.push(vals[i]); });
+    const mT=mean(used), mdT=median(used);
+    S.mE=approach(S.mE,mT,6,dt); S.mdE=approach(S.mdE,mdT,6,dt);
+    line(ctx,x0-12,baseY+1,x0+sw*n+12,baseY+1,COL.ink,2.6);
+
+    S.bars.forEach((b,k)=>{
+      const inc=set.inc(set.v[k],k,S.mode);
+      b.h=approach(b.h,vals[k]*hs,7,dt); b.inc=approach(b.inc,inc?1:0,8,dt);
+      const cx=x0+(k+0.5)*sw, a=lerp(0.32,1,b.inc);
+      ctx.save(); ctx.globalAlpha=a;
+      if(set.v[k]===null){
+        ctx.setLineDash([5,5]); ctx.lineWidth=2; ctx.strokeStyle=inc?COL.red:COL.mid; rrect(ctx,cx-bw/2,baseY-40,bw,40,4); ctx.stroke(); ctx.setLineDash([]);
+        textAt(ctx,inc?'0':'—',cx,baseY-48,{align:'center',size:13,weight:700,color:inc?COL.red:COL.mid});
+      } else {
+        const hh=Math.max(3,b.h), y=baseY-hh, col=b.inc>0.5?COL.blue:COL.mid;
+        rrect(ctx,cx-bw/2,y,bw,hh,3); ctx.fillStyle=tint(col,0.14); ctx.fill(); ctx.lineWidth=2.2; ctx.strokeStyle=col; if(b.inc<0.5) ctx.setLineDash([5,4]); ctx.stroke(); ctx.setLineDash([]);
+        textAt(ctx,String(set.v[k]),cx,y-7,{align:'center',size:n>14?10.5:13,weight:700,color:col});
+      }
+      ctx.restore();
+      textAt(ctx,set.labels[k],cx,baseY+20,{align:'center',size:n>14?9.5:11.5,color:COL.muted,weight:600});
+    });
+    const xr=x0+sw*n+12;
+    const ym=baseY-S.mE*hs, ymd=baseY-S.mdE*hs;
+    line(ctx,x0-12,ymd,xr,ymd,COL.blue,2.4,[9,6]);
+    line(ctx,x0-12,ym,xr,ym,COL.green,3);
+    const lblFlip=Math.abs(ym-ymd)<16;
+    textAt(ctx,'mean '+fmt(mT,2),xr,ym+(lblFlip&&ym<=ymd?-6:(lblFlip?16:-6)),{align:'right',size:12.5,weight:700,color:COL.green});
+    textAt(ctx,'median '+fmt(mdT,2),x0-12,ymd+(lblFlip&&ym<=ymd?16:-6),{size:12.5,weight:700,color:COL.blue});
+
+    const s=sum(used);
+    textAt(ctx,'Mean = '+fmt(s,2)+' ÷ '+used.length+' = '+fmt(mT,2),w/2,40,{align:'center',size:18,weight:700,color:COL.green});
+    const res=card('Sum',fmt(s,2),null)+card('Counted',String(used.length),COL.yellow)+card('Mean',fmt(mT,2),COL.green)+card('Median',fmt(mdT,2),COL.blue);
+    const r=$(wrap,'#res'); if(r._h!==res){ r._h=res; r.innerHTML=res; }
+    const msg=S.d===1?(S.mode===0?'Zeros in the off-season drag the mean down':'Only months when mangoes grow'):(S.mode===0?'A blank is not a zero — it is not counted':'Counting the blank as 0 lowers the mean');
+    const fb=$(wrap,'#fb'); if(fb.textContent!==msg){ fb.textContent=msg; fb.className='fb warn'; }
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.6 CLUSTERED COLUMNS — two graphs slide into one
+   Textbook check: Yahapur higher 6 months, Wahapur higher 5, equal 1.
+   ===================================================================== */
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ONION={Y:[25,24,26,28,30,35,39,43,49,56,59,44], W:[19,17,23,30,38,35,42,39,53,60,52,42]};
+function buildColumns(){
+  const wrap=labShell(), side=$(wrap,'.lab-side');
+  side.innerHTML=
+    `<div class="control-group yel"><label>Graphs</label><div class="toggle-group" style="margin-top:7px"><button class="toggle-btn" id="sep">Separate</button><button class="toggle-btn active" id="com">Combined</button></div></div>`
+    +sliderHTML('mg','Slide together',0,1,0.01,1)
+    +sliderHTML('mo','Month',1,12,1,6)
+    +chipsHTML('mk','Show',['Pattern fill','Start axis at 15'],[])
+    +`<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="gr">↻ Grow bars</button></div></div>`
+    +`<div class="result-cards" id="res"></div>`;
+  const canvas=$(wrap,'canvas');
+  const S={mT:1,m:1,mo:5,pat:false,b:0,bT:0,bars:[],t:0};
+  for(let k=0;k<12;k++) for(let s=0;s<2;s++) S.bars.push({k,s,g:{x:0,v:0}});
+  const mg=wireSlider(wrap,'mg',v=>fmt(v*100,0)+'%',v=>S.mT=v);
+  const mo=wireSlider(wrap,'mo',v=>MONTHS[v-1],v=>S.mo=v-1);
+  function setMerge(v){ mg.el.value=v; mg.label(); S.mT=v; $(wrap,'#sep').classList.toggle('active',v<0.5); $(wrap,'#com').classList.toggle('active',v>=0.5); }
+  $(wrap,'#sep').onclick=()=>setMerge(0); $(wrap,'#com').onclick=()=>setMerge(1);
+  mg.el.addEventListener('input',()=>{ $(wrap,'#sep').classList.toggle('active',S.mT<0.5); $(wrap,'#com').classList.toggle('active',S.mT>=0.5); });
+  wireMulti(wrap,'mk',(i,on)=>{ if(i===0) S.pat=on; else S.bT=on?15:0; });
+  $(wrap,'#gr').onclick=()=>{ S.t=0; S.bars.forEach(b=>{ b.g.x=0; b.g.v=0; }); };
+  const gridMax=60;
+
+  animLoop(dt=>{
+    S.t+=dt; S.m=approach(S.m,S.mT,5,dt); S.b=approach(S.b,S.bT,6,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const m=S.m, left=62, right=24, ytop=42, ybot=h-44, H=ybot-ytop, sw=(w-left-right)/12;
+    const yb1=ytop+H*0.44, ybC=ybot, yb2=ybot;
+    const sSep=(H*0.38)/(gridMax-S.b), sCom=(H-14)/(gridMax-S.b);
+    const sc=lerp(sSep,sCom,m), ybY=lerp(yb1,ybC,m), ybW=lerp(yb2,ybC,m);
+    const bwS=sw*0.64, bwC=sw*0.36;
+
+    // highlight band
+    const hx=left+S.mo*sw;
+    ctx.fillStyle=tint(COL.yellow,0.14); ctx.fillRect(hx,ytop-6,sw,H+10); line(ctx,hx,ytop-6,hx,ybot+4,COL.yellow,1.4); line(ctx,hx+sw,ytop-6,hx+sw,ybot+4,COL.yellow,1.4);
+
+    // grids
+    const gridFor=(base,s,alpha,tag,col)=>{
+      for(let v=Math.ceil(S.b/10)*10;v<=gridMax;v+=10){ const y=base-(v-S.b)*s; if(y<ytop-4) continue;
+        line(ctx,left,y,w-right,y,tint(COL.faint,alpha*1),1.2); textAt(ctx,String(v),left-8,y+4,{align:'right',size:10.5,color:COL.muted,weight:600,alpha}); }
+      line(ctx,left,base,w-right,base,tint(COL.ink,alpha),2.4); line(ctx,left,base,left,base-(gridMax-S.b)*s,tint(COL.ink,alpha),1.8);
+      if(tag) textAt(ctx,tag,left+6,base-(gridMax-S.b)*s-4,{size:13,weight:700,color:col,alpha});
+    };
+    if(1-m>0.02){ gridFor(yb1,sSep,1-m,'Yahapur · ₹/kg',COL.blue); gridFor(yb2,sSep,1-m,'Wahapur · ₹/kg',COL.red); }
+    if(m>0.02){ gridFor(ybC,sCom,m,null);
+      ctx.save(); ctx.globalAlpha=m; circ(ctx,left+10,ytop-22,0,null,null,0);
+      ctx.fillStyle=tint(COL.blue,0.35); ctx.strokeStyle=COL.blue; ctx.lineWidth=2; ctx.fillRect(left+8,ytop-26,14,10); ctx.strokeRect(left+8,ytop-26,14,10);
+      textAt(ctx,'Yahapur',left+28,ytop-17,{size:12,weight:700,color:COL.blue});
+      ctx.fillStyle=tint(COL.red,0.35); ctx.strokeStyle=COL.red; ctx.fillRect(left+98,ytop-26,14,10); ctx.strokeRect(left+98,ytop-26,14,10);
+      textAt(ctx,'Wahapur',left+118,ytop-17,{size:12,weight:700,color:COL.red}); ctx.restore(); }
+    for(let k=0;k<12;k++){
+      const cx=left+(k+0.5)*sw;
+      textAt(ctx,MONTHS[k],cx,ybot+18,{align:'center',size:11,weight:k===S.mo?700:600,color:k===S.mo?COL.yellow:COL.muted});
+      if(1-m>0.05) textAt(ctx,MONTHS[k],cx,yb1+16,{align:'center',size:10.5,weight:600,color:COL.muted,alpha:1-m});
+    }
+
+    // bars
+    S.bars.forEach(b=>{
+      const i=b.k*12+b.s; springTo(b.g,S.t>b.k*0.07+b.s*0.03?1:0,70,9,dt);
+      const v=(b.s===0?ONION.Y:ONION.W)[b.k], cx=left+(b.k+0.5)*sw;
+      const bw=lerp(bwS,bwC,m), x=b.s===0?lerp(cx-bwS/2,cx-bwC,m):lerp(cx-bwS/2,cx,m);
+      const base=b.s===0?ybY:ybW, hh=Math.max(0,(v-S.b)*sc*b.g.x), y=base-hh;
+      const col=b.s===0?COL.blue:COL.red;
+      ctx.save(); rrect(ctx,x,y,bw,hh+0.01,2); ctx.fillStyle=tint(col,0.26); ctx.fill();
+      if(S.pat){ ctx.save(); ctx.clip(); ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=1.3;
+        if(b.s===1){ for(let q=-hh;q<bw+hh;q+=7){ ctx.beginPath(); ctx.moveTo(x+q,base); ctx.lineTo(x+q+hh,y); ctx.stroke(); } }
+        else { for(let qx=x+4;qx<x+bw;qx+=7) for(let qy=base-4;qy>y;qy-=7){ ctx.beginPath(); ctx.arc(qx,qy,1.3,0,7); ctx.fill(); } }
+        ctx.restore(); }
+      rrect(ctx,x,y,bw,hh+0.01,2); ctx.lineWidth=b.k===S.mo?3:2; ctx.strokeStyle=col; ctx.stroke(); ctx.restore();
+      if(b.k===S.mo&&hh>4) textAt(ctx,String(v),x+bw/2,y-6,{align:'center',size:12,weight:700,color:col});
+    });
+
+    // difference bracket on the chosen month (combined view)
+    if(m>0.6){ const yv=ybC-(ONION.Y[S.mo]-S.b)*sCom, ww=ybC-(ONION.W[S.mo]-S.b)*sCom, cx=left+(S.mo+0.5)*sw;
+      if(Math.abs(yv-ww)>3) line(ctx,cx-bwC-4,Math.min(yv,ww),cx+bwC+4,Math.min(yv,ww),COL.yellow,1.6,[4,3]); }
+
+    const y=ONION.Y[S.mo], wv=ONION.W[S.mo];
+    const yH=ONION.Y.filter((v,k)=>v>ONION.W[k]).length, wH=ONION.W.filter((v,k)=>v>ONION.Y[k]).length, eq=12-yH-wH;
+    const res=card(MONTHS[S.mo],`<span style="color:${COL.blue}">${y}</span> vs <span style="color:${COL.red}">${wv}</span>`,null,true)
+      +card('Yahapur dearer',yH+' months',COL.blue)+card('Wahapur dearer',wH+' months',COL.red)+card('Same price',eq+' month',COL.mid,true);
+    const r=$(wrap,'#res'); if(r._h!==res){ r._h=res; r.innerHTML=res; }
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.7 DAYLIGHT HOURS — a tilted, spinning Earth drives the double bar graph
+   Hours of daylight ≈ 24·acos(−tanφ·tanδ)/π  (δ = tilt toward the Sun)
+   Textbook check: Helsinki (60.2°N), June: model ≈ 18.6 h, data 564÷30 = 18.8 h.
+   ===================================================================== */
+const DAYS=[31,28,31,30,31,30,31,31,30,31,30,31];
+const SUN1=[210,257,372,441,536,564,555,465,394,310,222,186], SUN2=[459,384,381,327,304,276,295,318,369,409,435,468];
+const DAYH1=SUN1.map((v,i)=>v/DAYS[i]), DAYH2=SUN2.map((v,i)=>v/DAYS[i]);
+const declAt=m=>0.4091*Math.sin(2*Math.PI*(((m-1)*30.44+15)-80)/365);
+const modelHours=(latDeg,decl)=>{ const k=-Math.tan(latDeg*Math.PI/180)*Math.tan(decl); return 24*Math.acos(clamp(k,-1,1))/Math.PI; };
+function buildDaylight(){
+  const wrap=labShell(), side=$(wrap,'.lab-side');
+  side.innerHTML=sliderHTML('mo','Month',1,12,1,6)
+    +`<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="pl">▶ Play the year</button></div></div>`
+    +chipsHTML('rv','Cities',['Reveal cities'],[])
+    +`<div class="result-cards" id="res"></div>`;
+  const canvas=$(wrap,'canvas');
+  const S={mt:6,m:6,play:false,spin:0,reveal:false};
+  const mo=wireSlider(wrap,'mo',v=>MONTHS[v-1],v=>{ S.play=false; setPlay(); S.mt=v+12*Math.round((S.mt-v)/12); });
+  function setPlay(){ $(wrap,'#pl').textContent=S.play?'❚❚ Pause':'▶ Play the year'; }
+  $(wrap,'#pl').onclick=()=>{ S.play=!S.play; setPlay(); };
+  wireMulti(wrap,'rv',(i,on)=>S.reveal=on);
+  const CITY=[{n:'City 1',real:'Helsinki 60°N',lat:60.17,c:COL.red,hrs:DAYH1},{n:'City 2',real:'Wellington 41°S',lat:-41.29,c:COL.blue,hrs:DAYH2}];
+
+  animLoop(dt=>{
+    if(S.play) S.mt+=dt/1.1;
+    S.m=approach(S.m,S.mt,S.play?9:3.2,dt); S.spin+=dt*2*Math.PI/5.5;
+    const mi=((Math.round(S.m)-1)%12+12)%12;
+    if(S.play&&+mo.el.value!==mi+1){ mo.el.value=mi+1; mo.label(); }
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const Eh=h*0.58, ex=w*0.56, ey=Eh*0.47+4, R=Math.min(Eh*0.31,w*0.15), ce=0.5, tau=declAt(S.m);
+
+    // Sun and parallel rays
+    const sx=Math.max(46,w*0.09), t=performance.now()/1000;
+    ctx.save(); circ(ctx,sx,ey,28,COL.yellow,'#fff6d8',3);
+    for(let i=0;i<12;i++){ const a=i/12*Math.PI*2+t*0.5; line(ctx,sx+Math.cos(a)*36,ey+Math.sin(a)*36,sx+Math.cos(a)*46,ey+Math.sin(a)*46,COL.yellow,2.4); } ctx.restore();
+    [-0.82,-0.41,0,0.41,0.82].forEach(f=>{ const dy=f*R, xe=ex-Math.sqrt(Math.max(0,R*R-dy*dy));
+      line(ctx,sx+56,ey+dy,xe-2,ey+dy,tint(COL.yellow,0.9),2,[9,7]);
+      ctx.save(); ctx.strokeStyle=COL.yellow; ctx.lineWidth=2.6; ctx.setLineDash([9,7]); ctx.lineDashOffset=-t*40; ctx.beginPath(); ctx.moveTo(sx+56,ey+dy); ctx.lineTo(xe-2,ey+dy); ctx.stroke(); ctx.restore(); });
+
+    // Earth: night half, outline, terminator
+    ctx.save(); ctx.beginPath(); ctx.arc(ex,ey,R,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill(); ctx.clip();
+    ctx.fillStyle='rgba(19,42,68,0.14)'; ctx.fillRect(ex,ey-R-2,R+2,2*R+4); ctx.restore();
+    circ(ctx,ex,ey,R,COL.ink,null,2.6);
+    line(ctx,ex,ey-R-14,ex,ey+R+14,COL.mid,1.6,[5,5]);
+    textAt(ctx,'DAY',ex-R*0.5,ey+R+20,{align:'center',size:11,weight:700,color:COL.yellow});
+    textAt(ctx,'NIGHT',ex+R*0.5,ey+R+20,{align:'center',size:11,weight:700,color:COL.muted});
+
+    // 3-D helpers
+    const ax=-Math.sin(tau), ay=Math.cos(tau), e1x=Math.cos(tau), e1y=Math.sin(tau);
+    const P=(x,y,z)=>{ const y2=y*Math.cos(ce)-z*Math.sin(ce), z2=y*Math.sin(ce)+z*Math.cos(ce); return [ex+R*x, ey-R*y2, z2, x]; };
+    const latPt=(lat,th)=>{ const s=Math.sin(lat*Math.PI/180), c=Math.cos(lat*Math.PI/180); return P(s*ax+c*Math.cos(th)*e1x, s*ay+c*Math.cos(th)*e1y, c*Math.sin(th)); };
+    // axis
+    const a0=P(-1.38*ax,-1.38*ay,0), a1=P(1.38*ax,1.38*ay,0); line(ctx,a0[0],a0[1],a1[0],a1[1],COL.ink,2.2);
+    textAt(ctx,'N',a1[0]+(ax<0?-12:8),a1[1]-4,{size:12,weight:700,color:COL.ink});
+    // equator
+    ctx.save(); ctx.strokeStyle=COL.mid; ctx.lineWidth=1.3; ctx.beginPath(); let pen=false;
+    for(let k=0;k<=72;k++){ const th=k/72*Math.PI*2, p=latPt(0,th); if(p[2]>0){ if(pen) ctx.lineTo(p[0],p[1]); else ctx.moveTo(p[0],p[1]); pen=true; } else pen=false; } ctx.stroke(); ctx.restore();
+    // city paths and cities
+    CITY.forEach(C=>{
+      let prev=latPt(C.lat,0);
+      for(let k=1;k<=90;k++){ const p=latPt(C.lat,k/90*Math.PI*2), lit=(p[3]+prev[3])/2<0;
+        if(p[2]>0&&prev[2]>0) line(ctx,prev[0],prev[1],p[0],p[1],lit?COL.yellow:COL.ink,3.4);
+        else line(ctx,prev[0],prev[1],p[0],p[1],tint(COL.mid,0.5),1.2,[3,3]);
+        prev=p; }
+      const p=latPt(C.lat,S.spin), lit=p[3]<0;
+      if(p[2]>0){ circ(ctx,p[0],p[1],8.5,'#fff',C.c,2.6); if(lit) circ(ctx,p[0],p[1],13,COL.yellow,null,2); }
+      else circ(ctx,p[0],p[1],5,C.c,'#fff',2);
+    });
+    // labels (right of Earth)
+    const lx=ex+R+26;
+    CITY.forEach((C,j)=>{ const p=latPt(C.lat,S.spin), lit=p[3]<0, y=ey-26+j*50;
+      circ(ctx,lx,y-4,7,'#fff',C.c,2.4);
+      textAt(ctx,S.reveal?C.real:C.n,lx+14,y,{size:13,weight:700,color:C.c});
+      textAt(ctx,lit?'in daylight':'in night',lx+14,y+16,{size:11,weight:600,color:lit?COL.yellow:COL.muted}); });
+    textAt(ctx,'tilt toward Sun '+(tau>=0?'+':'')+fmt(tau*180/Math.PI,0)+'°',ex,ey+R+38,{align:'center',size:12,weight:700,color:COL.muted});
+
+    // Bar graph: average daylight hours per day
+    const cl=34+0, cr=14, cTop=Eh+34, cBot=h-30, ch=cBot-cTop, cw=w-cl-cr-24, cx0=cl+24, sw=cw/12, sc=ch/20;
+    textAt(ctx,'Average daylight hours per day',cx0,cTop-14,{size:12,weight:700,color:COL.muted});
+    for(let v=0;v<=20;v+=5){ const y=cBot-v*sc; line(ctx,cx0,y,cx0+cw,y,COL.faint,1.2); textAt(ctx,String(v),cx0-6,y+4,{align:'right',size:10.5,color:COL.muted,weight:600}); }
+    line(ctx,cx0,cBot,cx0+cw,cBot,COL.ink,2.4);
+    ctx.fillStyle=tint(COL.yellow,0.16); ctx.fillRect(cx0+mi*sw,cTop-4,sw,ch+8);
+    for(let k=0;k<12;k++){
+      const c=cx0+(k+0.5)*sw, bw=sw*0.34;
+      [[DAYH1[k],COL.red,-bw],[DAYH2[k],COL.blue,0]].forEach(([v,col,o])=>{
+        const x=c+o, hh=v*sc; rrect(ctx,x,cBot-hh,bw,hh,2); ctx.fillStyle=tint(col,0.28); ctx.fill(); ctx.lineWidth=k===mi?3:2; ctx.strokeStyle=col; ctx.stroke();
+        if(k===mi) textAt(ctx,fmt(v,1),x+bw/2,cBot-hh-5,{align:'center',size:11,weight:700,color:col});
+      });
+      textAt(ctx,MONTHS[k],c,cBot+17,{align:'center',size:10.5,weight:k===mi?700:600,color:k===mi?COL.yellow:COL.muted});
+    }
+
+    const res=CITY.map(C=>card((S.reveal?C.real:C.n)+' · '+MONTHS[mi],fmt(C.hrs[mi],1)+' h / day',C.c)).join('')
+      +card('Model check','Earth tilt gives '+fmt(modelHours(CITY[0].lat,tau),1)+' h · '+fmt(modelHours(CITY[1].lat,tau),1)+' h',null,true);
+    const r=$(wrap,'#res'); if(r._h!==res){ r._h=res; r.innerHTML=res; }
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   5.8 TELLING TALL TALES — average heights of boys and girls (India)
+   Two stick figures grow to the surveyed height; the curve shows the story.
+   ===================================================================== */
+const TT={
+  1989:{b:[101.3,107.5,113,118.1,122.9,127.5,132.2,137.7,144.2,150.6,155.4,158.9,161.3,162.9,163.5],g:[100,106,111.4,116.5,121.7,127.3,133.4,139,143.2,146.2,148.5,150.1,151.2,151.8,151.9]},
+  1999:{b:[102.4,108.7,114.2,119.2,123.9,128.3,132.8,138,144.3,150.5,155.2,158.7,161.4,163.2,164.2],g:[101.7,107.5,112.6,117.5,122.4,127.8,133.6,139.1,143.1,146.1,148.4,150.1,151.3,152.1,152.4]},
+  2009:{b:[105.1,111,116.2,120.9,125.2,129.4,133.7,138.9,145.2,151.5,156.3,159.9,162.6,164.3,165.1],g:[104,109.7,114.8,119.6,124.5,129.9,135.7,141.1,145.1,148,150.1,151.6,152.6,153,153]},
+  2019:{b:[107.1,113.1,118.6,123.5,128.1,132.6,137,142.2,148.4,154.4,159,162.3,164.6,166,166.5],g:[107.2,112.9,118,122.7,127.6,132.8,138.6,143.8,147.7,150.4,152.4,153.8,154.7,155.2,155.2]},
+};
+const YEARS=[1989,1999,2009,2019];
+function hAt(arr,age){ const f=clamp(age,5,19)-5, i=Math.min(13,Math.floor(f)), t=f-i; return lerp(arr[i],arr[i+1],t); }
+function figure(ctx,x,gy,H,col,girl,t,ph,ghost){
+  ctx.save(); ctx.strokeStyle=col; ctx.fillStyle='#fff'; ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.lineWidth=Math.max(2,H*0.014); if(ghost){ ctx.setLineDash([6,5]); ctx.globalAlpha=0.5; ctx.fillStyle='rgba(255,255,255,0)'; }
+  const r=H*0.075, hy=gy-H+r, sh=gy-H*0.8, wa=gy-H*0.5, sw=Math.sin(t*1.7+ph)*H*0.05;
+  ctx.beginPath(); ctx.arc(x,hy,r,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x,hy+r); ctx.lineTo(x,sh); ctx.moveTo(x,sh); ctx.lineTo(x,wa); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x,sh+H*0.02); ctx.lineTo(x-H*0.15,sh+H*0.22+sw); ctx.moveTo(x,sh+H*0.02); ctx.lineTo(x+H*0.15,sh+H*0.22-sw); ctx.stroke();
+  if(girl){ ctx.beginPath(); ctx.moveTo(x,wa-H*0.04); ctx.lineTo(x-H*0.15,gy-H*0.26); ctx.lineTo(x+H*0.15,gy-H*0.26); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x-H*0.07,gy-H*0.26); ctx.lineTo(x-H*0.07,gy); ctx.moveTo(x+H*0.07,gy-H*0.26); ctx.lineTo(x+H*0.07,gy); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x+r*0.9,hy-r*0.7,r*0.35,0,Math.PI*2); ctx.stroke(); }
+  else { ctx.beginPath(); ctx.moveTo(x,wa); ctx.lineTo(x-H*0.09,gy); ctx.moveTo(x,wa); ctx.lineTo(x+H*0.09,gy); ctx.stroke(); }
+  if(!ghost){ ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x-r*0.35,hy-r*0.05,Math.max(1,r*0.09),0,7); ctx.arc(x+r*0.35,hy-r*0.05,Math.max(1,r*0.09),0,7); ctx.fill(); }
+  ctx.restore();
+}
+function buildTall(){
+  const wrap=labShell(), side=$(wrap,'.lab-side');
+  side.innerHTML=sliderHTML('ag','Age',5,19,1,12)
+    +chipsHTML('yr','Year',YEARS.map(String),3)
+    +`<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="pl">▶ Grow up</button></div></div>`
+    +chipsHTML('mk','Show',['Compare with 1989'],[0])
+    +`<div class="result-cards" id="res"></div>`;
+  const canvas=$(wrap,'canvas');
+  const S={age:12,ae:12,yr:2019,play:false,acc:0,hb:{x:100,v:0},hg:{x:100,v:0},cmp:true,t:0};
+  const ag=wireSlider(wrap,'ag',v=>v+' yrs',v=>{ S.age=v; S.play=false; setPlay(); });
+  function setPlay(){ $(wrap,'#pl').textContent=S.play?'❚❚ Pause':'▶ Grow up'; }
+  $(wrap,'#pl').onclick=()=>{ S.play=!S.play; if(S.play&&S.age>=19){ S.age=5; } setPlay(); S.acc=0; };
+  wireChips(wrap,'yr',i=>S.yr=YEARS[i]);
+  wireMulti(wrap,'mk',(i,on)=>S.cmp=on);
+  S.hb.x=hAt(TT[2019].b,12); S.hg.x=hAt(TT[2019].g,12);
+
+  animLoop(dt=>{
+    S.t+=dt;
+    if(S.play){ S.acc+=dt; if(S.acc>0.75){ S.acc=0; S.age=S.age>=19?5:S.age+1; ag.el.value=S.age; ag.label(); } }
+    S.ae=approach(S.ae,S.age,6,dt);
+    const D=TT[S.yr], tb=hAt(D.b,S.ae), tg=hAt(D.g,S.ae);
+    springTo(S.hb,tb,90,9,dt); springTo(S.hg,tg,90,9,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+
+    // --- figures with a ruler ---
+    const fw=w*0.44, gy=h-52, ppc=(gy-50)/180, rx=46;
+    line(ctx,16,gy,fw+10,gy,COL.ink,2.6);
+    line(ctx,rx,gy,rx,gy-180*ppc,COL.ink,1.8);
+    for(let c=0;c<=180;c+=10){ const y=gy-c*ppc; line(ctx,rx,y,rx+(c%50===0?11:6),y,COL.ink,1.4); if(c%20===0) textAt(ctx,String(c),rx-6,y+4,{align:'right',size:10,color:COL.muted,weight:600}); }
+    textAt(ctx,'cm',rx-6,gy-180*ppc-10,{align:'right',size:10.5,color:COL.mid,weight:700});
+    const bx=fw*0.42, gx=fw*0.78;
+    if(S.cmp&&S.yr!==1989){ figure(ctx,bx,gy,hAt(TT[1989].b,S.ae)*ppc,COL.blue,false,S.t,0,true); figure(ctx,gx,gy,hAt(TT[1989].g,S.ae)*ppc,COL.red,true,S.t,1.6,true); }
+    figure(ctx,bx,gy,S.hb.x*ppc,COL.blue,false,S.t,0);
+    figure(ctx,gx,gy,S.hg.x*ppc,COL.red,true,S.t,1.6);
+    [[S.hb.x,bx,COL.blue,'Boy'],[S.hg.x,gx,COL.red,'Girl']].forEach(([hh,x,c,nm],j)=>{
+      const y=gy-hh*ppc; line(ctx,rx,y,x-hh*ppc*0.12,y,tint(c,0.55),1.4,[4,4]);
+      textAt(ctx,fmt(hh,1)+' cm',x,gy+22,{align:'center',size:13,weight:700,color:c}); textAt(ctx,nm,x,gy+38,{align:'center',size:11,weight:600,color:COL.muted}); });
+    textAt(ctx,'Age '+Math.round(S.ae),fw*0.6,30,{align:'center',size:18,weight:700,color:COL.ink});
+    textAt(ctx,String(S.yr),fw*0.6,50,{align:'center',size:12.5,weight:700,color:COL.mid});
+
+    // --- growth curves ---
+    const cl=fw+70, cr=w-24, cTop=60, cBot=gy, yLo=95, yHi=170;
+    const X=a=>cl+(a-5)/14*(cr-cl), Y=hh=>cBot-(hh-yLo)/(yHi-yLo)*(cBot-cTop);
+    textAt(ctx,'Average height (cm) by age',cl,cTop-24,{size:12,weight:700,color:COL.muted});
+    for(let v=100;v<=170;v+=10){ line(ctx,cl,Y(v),cr,Y(v),COL.faint,1.2); textAt(ctx,String(v),cl-6,Y(v)+4,{align:'right',size:10.5,color:COL.muted,weight:600}); }
+    line(ctx,cl,cBot,cr,cBot,COL.ink,2.4);
+    for(let a=5;a<=19;a+=2){ line(ctx,X(a),cBot,X(a),cBot+5,COL.ink,1.4); textAt(ctx,String(a),X(a),cBot+19,{align:'center',size:10.5,color:COL.muted,weight:600}); }
+    const path=(arr,col,dash,wd)=>{ ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=wd; ctx.setLineDash(dash||[]); ctx.lineJoin='round'; ctx.beginPath(); arr.forEach((v,i)=>i?ctx.lineTo(X(5+i),Y(v)):ctx.moveTo(X(5),Y(v))); ctx.stroke(); ctx.restore(); };
+    if(S.cmp&&S.yr!==1989){ path(TT[1989].b,tint(COL.blue,0.5),[6,5],2); path(TT[1989].g,tint(COL.red,0.5),[6,5],2); }
+    path(D.b,COL.blue,null,3); path(D.g,COL.red,null,3);
+    line(ctx,X(S.ae),cTop-6,X(S.ae),cBot,COL.yellow,2,[5,4]);
+    circ(ctx,X(S.ae),Y(tb),7,'#fff',COL.blue,3); circ(ctx,X(S.ae),Y(tg),7,'#fff',COL.red,3);
+
+    const d=tb-tg, c89b=tb-hAt(TT[1989].b,S.age), c89g=tg-hAt(TT[1989].g,S.age);
+    const bT=hAt(D.b,S.age), gT=hAt(D.g,S.age);
+    const res=card('Boy',fmt(bT,1)+' cm',COL.blue)+card('Girl',fmt(gT,1)+' cm',COL.red)
+      +card('Taller here',Math.abs(bT-gT)<0.05?'same height':((bT>gT?'Boy':'Girl')+' by '+fmt(Math.abs(bT-gT),1)+' cm'),bT>gT?COL.blue:COL.red,true)
+      +(S.yr!==1989?card('Boy vs 1989',(c89b>=0?'+':'')+fmt(bT-hAt(TT[1989].b,S.age),1)+' cm',COL.blue)+card('Girl vs 1989',(c89g>=0?'+':'')+fmt(gT-hAt(TT[1989].g,S.age),1)+' cm',COL.red):'');
+    const r=$(wrap,'#res'); if(r._h!==res){ r._h=res; r.innerHTML=res; }
+  });
+  return wrap;
+}
+
+/* ---------------------------------------------------------------------
+   Self-check of the data against the textbook's worked values.
+   --------------------------------------------------------------------- */
+function selfCheck(){
+  const near=(a,b,e)=>Math.abs(a-b)<(e||0.006);
+  const t=[
+    ['Shreyas group mean 6', mean([3,8,10,5,4])===6],
+    ['Parag group mean 5', mean([5,4,6,3,4,8])===5],
+    ['Hibiscus mean 5', mean([2,7,9,4,3])===5],
+    ['Shubman mean 22 / Yashasvi 24', mean([23,7,10,52,18])===22 && mean([26,53,2,15])===24],
+    ['Poovizhi mean 160.2 median 170', near(mean([170,173,165,118,175]),160.2) && median([170,173,165,118,175])===170],
+    ['Yaangba mean 164.3 median 164.5', near(mean([169,173,155,165,160,164]),164.33,0.05) && median([169,173,155,165,160,164])===164.5],
+    ['Onion totals 458 / 450', sum(ONION.Y)===458 && sum(ONION.W)===450],
+    ['Onion tally 6 / 5 / 1', ONION.Y.filter((v,k)=>v>ONION.W[k]).length===6 && ONION.W.filter((v,k)=>v>ONION.Y[k]).length===5],
+    ['Boys mean 142.94 / Girls 146.9', near(mean(DOT_SETS[1].groups[0].v),142.94) && near(mean(DOT_SETS[1].groups[1].v),146.9,0.01)],
+    ['Player mean 38.67 (skip) vs 33.14 (zero)', near(232/6,38.667) && near(232/7,33.143)],
+    ['Mango season mean 18.8', near(mean([8,24,41,16,5]),18.8)],
+    ['Helsinki June: model ≈ data', Math.abs(modelHours(60.17,declAt(6))-DAYH1[5])<0.5],
+    ['Wellington June: model ≈ data', Math.abs(modelHours(-41.29,declAt(6))-DAYH2[5])<0.5],
+  ];
+  const bad=t.filter(x=>!x[1]).map(x=>x[0]);
+  window.__selfCheck={total:t.length,failed:bad};
+  if(bad.length) console.warn('Self-check failed:',bad); else console.log('Self-check passed ('+t.length+' textbook values).');
+}
+selfCheck();
+render();
+</script>
+<script src="../../tracking/activity-tracker.js"></script>
+<script src="../../nav/back-button.js"></script>
+</body>
+</html>

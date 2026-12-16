@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 9 · Chapter 7 — Introduction to Probability | Botclub Labs</title>
+<link href="../../vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --navy-1:#0f2640; --navy-2:#1a3a5c; --navy-3:#234a73;
+  --accent:#2f8fe0; --accent-2:#5cc8ff;
+  --bg:#eef2f8; --surface-0:#ffffff; --surface-1:#f6f9fc; --surface-2:#eef2f8;
+  --border:#dbe4f0; --border-strong:#c2d1e5;
+  --text-1:#132a44; --text-2:#4c6178; --text-3:#8195ab;
+  --f-red:#d9432b; --f-blue:#2f8fe0; --f-green:#1f9d55; --f-yellow:#d9a017;
+  --radius:14px; --radius-sm:9px;
+  --fs-xs:clamp(10px,0.62vw,12px); --fs-sm:clamp(11px,0.72vw,13.5px);
+  --fs-md:clamp(12.5px,0.85vw,15px); --fs-lg:clamp(15px,1.15vw,19px);
+  --fs-xl:clamp(18px,1.5vw,25px);
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px; --sp-6:30px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{ font-family:'Poppins',system-ui,sans-serif; background:var(--bg); color:var(--text-1); overflow:hidden; }
+button, input, select{font-family:inherit;}
+
+.app{height:100vh; display:flex; flex-direction:column; min-height:0;}
+.topbar{
+  flex:0 0 auto; background:linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+  color:#fff; padding:clamp(9px,1vh,16px) clamp(14px,1.6vw,28px);
+  display:flex; align-items:center; gap:var(--sp-4); box-shadow:0 2px 10px rgba(15,38,64,0.25); z-index:5;
+}
+.topbar .brand-badge{
+  width:clamp(32px,2.4vw,40px); height:clamp(32px,2.4vw,40px); border-radius:10px; background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center;
+  font-size:clamp(15px,1.3vw,20px); flex:0 0 auto;
+}
+.topbar .chip{
+  display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28);
+  border-radius:6px; padding:2px 9px; font-size:var(--fs-xs); letter-spacing:0.06em; text-transform:uppercase; font-weight:600; margin-bottom:3px;
+}
+.topbar h1{font-size:var(--fs-lg); font-weight:600; line-height:1.2; white-space:nowrap;}
+.topbar .spacer{flex:1;}
+.topbar .legend{display:flex; gap:14px; font-size:var(--fs-xs); color:rgba(255,255,255,0.85); align-items:center;}
+.topbar .legend span{display:inline-flex; align-items:center; gap:5px;}
+.topbar .legend i{width:12px; height:4px; border-radius:2px; display:inline-block;}
+
+.body-wrap{flex:1; display:flex; min-height:0; overflow:hidden;}
+.sidenav{
+  flex:0 0 clamp(170px,13.5vw,230px); background:var(--surface-0); border-right:1px solid var(--border);
+  overflow-y:auto; padding:var(--sp-2); display:flex; flex-direction:column; gap:4px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:8px; text-align:left; width:100%;
+  border:1px solid var(--border); background:var(--surface-1); border-radius:var(--radius-sm); padding:7px 10px; cursor:pointer; transition:all .15s ease;
+}
+.nav-item:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.nav-item.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.nav-item .n-num{font-size:var(--fs-xs); font-weight:700; color:var(--accent); flex:0 0 auto; min-width:26px;}
+.nav-item.active .n-num{color:var(--accent-2);}
+.nav-item .n-title{font-size:var(--fs-sm); font-weight:600; line-height:1.25;}
+
+.content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden;}
+.panel-head{flex:0 0 auto; padding:var(--sp-3) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface-0); display:flex; align-items:baseline; gap:12px;}
+.panel-badge{background:var(--navy-2); color:#fff; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:6px;}
+.panel-head h2{font-size:var(--fs-lg); font-weight:600; color:var(--text-1);}
+.panel-head p{font-size:var(--fs-sm); color:var(--text-2); flex:1; text-align:right;}
+.panel-body{flex:1; min-height:0; overflow:hidden; padding:var(--sp-3) var(--sp-5); display:flex;}
+
+.lab-view{flex:1; display:flex; gap:var(--sp-4); min-height:0; min-width:0;}
+.lab-canvas-wrap{flex:7 1 0; min-width:0; min-height:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); position:relative; overflow:hidden;}
+.lab-canvas-wrap canvas{width:100%; height:100%; display:block;}
+.lab-side{flex:3 1 0; min-width:230px; display:flex; flex-direction:column; gap:var(--sp-3); min-height:0; overflow-y:auto; padding-right:2px;}
+.side-sub{display:flex; flex-direction:column; gap:var(--sp-3);}
+
+.control-group{background:var(--surface-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+.control-group label{font-size:var(--fs-sm); font-weight:600; color:var(--text-1); display:flex; justify-content:space-between;}
+.control-group label .val{color:var(--accent); font-weight:700;}
+.control-group input[type=range]{width:100%; margin-top:7px; accent-color:var(--navy-2); cursor:pointer;}
+.toggle-group{display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;}
+.toggle-btn{flex:1; min-width:56px; padding:7px 5px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:600; cursor:pointer; text-align:center; color:var(--text-2);}
+.toggle-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.toggle-btn.small{font-size:10.5px; padding:6px 3px;}
+.toggle-btn.play{background:var(--f-green); border-color:var(--f-green); color:#fff;}
+.toggle-btn.navy{background:var(--navy-2); border-color:var(--navy-2); color:#fff; width:100%; margin-top:9px;}
+.toggle-btn:disabled{opacity:.5; cursor:not-allowed;}
+.chip-btn{display:inline-flex; align-items:center; gap:5px; padding:6px 11px; margin:3px 3px 0 0; border:1px solid var(--border-strong); background:var(--surface-1); border-radius:18px; cursor:pointer; font-size:var(--fs-sm); font-weight:600; color:var(--text-2);}
+.chip-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.chip-btn.ok{border-color:var(--f-green);} .chip-btn.bad{border-color:var(--f-red);}
+.chip-wrap{display:flex; flex-wrap:wrap; margin-top:3px;}
+
+.role-row{display:flex; align-items:center; gap:8px; margin-top:7px; font-size:var(--fs-sm); font-weight:600;}
+.role-row .rdot{width:10px; height:10px; border-radius:50%; flex:0 0 auto; display:inline-block;}
+.role-row .rname{width:70px; flex:0 0 auto; color:var(--text-2);}
+.role-row select{flex:1; min-width:0; padding:6px 7px; border:1px solid var(--border-strong); border-radius:7px; font-size:var(--fs-sm); background:var(--surface-1); color:var(--text-1); cursor:pointer;}
+
+.step-row{display:flex; gap:5px;}
+.step-pill{flex:1; padding:6px 4px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:10.5px; font-weight:700; color:var(--text-3); cursor:pointer;}
+.step-pill.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.step-pill.done{border-color:var(--f-green); color:var(--f-green);}
+.step-pill.active.done{color:#fff;}
+.opt-btn{display:block; width:100%; text-align:left; margin-top:6px; padding:7px 9px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:500; color:var(--text-1); cursor:pointer; line-height:1.3;}
+.opt-btn.active{border-color:var(--navy-2); background:#e3ecf7; font-weight:600;}
+.var-row{display:flex; align-items:center; gap:6px; margin-top:7px;}
+.var-row .vname{flex:0 0 88px; font-size:var(--fs-sm); font-weight:600;}
+.var-row .toggle-group{margin-top:0; flex:1;}
+
+.result-cards{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.result-cards.three{grid-template-columns:1fr 1fr 1fr;}
+.rcard{background:var(--surface-0); border:1px solid var(--border); border-radius:9px; padding:7px 9px;}
+.rcard .rlabel{font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); font-weight:600;}
+.rcard .rval{font-size:var(--fs-md); font-weight:700; color:var(--text-1); margin-top:1px;}
+.rcard.wide{grid-column:1/-1;}
+.hint{font-size:var(--fs-xs); color:var(--text-3); margin-top:6px; line-height:1.4;}
+.fb{font-size:var(--fs-xs); font-weight:600; margin-top:6px; padding:5px 8px; border-radius:7px;}
+.fb.ok{background:#e4f7ec; color:#1f6b3d;}
+.fb.bad{background:#fdece7; color:#a4331c;}
+.fb.warn{background:#fdf4dc; color:#8a6410;}
+.log{width:100%; border-collapse:collapse; font-size:10.5px; margin-top:4px;}
+.log th{text-align:left; color:var(--text-3); font-weight:600; text-transform:uppercase; font-size:9px; letter-spacing:.04em; padding:3px 4px; border-bottom:1px solid var(--border);}
+.log td{padding:4px; border-bottom:1px solid var(--surface-2); color:var(--text-2);}
+.log td.r-ok{color:var(--f-green); font-weight:700;} .log td.r-bad{color:var(--f-red); font-weight:700;} .log td.r-warn{color:var(--f-yellow); font-weight:700;}
+.hidden{display:none !important;}
+
+@media (max-width:1000px) and (orientation:portrait), (max-width:1000px) and (min-height:601px){
+  .body-wrap{flex-direction:column;}
+  .sidenav{flex:0 0 auto; width:100%; height:auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); padding:6px;}
+  .nav-item{flex:0 0 auto; width:150px;}
+  .panel-body{overflow-y:auto;}
+  .lab-view{flex-direction:column;}
+  .lab-canvas-wrap{min-height:320px;}
+  .lab-side{min-width:0;}
+  .content{overflow-y:auto;}
+  .topbar .legend{display:none;}
+  .topbar h1{white-space:normal;}
+}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-badge">🎲</div>
+    <div>
+      <div class="chip">Grade 9 · Ch 7</div>
+      <h1>The Mathematics of Maybe — Introduction to Probability</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="legend">
+      <span><i style="background:var(--f-yellow)"></i>What you change</span>
+      <span><i style="background:var(--f-blue)"></i>Experimental · Data</span>
+      <span><i style="background:var(--f-green)"></i>Theoretical · Favourable</span>
+      <span><i style="background:var(--f-red)"></i>Latest random outcome</span>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <nav class="sidenav" id="sideNav"></nav>
+    <main class="content">
+      <div class="panel-head">
+        <div class="panel-badge" id="panelBadge">7.1</div>
+        <h2 id="panelTitle"></h2>
+        <p id="panelDesc"></p>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </main>
+  </div>
+</div>
+<script>
+const COL = {red:'#d9432b', blue:'#2f8fe0', green:'#1f9d55', yellow:'#d9a017', ink:'#132a44', muted:'#4c6178', mid:'#8195ab'};
+
+/* ---------------------------------------------------------------------
+   0. CANVAS HELPERS
+   --------------------------------------------------------------------- */
+function fitCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = Math.max(160, r.height);
+  if(canvas._w!==w || canvas._h!==h || canvas._dpr!==dpr){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas._w=w; canvas._h=h; canvas._dpr=dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||2;
+  if(dash) ctx.setLineDash(dash); else ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function arrowHead(ctx,x,y,ang,color,size){
+  size=size||7; ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,size*0.42); ctx.lineTo(-size,-size*0.42); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function vec(ctx,x1,y1,x2,y2,color,width){ line(ctx,x1,y1,x2,y2,color,width||2.6); arrowHead(ctx,x2,y2,Math.atan2(y2-y1,x2-x1),color,7); }
+function dimArrow(ctx,x,y1,y2,color){ line(ctx,x,y1,x,y2,color,1.6); arrowHead(ctx,x,y1,-Math.PI/2,color,5); arrowHead(ctx,x,y2,Math.PI/2,color,5); }
+function textAt(ctx,txt,x,y,opts){
+  opts=opts||{}; ctx.save();
+  ctx.font=(opts.weight||500)+' '+(opts.size||12)+'px Poppins, sans-serif';
+  ctx.fillStyle=opts.color||COL.ink; ctx.textAlign=opts.align||'left'; ctx.textBaseline=opts.baseline||'alphabetic';
+  if(opts.alpha!==undefined) ctx.globalAlpha=opts.alpha;
+  ctx.fillText(txt,x,y); ctx.restore();
+}
+function rect(ctx,x,y,w,h,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw===undefined?2.2:lw; if(fill){ctx.fillStyle=fill; ctx.fillRect(x,y,w,h);} if(lw!==0){ctx.strokeStyle=stroke; ctx.strokeRect(x,y,w,h);} ctx.restore(); }
+function circ(ctx,x,y,r,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; ctx.beginPath(); ctx.arc(x,y,Math.max(0.1,r),0,Math.PI*2); if(fill){ctx.fillStyle=fill; ctx.fill();} ctx.strokeStyle=stroke; ctx.stroke(); ctx.restore(); }
+function rrect(ctx,x,y,w,h,r){ r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function fmt(x,d){ if(!isFinite(x)) return '—'; d=d===undefined?2:d; return Number(x.toFixed(d)).toString(); }
+function gauss(){ return (Math.random()+Math.random()+Math.random()+Math.random()-2)*1.2247; }
+function hexRgb(h){ const n=parseInt(h.slice(1),16); return [n>>16&255, n>>8&255, n&255]; }
+function mixCol(a,b,t){ const A=hexRgb(a),B=hexRgb(b); t=clamp(t,0,1); return 'rgb('+A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')+')'; }
+function rampCol(stops,x){ // stops: [[pos,hex],...]
+  if(x<=stops[0][0]) return mixCol(stops[0][1],stops[0][1],0);
+  for(let i=1;i<stops.length;i++){ if(x<=stops[i][0]){ const a=stops[i-1],b=stops[i]; return mixCol(a[1],b[1],(x-a[0])/(b[0]-a[0])); } }
+  const l=stops[stops.length-1][1]; return mixCol(l,l,0);
+}
+
+/* ---------------------------------------------------------------------
+   0b. ANIMATION ENGINE
+   --------------------------------------------------------------------- */
+let activeStops = [];
+function stopAllLoops(){ activeStops.forEach(s=>{ try{ s(); }catch(e){} }); activeStops=[]; }
+function animLoop(tick){
+  let last = performance.now();
+  let raf;
+  function frame(now){
+    const dt = Math.max(0, Math.min(0.04, (now-last)/1000));
+    last = now;
+    tick(dt);
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const stop = ()=>cancelAnimationFrame(raf);
+  activeStops.push(stop);
+  return stop;
+}
+/** Exponential ease — frame-rate independent, always smooth. */
+function approach(cur,tgt,rate,dt){ return cur + (tgt-cur)*(1-Math.exp(-rate*dt)); }
+/** Spring-damper — gives natural overshoot and settle. */
+function springTo(state,target,k,damping,dt){
+  const acc = (target-state.x)*k - state.v*damping;
+  state.v += acc*dt;
+  state.x += state.v*dt;
+  return state.x;
+}
+function toggleWire(btns,cb){
+  btns.forEach(b=>b.onclick=()=>{ btns.forEach(x=>x.classList.remove('active')); b.classList.add('active'); cb(b); });
+}
+
+
+/* ---------------------------------------------------------------------
+   0c. PROBABILITY HELPERS — fractions, rolling coin / die (real arcs,
+       bounce, settle), charts. Everything is a line diagram.
+   --------------------------------------------------------------------- */
+function rng(seed){ let s=(seed>>>0)||1; return ()=>{ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/4294967296; }; }
+function smooth01(a,b,x){ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); }
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a||1; }
+function frac(n,d){ const g=gcd(n,d); return [n/g,d/g]; }
+function fracMul(a,b){ return frac(a[0]*b[0],a[1]*b[1]); }
+function fracAdd(a,b){ return frac(a[0]*b[1]+b[0]*a[1],a[1]*b[1]); }
+function fracStr(f){ return f[1]===1?String(f[0]):f[0]+'/'+f[1]; }
+function pickIdx(w){ let r=Math.random()*w.reduce((a,b)=>a+b,0); for(let i=0;i<w.length;i++){ r-=w[i]; if(r<0) return i; } return w.length-1; }
+function dashLine(ctx,x1,y1,x2,y2,col,w){ line(ctx,x1,y1,x2,y2,col,w||1.6,[6,5]); }
+function sideWord(p){ return p<=0?'Impossible':p>=1?'Certain':Math.abs(p-0.5)<1e-9?'Even chance':p<0.5?'Less likely':'More likely'; }
+
+/* 3×3 rotation matrices (row-major) */
+function rotX(a){ const c=Math.cos(a),s=Math.sin(a); return [1,0,0, 0,c,-s, 0,s,c]; }
+function rotY(a){ const c=Math.cos(a),s=Math.sin(a); return [c,0,s, 0,1,0, -s,0,c]; }
+function rotZ(a){ const c=Math.cos(a),s=Math.sin(a); return [c,-s,0, s,c,0, 0,0,1]; }
+function mm(A,B){ const o=new Array(9); for(let i=0;i<3;i++) for(let j=0;j<3;j++) o[i*3+j]=A[i*3]*B[j]+A[i*3+1]*B[3+j]+A[i*3+2]*B[6+j]; return o; }
+function mv(M,v){ return [M[0]*v[0]+M[1]*v[1]+M[2]*v[2], M[3]*v[0]+M[4]*v[1]+M[5]*v[2], M[6]*v[0]+M[7]*v[1]+M[8]*v[2]]; }
+function mtr(M){ return [M[0],M[3],M[6],M[1],M[4],M[7],M[2],M[5],M[8]]; }
+function axisMat(a,t){ const c=Math.cos(t),s=Math.sin(t),C=1-c,x=a[0],y=a[1],z=a[2];
+  return [c+x*x*C,x*y*C-z*s,x*z*C+y*s, y*x*C+z*s,c+y*y*C,y*z*C-x*s, z*x*C-y*s,z*y*C+x*s,c+z*z*C]; }
+function mat2quat(M){ const t=M[0]+M[4]+M[8]; let w,x,y,z,s;
+  if(t>0){ s=Math.sqrt(t+1)*2; w=s/4; x=(M[7]-M[5])/s; y=(M[2]-M[6])/s; z=(M[3]-M[1])/s; }
+  else if(M[0]>M[4]&&M[0]>M[8]){ s=Math.sqrt(1+M[0]-M[4]-M[8])*2; w=(M[7]-M[5])/s; x=s/4; y=(M[1]+M[3])/s; z=(M[2]+M[6])/s; }
+  else if(M[4]>M[8]){ s=Math.sqrt(1+M[4]-M[0]-M[8])*2; w=(M[2]-M[6])/s; x=(M[1]+M[3])/s; y=s/4; z=(M[5]+M[7])/s; }
+  else { s=Math.sqrt(1+M[8]-M[0]-M[4])*2; w=(M[3]-M[1])/s; x=(M[2]+M[6])/s; y=(M[5]+M[7])/s; z=s/4; }
+  return [w,x,y,z]; }
+
+/* ---------- the die: a real tumbling cube, drawn as a line diagram ---------- */
+const DFACE=[{n:[0,1,0],u:[1,0,0],v:[0,0,1],val:1},{n:[0,-1,0],u:[1,0,0],v:[0,0,1],val:6},
+             {n:[1,0,0],u:[0,1,0],v:[0,0,1],val:2},{n:[-1,0,0],u:[0,1,0],v:[0,0,1],val:5},
+             {n:[0,0,1],u:[1,0,0],v:[0,1,0],val:3},{n:[0,0,-1],u:[1,0,0],v:[0,1,0],val:4}];
+const PIPS={1:[[0,0]],2:[[-.5,.5],[.5,-.5]],3:[[-.5,.5],[0,0],[.5,-.5]],4:[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]],
+  5:[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5],[0,0]],6:[[-.5,-.55],[.5,-.55],[-.5,0],[.5,0],[-.5,.55],[.5,.55]]};
+function dieBase(n){ return n===1?rotX(0):n===6?rotX(Math.PI):n===2?rotZ(Math.PI/2):n===5?rotZ(-Math.PI/2):n===3?rotX(-Math.PI/2):rotX(Math.PI/2); }
+function drawDie(ctx,cx,cy,S,R,hl){
+  const M=mm(rotX(0.62),R);
+  DFACE.forEach(f=>{
+    const n=mv(M,f.n); if(n[2]<=0.001) return;
+    const P=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{ const p=mv(M,[ (f.n[0]+a*f.u[0]+b*f.v[0])*S, (f.n[1]+a*f.u[1]+b*f.v[1])*S, (f.n[2]+a*f.u[2]+b*f.v[2])*S ]); return [cx+p[0],cy-p[1]]; });
+    ctx.save(); ctx.lineJoin='round'; ctx.beginPath(); P.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath();
+    ctx.fillStyle=mixCol('#c9d6e6','#ffffff',n[2]*1.1); ctx.fill(); ctx.strokeStyle=COL.ink; ctx.lineWidth=Math.max(1.4,S*0.07); ctx.stroke(); ctx.restore();
+    const C=mv(M,[f.n[0]*S,f.n[1]*S,f.n[2]*S]), U=mv(M,[f.u[0]*S,f.u[1]*S,f.u[2]*S]), V=mv(M,[f.v[0]*S,f.v[1]*S,f.v[2]*S]);
+    ctx.save(); ctx.transform(U[0],-U[1],V[0],-V[1],cx+C[0],cy-C[1]); ctx.fillStyle=(hl===f.val)?COL.red:COL.ink;
+    PIPS[f.val].forEach(p=>{ ctx.beginPath(); ctx.arc(p[0],p[1],0.17,0,6.2832); ctx.fill(); }); ctx.restore();
+  });
+}
+
+/* ---------- roller: one coin or one die, thrown with real arcs ---------- */
+function newRoller(kind){ const r={kind,s:1,dur:1,res:kind==='coin'?0:1,prev:kind==='coin'?0:1,landed:true,cb:null};
+  r.Rcur=dieBase(1); r.Rf=r.Rcur; r.a0=0; r.aF=0; return r; }
+function rollerThrow(r,res,dur,cb){
+  r.prev=r.res; r.res=res; r.s=0; r.dur=dur; r.landed=false; r.cb=cb||null;
+  if(r.kind==='coin'){ const TP=Math.PI*2; r.a0=r.prev===0?0:Math.PI; const tg=res===0?0:Math.PI; const k=Math.max(1,Math.round(1+dur*5));
+    r.aF=r.a0+TP*k+(((tg-r.a0)%TP)+TP)%TP; }
+  else { r.R0=r.Rcur; r.Rf=mm(rotY(Math.random()*6.283),dieBase(res)); const q=mat2quat(mm(r.Rf,mtr(r.R0)));
+    const w=clamp(q[0],-1,1), sn=Math.sqrt(Math.max(0,1-w*w)); r.ax=sn<1e-5?[0,1,0]:[q[1]/sn,q[2]/sn,q[3]/sn];
+    r.angF=2*Math.acos(w)+Math.PI*2*Math.max(1,Math.round(dur*2.4)); }
+}
+function rollerStep(r,dt){ if(r.s>=1) return; r.s=Math.min(1,r.s+dt/r.dur);
+  if(!r.landed && r.s>=0.74){ r.landed=true; if(r.cb){ const c=r.cb; r.cb=null; c(r.res); } } }
+const FLIGHT=0.74;
+/* sz = coin radius / die half-side · Hpx = peak height of the arc */
+function drawRoller(ctx,r,x,gy,sz,Hpx){
+  const u=r.s; let h=0, b=0, sF=1;
+  if(u<1){ if(u<FLIGHT){ sF=u/FLIGHT; h=4*sF*(1-sF); } else { b=(u-FLIGHT)/(1-FLIGHT); h=0.13*Math.abs(Math.sin(b*Math.PI*2))*(1-b); } }
+  const lift=h*Hpx;
+  // ground shadow shrinks as the object rises
+  ctx.save(); ctx.globalAlpha=0.16*(1-clamp(lift/(Hpx*1.3+1),0,0.7)); ctx.fillStyle=COL.ink; ctx.beginPath(); ctx.ellipse(x,gy+2,sz*(1.05-0.35*clamp(lift/(Hpx+1),0,1)),sz*0.22,0,0,6.2832); ctx.fill(); ctx.restore();
+  if(r.kind==='coin'){
+    let a=r.aF;
+    if(u<1){ a = u<FLIGHT ? r.a0+(r.aF-r.a0)*sF : r.aF+0.5*(1-b)*(1-b)*Math.sin(b*26); }
+    const cs=Math.cos(a), face=cs>=0?0:1, cy=gy-sz*0.2-lift, ry=Math.max(sz*0.09,sz*Math.abs(cs)), th=sz*0.16;
+    const colr=face===0?COL.blue:COL.red;
+    ctx.save(); ctx.lineJoin='round';
+    ctx.beginPath(); ctx.ellipse(x,cy+th,sz,ry,0,0,6.2832); ctx.fillStyle='#dfe7f1'; ctx.fill(); ctx.strokeStyle=COL.ink; ctx.lineWidth=2.2; ctx.stroke();
+    ctx.fillStyle='#dfe7f1'; ctx.fillRect(x-sz,cy,sz*2,th); line(ctx,x-sz,cy,x-sz,cy+th,COL.ink,2.2); line(ctx,x+sz,cy,x+sz,cy+th,COL.ink,2.2);
+    ctx.beginPath(); ctx.ellipse(x,cy,sz,ry,0,0,6.2832); ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle=COL.ink; ctx.lineWidth=2.4; ctx.stroke();
+    ctx.translate(x,cy); ctx.scale(1,ry/sz);
+    ctx.beginPath(); ctx.arc(0,0,sz*0.78,0,6.2832); ctx.strokeStyle=colr; ctx.lineWidth=2; ctx.stroke();
+    ctx.fillStyle=colr; ctx.font='700 '+(sz*1.05)+'px Poppins, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(face===0?'H':'T',0,sz*0.04);
+    ctx.restore();
+  } else {
+    let R=r.Rf;
+    if(u<1){ if(u<FLIGHT) R=mm(axisMat(r.ax,r.angF*sF),r.R0); else R=mm(rotX(0.2*(1-b)*(1-b)*Math.sin(b*20)),r.Rf); }
+    r.Rcur=R;
+    drawDie(ctx,x,gy-sz*0.95-lift,sz,R,(r.landed)?r.res:-1);
+  }
+}
+
+/* ---------- charts ---------- */
+function niceX(n){ const s=[20,50,100,200,500,1000,2000,5000]; for(const v of s) if(n<=v) return v; return Math.ceil(n/5000)*5000; }
+/* running relative frequency vs number of trials */
+function convChart(ctx,x,y,w,h,data,theory,st,title,lab){
+  const pl=38, pb=22, pt=18, X0=x+pl, X1=x+w-8, Y0=y+h-pb, Y1=y+pt;
+  st.xmax=approach(st.xmax||20,niceX(data.length),4,0.016);
+  textAt(ctx,title,x+2,y+10,{size:11,weight:700,color:COL.muted});
+  [0,0.25,0.5,0.75,1].forEach(v=>{ const yy=lerp(Y0,Y1,v); line(ctx,X0,yy,X1,yy,'#e6edf5',1); textAt(ctx,fmt(v,2),X0-5,yy+4,{align:'right',size:10,color:COL.mid}); });
+  line(ctx,X0,Y0,X1,Y0,COL.ink,1.8); line(ctx,X0,Y0,X0,Y1,COL.ink,1.8);
+  [0,0.5,1].forEach(f=>textAt(ctx,String(Math.round(st.xmax*f)),lerp(X0,X1,f),Y0+15,{align:f===0?'left':f===1?'right':'center',size:10,color:COL.mid}));
+  const ty=lerp(Y0,Y1,theory); dashLine(ctx,X0,ty,X1,ty,COL.green,1.8);
+  textAt(ctx,(lab||'P')+' = '+fmt(theory,3),X1-2,ty-5,{align:'right',size:10.5,weight:700,color:COL.green});
+  const n=data.length; if(!n) return;
+  const step=Math.max(1,Math.floor(n/500));
+  ctx.save(); ctx.beginPath(); ctx.rect(X0,Y1-4,X1-X0,Y0-Y1+8); ctx.clip(); ctx.strokeStyle=COL.blue; ctx.lineWidth=2.2; ctx.lineJoin='round'; ctx.beginPath();
+  for(let i=0;i<n;i+=step){ const px=lerp(X0,X1,(i+1)/st.xmax), py=lerp(Y0,Y1,data[i]); i?ctx.lineTo(px,py):ctx.moveTo(px,py); }
+  const lx=lerp(X0,X1,n/st.xmax), ly=lerp(Y0,Y1,data[n-1]); ctx.lineTo(lx,ly); ctx.stroke(); ctx.restore();
+  circ(ctx,lx,ly,4.5,COL.red,COL.red,1); textAt(ctx,fmt(data[n-1],3),Math.min(lx+8,X1-30),ly-8,{size:11,weight:700,color:COL.red});
+}
+/* vertical bars (values 0..1 relative frequency), theory marks */
+function barChart(ctx,x,y,w,h,vals,labels,cols,theory,ymax,hl){
+  const pb=24, pt=20, Y0=y+h-pb, Y1=y+pt, n=vals.length, bw=w/n;
+  line(ctx,x,Y0,x+w,Y0,COL.ink,1.8);
+  [0,0.5,1].forEach(f=>{ const yy=lerp(Y0,Y1,f); if(f>0) line(ctx,x,yy,x+w,yy,'#e6edf5',1); textAt(ctx,fmt(ymax*f,2),x-4,yy+4,{align:'right',size:9.5,color:COL.mid}); });
+  vals.forEach((v,i)=>{ const bx=x+i*bw+bw*0.2, bh=(Y0-Y1)*clamp(v/ymax,0,1.05), t=Array.isArray(theory)?theory[i]:theory;
+    rect(ctx,bx,Y0-bh,bw*0.6,bh,cols[i]||COL.blue,hl===i?'rgba(47,143,224,0.28)':'rgba(47,143,224,0.12)',2);
+    if(t!==null&&t!==undefined){ const ty=lerp(Y0,Y1,t/ymax); line(ctx,bx-3,ty,bx+bw*0.6+3,ty,COL.green,2.4); }
+    textAt(ctx,labels[i],bx+bw*0.3,Y0+16,{align:'center',size:12,weight:700,color:hl===i?COL.yellow:COL.ink});
+    if(v>0) textAt(ctx,fmt(v,2),bx+bw*0.3,Y0-bh-5,{align:'center',size:10.5,weight:700,color:COL.blue});
+  });
+}
+function rcard(label,id,color,wide){ return `<div class="rcard${wide?' wide':''}"><div class="rlabel">${label}</div><div class="rval" id="${id}"${color?` style="color:var(--${color})"`:''}>—</div></div>`; }
+function setV(wrap,id,txt){ const e=wrap.querySelector('#'+id); if(e&&e.textContent!==txt) e.textContent=txt; }
+
+/* ---------------------------------------------------------------------
+   1. ACTIVITIES + ROUTER
+   --------------------------------------------------------------------- */
+const activities = [
+  { num:'7.1',  title:'The Probability Scale',  desc:'Change the deck · draw a card',            build: buildA1 },
+  { num:'7.2',  title:'Tossing a Coin',         desc:'Toss · watch the data settle',             build: ()=>buildRollLab('coin') },
+  { num:'7.3',  title:'Rolling a Die',          desc:'Roll · experimental vs theoretical',       build: ()=>buildRollLab('die') },
+  { num:'7.4',  title:'Picking a Letter',       desc:'Favourable ÷ possible outcomes',           build: buildA4 },
+  { num:'7.5',  title:'Sample & Population',    desc:'Ask a few · plan for many',                build: buildA5 },
+  { num:'7.6',  title:"Gambler's Fallacy",      desc:'Force a streak · the next toss is still fair', build: buildA6 },
+  { num:'7.7',  title:'Sample Space & Events',  desc:'List every outcome · shade the event',     build: buildA7 },
+  { num:'7.8',  title:'Tree Diagrams',          desc:'Walk the branches',                        build: buildA8 },
+  { num:'7.9',  title:'The Spinner',            desc:'Spin · count favourable sectors',          build: buildA9 },
+  { num:'7.10', title:'Dye on a Rectangle',     desc:'Drop · area ratio is the probability',     build: buildA10 },
+];
+let currentIndex = 0;
+function buildNav(){
+  const nav = document.getElementById('sideNav'); nav.innerHTML='';
+  activities.forEach((a,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'nav-item'+(i===currentIndex?' active':'');
+    btn.innerHTML = `<span class="n-num">${a.num}</span><span class="n-title">${a.title}</span>`;
+    btn.onclick = ()=>{ currentIndex=i; render(); };
+    nav.appendChild(btn);
+  });
+}
+function render(){
+  stopAllLoops(); buildNav();
+  const a = activities[currentIndex];
+  document.getElementById('panelBadge').textContent = a.num;
+  document.getElementById('panelTitle').textContent = a.title;
+  document.getElementById('panelDesc').textContent = a.desc||'';
+  const body = document.getElementById('panelBody'); body.innerHTML=''; body.appendChild(a.build());
+}
+function labShell(){
+  const wrap=document.createElement('div'); wrap.className='lab-view';
+  wrap.innerHTML = `<div class="lab-canvas-wrap"><canvas></canvas></div><div class="lab-side"></div>`;
+  return wrap;
+}
+
+/* =====================================================================
+   7.1 THE PROBABILITY SCALE  (Fig. 7.1)
+   Six cards, k of them green.  P(green) = k/6.  The deck is shuffled with
+   cards sliding on springs; one card lifts out and flips.
+   ===================================================================== */
+function drawCard(ctx,cx,cy,cw,ch,sx,kind,glow){
+  ctx.save(); ctx.translate(cx,cy); ctx.scale(Math.max(0.03,sx),1);
+  rrect(ctx,-cw/2,-ch/2,cw,ch,9);
+  if(kind==='B'){ ctx.fillStyle=COL.ink; ctx.fill(); ctx.strokeStyle=COL.ink; ctx.lineWidth=2.4; ctx.stroke();
+    ctx.save(); rrect(ctx,-cw/2+6,-ch/2+6,cw-12,ch-12,5); ctx.strokeStyle='rgba(255,255,255,0.55)'; ctx.lineWidth=1.4; ctx.stroke(); ctx.clip();
+    ctx.beginPath(); for(let q=-ch;q<cw+ch;q+=12){ ctx.moveTo(-cw/2+q,-ch/2); ctx.lineTo(-cw/2+q-ch,ch/2); } ctx.strokeStyle='rgba(255,255,255,0.28)'; ctx.stroke(); ctx.restore();
+  } else if(kind==='T'){ ctx.fillStyle='#e6f6ec'; ctx.fill(); ctx.strokeStyle=COL.green; ctx.lineWidth=3; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,-ch*0.2); ctx.lineTo(cw*0.2,0); ctx.lineTo(0,ch*0.2); ctx.lineTo(-cw*0.2,0); ctx.closePath(); ctx.strokeStyle=COL.green; ctx.lineWidth=2.6; ctx.stroke();
+  } else { ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle=COL.ink; ctx.lineWidth=2.4; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-cw*0.2,-ch*0.12); ctx.lineTo(cw*0.2,-ch*0.12); ctx.moveTo(-cw*0.2,0); ctx.lineTo(cw*0.2,0); ctx.moveTo(-cw*0.2,ch*0.12); ctx.lineTo(cw*0.2,ch*0.12); ctx.strokeStyle=COL.mid; ctx.lineWidth=2; ctx.stroke(); }
+  if(glow){ rrect(ctx,-cw/2-4,-ch/2-4,cw+8,ch+8,12); ctx.strokeStyle=COL.red; ctx.lineWidth=3.2; ctx.stroke(); }
+  ctx.restore();
+}
+function buildA1(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML = `
+    <div class="control-group"><label>Green cards <span class="val" id="kV"></span></label><input type="range" id="kR" min="0" max="6" step="1" value="2"></div>
+    <div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="d1">▶ Draw ×1</button><button class="toggle-btn navy" id="d20" style="margin-top:0">Draw ×20</button></div>
+      <button class="toggle-btn" id="rs" style="width:100%;margin-top:6px">Reset tally</button></div>
+    <div class="control-group"><div class="result-cards">${rcard('P (green)','pT','f-green')}${rcard('Meaning','pW')}${rcard('Draws','pN')}${rcard('Green so far','pE','f-blue')}</div></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), kR=$('#kR');
+  let k=2, init=false, pending=0, D=null, tally={n:0,hit:0};
+  const cards=[...Array(6)].map((_,i)=>({i,slot:i,sx:{x:0,v:0},sy:{x:0,v:0},lift:{x:0,v:0},liftT:0,f:i<2?1:0,tgt:i<2?1:0,delay:0,fd:0,fdT:0}));
+  const Pm={x:2/6,v:0}, Em={x:0,v:0};
+  kR.oninput=()=>{ k=+kR.value; cards.forEach(c=>{ c.tgt=c.i<k?1:0; c.delay=Math.abs(c.i-(k-0.5))*0.06; }); tally={n:0,hit:0}; };
+  $('#d1').onclick=()=>{ pending++; };
+  $('#d20').onclick=()=>{ pending+=20; };
+  $('#rs').onclick=()=>{ tally={n:0,hit:0}; };
+  function perm(){ const a=[0,1,2,3,4,5]; for(let i=5;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } cards.forEach((c,i)=>c.slot=a[i]); }
+  function startDraw(sp){ D={t:0,sp,stage:0,card:null}; }
+  animLoop((dt)=>{
+    if(!D && pending>0){ const sp=pending>1?12:1; pending--; startDraw(sp); }
+    kR.disabled=!!D||pending>0; $('#kV').textContent=k+' of 6';
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const spc=Math.min(w/7.2,128), cw=spc*0.78, ch=cw*1.42, cy=h*0.3, sxOf=j=>w/2+(j-2.5)*spc;
+    if(D){ D.t+=dt*D.sp; const T=D.t;
+      if(T>=0 && D.stage<1){ D.stage=1; cards.forEach(c=>c.fdT=1); }
+      if(T>=0.45 && D.stage<2){ D.stage=2; perm(); }
+      if(T>=1.0 && D.stage<3){ D.stage=3; perm(); }
+      if(T>=1.55 && D.stage<4){ D.stage=4; perm(); }
+      if(T>=2.15 && D.stage<5){ D.stage=5; const p=Math.floor(Math.random()*6); D.card=cards.find(c=>c.slot===p); D.card.liftT=-ch*0.75; D.card.fdT=0; }
+      if(T>=3.0 && D.stage<6){ D.stage=6; tally.n++; if(D.card.tgt) tally.hit++; D.res=D.card.tgt; }
+      if(T>=3.7 && D.stage<7){ D.stage=7; cards.forEach(c=>{ c.slot=c.i; c.fdT=0; c.liftT=0; }); }
+      if(T>=4.5){ D=null; }
+    }
+    const sp=D?D.sp:1;
+    cards.forEach(c=>{
+      const tx=sxOf(c.slot);
+      if(!init){ c.sx.x=tx; }
+      if(sp>1){ c.sx.x=approach(c.sx.x,tx,34,dt); c.lift.x=approach(c.lift.x,c.liftT,34,dt); } else { springTo(c.sx,tx,150,19,dt); springTo(c.lift,c.liftT,110,12,dt); }
+      const dist=Math.abs(tx-c.sx.x); c.sy.x=-Math.min(46,dist*0.32);
+      if(c.delay>0) c.delay-=dt; else if(c.f!==c.tgt){ c.f+=Math.sign(c.tgt-c.f)*dt*3.6; if(Math.abs(c.f-c.tgt)<0.05) c.f=c.tgt; }
+      c.fd+=clamp(c.fdT-c.fd,-dt*5*sp,dt*5*sp);
+    });
+    init=true;
+    [...cards].sort((a,b)=>(a===(D&&D.card))-(b===(D&&D.card))).forEach(c=>{
+      const back=c.fd>0.5, kind=back?'B':(c.f>0.5?'T':'O'), scx=Math.abs(Math.cos(Math.PI*c.fd))*Math.abs(Math.cos(Math.PI*c.f));
+      const glow=D&&D.card===c&&D.stage>=6;
+      drawCard(ctx,c.sx.x,cy+c.sy.x+c.lift.x,cw,ch,scx,kind,glow);
+    });
+    if(D&&D.card&&D.stage>=6){ const c=D.card; textAt(ctx,D.res?'Green!':'Not green',c.sx.x,cy+c.lift.x-ch/2-14,{align:'center',size:15,weight:700,color:COL.red}); }
+    textAt(ctx,k+' of 6 cards are green',w/2,cy+ch*0.5+34+0,{align:'center',size:13,weight:600,color:COL.muted});
+
+    /* probability scale */
+    const x0=w*0.1, x1=w*0.9, sy=h*0.78, P=k/6, xo=v=>lerp(x0,x1,v);
+    springTo(Pm,P,90,13,dt);
+    const rel=tally.n?tally.hit/tally.n:0; Em.x=approach(Em.x,rel,6,dt);
+    [[0,'Impossible'],[0.25,'Less likely'],[0.5,'Even chance'],[0.75,'More likely'],[1,'Certain']].forEach(([v,s])=>{
+      const on=sideWord(P)===s; line(ctx,xo(v),sy-8,xo(v),sy+8,on?COL.green:COL.ink,on?3:2);
+      textAt(ctx,s,xo(v),sy+30,{align:'center',size:on?13:11.5,weight:on?700:500,color:on?COL.green:COL.muted});
+      textAt(ctx,fmt(v,2).replace('0.25','¼').replace('0.75','¾').replace('0.5','½'),xo(v),sy+46,{align:'center',size:11,color:COL.mid}); });
+    line(ctx,x0,sy,x1,sy,COL.ink,3.2);
+    for(let q=0;q<=6;q++) circ(ctx,xo(q/6),sy,q/6===P?5:3,COL.ink,q/6===P?COL.green:'#fff',2);
+    const mx=xo(clamp(Pm.x,0,1)); vec(ctx,mx,sy-62,mx,sy-9,COL.green,3.4);
+    textAt(ctx,'P = '+k+'/6 = '+fmt(P,2),mx,sy-70,{align:'center',size:14,weight:700,color:COL.green});
+    if(tally.n){ const ex=xo(clamp(Em.x,0,1)); arrowHead(ctx,ex,sy+9,-Math.PI/2,COL.blue,10); line(ctx,ex,sy+9,ex,sy+20,COL.blue,2.6);
+      textAt(ctx,'data '+fmt(rel,2),ex,sy+68,{align:'center',size:12,weight:700,color:COL.blue}); }
+
+    setV(wrap,'pT',k+'/6 = '+fmt(P,2)); setV(wrap,'pW',sideWord(P)); setV(wrap,'pN',String(tally.n));
+    setV(wrap,'pE',tally.n?tally.hit+'/'+tally.n+' = '+fmt(rel,2):'—');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   7.2 COIN / 7.3 DIE — repeated trials
+   Experimental probability = times event occurred ÷ trials.
+   Textbook checks: 8 fours in 50 rolls → 0.16 (Ex. 2); P(4) = 1/6 ≈ 0.167 (Ex. 3).
+   ===================================================================== */
+function buildRollLab(kind){
+  const coin=kind==='coin', nF=coin?2:6;
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML = (coin?`
+    <div class="control-group"><label style="margin-bottom:6px;">Coin</label>
+      <div class="toggle-group" id="biasB"><button class="toggle-btn active" data-p="0.5">Fair</button><button class="toggle-btn" data-p="0.7">Biased</button></div></div>`:`
+    <div class="control-group"><label style="margin-bottom:6px;">Follow the number</label>
+      <div class="toggle-group" id="trkB">${[1,2,3,4,5,6].map(i=>`<button class="toggle-btn${i===4?' active':''}" data-n="${i}">${i}</button>`).join('')}</div></div>`)+`
+    <div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="t1">${coin?'Toss':'Roll'} ×1</button><button class="toggle-btn navy" id="t10" style="margin-top:0">×10</button><button class="toggle-btn navy" id="t100" style="margin-top:0">×100</button></div>
+      <button class="toggle-btn" id="rs" style="width:100%;margin-top:6px">Reset</button></div>
+    <div class="control-group"><div class="result-cards">
+      ${coin?rcard('Heads','c0','f-blue')+rcard('Tails','c1','f-red'):rcard('Followed','c0','f-blue')+rcard('Others','c1')}
+      ${rcard('Trials','cN')}${rcard('Relative frequency','cF','f-blue')}${rcard('Theoretical','cT','f-green',true)}</div>
+      <p class="hint">${coin?'P(H) = heads ÷ tosses':'P = times it came up ÷ rolls'}</p></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const R=newRoller(kind);
+  let pH=0.5, track=4, pending=0, cs={xmax:20};
+  let counts=new Array(nF).fill(0), seq=[], conv=[], disp=new Array(nF).fill(0);
+  const reset=()=>{ counts=new Array(nF).fill(0); seq=[]; conv=[]; };
+  const trackIdx=()=>coin?0:track-1;
+  const recompute=()=>{ conv=[]; const c=new Array(nF).fill(0); seq.forEach((r,i)=>{ c[r]++; conv.push(c[trackIdx()]/(i+1)); }); };
+  if(coin) toggleWire(wrap.querySelectorAll('#biasB button'),b=>{ pH=+b.dataset.p; reset(); });
+  else toggleWire(wrap.querySelectorAll('#trkB button'),b=>{ track=+b.dataset.n; recompute(); });
+  $('#t1').onclick=()=>pending+=1; $('#t10').onclick=()=>pending+=10; $('#t100').onclick=()=>pending+=100; $('#rs').onclick=()=>{ pending=0; reset(); };
+  const gen=()=>coin?(Math.random()<pH?0:1):Math.floor(Math.random()*6)+1;
+  function record(res){ const i=coin?res:res-1; counts[i]++; seq.push(i); conv.push(counts[trackIdx()]/seq.length); }
+  animLoop((dt)=>{
+    if(R.s>=1 && pending>0){ pending--; const dur=clamp(1.25/(1+pending*0.35),0.07,1.25); rollerThrow(R,gen(),dur,record); }
+    rollerStep(R,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const gy=h*0.4, hs=h*0.3;
+    // table + toss arc ghost
+    line(ctx,w*0.06,gy+6,w*0.94,gy+6,COL.ink,2.6); for(let q=0;q<26;q++){ const xx=w*0.06+q*(w*0.88)/25; line(ctx,xx,gy+6,xx-8,gy+16,COL.mid,1.2); }
+    drawRoller(ctx,R,w/2,gy,coin?Math.min(46,h*0.085):Math.min(40,h*0.075),hs);
+    if(R.s<1&&R.s<FLIGHT){ const sF=R.s/FLIGHT; ctx.save(); ctx.setLineDash([3,6]); ctx.strokeStyle=COL.mid; ctx.lineWidth=1.4; ctx.beginPath(); for(let q=0;q<=sF;q+=0.04){ const yy=gy-4*q*(1-q)*hs; q?ctx.lineTo(w/2,yy):ctx.moveTo(w/2,yy); } ctx.stroke(); ctx.restore(); }
+    // latest sequence strip
+    const nShow=Math.min(seq.length,Math.floor((w*0.88)/24)), s0=seq.length-nShow;
+    for(let q=0;q<nShow;q++){ const v=seq[s0+q], xx=w*0.06+q*24+10, last=q===nShow-1;
+      circ(ctx,xx,22,9,last?COL.red:(coin?(v===0?COL.blue:COL.red):COL.ink),'#fff',last?3:1.6);
+      textAt(ctx,coin?(v===0?'H':'T'):String(v+1),xx,26,{align:'center',size:10.5,weight:700,color:last?COL.red:(coin?(v===0?COL.blue:COL.red):COL.ink)}); }
+    // bottom: bars + convergence
+    const by=h*0.52, bh=h*0.46, n=seq.length, bw=Math.min(w*0.4,420);
+    for(let i=0;i<nF;i++) disp[i]=approach(disp[i],n?counts[i]/n:0,8,dt);
+    const th=coin?[0.5,0.5]:new Array(6).fill(1/6);
+    textAt(ctx,'Relative frequency of each outcome',w*0.06,by+10,{size:11,weight:700,color:COL.muted});
+    barChart(ctx,w*0.06+26,by+8,bw,bh-6,disp,coin?['H','T']:['1','2','3','4','5','6'],coin?[COL.blue,COL.red]:new Array(6).fill(COL.blue),th,1,coin?-1:trackIdx());
+    const cx0=w*0.06+bw+60;
+    convChart(ctx,cx0,by,w*0.94-cx0,bh,conv,coin?0.5:1/6,cs,coin?'Heads ÷ tosses':'Number '+track+' ÷ rolls',coin?'P(H)':'P');
+    const fr=n?counts[trackIdx()]/n:0;
+    setV(wrap,'c0',String(counts[trackIdx()])); setV(wrap,'c1',String(n-counts[trackIdx()])); setV(wrap,'cN',String(n));
+    setV(wrap,'cF',n?counts[trackIdx()]+'/'+n+' = '+fmt(fr,3):'—'); setV(wrap,'cT',coin?'1/2 = 0.5':'1/6 ≈ 0.167');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   7.4 PICKING A LETTER   (Ex. 4: B in PROBABILITY → 2/11 ≈ 0.182; Ex. 8: PEACE)
+   ===================================================================== */
+function buildA4(){
+  const wrap=labShell(), WORDS=['PROBABILITY','PEACE','MATHEMATICS'];
+  wrap.querySelector('.lab-side').innerHTML = `
+    <div class="control-group"><label style="margin-bottom:6px;">Word</label><div class="toggle-group" id="wB">${WORDS.map((s,i)=>`<button class="toggle-btn small${i?'':' active'}" data-w="${i}">${s}</button>`).join('')}</div></div>
+    <div class="control-group"><label style="margin-bottom:2px;">Favourable letters</label><div class="chip-wrap" id="lB"></div></div>
+    <div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="p1">▶ Pick ×1</button><button class="toggle-btn navy" id="p20" style="margin-top:0">×20</button></div></div>
+    <div class="control-group"><div class="result-cards">${rcard('n(S)','nS')}${rcard('n(E)','nE','f-green')}${rcard('P(E)','pE','f-green')}${rcard('Data','pD','f-blue')}</div></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  let word=WORDS[0], ev=new Set(['B']), pending=0, counts=[], tot=0, hits=0, last=-1, hop=null, t=0;
+  const px={x:0,v:0}; let tiles=[], init=false;
+  function setWord(i){ word=WORDS[i]; const ls=[...new Set(word)]; ev=new Set([ls.includes('B')?'B':ls.includes('E')?'E':ls[0]]); buildChips(); resetData(); }
+  function resetData(){ counts=new Array(word.length).fill(0); tot=0; hits=0; last=-1; hop=null; pending=0; tiles=[...word].map(()=>({x:0,v:0})); }
+  function buildChips(){ const box=$('#lB'); box.innerHTML=''; [...new Set(word)].forEach(L=>{ const b=document.createElement('button'); b.className='chip-btn'+(ev.has(L)?' active':''); b.textContent=L;
+    b.onclick=()=>{ if(ev.has(L)){ if(ev.size>1) ev.delete(L); } else ev.add(L); b.classList.toggle('active',ev.has(L)); resetData(); }; box.appendChild(b); }); }
+  toggleWire(wrap.querySelectorAll('#wB button'),b=>setWord(+b.dataset.w));
+  $('#p1').onclick=()=>pending+=1; $('#p20').onclick=()=>pending+=20;
+  resetData(); buildChips();
+  function startHop(fast){ const n=word.length, fin=Math.floor(Math.random()*n), m=fast?3:13+Math.floor(Math.random()*6), sc=fast?0.1:1, path=[], times=[]; let tt=0;
+    for(let j=0;j<m;j++){ path.push(j===m-1?fin:Math.floor(Math.random()*n)); tt+=(0.05+0.34*Math.pow(j/m,2.2))*sc; times.push(tt); }
+    hop={path,times,t:0,i:0,fin,sc,done:false}; }
+  animLoop((dt)=>{
+    t+=dt;
+    if(!hop && pending>0){ const f=pending>1; pending--; startHop(f); }
+    const n=word.length, {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const gap=8, tw=Math.min(78,(w*0.92)/n-gap), th=tw*1.2, tot0=n*(tw+gap)-gap, sx=(w-tot0)/2, ty=h*0.36;
+    const cx=i=>sx+i*(tw+gap)+tw/2;
+    let under=-1;
+    if(hop){ hop.t+=dt; while(hop.i<hop.path.length && hop.t>=hop.times[hop.i]) { hop.i++; }
+      const ci=Math.min(hop.i,hop.path.length-1); under=hop.path[ci];
+      if(hop.i>=hop.path.length && !hop.done && hop.t>hop.times[hop.times.length-1]+0.25*hop.sc){ hop.done=true; const L=word[hop.fin]; counts[hop.fin]++; tot++; if(ev.has(L)) hits++; last=hop.fin; }
+      if(hop.done && hop.t>hop.times[hop.times.length-1]+1.1*hop.sc+0.05) hop=null; }
+    const tgtX=under>=0?cx(under):(last>=0?cx(last):w/2);
+    if(!init){ px.x=tgtX; init=true; }
+    if(hop&&hop.sc<1) px.x=approach(px.x,tgtX,40,dt); else springTo(px,tgtX,260,24,dt);
+    const mx=Math.max(4,...counts);
+    for(let i=0;i<n;i++){
+      const L=word[i], fav=ev.has(L), isU=(hop&&!hop.done&&i===under)||(hop&&hop.done&&i===hop.fin)||(!hop&&i===last);
+      springTo(tiles[i],isU?(hop&&hop.done||!hop?-18:-9):0,240,20,dt);
+      const x=cx(i)-tw/2, y=ty-th/2+tiles[i].x;
+      ctx.save(); rrect(ctx,x,y,tw,th,9); ctx.fillStyle=fav?'#e6f6ec':'#fff'; ctx.fill(); ctx.strokeStyle=(!hop||hop.done)&&i===last?COL.red:(fav?COL.green:COL.ink); ctx.lineWidth=(!hop||hop.done)&&i===last?4:2.6; ctx.stroke(); ctx.restore();
+      textAt(ctx,L,cx(i),y+th*0.66,{align:'center',size:tw*0.62,weight:700,color:fav?COL.green:COL.ink});
+      const bh=(counts[i]/mx)*h*0.2; line(ctx,cx(i),ty+th/2+10,cx(i),ty+th/2+10,COL.blue,1);
+      rect(ctx,cx(i)-tw*0.22,ty+th/2+20,tw*0.44,bh,COL.blue,'rgba(47,143,224,0.16)',2);
+      if(counts[i]) textAt(ctx,String(counts[i]),cx(i),ty+th/2+16,{align:'center',size:11,weight:700,color:COL.blue});
+    }
+    // pointer
+    const py=ty-th/2-28;
+    ctx.save(); ctx.fillStyle=COL.red; ctx.beginPath(); ctx.moveTo(px.x,py+22); ctx.lineTo(px.x-10,py); ctx.lineTo(px.x+10,py); ctx.closePath(); ctx.fill(); ctx.restore();
+    line(ctx,px.x,py-6,px.x,py,COL.red,3);
+    // ratio strip: n(E) green cells of n(S)
+    const k=[...word].filter(c=>ev.has(c)).length, rw=Math.min(w*0.7,n*46), rx=(w-rw)/2, ry=h*0.82, cw=rw/n;
+    for(let i=0;i<n;i++) rect(ctx,rx+i*cw,ry,cw,26,ev.has(word[i])?COL.green:COL.ink,ev.has(word[i])?'rgba(31,157,85,0.28)':'#fff',2);
+    textAt(ctx,'favourable '+k+' of '+n+' possible',w/2,ry+50,{align:'center',size:13,weight:700,color:COL.green});
+    setV(wrap,'nS',String(n)); setV(wrap,'nE',String(k)); const f=frac(k,n);
+    setV(wrap,'pE',(f[1]===n?k+'/'+n:k+'/'+n+' = '+fracStr(f))+' ≈ '+fmt(k/n,3)); setV(wrap,'pD',tot?hits+'/'+tot+' = '+fmt(hits/tot,3):'—');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   7.5 SAMPLE & POPULATION   (Ex. 5: 20 of 50 like mango → 0.4 → ≈600 of 1500)
+   Tokens fly from the 1500-student school into stacks; estimate = P × 1500.
+   ===================================================================== */
+const FRUIT=['Mango','Apple','Banana','Grapes'], FRUITC=[COL.yellow,COL.red,COL.green,COL.blue];
+const SCHOOL=(()=>{
+  const R=rng(41), sh=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(R()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const mk=c=>c.flatMap((n,f)=>new Array(n).fill(f));
+  const pop=sh(mk([20,15,10,5])).concat(sh(mk([580,435,290,145])));
+  for(let r=1;r<=5;r++) for(let c=0;c<50;c++){ const i=r*50+c; if(pop[i]!==0 && R()<0.55){ for(let tries=0;tries<400;tries++){ const j=(15+Math.floor(R()*15))*50+Math.floor(R()*50); if(pop[j]===0){ pop[j]=pop[i]; pop[i]=0; break; } } } }
+  return pop;
+})();
+function buildA5(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML = `
+    <div class="control-group"><label>Students asked <span class="val" id="nV"></span></label><input type="range" id="nR" min="10" max="300" step="10" value="50"></div>
+    <div class="control-group"><label style="margin-bottom:6px;">Who do you ask?</label>
+      <div class="toggle-group" id="mB"><button class="toggle-btn active" data-m="r">Anyone in school</button><button class="toggle-btn" data-m="f">First rows only</button></div>
+      <button class="toggle-btn play" id="go" style="width:100%;margin-top:9px;padding:9px;">▶ Take sample</button></div>
+    <div class="control-group"><div class="result-cards">${rcard('Sample size','sN')}${rcard('P (mango)','sP','f-blue')}${rcard('Buy mangoes (est.)','sE','f-blue')}${rcard('True need','sT','f-green')}</div>
+      <p class="hint">estimate = P × 1500</p></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), nR=$('#nR');
+  let mode='r', S=null, T=0;
+  toggleWire(wrap.querySelectorAll('#mB button'),b=>mode=b.dataset.m);
+  $('#go').onclick=()=>{
+    const n=+nR.value; let idx;
+    if(mode==='f') idx=[...Array(n).keys()]; else { const a=[...Array(1500).keys()]; for(let i=0;i<n;i++){ const j=i+Math.floor(Math.random()*(1500-i)); [a[i],a[j]]=[a[j],a[i]]; } idx=a.slice(0,n); }
+    const cnt=[0,0,0,0]; idx.forEach(i=>cnt[SCHOOL[i]]++);
+    const seen=[0,0,0,0]; const tok=idx.map((i,q)=>{ const f=SCHOOL[i]; return {i,f,j:seen[f]++,ts:q*(1.3/n)}; });
+    S={n,cnt,tok}; T=0;
+  };
+  animLoop((dt)=>{
+    $('#nV').textContent=nR.value; T+=dt;
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const gl=w*0.06, gw=w*0.88, dx=gw/50, dy=Math.min(dx,(h*0.4)/30), gt=h*0.07, r0=Math.min(dx,dy)*0.36;
+    const dotXY=i=>[gl+(i%50)*dx+dx/2, gt+Math.floor(i/50)*dy+dy/2];
+    textAt(ctx,'School — 1500 students (each row is a class of 50)',gl,gt-8,{size:11,weight:700,color:COL.muted});
+    const sel=new Set(S?S.tok.map(t=>t.i):[]);
+    for(let i=0;i<1500;i++){ const [x,y]=dotXY(i); ctx.beginPath(); ctx.arc(x,y,r0,0,6.2832);
+      if(sel.has(i)){ ctx.strokeStyle=FRUITC[SCHOOL[i]]; ctx.lineWidth=1.2; ctx.stroke(); } else { ctx.fillStyle=FRUITC[SCHOOL[i]]; ctx.globalAlpha=0.78; ctx.fill(); ctx.globalAlpha=1; } }
+    line(ctx,gl-6,gt,gl-6,gt+dy,COL.yellow,4); textAt(ctx,'my class',gl-10,gt+dy*0.7,{align:'right',size:10,weight:700,color:COL.yellow});
+    // tray with four stacks
+    const ty0=h*0.58, ty1=h*0.86, cw=gw/4;
+    line(ctx,gl,ty1,gl+gw,ty1,COL.ink,2.4);
+    const mx=S?Math.max(...S.cnt,1):1, th=Math.min(11,(ty1-ty0-14)/mx);
+    for(let f=0;f<4;f++){ const cx=gl+cw*f+cw/2; textAt(ctx,FRUIT[f],cx,ty1+18,{align:'center',size:12.5,weight:700,color:FRUITC[f]}); }
+    if(S){
+      let landed=[0,0,0,0];
+      S.tok.forEach(tk=>{
+        const [x0,y0]=dotXY(tk.i), tx=gl+cw*tk.f+cw/2, tyy=ty1-(tk.j+0.5)*th;
+        const s=clamp((T-tk.ts)/0.8,0,1), e=s*s*(3-2*s);
+        if(s<=0) return;
+        const x=lerp(x0,tx,e), y=lerp(y0,tyy,e)-Math.sin(Math.PI*e)*70;
+        if(s<1){ circ(ctx,x,y,r0*2.2,FRUITC[tk.f],'#fff',2.2); }
+        else { landed[tk.f]++; rect(ctx,tx-cw*0.2,tyy-th*0.43,cw*0.4,th*0.86,FRUITC[tk.f],'rgba(255,255,255,0.7)',1.6); }
+      });
+      const done=T>1.3+0.8;
+      for(let f=0;f<4;f++){ const cx=gl+cw*f+cw/2, top=ty1-S.cnt[f]*th;
+        if(landed[f]>0) textAt(ctx,String(landed[f]),cx,ty1-landed[f]*th-6,{align:'center',size:12,weight:700,color:FRUITC[f]});
+        if(done){ const est=Math.round(S.cnt[f]/S.n*1500), tru=SCHOOL.filter(v=>v===f).length;
+          textAt(ctx,'≈ '+est,cx,ty1+36,{align:'center',size:13,weight:700,color:COL.blue}); textAt(ctx,'true '+tru,cx,ty1+52,{align:'center',size:11,weight:600,color:COL.green}); } }
+      textAt(ctx,'Sample of '+S.n+' → estimated need for 1500 students',w/2,ty0-8,{align:'center',size:12,weight:700,color:COL.blue});
+      if(T>2.1){ setV(wrap,'sN',String(S.n)); setV(wrap,'sP',S.cnt[0]+'/'+S.n+' = '+fmt(S.cnt[0]/S.n,2)); setV(wrap,'sE','≈ '+Math.round(S.cnt[0]/S.n*1500)); setV(wrap,'sT','600'); }
+    } else { setV(wrap,'sN','—'); setV(wrap,'sP','—'); setV(wrap,'sE','—'); setV(wrap,'sT','600'); }
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   7.6 GAMBLER'S FALLACY  (Ex. 6: three 6s in a row — P(6) is still 1/6)
+   A streak is forced, then the next throw is made.  Many repeats show the
+   next throw ignores the streak.
+   ===================================================================== */
+function buildA6(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML = `
+    <div class="control-group"><label style="margin-bottom:6px;">Object</label><div class="toggle-group" id="oB"><button class="toggle-btn active" data-o="coin">Coin</button><button class="toggle-btn" data-o="die">Die</button></div></div>
+    <div class="control-group"><label>Streak forced <span class="val" id="sV"></span></label><input type="range" id="sR" min="1" max="8" step="1" value="6"></div>
+    <div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="r1">▶ Next ×1</button><button class="toggle-btn navy" id="r25" style="margin-top:0">×25</button><button class="toggle-btn navy" id="r100" style="margin-top:0">×100</button></div>
+      <button class="toggle-btn" id="rs" style="width:100%;margin-top:6px">Reset</button></div>
+    <div class="control-group"><div class="result-cards">${rcard('Trials','gN')}${rcard('Same again','gS','f-blue')}${rcard('Theory','gT','f-green')}${rcard('Last','gL','f-red')}</div></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), sR=$('#sR');
+  let obj='coin', R=newRoller('coin'), streak=6, pending=0, tr=null, n=0, same=0, conv=[], disp=[0,0], cs={xmax:20}, last=null;
+  const reset=()=>{ n=0; same=0; conv=[]; last=null; pending=0; tr=null; R=newRoller(obj); };
+  toggleWire(wrap.querySelectorAll('#oB button'),b=>{ obj=b.dataset.o; reset(); });
+  sR.oninput=()=>{ streak=+sR.value; reset(); };
+  $('#r1').onclick=()=>pending+=1; $('#r25').onclick=()=>pending+=25; $('#r100').onclick=()=>pending+=100; $('#rs').onclick=reset;
+  animLoop((dt)=>{
+    $('#sV').textContent=streak+(obj==='coin'?' heads':' sixes');
+    const coin=obj==='coin', pS=coin?0.5:1/6;
+    if(!tr && pending>0){ const sp=pending>1?(pending>30?14:7):1; pending--; tr={ph:0,t:0,shown:0,sp,res:null}; }
+    if(tr){ tr.t+=dt*tr.sp;
+      if(tr.ph===0){ const want=Math.floor(tr.t/0.2)+0; tr.shown=Math.min(streak,want); if(tr.shown>=streak && tr.t>streak*0.2+0.25){ tr.ph=1;
+        const res=coin?(Math.random()<0.5?0:1):Math.floor(Math.random()*6)+1; rollerThrow(R,res,1.25/tr.sp,(r)=>{ tr.res=r; const sm=coin?r===0:r===6; n++; if(sm) same++; conv.push(same/n); last=r; }); } }
+      else if(tr.ph===1){ if(R.s>=1){ tr.ph=2; tr.t=0; } }
+      else if(tr.ph===2){ if(tr.t>0.9) tr=null; } }
+    rollerStep(R,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    // streak chips
+    const cwid=Math.min(40,(w*0.88)/(streak+1)), x0=w/2-((streak+1)*cwid)/2+cwid/2, cy=h*0.1;
+    for(let i=0;i<=streak;i++){ const x=x0+i*cwid, isN=i===streak;
+      if(!isN){ const on=tr?(tr.ph>0?true:i<tr.shown):false; if(!on) { circ(ctx,x,cy,cwid*0.36,'#dbe4f0','#fff',1.4); continue; }
+        const age=tr&&tr.ph===0?clamp(tr.t-i*0.2,0,0.3)/0.3:1, sc=1+0.35*Math.sin(Math.PI*clamp(age,0,1));
+        circ(ctx,x,cy,cwid*0.36*sc,coin?COL.blue:COL.ink,'#fff',2.4); textAt(ctx,coin?'H':'6',x,cy+5,{align:'center',size:cwid*0.4,weight:700,color:coin?COL.blue:COL.ink}); }
+      else { const lk=last!==null&&tr&&tr.res!==null||(!tr&&last!==null);
+        circ(ctx,x,cy,cwid*0.4,COL.red,'#fff',lk?3.2:2); ctx.save(); ctx.setLineDash(lk?[]:[4,4]); ctx.restore();
+        textAt(ctx,lk?(coin?(last===0?'H':'T'):String(last)):'?',x,cy+5,{align:'center',size:cwid*0.42,weight:700,color:COL.red}); } }
+    textAt(ctx,'forced streak  →  next throw',w/2,cy+cwid*0.7+10,{align:'center',size:11,weight:600,color:COL.muted});
+    const gy=h*0.42; line(ctx,w*0.06,gy+6,w*0.94,gy+6,COL.ink,2.6);
+    drawRoller(ctx,R,w/2,gy,coin?Math.min(44,h*0.08):Math.min(38,h*0.07),h*0.2);
+    const by=h*0.54, bh=h*0.44, bw=Math.min(w*0.34,340);
+    disp[0]=approach(disp[0],n?same/n:0,8,dt); disp[1]=approach(disp[1],n?1-same/n:0,8,dt);
+    textAt(ctx,'What came next',w*0.06,by+10,{size:11,weight:700,color:COL.muted});
+    barChart(ctx,w*0.06+26,by+8,bw,bh-6,disp,[coin?'Heads again':'Six again','Different'],[COL.blue,COL.ink],[pS,1-pS],1,-1);
+    const cx0=w*0.06+bw+70;
+    convChart(ctx,cx0,by,w*0.94-cx0,bh,conv,pS,cs,'Same again ÷ trials','P');
+    setV(wrap,'gN',String(n)); setV(wrap,'gS',n?same+'/'+n+' = '+fmt(same/n,2):'—'); setV(wrap,'gT',coin?'1/2 = 0.5':'1/6 ≈ 0.167'); setV(wrap,'gL',last===null?'—':coin?(last===0?'H':'T'):String(last));
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   7.7 SAMPLE SPACE & EVENTS
+   Every cell of the grid is one outcome; the event is a shaded subset.
+   P(E) = n(E) / n(S).   e.g. two dice, sum prime > 5 → 8/36 = 2/9.
+   ===================================================================== */
+const EXPS={
+  coins2:{name:'2 coins',kinds:['coin','coin'],A:[0,1],B:[0,1],ev:[['At least one H',(a,b)=>a===0||b===0],['Exactly two H',(a,b)=>a===0&&b===0],['Different faces',(a,b)=>a!==b]]},
+  coinDie:{name:'Coin + die',kinds:['coin','die'],A:[0,1],B:[1,2,3,4,5,6],ev:[['H and even',(a,b)=>a===0&&b%2===0],['Number > 4',(a,b)=>b>4],['T or a 6',(a,b)=>a===1||b===6]]},
+  dice2:{name:'2 dice',kinds:['die','die'],A:[1,2,3,4,5,6],B:[1,2,3,4,5,6],ev:[['Sum is 7',(a,b)=>a+b===7],['Sum prime > 5',(a,b)=>[7,11].includes(a+b)],['Doubles',(a,b)=>a===b],['Sum ≥ 10',(a,b)=>a+b>=10]]},
+};
+function buildA7(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML = `
+    <div class="control-group"><label style="margin-bottom:6px;">Experiment</label><div class="toggle-group" id="xB"><button class="toggle-btn small active" data-x="coins2">2 coins</button><button class="toggle-btn small" data-x="coinDie">Coin + die</button><button class="toggle-btn small" data-x="dice2">2 dice</button></div></div>
+    <div class="control-group"><label style="margin-bottom:2px;">Event E</label><div class="chip-wrap" id="eB"></div></div>
+    <div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="p1">▶ Perform ×1</button><button class="toggle-btn navy" id="p25" style="margin-top:0">×25</button></div></div>
+    <div class="control-group"><div class="result-cards">${rcard('n(S)','sS')}${rcard('n(E)','sE','f-green')}${rcard('P(E)','sP','f-green')}${rcard('Data','sD','f-blue')}</div></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  let key='coins2', X=EXPS[key], evI=0, pending=0, trials=0, hits=0, lastCell=null, flash=0, cells=[], rolls=[newRoller('coin'),newRoller('coin')], landed=0, vals=[0,0], busy=false;
+  function setExp(k){ key=k; X=EXPS[k]; evI=0; rolls=X.kinds.map(newRoller); trials=0; hits=0; lastCell=null; pending=0; busy=false;
+    cells=X.A.map(()=>X.B.map(()=>({a:0,d:0}))); chips(); applyEv(); }
+  function chips(){ const box=$('#eB'); box.innerHTML=''; X.ev.forEach((e,i)=>{ const b=document.createElement('button'); b.className='chip-btn'+(i===evI?' active':''); b.textContent=e[0]; b.onclick=()=>{ evI=i; [...box.children].forEach((c,j)=>c.classList.toggle('active',j===i)); trials=0; hits=0; lastCell=null; applyEv(); }; box.appendChild(b); }); }
+  function applyEv(){ cells.forEach((row,r)=>row.forEach((c,q)=>{ c.d=(r+q)*0.035; })); }
+  const inEv=(a,b)=>X.ev[evI][1](a,b);
+  toggleWire(wrap.querySelectorAll('#xB button'),b=>setExp(b.dataset.x));
+  $('#p1').onclick=()=>pending+=1; $('#p25').onclick=()=>pending+=25;
+  setExp('coins2');
+  const lab=(kind,v)=>kind==='coin'?(v?'T':'H'):String(v);
+  animLoop((dt)=>{
+    if(!busy && pending>0){ const dur=clamp(1.25/(1+pending*0.35),0.07,1.25); pending--; busy=true; landed=0;
+      rolls.forEach((r,i)=>{ const v=X.kinds[i]==='coin'?(Math.random()<0.5?0:1):Math.floor(Math.random()*6)+1; vals[i]=v;
+        rollerThrow(r,v,dur,()=>{ landed++; if(landed===2){ const ri=X.A.indexOf(vals[0]), ci=X.B.indexOf(vals[1]); lastCell=[ri,ci]; flash=1; trials++; if(inEv(vals[0],vals[1])) hits++; } }); }); }
+    rolls.forEach(r=>rollerStep(r,dt)); if(busy && rolls.every(r=>r.s>=1)) busy=false;
+    flash=Math.max(0,flash-dt*0.6);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const gy=h*0.27; line(ctx,w*0.2,gy+6,w*0.8,gy+6,COL.ink,2.6);
+    rolls.forEach((r,i)=>drawRoller(ctx,r,w/2+(i?1:-1)*Math.min(90,w*0.1),gy,X.kinds[i]==='coin'?30:25,h*0.17));
+    const nr=X.A.length, nc=X.B.length, cs=Math.min(54,(h*0.5)/nr,(w*0.66)/nc), gw=nc*cs, gh=nr*cs, gx=(w-gw)/2+14, gt=h*0.4+ (h*0.58-gh)/2+8;
+    textAt(ctx,'Sample space S',gx-34,gt-18,{size:11,weight:700,color:COL.muted});
+    X.A.forEach((a,r)=>textAt(ctx,lab(X.kinds[0],a),gx-9,gt+r*cs+cs*0.62,{align:'right',size:13,weight:700,color:X.kinds[0]==='coin'?(a?COL.red:COL.blue):COL.ink}));
+    X.B.forEach((b,q)=>textAt(ctx,lab(X.kinds[1],b),gx+q*cs+cs/2,gt-5,{align:'center',size:13,weight:700,color:X.kinds[1]==='coin'?(b?COL.red:COL.blue):COL.ink}));
+    let nE=0;
+    X.A.forEach((a,r)=>X.B.forEach((b,q)=>{
+      const c=cells[r][q], on=inEv(a,b); if(on) nE++;
+      if(c.d>0) c.d-=dt; else c.a=approach(c.a,on?1:0,9,dt);
+      const x=gx+q*cs, y=gt+r*cs;
+      rect(ctx,x,y,cs,cs,on?COL.green:'#c2d1e5',`rgba(31,157,85,${(0.26*c.a).toFixed(3)})`,on?2.2:1.2);
+      if(cs>=30) textAt(ctx,lab(X.kinds[0],a)+(X.kinds[0]==='die'&&X.kinds[1]==='die'?'·':'')+lab(X.kinds[1],b),x+cs/2,y+cs*0.6,{align:'center',size:cs>=40?12:10.5,weight:600,color:on?COL.green:COL.mid});
+    }));
+    if(lastCell){ const x=gx+lastCell[1]*cs, y=gt+lastCell[0]*cs; rect(ctx,x-2,y-2,cs+4,cs+4,COL.red,`rgba(217,67,43,${(0.18*flash).toFixed(3)})`,3.4); }
+    const nS=nr*nc, f=frac(nE,nS);
+    setV(wrap,'sS',String(nS)); setV(wrap,'sE',String(nE)); setV(wrap,'sP',nE+'/'+nS+(f[1]!==nS?' = '+fracStr(f):'')+' ≈ '+fmt(nE/nS,3)); setV(wrap,'sD',trials?hits+'/'+trials+' = '+fmt(hits/trials,3):'—');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   7.8 TREE DIAGRAMS  (Ex. 7: HH = 1/4 · Ex. 10: 4 red + 5 blue, no replacement)
+   A token walks root → leaf choosing each branch by its probability;
+   leaf probability = product along the path.
+   ===================================================================== */
+const TREES={
+  coin2:{name:'Coin ×2',kind:'coin',depth:2,ev:[['HH',l=>l.lab==='HH'],['One H, one T',l=>l.lab==='HT'||l.lab==='TH'],['At least one H',l=>l.lab.includes('H')]]},
+  coin3:{name:'Coin ×3',kind:'coin',depth:3,ev:[['Exactly 2 heads',l=>(l.lab.match(/H/g)||[]).length===2],['At least 1 head',l=>l.lab.includes('H')],['HHH',l=>l.lab==='HHH']]},
+  rep:{name:'4R 5B · put back',kind:'ball',depth:2,replace:true,ev:[['Red then Blue',l=>l.lab==='RB'],['2 Blue',l=>l.lab==='BB'],['Same colour',l=>l.lab[0]===l.lab[1]]]},
+  norep:{name:'4R 5B · keep out',kind:'ball',depth:2,replace:false,ev:[['Red then Blue',l=>l.lab==='RB'],['2 Blue',l=>l.lab==='BB'],['Same colour',l=>l.lab[0]===l.lab[1]]]},
+};
+function makeTree(key){
+  const T=TREES[key], leaves=[];
+  function expand(node,st){
+    if(node.lvl===T.depth){ leaves.push(node); return; }
+    let opts; if(T.kind==='coin') opts=[['H',1,2],['T',1,2]]; else { const tot=st.R+st.B; opts=[]; if(st.R>0) opts.push(['R',st.R,tot]); if(st.B>0) opts.push(['B',st.B,tot]); }
+    node.ch=opts.map(([c,a,b])=>{ const p=frac(a,b), ch={lab:node.lab+c,c,p,prob:fracMul(node.prob,p),lvl:node.lvl+1,ch:[],parent:node,cnt:0};
+      expand(ch, (T.kind==='ball'&&!T.replace)?{R:st.R-(c==='R'?1:0),B:st.B-(c==='B'?1:0)}:st); return ch; });
+  }
+  const root={lab:'',p:[1,1],prob:[1,1],lvl:0,ch:[],parent:null}; expand(root,{R:4,B:5});
+  leaves.forEach((l,i)=>l.row=i);
+  (function ypos(n){ n.ch.forEach(ypos); })(root);
+  return {root,leaves,depth:T.depth,T};
+}
+function buildA8(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML = `
+    <div class="control-group"><label style="margin-bottom:2px;">Experiment</label><div class="chip-wrap" id="tB">${Object.keys(TREES).map((k,i)=>`<button class="chip-btn${i?'':' active'}" data-k="${k}">${TREES[k].name}</button>`).join('')}</div></div>
+    <div class="control-group"><label style="margin-bottom:2px;">Event E</label><div class="chip-wrap" id="eB"></div></div>
+    <div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="w1">▶ Walk ×1</button><button class="toggle-btn navy" id="w50" style="margin-top:0">×50</button></div></div>
+    <div class="control-group"><div class="result-cards">${rcard('Outcomes','tS')}${rcard('Last','tL','f-red')}${rcard('P(E)','tP','f-green',true)}${rcard('Data','tD','f-blue')}</div></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  let key='coin2', Tr=makeTree(key), evI=0, g=0, pending=0, walker=null, total=0, hits=0, last=null, scale={x:0.5};
+  function chips(){ const box=$('#eB'); box.innerHTML=''; Tr.T.ev.forEach((e,i)=>{ const b=document.createElement('button'); b.className='chip-btn'+(i===evI?' active':''); b.textContent=e[0];
+    b.onclick=()=>{ evI=i; [...box.children].forEach((c,j)=>c.classList.toggle('active',j===i)); total=0; hits=0; Tr.leaves.forEach(l=>l.cnt=0); }; box.appendChild(b); }); }
+  function setTree(k){ key=k; Tr=makeTree(k); evI=0; g=0; pending=0; walker=null; total=0; hits=0; last=null; chips(); }
+  wrap.querySelectorAll('#tB button').forEach(b=>b.onclick=()=>{ wrap.querySelectorAll('#tB button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); setTree(b.dataset.k); });
+  $('#w1').onclick=()=>pending+=1; $('#w50').onclick=()=>pending+=50; chips();
+  const num=f=>f[0]/f[1];
+  animLoop((dt)=>{
+    g=Math.min(Tr.depth,g+dt*1.5);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const depth=Tr.depth, L=Tr.leaves.length, x0=w*0.07, Wt=w*0.5, top=h*0.07, H=h*0.86;
+    const X=lvl=>x0+lvl*(Wt/depth), yl=l=>top+(l.row+0.5)*(H/L);
+    (function ypos(n){ n.ch.forEach(ypos); n.y=n.ch.length?n.ch.reduce((a,c)=>a+c.y,0)/n.ch.length:yl(n); })(Tr.root);
+    const isEv=l=>Tr.T.ev[evI][1](l);
+    const colOf=c=>c==='H'?COL.blue:c==='T'?COL.red:c==='R'?COL.red:COL.blue;
+    // walker choice + movement
+    if(!walker && pending>0 && g>=depth){ const sp=pending>1?Math.min(40,1+pending*0.6):1; pending--;
+      const path=[Tr.root]; let n=Tr.root; while(n.ch.length){ n=n.ch[pickIdx(n.ch.map(c=>num(c.p)))]; path.push(n); } walker={path,seg:0,s:0,sp}; }
+    if(walker){ walker.s+=dt*walker.sp/0.6; if(walker.s>=1){ walker.s=0; walker.seg++; if(walker.seg>=walker.path.length-1){ const lf=walker.path[walker.path.length-1]; lf.cnt++; total++; last=lf; if(isEv(lf)) hits++; walker=null; } } }
+    // edges
+    const edge=(n)=>{ const p=n.parent, u=clamp(g-(n.lvl-1),0,1); if(u<=0) return; const xa=X(p.lvl), ya=p.y, xb=X(n.lvl), yb=n.y, xe=lerp(xa,xb,u), ye=lerp(ya,yb,u);
+      line(ctx,xa,ya,xe,ye,colOf(n.c),2.6);
+      if(u>0.7){ const mx=(xa+xb)/2, my=(ya+yb)/2; const s=fracStr(n.p); ctx.save(); ctx.font='700 11.5px Poppins, sans-serif'; const tw=ctx.measureText(s).width; rrect(ctx,mx-tw/2-4,my-9,tw+8,17,6); ctx.fillStyle='rgba(255,255,255,0.92)'; ctx.fill(); ctx.restore();
+        textAt(ctx,s,mx,my+4,{align:'center',size:11.5,weight:700,color:colOf(n.c)}); } };
+    // green underlay for event paths
+    Tr.leaves.filter(isEv).forEach(l=>{ let n=l; while(n.parent){ const p=n.parent, u=clamp(g-(n.lvl-1),0,1); line(ctx,X(p.lvl),p.y,lerp(X(p.lvl),X(n.lvl),u),lerp(p.y,n.y,u),'rgba(31,157,85,0.32)',9); n=p; } });
+    (function walk(n){ n.ch.forEach(c=>{ edge(c); walk(c); }); })(Tr.root);
+    if(walker){ // red trail
+      for(let i=0;i<=walker.seg && i<walker.path.length-1;i++){ const a=walker.path[i], b=walker.path[i+1], u=i<walker.seg?1:walker.s;
+        line(ctx,X(a.lvl),a.y,lerp(X(a.lvl),X(b.lvl),u),lerp(a.y,b.y,u),COL.red,4.2); } }
+    (function nodes(n){ if(g>=n.lvl-0.02){ circ(ctx,X(n.lvl),n.y,n.lvl?4.5:6.5,COL.ink,n.lvl?'#fff':COL.ink,2); } n.ch.forEach(nodes); })(Tr.root);
+    if(walker){ const a=walker.path[walker.seg], b=walker.path[walker.seg+1]; const u=walker.s*walker.s*(3-2*walker.s);
+      circ(ctx,lerp(X(a.lvl),X(b.lvl),u),lerp(a.y,b.y,u),9,COL.red,'#fff',3.4); }
+    // leaves: label + prob + data bar
+    const lx=x0+Wt+16, bx=lx+112, bw=Math.max(60,w*0.95-bx);
+    const mxv=Math.max(...Tr.leaves.map(l=>Math.max(num(l.prob),total?l.cnt/total:0)))*1.12; scale.x=approach(scale.x,Math.max(0.1,mxv),6,dt);
+    textAt(ctx,'outcome · P',lx,top-4,{size:10.5,weight:700,color:COL.muted}); textAt(ctx,'data (blue) · theory (green)',bx,top-4,{size:10.5,weight:700,color:COL.muted});
+    Tr.leaves.forEach(l=>{
+      const y=yl(l), fade=smooth01(depth-0.3,depth,g); if(fade<=0) return; const ev=isEv(l), isLast=last===l;
+      ctx.save(); ctx.globalAlpha=fade;
+      textAt(ctx,l.lab,lx,y+5,{size:13.5,weight:700,color:isLast?COL.red:(ev?COL.green:COL.ink)});
+      textAt(ctx,fracStr(l.prob),lx+46,y+5,{size:12,weight:600,color:ev?COL.green:COL.muted});
+      const rel=total?l.cnt/total:0, bl=bw*rel/scale.x, tl=bw*num(l.prob)/scale.x;
+      rect(ctx,bx,y-7,bl,14,COL.blue,'rgba(47,143,224,0.2)',1.8); line(ctx,bx+tl,y-11,bx+tl,y+11,COL.green,3);
+      if(isLast) circ(ctx,lx-10,y,4,COL.red,COL.red,1);
+      ctx.restore();
+    });
+    // results
+    const evLeaves=Tr.leaves.filter(isEv); let P=[0,1]; evLeaves.forEach(l=>P=fracAdd(P,l.prob));
+    setV(wrap,'tS',String(L)); setV(wrap,'tL',last?last.lab:'—'); setV(wrap,'tP',fracStr(P)+' ≈ '+fmt(num(P),3)); setV(wrap,'tD',total?hits+'/'+total+' = '+fmt(hits/total,3):'—');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   7.9 THE SPINNER  (Fig. 7.7 — eight equally likely sectors)
+   Constant (dry-friction) deceleration: θ(u) = θ₀ + Δ·(1 − (1−u)²).
+   ===================================================================== */
+const SPEV=[['8',n=>n===8],['Odd',n=>n%2===1],['> 2',n=>n>2],['< 9',n=>n<9],['Multiple of 3',n=>n%3===0]];
+function buildA9(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML = `
+    <div class="control-group"><label style="margin-bottom:2px;">Event E</label><div class="chip-wrap" id="eB">${SPEV.map((e,i)=>`<button class="chip-btn${i===1?' active':''}">${e[0]}</button>`).join('')}</div></div>
+    <div class="control-group"><label>Spin power <span class="val" id="pV"></span></label><input type="range" id="pR" min="1" max="6" step="1" value="3"></div>
+    <div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="s1">▶ Spin</button><button class="toggle-btn navy" id="s10" style="margin-top:0">×10</button><button class="toggle-btn navy" id="s50" style="margin-top:0">×50</button></div>
+      <button class="toggle-btn" id="rs" style="width:100%;margin-top:6px">Reset</button></div>
+    <div class="control-group"><div class="result-cards">${rcard('Last','pL','f-red')}${rcard('n(E) of 8','pK','f-green')}${rcard('P(E)','pP','f-green')}${rcard('Data','pD','f-blue')}</div></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), pR=$('#pR'), A=Math.PI/4;
+  let evI=1, phi=0.3, spin=null, pending=0, counts=new Array(8).fill(0), tot=0, hits=0, last=0, disp=new Array(8).fill(0), ymax={x:0.25}; const flap={x:0,v:0};
+  const chipEls=[...wrap.querySelectorAll('#eB .chip-btn')];
+  chipEls.forEach((b,i)=>b.onclick=()=>{ evI=i; chipEls.forEach((c,j)=>c.classList.toggle('active',j===i)); tot=0; hits=0; counts.fill(0); });
+  $('#s1').onclick=()=>pending+=1; $('#s10').onclick=()=>pending+=10; $('#s50').onclick=()=>pending+=50; $('#rs').onclick=()=>{ pending=0; tot=0; hits=0; counts.fill(0); };
+  animLoop((dt)=>{
+    $('#pV').textContent=pR.value+(pR.value==='1'?' turn':' turns');
+    if(!spin && pending>0){ const fast=pending>1; pending--; const s=Math.floor(Math.random()*8), f=0.15+Math.random()*0.7, TP=Math.PI*2, spins=fast?1:+pR.value;
+      const d=TP*spins+((((-(s+f)*A-phi)%TP)+TP)%TP); spin={phi0:phi,d,T:fast?0.55:2.2+spins*0.6,t:0,s}; }
+    let moving=false;
+    if(spin){ spin.t+=dt; const u=clamp(spin.t/spin.T,0,1); phi=spin.phi0+spin.d*(1-(1-u)*(1-u)); moving=u<1;
+      if(u>=1){ const n=spin.s+1; counts[spin.s]++; tot++; last=n; if(SPEV[evI][1](n)) hits++; spin=null; } }
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const cx=w*0.33, cy=h*0.54, Rw=Math.min(h*0.38,w*0.27);
+    // sectors
+    for(let i=0;i<8;i++){ const n=i+1, a0=i*A+phi-Math.PI/2, a1=a0+A, on=SPEV[evI][1](n);
+      ctx.save(); ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,Rw,a0,a1); ctx.closePath(); ctx.fillStyle=on?'rgba(31,157,85,0.24)':'#fff'; ctx.fill(); ctx.strokeStyle=on?COL.green:COL.ink; ctx.lineWidth=2.6; ctx.lineJoin='round'; ctx.stroke(); ctx.restore();
+      const am=(a0+a1)/2; ctx.save(); ctx.translate(cx+Math.cos(am)*Rw*0.72,cy+Math.sin(am)*Rw*0.72); ctx.rotate(am+Math.PI/2);
+      ctx.font='700 '+(Rw*0.2)+'px Poppins, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle=on?COL.green:COL.ink; ctx.fillText(String(n),0,0); ctx.restore();
+      circ(ctx,cx+Math.cos(a0)*(Rw+7),cy+Math.sin(a0)*(Rw+7),3.2,COL.ink,COL.ink,1); }
+    circ(ctx,cx,cy,Rw+14,COL.ink,null,3);
+    circ(ctx,cx,cy,Rw*0.15,COL.ink,'#fff',2.6); textAt(ctx,tot?String(last):'',cx,cy+Rw*0.06,{align:'center',size:Rw*0.17,weight:700,color:COL.red});
+    // pointer + flapper (peg flick)
+    const fr=((((-phi)%A)+A)%A)/A, dn=Math.min(fr,1-fr), bump=moving?Math.max(0,1-dn/0.13):0;
+    springTo(flap,0.6*bump,420,24,dt);
+    const py=cy-Rw-26; ctx.save(); ctx.translate(cx,py); ctx.rotate(flap.x); ctx.beginPath(); ctx.moveTo(0,32); ctx.lineTo(-10,0); ctx.lineTo(10,0); ctx.closePath(); ctx.fillStyle=COL.red; ctx.fill(); ctx.restore();
+    circ(ctx,cx,py,3.4,COL.ink,'#fff',2);
+    // data bars
+    for(let i=0;i<8;i++) disp[i]=approach(disp[i],tot?counts[i]/tot:0,8,dt);
+    ymax.x=approach(ymax.x,tot?clamp(Math.max(...counts)/tot*1.35,0.25,1):0.25,5,dt);
+    const bx=w*0.62, bw=w*0.34;
+    textAt(ctx,'Relative frequency (green bar = in E)',bx,h*0.16,{size:11,weight:700,color:COL.muted});
+    barChart(ctx,bx+26,h*0.18,bw-26,h*0.52,disp,['1','2','3','4','5','6','7','8'],disp.map((_,i)=>SPEV[evI][1](i+1)?COL.green:COL.blue),1/8,ymax.x,-1);
+    const k=[1,2,3,4,5,6,7,8].filter(SPEV[evI][1]).length, f=frac(k,8);
+    setV(wrap,'pL',tot?String(last):'—'); setV(wrap,'pK',String(k)); setV(wrap,'pP',k+'/8'+(f[1]!==8?' = '+fracStr(f):'')+' = '+fmt(k/8,3)); setV(wrap,'pD',tot?hits+'/'+tot+' = '+fmt(hits/tot,3):'—');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   7.10 DYE ON A RECTANGLE  (Ex. 16: 3 m × 2 m, circle of diameter 1 m)
+   P = area of circle ÷ area of rectangle = π(d/2)² / 6   (d = 1 → ≈ 0.131)
+   A nozzle slides over, a drop falls under gravity and splashes.
+   ===================================================================== */
+function buildA10(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML = `
+    <div class="control-group"><label>Circle diameter <span class="val" id="dV"></span></label><input type="range" id="dR" min="0.2" max="2" step="0.1" value="1"></div>
+    <div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="d1">▶ Drop ×1</button><button class="toggle-btn navy" id="d25" style="margin-top:0">×25</button><button class="toggle-btn navy" id="d200" style="margin-top:0">×200</button></div>
+      <button class="toggle-btn" id="rs" style="width:100%;margin-top:6px">Reset</button></div>
+    <div class="control-group"><div class="result-cards">${rcard('Circle area','aC','f-green')}${rcard('Rectangle area','aR')}${rcard('P (theory)','aP','f-green')}${rcard('Data','aD','f-blue')}</div>
+      <p class="hint">P = πr² ÷ (3 × 2)</p></div>`;
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), dR=$('#dR');
+  const Dm={x:1,v:0}, car={x:0}; let drops=[], pending=0, cur=null, conv=[], cs={xmax:20}, lastR=-1, init=false, splash=[];
+  $('#d1').onclick=()=>pending+=1; $('#d25').onclick=()=>pending+=25; $('#d200').onclick=()=>pending+=200; $('#rs').onclick=()=>{ pending=0; drops=[]; conv=[]; cur=null; splash=[]; };
+  const inside=(d,r)=>Math.hypot(d.X-1.5,d.Y-1)<=r;
+  animLoop((dt)=>{
+    springTo(Dm,+dR.value,120,16,dt); const r=Math.max(0.05,Dm.x)/2; $('#dV').textContent=fmt(+dR.value,1)+' m';
+    if(Math.abs(r-lastR)>1e-4){ lastR=r; let c=0; conv=drops.map((d,i)=>{ if(inside(d,r)) c++; return c/(i+1); }); }
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const fl=0.62, s=Math.min(w*0.5/3,h*0.3/(2*fl)), rx=(w*0.62-3*s)/2+w*0.02, ry=h*0.5, P=(X,Y)=>[rx+X*s,ry+Y*s*fl], fallH=h*0.3, rail=ry-fallH-24;
+    if(!init){ car.x=rx+1.5*s; init=true; }
+    // start next drop
+    if(!cur && pending>0){ const sp=pending>1?(pending>40?28:8):1; pending--; const X=Math.random()*3, Y=Math.random()*2, [tx,ty]=P(X,Y); cur={X,Y,tx,ty,ph:0,t:0,sp,y:rail+22}; }
+    if(cur){ cur.t+=dt*cur.sp;
+      if(cur.ph===0){ car.x=cur.sp>1?approach(car.x,cur.tx,40,dt):approach(car.x,cur.tx,9,dt); if(Math.abs(car.x-cur.tx)<2||cur.t>0.7){ car.x=cur.tx; cur.ph=1; cur.t=0; cur.y0=rail+24; const dist=cur.ty-cur.y0; cur.T=0.5; cur.g=2*dist/(cur.T*cur.T); } }
+      else if(cur.ph===1){ cur.y=cur.y0+0.5*cur.g*cur.t*cur.t; if(cur.y>=cur.ty){ cur.ph=2; cur.t=0; splash.push({x:cur.tx,y:cur.ty,t:0,sp:cur.sp}); drops.push({X:cur.X,Y:cur.Y}); const c=drops.filter(d=>inside(d,r)).length; conv.push(c/drops.length); } }
+      else { cur=cur&&cur.t>0.12?null:cur; } }
+    // floor slab
+    const [x00,y00]=P(0,0), [x11,y11]=P(3,2);
+    ctx.save(); ctx.fillStyle='#e3ebf5'; ctx.fillRect(x00,y11,x11-x00,12); ctx.restore();
+    rect(ctx,x00,y00,x11-x00,y11-y00,COL.ink,'#fbfdff',2.8); line(ctx,x00,y11+12,x11,y11+12,COL.ink,2.4); line(ctx,x00,y11,x00,y11+12,COL.ink,2.4); line(ctx,x11,y11,x11,y11+12,COL.ink,2.4);
+    // dimensions
+    dimArrow(ctx,x11+22,y00,y11,COL.muted); textAt(ctx,'2 m',x11+30,(y00+y11)/2+4,{size:12,weight:700,color:COL.muted});
+    line(ctx,x00,y11+34,x11,y11+34,COL.muted,1.6); arrowHead(ctx,x00,y11+34,Math.PI,COL.muted,5); arrowHead(ctx,x11,y11+34,0,COL.muted,5); textAt(ctx,'3 m',(x00+x11)/2,y11+30,{align:'center',size:12,weight:700,color:COL.muted});
+    // circle (yellow = you set its size)
+    const [ccx,ccy]=P(1.5,1);
+    ctx.save(); ctx.beginPath(); ctx.ellipse(ccx,ccy,r*s,r*s*fl,0,0,6.2832); ctx.fillStyle='rgba(31,157,85,0.14)'; ctx.fill(); ctx.strokeStyle=COL.green; ctx.lineWidth=3; ctx.stroke(); ctx.restore();
+    line(ctx,ccx-r*s,ccy,ccx+r*s,ccy,COL.yellow,2.4); textAt(ctx,'d = '+fmt(r*2,1)+' m',ccx,ccy-6,{align:'center',size:11.5,weight:700,color:COL.yellow});
+    // stains
+    const from=Math.max(0,drops.length-1500);
+    for(let i=from;i<drops.length;i++){ const d=drops[i], [px,py]=P(d.X,d.Y), on=inside(d,r); ctx.beginPath(); ctx.ellipse(px,py,3.6,2.4,0,0,6.2832); ctx.fillStyle=on?COL.green:COL.red; ctx.globalAlpha=0.85; ctx.fill(); ctx.globalAlpha=1; }
+    splash=splash.filter(sp=>{ sp.t+=dt*(sp.sp>1?4:1); const u=sp.t/0.6; if(u>=1) return false; ctx.save(); ctx.globalAlpha=1-u; ctx.beginPath(); ctx.ellipse(sp.x,sp.y,4+u*22,(4+u*22)*0.45,0,0,6.2832); ctx.strokeStyle=COL.red; ctx.lineWidth=2; ctx.stroke(); ctx.restore(); return true; });
+    // gantry + nozzle + falling drop
+    line(ctx,rx-20,rail,rx+3*s+20,rail,COL.ink,3); line(ctx,rx-20,rail-5,rx-20,rail+5,COL.ink,3); line(ctx,rx+3*s+20,rail-5,rx+3*s+20,rail+5,COL.ink,3);
+    ctx.save(); ctx.lineJoin='round'; rrect(ctx,car.x-14,rail-8,28,16,4); ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle=COL.ink; ctx.lineWidth=2.4; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(car.x-6,rail+8); ctx.lineTo(car.x-2,rail+22); ctx.lineTo(car.x+2,rail+22); ctx.lineTo(car.x+6,rail+8); ctx.stroke(); ctx.restore();
+    if(cur&&cur.ph===1){ ctx.save(); ctx.beginPath(); ctx.moveTo(cur.tx,cur.y-12); ctx.quadraticCurveTo(cur.tx+6,cur.y-2,cur.tx,cur.y+5); ctx.quadraticCurveTo(cur.tx-6,cur.y-2,cur.tx,cur.y-12); ctx.fillStyle=COL.red; ctx.fill(); ctx.restore();
+      line(ctx,cur.tx,cur.ty,cur.tx,cur.ty,COL.red,1); }
+    if(cur&&cur.ph===1){ ctx.save(); ctx.globalAlpha=0.25; ctx.beginPath(); ctx.ellipse(cur.tx,cur.ty,2+ (cur.y-cur.y0)/fallH*4,1.4,0,0,6.2832); ctx.fillStyle=COL.ink; ctx.fill(); ctx.restore(); }
+    // area strip: green = circle's share of the rectangle
+    const sw=Math.min(w*0.5,360), sx=rx+(3*s-sw)/2, sy=h*0.9, areaC=Math.PI*r*r;
+    rect(ctx,sx,sy,sw,16,COL.ink,'#fff',2.2); rect(ctx,sx,sy,sw*areaC/6,16,COL.green,'rgba(31,157,85,0.4)',2.2);
+    textAt(ctx,'circle area ÷ rectangle area',sx+sw/2,sy-7,{align:'center',size:11,weight:700,color:COL.muted});
+    // convergence chart
+    const cx0=w*0.67; convChart(ctx,cx0,h*0.12,w*0.96-cx0,h*0.5,conv,areaC/6,cs,'Inside circle ÷ drops','P');
+    const n=drops.length, c=drops.filter(d=>inside(d,r)).length;
+    setV(wrap,'aC',fmt(areaC,3)+' m²'); setV(wrap,'aR','6 m²'); setV(wrap,'aP',fmt(areaC/6,3)); setV(wrap,'aD',n?c+'/'+n+' = '+fmt(c/n,3):'—');
+  });
+  return wrap;
+}
+
+/* ---------------------------------------------------------------------
+   INIT
+   --------------------------------------------------------------------- */
+render();
+</script>
+<script src="../../tracking/activity-tracker.js"></script>
+<script src="../../nav/back-button.js"></script>
+</body>
+</html>

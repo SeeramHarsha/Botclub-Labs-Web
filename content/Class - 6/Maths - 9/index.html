@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 6 · Chapter 9 — Symmetry | Botclub Labs</title>
+<link href="../../vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --navy-1:#0f2640; --navy-2:#1a3a5c; --navy-3:#234a73;
+  --accent:#2f8fe0; --accent-2:#5cc8ff;
+  --bg:#eef2f8; --surface-0:#ffffff; --surface-1:#f6f9fc; --surface-2:#eef2f8;
+  --border:#dbe4f0; --border-strong:#c2d1e5;
+  --text-1:#132a44; --text-2:#4c6178; --text-3:#8195ab;
+  --f-red:#d9432b; --f-blue:#2f8fe0; --f-green:#1f9d55; --f-yellow:#d9a017;
+  --radius:14px; --radius-sm:9px;
+  --fs-xs:clamp(10px,0.62vw,12px); --fs-sm:clamp(11px,0.72vw,13.5px);
+  --fs-md:clamp(12.5px,0.85vw,15px); --fs-lg:clamp(15px,1.15vw,19px);
+  --fs-xl:clamp(18px,1.5vw,25px);
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px; --sp-6:30px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{ font-family:'Poppins',system-ui,sans-serif; background:var(--bg); color:var(--text-1); overflow:hidden; }
+button, input, select{font-family:inherit;}
+
+.app{height:100vh; display:flex; flex-direction:column; min-height:0;}
+.topbar{
+  flex:0 0 auto; background:linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+  color:#fff; padding:clamp(9px,1vh,16px) clamp(14px,1.6vw,28px);
+  display:flex; align-items:center; gap:var(--sp-4); box-shadow:0 2px 10px rgba(15,38,64,0.25); z-index:5;
+}
+.topbar .brand-badge{
+  width:clamp(32px,2.4vw,40px); height:clamp(32px,2.4vw,40px); border-radius:10px; background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center;
+  font-size:clamp(15px,1.3vw,20px); flex:0 0 auto;
+}
+.topbar .chip{
+  display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28);
+  border-radius:6px; padding:2px 9px; font-size:var(--fs-xs); letter-spacing:0.06em; text-transform:uppercase; font-weight:600; margin-bottom:3px;
+}
+.topbar h1{font-size:var(--fs-lg); font-weight:600; line-height:1.2; white-space:nowrap;}
+.topbar .spacer{flex:1;}
+.topbar .legend{display:flex; gap:14px; font-size:var(--fs-xs); color:rgba(255,255,255,0.85); align-items:center;}
+.topbar .legend span{display:inline-flex; align-items:center; gap:5px;}
+.topbar .legend i{width:12px; height:4px; border-radius:2px; display:inline-block;}
+
+.body-wrap{flex:1; display:flex; min-height:0; overflow:hidden;}
+.sidenav{
+  flex:0 0 clamp(170px,13.5vw,230px); background:var(--surface-0); border-right:1px solid var(--border);
+  overflow-y:auto; padding:var(--sp-2); display:flex; flex-direction:column; gap:4px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:8px; text-align:left; width:100%;
+  border:1px solid var(--border); background:var(--surface-1); border-radius:var(--radius-sm); padding:7px 10px; cursor:pointer; transition:all .15s ease;
+}
+.nav-item:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.nav-item.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.nav-item .n-num{font-size:var(--fs-xs); font-weight:700; color:var(--accent); flex:0 0 auto; min-width:26px;}
+.nav-item.active .n-num{color:var(--accent-2);}
+.nav-item .n-title{font-size:var(--fs-sm); font-weight:600; line-height:1.25;}
+
+.content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden;}
+.panel-head{flex:0 0 auto; padding:var(--sp-3) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface-0); display:flex; align-items:baseline; gap:12px;}
+.panel-badge{background:var(--navy-2); color:#fff; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:6px;}
+.panel-head h2{font-size:var(--fs-lg); font-weight:600; color:var(--text-1);}
+.panel-head p{font-size:var(--fs-sm); color:var(--text-2); flex:1; text-align:right;}
+.panel-body{flex:1; min-height:0; overflow:hidden; padding:var(--sp-3) var(--sp-5); display:flex;}
+
+.lab-view{flex:1; display:flex; gap:var(--sp-4); min-height:0; min-width:0;}
+.lab-canvas-wrap{flex:7 1 0; min-width:0; min-height:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); position:relative; overflow:hidden;}
+.lab-canvas-wrap canvas{width:100%; height:100%; display:block;}
+.lab-side{flex:3 1 0; min-width:230px; display:flex; flex-direction:column; gap:var(--sp-3); min-height:0; overflow-y:auto; padding-right:2px;}
+.side-sub{display:flex; flex-direction:column; gap:var(--sp-3);}
+
+.control-group{background:var(--surface-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+.control-group label{font-size:var(--fs-sm); font-weight:600; color:var(--text-1); display:flex; justify-content:space-between;}
+.control-group label .val{color:var(--accent); font-weight:700;}
+.control-group input[type=range]{width:100%; margin-top:7px; accent-color:var(--navy-2); cursor:pointer;}
+.toggle-group{display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;}
+.toggle-btn{flex:1; min-width:56px; padding:7px 5px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:600; cursor:pointer; text-align:center; color:var(--text-2);}
+.toggle-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.toggle-btn.small{font-size:10.5px; padding:6px 3px;}
+.toggle-btn.play{background:var(--f-green); border-color:var(--f-green); color:#fff;}
+.toggle-btn.navy{background:var(--navy-2); border-color:var(--navy-2); color:#fff; width:100%; margin-top:9px;}
+.toggle-btn:disabled{opacity:.5; cursor:not-allowed;}
+.chip-btn{display:inline-flex; align-items:center; gap:5px; padding:6px 11px; margin:3px 3px 0 0; border:1px solid var(--border-strong); background:var(--surface-1); border-radius:18px; cursor:pointer; font-size:var(--fs-sm); font-weight:600; color:var(--text-2);}
+.chip-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.chip-btn.ok{border-color:var(--f-green);} .chip-btn.bad{border-color:var(--f-red);}
+.chip-wrap{display:flex; flex-wrap:wrap; margin-top:3px;}
+
+.role-row{display:flex; align-items:center; gap:8px; margin-top:7px; font-size:var(--fs-sm); font-weight:600;}
+.role-row .rdot{width:10px; height:10px; border-radius:50%; flex:0 0 auto; display:inline-block;}
+.role-row .rname{width:70px; flex:0 0 auto; color:var(--text-2);}
+.role-row select{flex:1; min-width:0; padding:6px 7px; border:1px solid var(--border-strong); border-radius:7px; font-size:var(--fs-sm); background:var(--surface-1); color:var(--text-1); cursor:pointer;}
+
+.step-row{display:flex; gap:5px;}
+.step-pill{flex:1; padding:6px 4px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:10.5px; font-weight:700; color:var(--text-3); cursor:pointer;}
+.step-pill.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.step-pill.done{border-color:var(--f-green); color:var(--f-green);}
+.step-pill.active.done{color:#fff;}
+.opt-btn{display:block; width:100%; text-align:left; margin-top:6px; padding:7px 9px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:500; color:var(--text-1); cursor:pointer; line-height:1.3;}
+.opt-btn.active{border-color:var(--navy-2); background:#e3ecf7; font-weight:600;}
+.var-row{display:flex; align-items:center; gap:6px; margin-top:7px;}
+.var-row .vname{flex:0 0 88px; font-size:var(--fs-sm); font-weight:600;}
+.var-row .toggle-group{margin-top:0; flex:1;}
+
+.result-cards{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.result-cards.three{grid-template-columns:1fr 1fr 1fr;}
+.rcard{background:var(--surface-0); border:1px solid var(--border); border-radius:9px; padding:7px 9px;}
+.rcard .rlabel{font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); font-weight:600;}
+.rcard .rval{font-size:var(--fs-md); font-weight:700; color:var(--text-1); margin-top:1px;}
+.rcard.wide{grid-column:1/-1;}
+.hint{font-size:var(--fs-xs); color:var(--text-3); margin-top:6px; line-height:1.4;}
+.fb{font-size:var(--fs-xs); font-weight:600; margin-top:6px; padding:5px 8px; border-radius:7px;}
+.fb.ok{background:#e4f7ec; color:#1f6b3d;}
+.fb.bad{background:#fdece7; color:#a4331c;}
+.fb.warn{background:#fdf4dc; color:#8a6410;}
+.log{width:100%; border-collapse:collapse; font-size:10.5px; margin-top:4px;}
+.log th{text-align:left; color:var(--text-3); font-weight:600; text-transform:uppercase; font-size:9px; letter-spacing:.04em; padding:3px 4px; border-bottom:1px solid var(--border);}
+.log td{padding:4px; border-bottom:1px solid var(--surface-2); color:var(--text-2);}
+.log td.r-ok{color:var(--f-green); font-weight:700;} .log td.r-bad{color:var(--f-red); font-weight:700;} .log td.r-warn{color:var(--f-yellow); font-weight:700;}
+.hidden{display:none !important;}
+
+@media (max-width:1000px) and (orientation:portrait), (max-width:1000px) and (min-height:601px){
+  .body-wrap{flex-direction:column;}
+  .sidenav{flex:0 0 auto; width:100%; height:auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); padding:6px;}
+  .nav-item{flex:0 0 auto; width:150px;}
+  .panel-body{overflow-y:auto;}
+  .lab-view{flex-direction:column;}
+  .lab-canvas-wrap{min-height:320px;}
+  .lab-side{min-width:0;}
+  .content{overflow-y:auto;}
+  .topbar .legend{display:none;}
+  .topbar h1{white-space:normal;}
+}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+.sw{display:inline-block; width:11px; height:11px; border-radius:50%; vertical-align:-1px; margin-right:4px;}
+.chip-btn.sec{min-width:34px; justify-content:center;}
+.tally{display:flex; gap:5px; margin-top:7px;}
+.tally i{flex:1; height:6px; border-radius:3px; background:var(--surface-2); border:1px solid var(--border);}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-badge">📐</div>
+    <div>
+      <div class="chip">Grade 6 · Ch 9</div>
+      <h1>Symmetry</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="legend">
+      <span><i style="background:var(--f-yellow)"></i>What you change · mirror line</span>
+      <span><i style="background:var(--f-blue)"></i>Original figure</span>
+      <span><i style="background:var(--f-green)"></i>Reflection · match</span>
+      <span><i style="background:var(--f-red)"></i>Mismatch · cut</span>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <nav class="sidenav" id="sideNav"></nav>
+    <main class="content">
+      <div class="panel-head">
+        <div class="panel-badge" id="panelBadge">A1</div>
+        <h2 id="panelTitle">Select an activity</h2>
+        <p id="panelDesc"></p>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   GRADE 6 — CHAPTER 9: SYMMETRY
+   Every activity runs a continuous animation loop. Sliders and buttons only
+   set a TARGET; the drawn object eases / springs toward it every frame.
+   Folds are real: a flap swings about its crease (distance-from-crease ×
+   cos πf), so it passes edge-on, lands, and settles with a small overshoot.
+   Match %, angles of symmetry and line counts are computed from geometry,
+   never hard-coded.
+   ========================================================================= */
+const COL = {red:'#d9432b', blue:'#2f8fe0', green:'#1f9d55', yellow:'#d9a017', ink:'#132a44', muted:'#4c6178', mid:'#8195ab'};
+
+/* ---------------------------------------------------------------------
+   0. CANVAS HELPERS
+   --------------------------------------------------------------------- */
+function fitCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = Math.max(160, r.height);
+  if(canvas._w!==w || canvas._h!==h || canvas._dpr!==dpr){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas._w=w; canvas._h=h; canvas._dpr=dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||2;
+  if(dash) ctx.setLineDash(dash); else ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function arrowHead(ctx,x,y,ang,color,size){
+  size=size||7; ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,size*0.42); ctx.lineTo(-size,-size*0.42); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function vec(ctx,x1,y1,x2,y2,color,width){ line(ctx,x1,y1,x2,y2,color,width||2.6); arrowHead(ctx,x2,y2,Math.atan2(y2-y1,x2-x1),color,7); }
+function dimArrow(ctx,x,y1,y2,color){ line(ctx,x,y1,x,y2,color,1.6); arrowHead(ctx,x,y1,-Math.PI/2,color,5); arrowHead(ctx,x,y2,Math.PI/2,color,5); }
+function textAt(ctx,txt,x,y,opts){
+  opts=opts||{}; ctx.save();
+  ctx.font=(opts.weight||500)+' '+(opts.size||12)+'px Poppins, sans-serif';
+  ctx.fillStyle=opts.color||COL.ink; ctx.textAlign=opts.align||'left'; ctx.textBaseline=opts.baseline||'alphabetic';
+  if(opts.alpha!==undefined) ctx.globalAlpha=opts.alpha;
+  ctx.fillText(txt,x,y); ctx.restore();
+}
+function rect(ctx,x,y,w,h,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw===undefined?2.2:lw; if(fill){ctx.fillStyle=fill; ctx.fillRect(x,y,w,h);} if(lw!==0){ctx.strokeStyle=stroke; ctx.strokeRect(x,y,w,h);} ctx.restore(); }
+function circ(ctx,x,y,r,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; ctx.beginPath(); ctx.arc(x,y,Math.max(0.1,r),0,Math.PI*2); if(fill){ctx.fillStyle=fill; ctx.fill();} ctx.strokeStyle=stroke; ctx.stroke(); ctx.restore(); }
+function rrect(ctx,x,y,w,h,r){ r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function fmt(x,d){ if(!isFinite(x)) return '—'; d=d===undefined?2:d; return Number(x.toFixed(d)).toString(); }
+function gauss(){ return (Math.random()+Math.random()+Math.random()+Math.random()-2)*1.2247; }
+function hexRgb(h){ const n=parseInt(h.slice(1),16); return [n>>16&255, n>>8&255, n&255]; }
+function mixCol(a,b,t){ const A=hexRgb(a),B=hexRgb(b); t=clamp(t,0,1); return 'rgb('+A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')+')'; }
+function rampCol(stops,x){ // stops: [[pos,hex],...]
+  if(x<=stops[0][0]) return mixCol(stops[0][1],stops[0][1],0);
+  for(let i=1;i<stops.length;i++){ if(x<=stops[i][0]){ const a=stops[i-1],b=stops[i]; return mixCol(a[1],b[1],(x-a[0])/(b[0]-a[0])); } }
+  const l=stops[stops.length-1][1]; return mixCol(l,l,0);
+}
+/* ---------------------------------------------------------------------
+   0b. ANIMATION ENGINE
+   --------------------------------------------------------------------- */
+let activeStops = [];
+function stopAllLoops(){ activeStops.forEach(s=>{ try{ s(); }catch(e){} }); activeStops=[]; }
+function animLoop(tick){
+  let last = performance.now();
+  let raf;
+  function frame(now){
+    const dt = Math.max(0, Math.min(0.04, (now-last)/1000));
+    last = now;
+    tick(dt);
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const stop = ()=>cancelAnimationFrame(raf);
+  activeStops.push(stop);
+  return stop;
+}
+/** Exponential ease — frame-rate independent, always smooth. */
+function approach(cur,tgt,rate,dt){ return cur + (tgt-cur)*(1-Math.exp(-rate*dt)); }
+/** Spring-damper — gives natural overshoot and settle. */
+function springTo(state,target,k,damping,dt){
+  const acc = (target-state.x)*k - state.v*damping;
+  state.v += acc*dt;
+  state.x += state.v*dt;
+  return state.x;
+}
+function toggleWire(btns,cb){
+  btns.forEach(b=>b.onclick=()=>{ btns.forEach(x=>x.classList.remove('active')); b.classList.add('active'); cb(b); });
+}
+
+
+/* ---------------------------------------------------------------------
+   0c. SYMMETRY HELPERS — geometry, folding engine, UI builders
+   --------------------------------------------------------------------- */
+const DEG = Math.PI/180;
+const LC = [COL.red, COL.blue, COL.green, COL.yellow];
+function gcd(a,b){ return b?gcd(b,a%b):a; }
+/** n/d as a mixed number, e.g. mixed(360,7) → "51 3/7" */
+function mixed(n,d){ const w=Math.floor(n/d), r=n-w*d; if(r===0) return ''+w; const g=gcd(r,d); return (w?w+' ':'')+(r/g)+'/'+(d/g); }
+function pip(poly,x,y){ let c=false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const a=poly[i], b=poly[j]; if(((a[1]>y)!==(b[1]>y)) && (x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])) c=!c; } return c; }
+function pathOf(ctx,pts,close){ ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); if(close!==false) ctx.closePath(); }
+function subPath(ctx,pts){ pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath(); }
+function regPoly(n,R,a0){ const o=[]; for(let i=0;i<n;i++){ const a=(a0===undefined?-Math.PI/2:a0)+i*2*Math.PI/n; o.push([R*Math.cos(a),R*Math.sin(a)]); } return o; }
+function rotPts(pts,a){ const c=Math.cos(a), s=Math.sin(a); return pts.map(p=>[p[0]*c-p[1]*s, p[0]*s+p[1]*c]); }
+
+/* a mirror / crease line: point P0, direction angle (rad), unit normal n */
+function mkLine(x,y,ang){ const u=[Math.cos(ang),Math.sin(ang)]; return {P0:[x,y], u, n:[-u[1],u[0]], ang}; }
+function distTo(p,L){ return (p[0]-L.P0[0])*L.n[0]+(p[1]-L.P0[1])*L.n[1]; }
+function reflectPt(p,L){ const d=distTo(p,L); return [p[0]-2*d*L.n[0], p[1]-2*d*L.n[1]]; }
+function reflectVec(v,L){ const d=v[0]*L.n[0]+v[1]*L.n[1]; return [v[0]-2*d*L.n[0], v[1]-2*d*L.n[1]]; }
+/** a flap point swung about the crease: distance-from-crease × cos(πf). f=0 flat, f=1 landed on its mirror image */
+function foldPt(p,L,f){
+  const dx=p[0]-L.P0[0], dy=p[1]-L.P0[1], s=dx*L.u[0]+dy*L.u[1], d=dx*L.n[0]+dy*L.n[1], dd=d*Math.cos(Math.PI*f);
+  return [L.P0[0]+s*L.u[0]+dd*L.n[0], L.P0[1]+s*L.u[1]+dd*L.n[1]];
+}
+/** Sutherland–Hodgman against one half-plane of L. keepPos → keep d≥0 */
+function clipHalf(poly,L,keepPos){
+  const out=[], sg=keepPos?1:-1;
+  for(let i=0;i<poly.length;i++){
+    const a=poly[i], b=poly[(i+1)%poly.length], da=sg*distTo(a,L), db=sg*distTo(b,L);
+    if(da>=0) out.push(a);
+    if((da>0&&db<0)||(da<0&&db>0)){ const t=da/(da-db); out.push([a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t]); }
+  }
+  return out.length>=3?out:[];
+}
+/** clip poly to a convex polygon */
+function clipConvex(poly,clip){
+  let area=0; for(let i=0;i<clip.length;i++){ const a=clip[i], b=clip[(i+1)%clip.length]; area+=a[0]*b[1]-b[0]*a[1]; }
+  let out=poly;
+  for(let i=0;i<clip.length&&out.length;i++){ const a=clip[i], b=clip[(i+1)%clip.length]; out=clipHalf(out,{P0:a,n:[-(b[1]-a[1]),b[0]-a[0]]},area>0); }
+  return out;
+}
+/** Fold a sheet (with optional holes) along a sequence of creases. Returns the stack of pieces, bottom → top.
+    The flap order is reversed at every fold, exactly as a real flipped stack is. */
+function foldStack(poly,holes,folds){
+  let pieces=[{poly, holes:holes||[], flips:0, sh:1}];
+  for(const F of folds){
+    if(F.f<0.0005) continue;
+    const st=[], fl=[];
+    for(const pc of pieces){
+      const sp=clipHalf(pc.poly,F.L,false);
+      if(sp.length) st.push({poly:sp, holes:pc.holes.map(h=>clipHalf(h,F.L,false)).filter(h=>h.length), flips:pc.flips, sh:1, flap:pc.flap});
+      const fp=clipHalf(pc.poly,F.L,true);
+      if(fp.length) fl.push({poly:fp.map(p=>foldPt(p,F.L,F.f)), holes:pc.holes.map(h=>clipHalf(h,F.L,true)).filter(h=>h.length).map(h=>h.map(p=>foldPt(p,F.L,F.f))), flips:pc.flips+(F.f>0.5?1:0), sh:Math.abs(Math.cos(Math.PI*F.f)), flap:true});
+    }
+    pieces=st.concat(fl.reverse());
+  }
+  return pieces;
+}
+/** Fraction of the shape that lands back on itself when mirrored in L (sampled). */
+function samplePts(poly,step){
+  const pts=[]; for(let x=-1.2;x<=1.2;x+=step) for(let y=-1.2;y<=1.2;y+=step) if(pip(poly,x,y)) pts.push([x,y]);
+  return pts;
+}
+function symMatch(poly,pts,L){ let k=0; for(const p of pts){ const q=reflectPt(p,L); if(pip(poly,q[0],q[1])) k++; } return pts.length?k/pts.length:0; }
+function angLine(a,b){ return ((a-b+90)%180+180)%180-90; }   // difference of undirected lines, in (−90,90]
+function angDiffDeg(a,b){ return ((a-b+180)%360+360)%360-180; }
+
+/* ---- drawing helpers ---- */
+function paperGrid(ctx,w,h,S,cx,cy){
+  const step=S*0.2; ctx.save(); ctx.strokeStyle='#eef2f8'; ctx.lineWidth=1; ctx.beginPath();
+  for(let x=cx%step;x<w;x+=step){ ctx.moveTo(x,0); ctx.lineTo(x,h); }
+  for(let y=cy%step;y<h;y+=step){ ctx.moveTo(0,y); ctx.lineTo(w,y); }
+  ctx.stroke(); ctx.restore();
+}
+/** marching-ants mirror line, drawn in screen space from world line L */
+function drawAxis(ctx,L,cx,cy,S,ext,t,color,lw,dashed){
+  const a=[cx+(L.P0[0]-L.u[0]*ext)*S, cy+(L.P0[1]-L.u[1]*ext)*S], b=[cx+(L.P0[0]+L.u[0]*ext)*S, cy+(L.P0[1]+L.u[1]*ext)*S];
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=lw||3; ctx.lineCap='round';
+  if(dashed!==false){ ctx.setLineDash([10,7]); ctx.lineDashOffset=-t*30; }
+  ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); ctx.restore();
+  circ(ctx,a[0],a[1],4,color,color,1); circ(ctx,b[0],b[1],4,color,color,1);
+}
+/** draws a stack of folded pieces. style(piece)→{fill,stroke,lw,shadow} */
+function drawPieces(ctx,pieces,M,style){
+  pieces.forEach(pc=>{
+    const st=style(pc);
+    ctx.save();
+    if(st.shadow){ ctx.shadowColor='rgba(19,42,68,0.30)'; ctx.shadowBlur=st.shadow; ctx.shadowOffsetX=2; ctx.shadowOffsetY=3; }
+    ctx.beginPath(); subPath(ctx,pc.poly.map(M)); pc.holes.forEach(h=>subPath(ctx,h.map(M)));
+    ctx.fillStyle=st.fill; ctx.fill('evenodd');
+    ctx.shadowColor='transparent';
+    ctx.lineJoin='round'; ctx.lineWidth=st.lw||2.2; ctx.strokeStyle=st.stroke; ctx.stroke();
+    ctx.restore();
+  });
+}
+/** fold scene used by A1 and A2: base half (blue) + swinging flap (green), alpha-blended so overlaps show */
+function drawFoldScene(ctx,cx,cy,S,poly,L,f){
+  const M=p=>[cx+p[0]*S, cy+p[1]*S];
+  ctx.save(); ctx.setLineDash([5,5]); pathOf(ctx,poly.map(M)); ctx.strokeStyle=COL.mid; ctx.lineWidth=1.4; ctx.stroke(); ctx.restore();
+  const pcs=foldStack(poly,[],[{L,f}]);
+  drawPieces(ctx,pcs,M,pc=>pc.flap
+    ? {fill:'rgba(31,157,85,'+(0.30+0.16*(1-pc.sh))+')', stroke:COL.green, lw:2.6, shadow:pc.sh<0.97?10:0}
+    : {fill:'rgba(47,143,224,0.26)', stroke:COL.blue, lw:2.6});
+}
+
+/* ---- right-column builders (same look as the reference) ---- */
+const UI = {
+  sl:(label,id,min,max,step,val)=>`<div class="control-group"><label>${label}<span class="val" id="${id}V"></span></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`,
+  rc:(label,id,color,wide)=>`<div class="rcard${wide?' wide':''}"><div class="rlabel">${label}</div><div class="rval" id="${id}"${color?` style="color:${color}"`:''}>—</div></div>`,
+  chips:(id,label,items,active)=>`<div class="control-group">${label?`<label style="margin-bottom:5px;">${label}</label>`:''}<div class="chip-wrap" id="${id}">${items.map(([k,t],i)=>`<button class="chip-btn${k===active?' active':''}" data-k="${k}">${t}</button>`).join('')}</div></div>`,
+  wireChips:(root,id,cb)=>{ const bs=[...root.querySelectorAll('#'+id+' .chip-btn')]; bs.forEach(b=>b.onclick=()=>{ bs.forEach(x=>x.classList.remove('active')); b.classList.add('active'); cb(b.dataset.k,b); }); return bs; },
+  setFb:(el,cls,txt)=>{ el.className='fb'+(cls?' '+cls:''); el.textContent=txt; el.style.display=txt?'':'none'; }
+};
+
+/** Sweeps a cut-out through 0→360°, slowing and dwelling at every angle of symmetry (real deceleration). */
+function makeSweeper(){
+  return {
+    on:false, psi:0, dwell:0, last:-1,
+    start(){ this.on=true; this.psi=0; this.dwell=0.5; this.last=-1; },
+    stop(){ this.on=false; },
+    step(dt,syms){
+      if(!this.on) return null;
+      if(this.dwell>0){ this.dwell-=dt; return this.psi; }
+      let next=360; for(const a of syms){ if(a>this.last+0.01 && a<next) next=a; }
+      const dist=next-this.psi, sp=22+190*Math.min(1,dist/30);
+      this.psi=Math.min(next,this.psi+sp*dt);
+      if(next-this.psi<0.25){ this.psi=next; this.last=next; this.dwell=0.9; if(next>=360){ this.on=false; this.last=-1; } }
+      return this.psi;
+    }
+  };
+}
+
+/* ---------------------------------------------------------------------
+   1. ACTIVITIES + ROUTER
+   --------------------------------------------------------------------- */
+const activities = [
+  { num:'A1', title:'Fold & Match', desc:'Slide the mirror line · fold · do the halves overlap?', build: buildA1 },
+  { num:'A2', title:'Four Folds of a Square', desc:'Vertical · horizontal · two diagonals', build: buildA2 },
+  { num:'A3', title:'Reflect the Corners', desc:'Where does each corner land?', build: buildA3 },
+  { num:'A4', title:'Ink Blot Devils', desc:'Drop ink · press · open', build: buildA4 },
+  { num:'A5', title:'Fold, Cut, Unfold', desc:'One cut makes many', build: buildA5 },
+  { num:'A6', title:'Turn It Round', desc:'Rotate about the centre · when does it look the same?', build: buildA6 },
+  { num:'A7', title:'Radial Arms', desc:'Arms around a point · angles of symmetry', build: buildA7 },
+  { num:'A8', title:'Colour the Sectors', desc:'Paint the circle · count the turns that fit', build: buildA8 },
+  { num:'A9', title:'Polygons & the Circle', desc:'Mirror lines and turns of regular shapes', build: buildA9 },
+];
+let currentIndex = 0;
+
+function buildNav(){
+  const nav = document.getElementById('sideNav');
+  nav.innerHTML='';
+  activities.forEach((a,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'nav-item'+(i===currentIndex?' active':'');
+    btn.innerHTML = `<span class="n-num">${a.num}</span><span class="n-title">${a.title}</span>`;
+    btn.onclick = ()=>{ currentIndex=i; render(); };
+    nav.appendChild(btn);
+  });
+}
+function render(){
+  stopAllLoops();
+  buildNav();
+  const a = activities[currentIndex];
+  document.getElementById('panelBadge').textContent = a.num;
+  document.getElementById('panelTitle').textContent = a.title;
+  document.getElementById('panelDesc').textContent = a.desc||'';
+  const body = document.getElementById('panelBody');
+  body.innerHTML='';
+  body.appendChild(a.build());
+}
+function labShell(){
+  const wrap=document.createElement('div'); wrap.className='lab-view';
+  wrap.innerHTML = `<div class="lab-canvas-wrap"><canvas></canvas></div><div class="lab-side"></div>`;
+  return wrap;
+}
+
+/* =====================================================================
+   A1  FOLD & MATCH   (9.1 Line of Symmetry)
+   The flap swings about the mirror line: distance-from-line × cos(πf).
+   Match % = share of the figure whose mirror image falls back inside it.
+   ===================================================================== */
+const SH1 = {
+  iso:    {name:'Isosceles △', poly:[[0,-0.85],[0.8,0.6],[-0.8,0.6]], axes:[90]},
+  scal:   {name:'Scalene △',   poly:[[-0.2,-0.85],[0.9,0.55],[-0.85,0.4]], axes:[]},
+  kite:   {name:'Kite',        poly:[[0,-0.95],[0.6,-0.2],[0,0.9],[-0.6,-0.2]], axes:[90]},
+  rect:   {name:'Rectangle',   poly:[[-0.85,-0.5],[0.85,-0.5],[0.85,0.5],[-0.85,0.5]], axes:[0,90]},
+  puzzle: {name:'Puzzle piece',poly:[[-0.7,-0.7],[0.7,-0.7],[0.7,-0.5],[0.95,-0.5],[0.95,-0.1],[0.7,-0.1],[0.7,0.7],[-0.7,0.7],[-0.7,0.4],[-0.45,0.4],[-0.45,0],[-0.7,0]], axes:[]},
+  cloud:  {name:'Cloud',       poly:(()=>{ const o=[]; for(let i=0;i<20;i++){ const a=i/20*2*Math.PI, r=0.62+0.2*Math.sin(3*a+0.7)+0.14*Math.sin(5*a+2.1)+0.1*Math.sin(2*a+1.3); o.push([r*Math.cos(a),r*Math.sin(a)]); } return o; })(), axes:[]},
+};
+function buildA1(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    UI.chips('shB','Shape',Object.keys(SH1).map(k=>[k,SH1[k].name]),'iso') +
+    UI.sl('Mirror line angle','ang',0,180,1,62) +
+    UI.sl('Slide the line','off',-0.6,0.6,0.01,0.28) +
+    `<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="foldB">Fold</button><button class="toggle-btn" id="unB">Unfold</button></div></div>
+     <div class="control-group"><div class="result-cards">${UI.rc('Overlap','mV',COL.green)}${UI.rc('Line of symmetry?','vV')}</div><div class="fb" id="fb" style="display:none"></div></div>`;
+  const $=s=>wrap.querySelector(s);
+  const canvas=$('canvas');
+  let key='iso', pts=samplePts(SH1[key].poly,0.04), t=0, goal=0;
+  const A={x:62,v:0}, O={x:0.28,v:0}, F={x:0,v:0};
+  UI.wireChips(wrap,'shB',k=>{ key=k; pts=samplePts(SH1[key].poly,0.04); });
+  $('#foldB').onclick=()=>goal=1; $('#unB').onclick=()=>goal=0;
+
+  animLoop((dt)=>{
+    t+=dt;
+    let ta=+$('#ang').value, to=+$('#off').value;
+    $('#angV').textContent=ta+'°'; $('#offV').textContent=to===0?'centre':(to>0?'+':'')+fmt(to,2);
+    // magnetic snap onto a true axis (what a careful hand does when folding)
+    const ax=SH1[key].axes.find(a=>Math.abs(angLine(ta,a))<2.5);
+    const snapped = ax!==undefined && Math.abs(to)<0.05;
+    if(snapped){ ta=ax; to=0; }
+    springTo(A,A.x+angLine(ta,A.x),70,12,dt); springTo(O,to,70,12,dt); springTo(F,goal,46,8.5,dt);
+    const L=mkLine(-Math.sin(A.x*DEG)*O.x, Math.cos(A.x*DEG)*O.x, A.x*DEG);
+    const m=symMatch(SH1[key].poly,pts,L);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const S=Math.min(w,h)*0.36, cx=w/2, cy=h/2;
+    paperGrid(ctx,w,h,S,cx,cy);
+    drawFoldScene(ctx,cx,cy,S,SH1[key].poly,L,F.x);
+    drawAxis(ctx,L,cx,cy,S,1.25,t,COL.yellow,3.4);
+    const folded=F.x>0.92;
+    if(folded && snapped) textAt(ctx,'✓ the halves overlap exactly',cx,h-22,{align:'center',size:15,weight:700,color:COL.green});
+    else if(folded) textAt(ctx,'✗ edges stick out',cx,h-22,{align:'center',size:15,weight:700,color:COL.red});
+    $('#mV').textContent=fmt(m*100,0)+'%';
+    $('#vV').textContent=folded?(snapped?'Yes ✓':'No ✗'):'Fold to test'; $('#vV').style.color=folded?(snapped?COL.green:COL.red):COL.muted;
+    UI.setFb($('#fb'), folded?(snapped?'ok':'bad'):'', folded?(snapped?'Mirror halves — this line is a line of symmetry.':'The halves do not fit. Move the line and try again.'):'');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   A2  FOUR FOLDS OF A SQUARE   (and the rectangle's diagonal)
+   Each button folds the paper along a real crease, reads the overlap,
+   unfolds, and leaves a coloured crease if the halves matched.
+   ===================================================================== */
+const SH2 = {
+  sq:   {name:'Square',        poly:[[-0.8,-0.8],[0.8,-0.8],[0.8,0.8],[-0.8,0.8]]},
+  rect: {name:'Rectangle',     poly:[[-1.05,-0.62],[1.05,-0.62],[1.05,0.62],[-1.05,0.62]]},
+  para: {name:'Parallelogram', poly:[[-0.6,-0.55],[1.0,-0.55],[0.6,0.55],[-1.0,0.55]]},
+};
+function buildA2(){
+  const wrap=labShell();
+  const names=['Vertical','Horizontal','Diagonal ↘','Diagonal ↗'];
+  wrap.querySelector('.lab-side').innerHTML =
+    UI.chips('shB','Paper',Object.keys(SH2).map(k=>[k,SH2[k].name]),'sq') +
+    `<div class="control-group"><label style="margin-bottom:5px;">Fold along</label>
+       <div class="chip-wrap" id="fB">${names.map((n,i)=>`<button class="chip-btn" data-i="${i}"><span class="sw" style="background:${LC[i]}"></span>Fold ${i+1} · ${n}</button>`).join('')}</div>
+       <div class="tally" id="tal">${names.map((n,i)=>`<i data-i="${i}"></i>`).join('')}</div></div>
+     <div class="control-group"><div class="result-cards">${UI.rc('Lines found','nV',COL.green)}${UI.rc('Last fold overlap','mV')}</div><div class="fb" id="fb" style="display:none"></div>
+       <button class="toggle-btn navy" id="rst">New paper</button></div>`;
+  const $=s=>wrap.querySelector(s);
+  const canvas=$('canvas');
+  let key='sq', pts=samplePts(SH2[key].poly,0.04), t=0, cur=-1, phase='idle', hold=0, found=[0,0,0,0], lastM=null;
+  const F={x:0,v:0};
+  function lineFor(i){
+    const P=SH2[key].poly;
+    const a=[90*DEG, 0, Math.atan2(P[2][1]-P[0][1],P[2][0]-P[0][0]), Math.atan2(P[3][1]-P[1][1],P[3][0]-P[1][0])][i];
+    return mkLine(0,0,a);
+  }
+  function reset(){ found=[0,0,0,0]; lastM=null; cur=-1; phase='idle'; F.x=0; F.v=0; UI.setFb($('#fb'),'',''); }
+  UI.wireChips(wrap,'shB',k=>{ key=k; pts=samplePts(SH2[key].poly,0.04); reset(); });
+  $('#rst').onclick=reset;
+  wrap.querySelectorAll('#fB .chip-btn').forEach(b=>b.onclick=()=>{ if(phase!=='idle') return; cur=+b.dataset.i; phase='fold'; UI.setFb($('#fb'),'',''); });
+
+  animLoop((dt)=>{
+    t+=dt;
+    springTo(F,phase==='fold'||phase==='hold'?1:0,46,8.5,dt);
+    if(phase==='fold' && F.x>0.985 && Math.abs(F.v)<0.35){
+      phase='hold'; hold=1.0;
+      lastM=symMatch(SH2[key].poly,pts,lineFor(cur));
+      const ok=lastM>=0.99; if(ok) found[cur]=1;
+      UI.setFb($('#fb'),ok?'ok':'bad',ok?'Fold '+(cur+1)+': halves overlap — a line of symmetry.':'Fold '+(cur+1)+': halves do not overlap.');
+    } else if(phase==='hold'){ hold-=dt; if(hold<=0) phase='unfold'; }
+    else if(phase==='unfold' && F.x<0.012 && Math.abs(F.v)<0.35){ phase='idle'; cur=-1; }
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const S=Math.min(w,h)*0.36, cx=w/2, cy=h/2, P=SH2[key].poly;
+    paperGrid(ctx,w,h,S,cx,cy);
+    drawFoldScene(ctx,cx,cy,S,P,lineFor(cur<0?0:cur),cur<0?0:F.x);
+    for(let i=0;i<4;i++) if(found[i]) drawAxis(ctx,lineFor(i),cx,cy,S,1.12,t*0.6,LC[i],2.6);
+    if(cur>=0) drawAxis(ctx,lineFor(cur),cx,cy,S,1.2,t,LC[cur],3.6);
+    const n=found.reduce((a,b)=>a+b,0);
+    $('#nV').textContent=n; $('#mV').textContent=lastM===null?'—':fmt(lastM*100,0)+'%';
+    wrap.querySelectorAll('#tal i').forEach(el=>{ const i=+el.dataset.i; el.style.background=found[i]?LC[i]:''; });
+    wrap.querySelectorAll('#fB .chip-btn').forEach(b=>{ b.classList.toggle('ok',!!found[+b.dataset.i]); b.disabled=phase!=='idle'; });
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   A3  REFLECT THE CORNERS   (Reflection)
+   The whole figure is turned over its mirror line: every point moves
+   straight across, perpendicular to the line, to an equal distance.
+   Which corner each lands on is read from the geometry.
+   ===================================================================== */
+function buildA3(){
+  const wrap=labShell();
+  const SH={sq:{name:'Square',poly:[[-0.72,-0.72],[0.72,-0.72],[0.72,0.72],[-0.72,0.72]]}, rect:{name:'Rectangle',poly:[[-0.98,-0.58],[0.98,-0.58],[0.98,0.58],[-0.98,0.58]]}};
+  const NM=['A','B','C','D'], CC=[COL.red,COL.blue,COL.green,COL.yellow];
+  wrap.querySelector('.lab-side').innerHTML =
+    UI.chips('shB','Shape',[['sq','Square'],['rect','Rectangle']],'sq') +
+    UI.chips('mB','Mirror line',[['v','Vertical'],['h','Horizontal'],['d1','A – C'],['d2','B – D']],'v') +
+    UI.sl('Reflect','rf',0,100,1,0) +
+    `<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="flipB">Reflect ⇄</button></div></div>
+     <div class="control-group"><label style="margin-bottom:5px;">Where each corner lands</label><div class="result-cards">${NM.map((n,i)=>UI.rc(n,'m'+i,CC[i])).join('')}</div></div>`;
+  const $=s=>wrap.querySelector(s);
+  const canvas=$('canvas');
+  let sk='sq', mk='v', t=0, goal=0;
+  const F={x:0,v:0}, ANG={x:90,v:0};
+  UI.wireChips(wrap,'shB',k=>sk=k); UI.wireChips(wrap,'mB',k=>mk=k);
+  $('#flipB').onclick=()=>{ goal=goal>0.5?0:1; $('#rf').value=goal*100; };
+  const slider=$('#rf'); slider.oninput=()=>goal=slider.value/100;
+  function angFor(P){ return {v:90,h:0,d1:Math.atan2(P[2][1]-P[0][1],P[2][0]-P[0][0])/DEG,d2:Math.atan2(P[3][1]-P[1][1],P[3][0]-P[1][0])/DEG}[mk]; }
+
+  animLoop((dt)=>{
+    t+=dt;
+    const P=SH[sk].poly;
+    springTo(F,goal,40,7.5,dt); springTo(ANG,ANG.x+angDiffDeg(angFor(P),ANG.x),90,14,dt);
+    $('#rfV').textContent=Math.round(clamp(goal,0,1)*100)+'%';
+    const L=mkLine(0,0,ANG.x*DEG), Lt=mkLine(0,0,angFor(P)*DEG);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const S=Math.min(w,h)*0.38, cx=w/2, cy=h/2, M=p=>[cx+p[0]*S,cy+p[1]*S];
+    paperGrid(ctx,w,h,S,cx,cy);
+    // fixed original
+    ctx.save(); ctx.setLineDash([6,5]); pathOf(ctx,P.map(M)); ctx.strokeStyle=COL.blue; ctx.lineWidth=2; ctx.stroke(); ctx.restore();
+    P.forEach((p,i)=>{ const q=M(p), o=Math.hypot(p[0],p[1])||1; textAt(ctx,NM[i],q[0]+p[0]/o*20,q[1]+p[1]/o*20+5,{align:'center',size:14,weight:700,color:CC[i],alpha:0.38}); circ(ctx,q[0],q[1],4,CC[i],'#fff',1.6); });
+    drawAxis(ctx,L,cx,cy,S,1.3,t,COL.yellow,3.4);
+    // perpendicular connectors with equal-distance ticks
+    P.forEach((p,i)=>{
+      const q=reflectPt(p,Lt), d=distTo(p,L); if(Math.abs(d)<0.02) return;
+      const a=M(p), b=M(q); line(ctx,a[0],a[1],b[0],b[1],CC[i],1.3,[3,5]);
+      const mid=[a[0]/2+b[0]/2,a[1]/2+b[1]/2]; for(const e of [a,b]){ const mx=(e[0]+mid[0])/2, my=(e[1]+mid[1])/2; line(ctx,mx-L.n[0]*5,my-L.n[1]*5,mx+L.n[0]*5,my+L.n[1]*5,CC[i],1.5); }
+    });
+    // the figure turned over its mirror line
+    const mv=P.map(p=>foldPt(p,L,F.x));
+    pathOf(ctx,mv.map(M)); ctx.fillStyle='rgba(31,157,85,0.16)'; ctx.fill(); ctx.strokeStyle=COL.green; ctx.lineWidth=2.8; ctx.lineJoin='round'; ctx.stroke();
+    mv.forEach((p,i)=>{ const q=M(p); circ(ctx,q[0],q[1],8.5,CC[i],CC[i],1); textAt(ctx,NM[i],q[0],q[1]+4.5,{align:'center',size:12,weight:700,color:'#fff'}); });
+    // mapping read from geometry
+    P.forEach((p,i)=>{
+      const q=reflectPt(p,Lt); let j=-1; P.forEach((c,k)=>{ if(Math.hypot(c[0]-q[0],c[1]-q[1])<0.03) j=k; });
+      const el=$('#m'+i); el.textContent=NM[i]+' → '+(j<0?'✗ no corner':NM[j]); el.style.color=j<0?COL.red:(j===i?COL.mid:CC[i]);
+    });
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   A4  INK BLOT DEVILS   (Generating symmetric shapes)
+   A drop falls (gravity, shrinking shadow→splat), the blob springs out and
+   throws droplets that decelerate under friction. Pressing folds the
+   inked half over; ink prints on the mirror position. Lines of symmetry
+   are then counted by testing every blot for a mirror partner.
+   ===================================================================== */
+function buildA4(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    `<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="dropB">💧 Drop ink</button></div></div>` +
+    UI.sl('Blot size','bs',0.5,1.6,0.05,1) +
+    UI.chips('fB','Fold paper',[['1','Once'],['2','Twice']],'1') +
+    `<div class="control-group"><button class="toggle-btn navy" id="pressB" style="margin-top:0">Press &amp; open</button><button class="toggle-btn" id="clrB" style="width:100%;margin-top:7px">New paper</button></div>
+     <div class="control-group"><div class="result-cards">${UI.rc('Blots','nV')}${UI.rc('Lines of symmetry','lV',COL.green)}</div><div class="fb" id="fb" style="display:none"></div></div>`;
+  const $=s=>wrap.querySelector(s);
+  const canvas=$('canvas'), HW=0.92, HH=0.66;
+  const paper=[[-HW,-HH],[HW,-HH],[HW,HH],[-HW,HH]];
+  const STEPS={ '1':[mkLine(0,0,90*DEG)], '2':[mkLine(0,0,90*DEG),mkLine(0,0,180*DEG)] };
+  let lastSym=null, mode='1', blots=[], drops=[], t=0, step=-1, phase='idle', hold=0, pressed=false;
+  const F={x:0,v:0};
+  const newBlot=(x,y,R,parts,mir)=>({x,y,R,parts,mir:!!mir,g:{x:0,v:0},gp:0});
+  UI.wireChips(wrap,'fB',k=>{ mode=k; clear(); });
+  function clear(){ blots=[]; drops=[]; step=-1; phase='idle'; F.x=0; F.v=0; pressed=false; lastSym=null; UI.setFb($('#fb'),'',''); }
+  $('#clrB').onclick=clear;
+  $('#dropB').onclick=()=>{
+    if(phase!=='idle'||blots.filter(b=>!b.mir).length+drops.length>=7) return;
+    if(pressed){ clear(); }
+    const sz=+$('#bs').value, m=0.2, R=sz*(0.065+Math.random()*0.04);
+    const x0=-HW+m+Math.random()*(HW-2*m), y0=mode==='1'?(-HH+m+Math.random()*(2*HH-2*m)):(-HH+m+Math.random()*(HH-2*m));
+    drops.push({x:x0,y:y0,R,T:0.55,age:0});
+  };
+  $('#pressB').onclick=()=>{ if(phase!=='idle'||!blots.some(b=>!b.mir)) return; step=0; phase='fold'; pressed=true; UI.setFb($('#fb'),'',''); };
+
+  function drawBlot(ctx,b,M,S,L,f){
+    const k=b.g.x, items=[[b.x,b.y,b.R*k]]; b.parts.forEach(p=>items.push([b.x+p.ox*b.gp,b.y+p.oy*b.gp,p.r*Math.min(1,b.gp*1.4)]));
+    ctx.fillStyle=COL.ink;
+    items.forEach(([x,y,r])=>{
+      if(r<=0.0005) return; let q=[x,y], rv=r*S, ry=r*S, rot=0;
+      if(L){ q=foldPt([x,y],L,f); ry=r*S*Math.abs(Math.cos(Math.PI*f)); rot=Math.atan2(L.u[1],L.u[0]); }
+      const s=M(q); ctx.beginPath();
+      if(L) ctx.ellipse(s[0],s[1],rv,Math.max(0.2,ry),rot,0,Math.PI*2); else ctx.arc(s[0],s[1],Math.max(0.2,rv),0,Math.PI*2);
+      ctx.fill();
+    });
+  }
+  animLoop((dt)=>{
+    t+=dt;
+    const L=step>=0?STEPS[mode][step]:null;
+    // state machine: fold → press (ink prints on the mirror) → hold → open → next crease
+    springTo(F,phase==='fold'||phase==='hold'?1:0,46,8.5,dt);
+    if(phase==='fold' && F.x>0.98 && Math.abs(F.v)<0.4){
+      phase='hold'; hold=0.55;
+      blots.slice().filter(b=>distTo([b.x,b.y],L)>0).forEach(b=>{
+        const q=reflectPt([b.x,b.y],L); blots.push(newBlot(q[0],q[1],b.R,b.parts.map(p=>{ const v=reflectVec([p.ox,p.oy],L); return {ox:v[0],oy:v[1],r:p.r}; }),true)); });
+    } else if(phase==='hold'){ hold-=dt; if(hold<=0) phase='open'; }
+    else if(phase==='open' && F.x<0.012 && Math.abs(F.v)<0.4){
+      F.x=0; F.v=0;
+      if(step+1<STEPS[mode].length){ step++; phase='fold'; }
+      else { phase='idle'; step=-1; finish(); }
+    }
+    // falling drops
+    drops=drops.filter(d=>{ d.age+=dt; if(d.age>=d.T){
+        const parts=[]; const n=5+Math.floor(Math.random()*5);
+        for(let i=0;i<n;i++){ const a=Math.random()*6.283, dist=d.R*(1.7+Math.random()*1.8); parts.push({ox:Math.cos(a)*dist,oy:Math.sin(a)*dist,r:d.R*(0.1+Math.random()*0.22)}); }
+        blots.push(newBlot(d.x,d.y,d.R,parts)); return false; } return true; });
+    blots.forEach(b=>{ springTo(b.g,1,95,6.5,dt); b.gp=approach(b.gp,1,6,dt); });
+
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const S=Math.min(w*0.46/HW,h*0.44/HH), cx=w/2, cy=h/2, M=p=>[cx+p[0]*S,cy+p[1]*S];
+    paperGrid(ctx,w,h,S,cx,cy);
+    const folds=L?[{L,f:F.x}]:[];
+    const pcs=foldStack(paper,[],folds);
+    pcs.forEach(pc=>{
+      ctx.save(); if(pc.flap&&pc.sh<0.97){ ctx.shadowColor='rgba(19,42,68,0.3)'; ctx.shadowBlur=12; ctx.shadowOffsetY=4; }
+      pathOf(ctx,pc.poly.map(M)); ctx.fillStyle=pc.flap?'#fffef9':'#fffdf6'; ctx.fill(); ctx.shadowColor='transparent'; ctx.strokeStyle=COL.ink; ctx.lineWidth=2.2; ctx.lineJoin='round'; ctx.stroke(); ctx.restore();
+      // ink belonging to this piece
+      ctx.save(); pathOf(ctx,pc.poly.map(M)); ctx.clip();
+      blots.forEach(b=>{
+        const onFlap=L && distTo([b.x,b.y],L)>0;
+        if(pc.flap){ if(onFlap) drawBlot(ctx,b,M,S,L,F.x); } else if(!onFlap) drawBlot(ctx,b,M,S,null,0); });
+      ctx.restore();
+    });
+    // crease(s)
+    if(!L || F.x<0.05) STEPS[mode].forEach(Lc=>drawAxis(ctx,Lc,cx,cy,S,Math.abs(Lc.u[0])>0.5?HW+0.08:HH+0.08,t,COL.yellow,2.4));
+    // falling drops: shadow grows, drop shrinks toward the paper (gravity: height = ½g t²)
+    drops.forEach(d=>{
+      const u=d.age/d.T, hgt=1-u*u, s=M([d.x,d.y]), r=d.R*S;
+      ctx.save(); ctx.globalAlpha=0.18+0.25*u; ctx.beginPath(); ctx.ellipse(s[0],s[1],r*(0.4+0.6*u),r*(0.4+0.6*u),0,0,6.283); ctx.fillStyle=COL.ink; ctx.fill(); ctx.restore();
+      circ(ctx,s[0],s[1]-hgt*S*0.55,r*(0.9+hgt*0.7),COL.ink,COL.ink,1);
+    });
+    $('#bsV').textContent=fmt(+$('#bs').value,2)+'×';
+    $('#nV').textContent=blots.filter(b=>!b.mir).length;
+    $('#lV').textContent=phase!=='idle'?'…':(lastSym===null?'—':lastSym);
+  });
+  function finish(){
+    // count lines: every blot must have a partner at its mirror position, with the same size
+    const real=blots.filter(b=>b.g.x>0.5);
+    const cand=[mkLine(0,0,90*DEG),mkLine(0,0,0),mkLine(0,0,45*DEG),mkLine(0,0,135*DEG)];
+    const sym=cand.filter(Lc=>real.every(b=>{ const q=reflectPt([b.x,b.y],Lc); return real.some(c=>Math.hypot(c.x-q[0],c.y-q[1])<0.03 && Math.abs(c.R-b.R)<0.005); }));
+    lastSym=sym.length;
+    UI.setFb($('#fb'),sym.length?'ok':'warn',sym.length===1?'The blot pattern is symmetric about the crease.':sym.length>1?'Two creases → two lines of symmetry.':'No line of symmetry.');
+  }
+  return wrap;
+}
+
+/* =====================================================================
+   A5  FOLD, CUT, UNFOLD   (Paper folding and cutting)
+   Creases are real (foldStack), holes travel with their own layers.
+   The cut is clipped to the folded stack, then mirrored back through
+   every crease in reverse order. Lines of symmetry of the result are
+   measured by sampling the finished sheet.
+   ===================================================================== */
+function buildA5(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    UI.chips('pB','Folds',[['half','Half'],['quarter','Quarter'],['diag','Diagonal'],['corner','Corner']],'quarter') +
+    UI.chips('cB','Cut shape',[['tri','Triangle'],['circ','Circle'],['sq','Square'],['slit','Slit']],'tri') +
+    `<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="fdB">Fold</button><button class="toggle-btn" id="ctB">✂ Cut</button><button class="toggle-btn" id="ufB">Unfold</button></div>
+       <button class="toggle-btn navy" id="nwB">New paper</button></div>
+     <div class="control-group"><div class="result-cards">${UI.rc('Folds','fV')}${UI.rc('Lines of symmetry','lV',COL.green)}</div></div>` +
+    UI.sl('Cut left ↔ right','cu',0,1,0.01,0.55) + UI.sl('Cut up ↕ down','cv',0,1,0.01,0.5) + UI.sl('Cut size','cs',0.06,0.4,0.01,0.2) + UI.sl('Turn the cut','cr',0,180,1,0);
+  const $=s=>wrap.querySelector(s);
+  const canvas=$('canvas'), HP=0.8;
+  const paper=[[-HP,-HP],[HP,-HP],[HP,HP],[-HP,HP]];
+  const PAT={ half:[mkLine(0,0,90*DEG)], quarter:[mkLine(0,0,90*DEG),mkLine(0,0,180*DEG)], diag:[mkLine(0,0,45*DEG)], corner:[mkLine(0,0,45*DEG),mkLine(0,0,135*DEG)] };
+  const CUT={ tri:[[0,-1],[0.87,0.5],[-0.87,0.5]], circ:regPoly(28,1,0), sq:[[-0.8,-0.8],[0.8,-0.8],[0.8,0.8],[-0.8,0.8]], slit:[[-1,-0.2],[1,-0.2],[1,0.2],[-1,0.2]] };
+  let pat='quarter', cutKey='tri', goal='open', cutP=-1, holes=[], t=0, symN=null;
+  const P0={x:0,v:0}, P1={x:0,v:0};
+  UI.wireChips(wrap,'pB',k=>{ pat=k; newPaper(); }); UI.wireChips(wrap,'cB',k=>{ cutKey=k; });
+  function region(){ let r=paper; PAT[pat].forEach(L=>{ r=r.length?clipHalf(r,L,false):r; }); return r; }
+  function bbox(poly){ let a=1e9,b=1e9,c=-1e9,d=-1e9; poly.forEach(p=>{ a=Math.min(a,p[0]); b=Math.min(b,p[1]); c=Math.max(c,p[0]); d=Math.max(d,p[1]); }); return [a,b,c,d]; }
+  function centroid(poly){ let x=0,y=0; poly.forEach(p=>{x+=p[0];y+=p[1];}); return [x/poly.length,y/poly.length]; }
+  /** the cut polygon, placed inside the folded stack and clipped to it */
+  function cutPoly(){
+    const reg=region(), bb=bbox(reg), g=centroid(reg);
+    let c=[bb[0]+(bb[2]-bb[0])*(+$('#cu').value), bb[1]+(bb[3]-bb[1])*(+$('#cv').value)];
+    if(!pip(reg,c[0],c[1])){ let lo=0,hi=1; for(let i=0;i<24;i++){ const m=(lo+hi)/2, q=[g[0]+(c[0]-g[0])*m,g[1]+(c[1]-g[1])*m]; if(pip(reg,q[0],q[1])) lo=m; else hi=m; } c=[g[0]+(c[0]-g[0])*lo,g[1]+(c[1]-g[1])*lo]; }
+    const sz=+$('#cs').value, ra=+$('#cr').value*DEG;
+    let poly=rotPts(CUT[cutKey],ra).map(p=>[c[0]+p[0]*sz,c[1]+p[1]*sz]);
+    return clipConvex(poly,reg);
+  }
+  function unfoldCopies(c){
+    let list=c.length?[c]:[];
+    for(let k=PAT[pat].length-1;k>=0;k--){ const L=PAT[pat][k]; list=list.concat(list.map(h=>h.map(p=>reflectPt(p,L)))); }
+    return list;
+  }
+  function newPaper(){ goal='open'; cutP=-1; holes=[]; symN=null; }
+  $('#nwB').onclick=newPaper;
+  $('#fdB').onclick=()=>{ goal='folded'; };
+  $('#ufB').onclick=()=>{ if(cutP>=0 && cutP<1) return; goal='open'; };
+  $('#ctB').onclick=()=>{ if(P0.x>0.97 && (PAT[pat].length<2||P1.x>0.97) && cutP<0 && cutPoly().length) cutP=0; };
+  function polyAt(poly,u){ // point at fraction u around the perimeter
+    let tot=0; const segs=poly.map((p,i)=>{ const q=poly[(i+1)%poly.length], l=Math.hypot(q[0]-p[0],q[1]-p[1]); tot+=l; return l; });
+    let d=u*tot; for(let i=0;i<poly.length;i++){ if(d<=segs[i]||i===poly.length-1){ const p=poly[i], q=poly[(i+1)%poly.length], k=segs[i]?d/segs[i]:0; return {p:[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k], a:Math.atan2(q[1]-p[1],q[0]-p[0]), i, k}; } d-=segs[i]; }
+  }
+  function scissors(ctx,x,y,a,open){
+    ctx.save(); ctx.translate(x,y); ctx.rotate(a); ctx.lineCap='round'; ctx.strokeStyle=COL.ink; ctx.lineWidth=2.6;
+    ctx.beginPath(); ctx.moveTo(-26,0); ctx.lineTo(12,-open*12); ctx.moveTo(-26,0); ctx.lineTo(12,open*12); ctx.stroke();
+    circ(ctx,-36,-9,7,COL.red,'#fff',2.2); circ(ctx,-36,9,7,COL.red,'#fff',2.2); line(ctx,-30,-6,-24,0,COL.ink,2); line(ctx,-30,6,-24,0,COL.ink,2);
+    ctx.restore();
+  }
+  function symCount(H){
+    const inH=(x,y)=>H.some(h=>pip(h,x,y));
+    let n=0;
+    for(const a of [0,45,90,135]){ const L=mkLine(0,0,a*DEG); let bad=0;
+      for(let x=-0.77;x<0.78;x+=0.022) for(let y=-0.77;y<0.78;y+=0.022){ const q=reflectPt([x,y],L); if(inH(x,y)!==inH(q[0],q[1])) bad++; }
+      if(bad<=2) n++; }
+    return n;
+  }
+  animLoop((dt)=>{
+    t+=dt;
+    const lines=PAT[pat], two=lines.length>1;
+    // folds happen in order; unfolding runs in reverse
+    if(goal==='folded'){ springTo(P0,1,40,8,dt); springTo(P1,two&&P0.x>0.96?1:0,40,8,dt); }
+    else { springTo(P1,0,40,8,dt); springTo(P0,(!two||P1.x<0.04)?0:1,40,8,dt); }
+    if(cutP>=0 && cutP<1){ cutP=Math.min(1,cutP+dt/2.2); if(cutP>=1){ holes=unfoldCopies(cutPoly()); symN=symCount(holes); } }
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const S=Math.min(w,h)*0.5, cx=w/2, cy=h/2, M=p=>[cx+p[0]*S,cy+p[1]*S];
+    paperGrid(ctx,w,h,S*HP*2.5,cx,cy);
+    const folds=lines.map((L,i)=>({L,f:i===0?P0.x:P1.x}));
+    const pcs=foldStack(paper,holes,folds);
+    drawPieces(ctx,pcs,M,pc=>({fill:pc.flips%2?'#e6f0fb':'#fffdf6', stroke:pc.flap?COL.green:COL.blue, lw:2.2, shadow:8}));
+    const folded=P0.x>0.97 && (!two||P1.x>0.97);
+    if(P0.x<0.03) lines.forEach(L=>drawAxis(ctx,L,cx,cy,S,HP+0.12,t,COL.yellow,2.4));
+    // cut preview + scissors
+    if(folded && cutP<1){
+      const cp=cutPoly();
+      if(cp.length){
+        const pts=cp.map(M);
+        if(cutP<0){ ctx.save(); ctx.setLineDash([6,5]); ctx.lineDashOffset=-t*20; pathOf(ctx,pts); ctx.strokeStyle=COL.red; ctx.lineWidth=2.4; ctx.stroke(); ctx.restore(); }
+        else {
+          const k=cutP, n=pts.length; ctx.save(); ctx.strokeStyle=COL.red; ctx.lineWidth=2.8; ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]);
+          const at=polyAt(pts,k); for(let i=1;i<=at.i;i++) ctx.lineTo(pts[i][0],pts[i][1]); ctx.lineTo(at.p[0],at.p[1]); ctx.stroke(); ctx.restore();
+          scissors(ctx,at.p[0],at.p[1],at.a,0.28+0.3*Math.abs(Math.sin(t*16)));
+        }
+      }
+    }
+    $('#csV').textContent=fmt(+$('#cs').value,2); $('#cuV').textContent=Math.round($('#cu').value*100)+'%'; $('#cvV').textContent=Math.round($('#cv').value*100)+'%'; $('#crV').textContent=$('#cr').value+'°';
+    $('#fV').textContent=lines.length+(lines.length>1?' creases':' crease');
+    const open=P0.x<0.03&&P1.x<0.03;
+    $('#lV').textContent=holes.length&&open&&symN!==null?symN:'—';
+    $('#ctB').disabled=!(folded&&cutP<0); $('#fdB').disabled=goal==='folded'; $('#ufB').disabled=goal==='open'||(cutP>=0&&cutP<1);
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   A6  TURN IT ROUND   (9.2 Rotational Symmetry)
+   The figure turns about a pin (the centre of rotation) on a damped
+   spring. A rotation is an angle of symmetry when the figure lands on
+   its own outline: angle = k × (360° ÷ order).
+   ===================================================================== */
+const SH6 = {
+  wind: {name:'Windmill',      n:4, parts:[0,1,2,3].map(k=>rotPts([[0,0],[0.72,0],[0.72,-0.72]],k*Math.PI/2)), ref:[0.72,0]},
+  sq:   {name:'Square',        n:4, parts:[[[-0.72,-0.72],[0.72,-0.72],[0.72,0.72],[-0.72,0.72]]]},
+  rect: {name:'Rectangle',     n:2, parts:[[[-0.98,-0.58],[0.98,-0.58],[0.98,0.58],[-0.98,0.58]]]},
+  tri:  {name:'Triangle',      n:3, parts:[regPoly(3,0.95)]},
+  para: {name:'Parallelogram', n:2, parts:[[[-0.6,-0.5],[1.0,-0.5],[0.6,0.5],[-1.0,0.5]]]},
+  arrow:{name:'Arrow strip',   n:1, parts:[[[-0.95,-0.3],[0.5,-0.3],[0.95,0],[0.5,0.3],[-0.95,0.3]]]},
+};
+function buildA6(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    UI.chips('shB','Shape',Object.keys(SH6).map(k=>[k,SH6[k].name]),'wind') +
+    UI.sl('Turn by','rot',0,360,1,0) +
+    `<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="stepB">Turn once</button><button class="toggle-btn" id="spinB">Spin test</button><button class="toggle-btn" id="rstB">Reset</button></div>
+       <div class="chip-wrap"><button class="chip-btn" id="trkB">Colour the parts</button></div></div>
+     <div class="control-group"><div class="result-cards">${UI.rc('Angles of symmetry','nV',COL.green)}${UI.rc('Smallest turn','sV')}${UI.rc('All angles','aV',null,true)}</div></div>`;
+  const $=s=>wrap.querySelector(s);
+  const canvas=$('canvas');
+  let key='wind', tr=0, track=false, t=0, last=-1;
+  const R={x:0,v:0}, sweep=makeSweeper();
+  const stepOf=()=>360/SH6[key].n;
+  UI.wireChips(wrap,'shB',k=>{ key=k; tr=0; R.x=0; R.v=0; $('#rot').value=0; sweep.stop(); });
+  $('#rot').oninput=()=>{ tr=+$('#rot').value; sweep.stop(); };
+  $('#stepB').onclick=()=>{ sweep.stop(); tr=Math.round(tr/stepOf())*stepOf()+stepOf(); $('#rot').value=tr%360; };
+  $('#spinB').onclick=()=>{ tr=0; sweep.start(); };
+  $('#rstB').onclick=()=>{ sweep.stop(); tr=0; $('#rot').value=0; };
+  $('#trkB').onclick=()=>{ track=!track; $('#trkB').classList.toggle('active',track); };
+
+  animLoop((dt)=>{
+    t+=dt;
+    const sh=SH6[key], n=sh.n, step=360/n;
+    const syms=[]; for(let k=1;k<=n;k++) syms.push(k*step);
+    const sw=sweep.step(dt,syms); if(sw!==null){ tr=sw; $('#rot').value=Math.round(sw); }
+    $('#rotV').textContent=Math.round(tr%360 || (tr>0?360:0))+'°';
+    const k=Math.round(tr/step), tgt=Math.abs(tr-k*step)<2.5?k*step:tr;
+    springTo(R,tgt,48,7.2,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const S=Math.min(w,h)*0.38, cx=w/2, cy=h/2, M=p=>[cx+p[0]*S,cy+p[1]*S], a=R.x*DEG;
+    paperGrid(ctx,w,h,S,cx,cy);
+    const near=Math.abs(angDiffDeg(R.x,Math.round(R.x/step)*step));
+    const same=near<1.2 && Math.abs(R.v)<40;
+    // fixed original outline
+    ctx.save(); ctx.setLineDash([6,5]); sh.parts.forEach(p=>{ pathOf(ctx,p.map(M)); ctx.strokeStyle=same?COL.green:COL.mid; ctx.lineWidth=same?2.4:1.6; ctx.stroke(); }); ctx.restore();
+    // the turning figure
+    sh.parts.forEach((p,i)=>{
+      pathOf(ctx,rotPts(p,a).map(M)); ctx.lineJoin='round';
+      ctx.fillStyle=track&&sh.parts.length>1?mixCol('#ffffff',LC[i%4],0.35):'rgba(47,143,224,0.24)'; ctx.fill();
+      ctx.strokeStyle=track&&sh.parts.length>1?LC[i%4]:COL.blue; ctx.lineWidth=2.8; ctx.stroke();
+    });
+    if(track && sh.parts.length===1) rotPts(sh.parts[0],a).forEach((p,i)=>{ const q=M(p), o=Math.hypot(p[0],p[1])||1; circ(ctx,q[0],q[1],10,LC[i%4],LC[i%4],1); textAt(ctx,'ABCDE'[i],q[0],q[1]+4,{align:'center',size:12,weight:700,color:'#fff'}); });
+    // reference line before / after
+    const ref=sh.ref||sh.parts[0][0];
+    line(ctx,cx,cy,M(ref)[0],M(ref)[1],COL.mid,1.6,[4,4]);
+    const rr=rotPts([ref],a)[0], rq=M(rr); line(ctx,cx,cy,rq[0],rq[1],COL.red,3); circ(ctx,rq[0],rq[1],4.5,COL.red,COL.red,1);
+    // angle arc
+    ctx.save(); ctx.strokeStyle=COL.yellow; ctx.lineWidth=3.4; const a0=Math.atan2(ref[1],ref[0]); ctx.beginPath(); ctx.arc(cx,cy,S*0.22,a0,a0+a,a<0); ctx.stroke(); ctx.restore();
+    const pulse=1+0.25*Math.sin(t*4);
+    circ(ctx,cx,cy,5*pulse,COL.red,'#fff',2.4);
+    textAt(ctx,fmt(((R.x%360)+360)%360,0)+'°',cx+S*0.3*Math.cos(a0+a/2),cy+S*0.3*Math.sin(a0+a/2)+4,{align:'center',size:13,weight:700,color:COL.yellow});
+    if(same && R.x>1) textAt(ctx,'✓ looks exactly the same',cx,h-22,{align:'center',size:15,weight:700,color:COL.green});
+    else if(Math.abs(R.v)<40 && R.x>1) textAt(ctx,'✗ not the same',cx,h-22,{align:'center',size:15,weight:700,color:COL.red});
+    $('#nV').textContent=n; $('#sV').textContent=n===1?'360° only':fmt(step,0)+'°';
+    $('#aV').textContent=n===1?'360°':syms.map(v=>fmt(v,0)+'°').join(', ');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   A7  RADIAL ARMS
+   Angles of symmetry are found by trying every turn that carries one arm
+   onto another and checking all the others follow. The red cut-out is
+   swept round and slows to a stop at each match.
+   ===================================================================== */
+function armAngles(N,mode,d){ const o=[]; for(let i=0;i<N;i++){ let a=-90+i*360/N; if(mode==='one'&&i===1) a+=d; if(mode==='alt'&&i%2===1) a+=d; o.push(a); } return o; }
+function symAngles(A){
+  const out=[];
+  for(let j=1;j<A.length;j++){ const r=(((A[j]-A[0])%360)+360)%360; if(r<1e-6) continue;
+    if(A.every(a=>A.some(b=>Math.abs(angDiffDeg(a+r,b))<1e-6)) && !out.some(v=>Math.abs(v-r)<1e-6)) out.push(r); }
+  out.sort((a,b)=>a-b); out.push(360); return out;
+}
+function leafPts(a,r,wd){ const c=Math.cos(a), s=Math.sin(a); return {tip:[c*r,s*r], l:[c*r*0.5-s*wd,s*r*0.5+c*wd], r:[c*r*0.5+s*wd,s*r*0.5-c*wd]}; }
+function buildA7(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    UI.sl('Number of arms','N',2,9,1,3) +
+    UI.chips('mB','Spacing',[['equal','Equal gaps'],['one','Move one arm'],['alt','Move alternate']],'one') +
+    UI.sl('Move by','dl',-45,45,1,25) +
+    UI.sl('Turn the cut-out','ps',0,360,1,0) +
+    `<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="spinB">Test turn</button><button class="toggle-btn" id="rstB">Reset</button></div></div>
+     <div class="control-group"><div class="result-cards">${UI.rc('Angles of symmetry','nV',COL.green)}${UI.rc('Smallest turn','sV')}${UI.rc('All angles','aV',null,true)}</div></div>`;
+  const $=s=>wrap.querySelector(s);
+  const canvas=$('canvas');
+  let mode='one', tr=0, t=0;
+  const P={x:0,v:0}, sweep=makeSweeper();
+  UI.wireChips(wrap,'mB',k=>{ mode=k; tr=0; $('#ps').value=0; sweep.stop(); });
+  $('#ps').oninput=()=>{ tr=+$('#ps').value; sweep.stop(); };
+  $('#N').oninput=()=>{ tr=0; $('#ps').value=0; sweep.stop(); };
+  $('#spinB').onclick=()=>{ tr=0; sweep.start(); };
+  $('#rstB').onclick=()=>{ sweep.stop(); tr=0; $('#ps').value=0; };
+  animLoop((dt)=>{
+    t+=dt;
+    const N=+$('#N').value, d=mode==='equal'?0:+$('#dl').value;
+    $('#NV').textContent=N; $('#dlV').textContent=(d>0?'+':'')+d+'°'; $('#dl').disabled=mode==='equal';
+    const A=armAngles(N,mode,d), syms=symAngles(A);
+    const sw=sweep.step(dt,syms); if(sw!==null){ tr=sw; $('#ps').value=Math.round(sw); }
+    $('#psV').textContent=fmt(tr,0)+'°';
+    const sn=syms.find(v=>Math.abs(v-tr)<2.2);
+    springTo(P,sn!==undefined?sn:tr,48,7.2,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const S=Math.min(w,h)*0.38, cx=w/2, cy=h/2, M=p=>[cx+p[0]*S,cy+p[1]*S];
+    paperGrid(ctx,w,h,S,cx,cy);
+    const fits=syms.some(v=>Math.abs(v-P.x)<0.8) && Math.abs(P.v)<40;
+    // original arms (blue) with dotted guides and gap angles
+    const sorted=A.map(a=>((a%360)+360)%360).sort((a,b)=>a-b);
+    A.forEach(a=>{ line(ctx,cx,cy,cx+Math.cos(a*DEG)*S*1.08,cy+Math.sin(a*DEG)*S*1.08,COL.yellow,1.6,[3,5]); });
+    A.forEach(a=>{ const lf=leafPts(a*DEG,0.92,0.13), tp=M(lf.tip);
+      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.quadraticCurveTo(...M(lf.l),...tp); ctx.quadraticCurveTo(...M(lf.r),cx,cy); ctx.closePath();
+      ctx.fillStyle='rgba(47,143,224,0.22)'; ctx.fill(); ctx.strokeStyle=COL.blue; ctx.lineWidth=2.6; ctx.lineJoin='round'; ctx.stroke(); circ(ctx,tp[0],tp[1],4.5,COL.blue,COL.blue,1); });
+    sorted.forEach((a,i)=>{ const b=i+1<sorted.length?sorted[i+1]:sorted[0]+360, gap=b-a, m=(a+gap/2)*DEG;
+      ctx.save(); ctx.strokeStyle=COL.yellow; ctx.lineWidth=2.2; ctx.beginPath(); ctx.arc(cx,cy,S*0.26,a*DEG,b*DEG); ctx.stroke(); ctx.restore();
+      if(N<=7) textAt(ctx,fmt(gap,0)+'°',cx+Math.cos(m)*S*0.43,cy+Math.sin(m)*S*0.43+4,{align:'center',size:11,weight:700,color:COL.ink}); });
+    // red cut-out
+    const pa=P.x*DEG;
+    A.forEach(a=>{ const lf=leafPts(a*DEG+pa,0.92,0.13), tp=M(lf.tip);
+      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.quadraticCurveTo(...M(lf.l),...tp); ctx.quadraticCurveTo(...M(lf.r),cx,cy); ctx.closePath();
+      ctx.fillStyle=fits?'rgba(31,157,85,0.2)':'rgba(217,67,43,0.14)'; ctx.fill(); ctx.strokeStyle=fits?COL.green:COL.red; ctx.lineWidth=2.6; ctx.stroke(); circ(ctx,tp[0],tp[1],5.5,fits?COL.green:COL.red,'#fff',2.2); });
+    circ(ctx,cx,cy,5*(1+0.25*Math.sin(t*4)),COL.red,'#fff',2.4);
+    if(P.x>1) textAt(ctx,fits?'✓ cut-out fits':'✗ does not fit',cx,h-22,{align:'center',size:15,weight:700,color:fits?COL.green:COL.red});
+    const eq=mode==='equal'||d===0;
+    $('#nV').textContent=syms.length;
+    $('#sV').textContent=syms.length===1?'360° only':(eq?mixed(360,N)+'°':fmt(syms[0],1)+'°');
+    $('#aV').textContent=syms.length>6?syms.slice(0,3).map(v=>fmt(v,1)+'°').join(', ')+' … 360°':syms.map(v=>fmt(v,1)+'°').join(', ');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   A8  COLOUR THE SECTORS   (Figure it Out · circle of 12 sectors)
+   A turn by s sectors is a symmetry exactly when colour[i+s] = colour[i]
+   for every sector — checked for all s, so the count is never assumed.
+   ===================================================================== */
+function buildA8(){
+  const wrap=labShell();
+  const NS=12, PAL=[null,COL.red,COL.blue,COL.green,COL.yellow], NAMES=['','R','B','G','Y'];
+  wrap.querySelector('.lab-side').innerHTML =
+    `<div class="control-group"><label style="margin-bottom:5px;">Paint a sector (tap to change colour)</label><div class="chip-wrap" id="secB">${Array.from({length:NS},(_,i)=>`<button class="chip-btn sec" data-i="${i}">${i+1}</button>`).join('')}</div></div>` +
+    UI.chips('pB','Try',[['p2','2 angles'],['p3','3 angles'],['p4','4 angles'],['p6','6 angles'],['clr','Clear']],'') +
+    UI.sl('Turn the disc','rot',0,360,1,0) +
+    `<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="spinB">Test turns</button></div></div>
+     <div class="control-group"><div class="result-cards">${UI.rc('Angles of symmetry','nV',COL.green)}${UI.rc('Smallest turn','sV')}${UI.rc('All angles','aV',null,true)}</div>
+       <div class="hint">Possible counts for 12 sectors: <b>1 · 2 · 3 · 4 · 6 · 12</b></div></div>`;
+  const $=s=>wrap.querySelector(s);
+  const canvas=$('canvas');
+  let col=Array.from({length:NS},(_,i)=>i%3===0?1:0), tr=0, t=0;
+  const R={x:0,v:0}, sweep=makeSweeper();
+  const btns=[...wrap.querySelectorAll('#secB .chip-btn')];
+  btns.forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; col[i]=(col[i]+1)%PAL.length; sweep.stop(); });
+  UI.wireChips(wrap,'pB',k=>{
+    if(k==='clr') col=col.map(()=>0);
+    else { const m={p2:6,p3:4,p4:3,p6:2}[k]; col=col.map((_,i)=>i%m===0?(m===3?1:m===4?2:m===6?3:4):0); }
+    wrap.querySelectorAll('#pB .chip-btn').forEach(x=>x.classList.remove('active'));
+  });
+  $('#rot').oninput=()=>{ tr=+$('#rot').value; sweep.stop(); };
+  $('#spinB').onclick=()=>{ tr=0; sweep.start(); };
+  const shifts=()=>{ const o=[]; for(let s=1;s<=NS;s++) if(col.every((c,i)=>c===col[(i+s)%NS])) o.push(s); return o; };
+
+  animLoop((dt)=>{
+    t+=dt;
+    const sh=shifts(), syms=sh.map(s=>s*360/NS);
+    const sw=sweep.step(dt,syms); if(sw!==null){ tr=sw; $('#rot').value=Math.round(sw); }
+    $('#rotV').textContent=fmt(tr,0)+'°';
+    const k=Math.round(tr/30), tgt=Math.abs(tr-k*30)<3.5?k*30:tr;
+    springTo(R,tgt,48,7.2,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const S=Math.min(w,h)*0.37, cx=w/2, cy=h/2;
+    paperGrid(ctx,w,h,S,cx,cy);
+    const ks=Math.round(R.x/30), onGrid=Math.abs(R.x-ks*30)<1.2 && Math.abs(R.v)<40;
+    const fits=onGrid && sh.includes(((ks%NS)+NS)%NS||NS);
+    const wedge=(r0,r1,i,rot,fill,stroke,lw)=>{
+      const a0=(-90+i*30)*DEG+rot, a1=a0+30*DEG; ctx.beginPath(); ctx.arc(cx,cy,r1,a0,a1); ctx.arc(cx,cy,r0,a1,a0,true); ctx.closePath();
+      if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke(); } };
+    // fixed ring = the original colours
+    for(let i=0;i<NS;i++){ wedge(S*1.0,S*1.1,i,0,col[i]?PAL[col[i]]:'#fff',COL.ink,1.6); }
+    // turning disc
+    ctx.save(); ctx.lineJoin='round';
+    for(let i=0;i<NS;i++){ wedge(0,S*0.94,i,R.x*DEG,col[i]?mixCol('#ffffff',PAL[col[i]],0.72):'#fbfcfe',COL.ink,2); }
+    for(let i=0;i<NS;i++){ const m=(-90+i*30+15)*DEG+R.x*DEG; textAt(ctx,''+(i+1),cx+Math.cos(m)*S*0.74,cy+Math.sin(m)*S*0.74+5,{align:'center',size:13,weight:700,color:col[i]?'#fff':COL.mid}); }
+    // pointer on sector 1
+    const pa=(-90+15)*DEG+R.x*DEG; line(ctx,cx,cy,cx+Math.cos(pa)*S*0.94,cy+Math.sin(pa)*S*0.94,COL.ink,2.2); arrowHead(ctx,cx+Math.cos(pa)*S*1.06,cy+Math.sin(pa)*S*1.06,pa+Math.PI,COL.ink,0);
+    ctx.restore();
+    circ(ctx,cx,cy,5*(1+0.25*Math.sin(t*4)),COL.red,'#fff',2.4);
+    if(fits && ks!==0) textAt(ctx,'✓ same picture',cx,h-20,{align:'center',size:15,weight:700,color:COL.green});
+    else if(onGrid && ks!==0) textAt(ctx,'✗ colours do not line up',cx,h-20,{align:'center',size:15,weight:700,color:COL.red});
+    btns.forEach((b,i)=>{ b.style.background=col[i]?PAL[col[i]]:''; b.style.color=col[i]?'#fff':''; b.style.borderColor=col[i]?PAL[col[i]]:''; });
+    $('#nV').textContent=sh.length;
+    $('#sV').textContent=sh.length===1?'360° only':sh[0]*30+'°';
+    $('#aV').textContent=sh.map(s=>s*30+'°').join(', ');
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   A9  POLYGONS & THE CIRCLE
+   A regular n-gon has n mirror lines and n angles of symmetry (360°/n
+   and its multiples). The circle keeps every diameter and every angle.
+   ===================================================================== */
+function buildA9(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    UI.chips('kB','Figure',[['poly','Regular polygon'],['circ','Circle']],'poly') +
+    UI.sl('Number of sides','n',3,12,1,5) +
+    `<div class="control-group"><label style="margin-bottom:5px;">Quick pick (sides → lines)</label><div class="chip-wrap" id="qB">${[3,4,5,6,7,8].map(k=>`<button class="chip-btn" data-k="${k}">${k} → ${k}</button>`).join('')}</div></div>` +
+    UI.sl('Turn by','rot',0,360,1,0) +
+    `<div class="control-group"><div class="toggle-group"><button class="toggle-btn play" id="lnB">Show mirror lines</button><button class="toggle-btn" id="stB">Turn 360° ÷ n</button></div></div>
+     <div class="control-group"><div class="result-cards">${UI.rc('Mirror lines','lV',COL.yellow)}${UI.rc('Angles of symmetry','aV',COL.green)}${UI.rc('Smallest turn','sV',null,true)}</div></div>`;
+  const $=s=>wrap.querySelector(s);
+  const canvas=$('canvas');
+  let kind='poly', tr=0, lp=0, t=0;
+  const R={x:0,v:0}, LPS={x:0};
+  UI.wireChips(wrap,'kB',k=>{ kind=k; lp=0; tr=0; $('#rot').value=0; });
+  wrap.querySelectorAll('#qB .chip-btn').forEach(b=>b.onclick=()=>{ $('#n').value=b.dataset.k; kind='poly'; wrap.querySelectorAll('#kB .chip-btn').forEach(x=>x.classList.toggle('active',x.dataset.k==='poly')); lp=0; });
+  $('#n').oninput=()=>{ lp=0; };
+  $('#rot').oninput=()=>{ tr=+$('#rot').value; };
+  $('#lnB').onclick=()=>{ lp=0; };
+  $('#stB').onclick=()=>{ const n=kind==='circ'?7:+$('#n').value, st=360/n; tr=Math.round(tr/st)*st+st; $('#rot').value=tr%360; };
+  animLoop((dt)=>{
+    t+=dt;
+    const circle=kind==='circ', n=circle?64:+$('#n').value, step=360/n;
+    $('#nV').textContent=n; $('#n').disabled=circle;
+    if(lp<(circle?12:n)) lp=Math.min(circle?12:n,lp+dt*(circle?3:2.2));
+    $('#rotV').textContent=Math.round(tr%360||(tr>0?360:0))+'°';
+    const k=Math.round(tr/step), tgt=circle?tr:(Math.abs(tr-k*step)<2.5?k*step:tr);
+    springTo(R,tgt,48,7.2,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const S=Math.min(w,h)*0.4, cx=w/2, cy=h/2, M=p=>[cx+p[0]*S,cy+p[1]*S], a=R.x*DEG;
+    paperGrid(ctx,w,h,S,cx,cy);
+    const near=Math.abs(angDiffDeg(R.x,Math.round(R.x/step)*step)), same=circle||(near<1.2&&Math.abs(R.v)<40);
+    const poly=circle?null:regPoly(n,0.95);
+    // original (fixed) outline
+    ctx.save(); ctx.setLineDash([6,5]); if(circle){ ctx.beginPath(); ctx.arc(cx,cy,S*0.95,0,Math.PI*2); } else pathOf(ctx,poly.map(M)); ctx.strokeStyle=same?COL.green:COL.mid; ctx.lineWidth=same?2.4:1.6; ctx.stroke(); ctx.restore();
+    // mirror lines, drawn one after another
+    const nl=circle?12:n;
+    for(let i=0;i<nl;i++){
+      const full=clamp(lp-i,0,1); if(full<=0) continue;
+      const ang=(circle?i*180/12:-90+i*180/n)*DEG, ex=S*1.12*full;
+      line(ctx,cx-Math.cos(ang)*ex,cy-Math.sin(ang)*ex,cx+Math.cos(ang)*ex,cy+Math.sin(ang)*ex,LC[i%4],2.4,full<1?null:[8,6]);
+    }
+    if(circle){ const ang=t*0.9; line(ctx,cx-Math.cos(ang)*S*1.12,cy-Math.sin(ang)*S*1.12,cx+Math.cos(ang)*S*1.12,cy+Math.sin(ang)*S*1.12,COL.yellow,3.4); }
+    // the turning figure
+    if(circle){ ctx.beginPath(); ctx.arc(cx,cy,S*0.95,0,Math.PI*2); }
+    else pathOf(ctx,rotPts(poly,a).map(M));
+    ctx.fillStyle='rgba(47,143,224,0.18)'; ctx.fill(); ctx.strokeStyle=COL.blue; ctx.lineWidth=3; ctx.lineJoin='round'; ctx.stroke();
+    const mk=M(rotPts([[0,-0.95]],a)[0]); line(ctx,cx,cy,mk[0],mk[1],COL.red,3); circ(ctx,mk[0],mk[1],6,COL.red,COL.red,1);
+    circ(ctx,cx,cy,5*(1+0.25*Math.sin(t*4)),COL.red,'#fff',2.4);
+    if(R.x>1 && Math.abs(R.v)<40) textAt(ctx,same?'✓ looks exactly the same':'✗ not the same',cx,h-22,{align:'center',size:15,weight:700,color:same?COL.green:COL.red});
+    $('#lV').textContent=circle?'∞':n; $('#aV').textContent=circle?'every angle':n;
+    $('#sV').textContent=circle?'no smallest turn':mixed(360,n)+'°  (360° ÷ '+n+')';
+    wrap.querySelectorAll('#qB .chip-btn').forEach(b=>b.classList.toggle('active',!circle&&+b.dataset.k===n));
+  });
+  return wrap;
+}
+
+/* ---------------------------------------------------------------------
+   INIT
+   --------------------------------------------------------------------- */
+render();
+</script>
+<script src="../../tracking/activity-tracker.js"></script>
+<script src="../../nav/back-button.js"></script>
+</body>
+</html>

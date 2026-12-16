@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 10 · Chapter 9 — Some Applications of Trigonometry | Botclub Labs</title>
+<link href="../../vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{
+  --navy-1:#0f2640; --navy-2:#1a3a5c; --navy-3:#234a73;
+  --accent:#2f8fe0; --accent-2:#5cc8ff;
+  --bg:#eef2f8; --surface-0:#ffffff; --surface-1:#f6f9fc; --surface-2:#eef2f8;
+  --border:#dbe4f0; --border-strong:#c2d1e5;
+  --text-1:#132a44; --text-2:#4c6178; --text-3:#8195ab;
+  --f-red:#d9432b; --f-blue:#2f8fe0; --f-green:#1f9d55; --f-yellow:#d9a017;
+  --radius:14px; --radius-sm:9px;
+  --fs-xs:clamp(10px,0.62vw,12px); --fs-sm:clamp(11px,0.72vw,13.5px);
+  --fs-md:clamp(12.5px,0.85vw,15px); --fs-lg:clamp(15px,1.15vw,19px);
+  --fs-xl:clamp(18px,1.5vw,25px);
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px; --sp-6:30px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{ font-family:'Poppins',system-ui,sans-serif; background:var(--bg); color:var(--text-1); overflow:hidden; }
+button, input, select{font-family:inherit;}
+
+.app{height:100vh; display:flex; flex-direction:column; min-height:0;}
+.topbar{
+  flex:0 0 auto; background:linear-gradient(120deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+  color:#fff; padding:clamp(9px,1vh,16px) clamp(14px,1.6vw,28px);
+  display:flex; align-items:center; gap:var(--sp-4); box-shadow:0 2px 10px rgba(15,38,64,0.25); z-index:5;
+}
+.topbar .brand-badge{
+  width:clamp(32px,2.4vw,40px); height:clamp(32px,2.4vw,40px); border-radius:10px; background:rgba(255,255,255,0.12);
+  border:1px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center;
+  font-size:clamp(15px,1.3vw,20px); flex:0 0 auto;
+}
+.topbar .chip{
+  display:inline-block; background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.28);
+  border-radius:6px; padding:2px 9px; font-size:var(--fs-xs); letter-spacing:0.06em; text-transform:uppercase; font-weight:600; margin-bottom:3px;
+}
+.topbar h1{font-size:var(--fs-lg); font-weight:600; line-height:1.2; white-space:nowrap;}
+.topbar .spacer{flex:1;}
+.topbar .legend{display:flex; gap:14px; font-size:var(--fs-xs); color:rgba(255,255,255,0.85); align-items:center;}
+.topbar .legend span{display:inline-flex; align-items:center; gap:5px;}
+.topbar .legend i{width:12px; height:4px; border-radius:2px; display:inline-block;}
+
+.body-wrap{flex:1; display:flex; min-height:0; overflow:hidden;}
+.sidenav{
+  flex:0 0 clamp(170px,13.5vw,230px); background:var(--surface-0); border-right:1px solid var(--border);
+  overflow-y:auto; padding:var(--sp-2); display:flex; flex-direction:column; gap:4px;
+}
+.nav-item{
+  display:flex; align-items:center; gap:8px; text-align:left; width:100%;
+  border:1px solid var(--border); background:var(--surface-1); border-radius:var(--radius-sm); padding:7px 10px; cursor:pointer; transition:all .15s ease;
+}
+.nav-item:hover{background:var(--surface-2); border-color:var(--border-strong);}
+.nav-item.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.nav-item .n-num{font-size:var(--fs-xs); font-weight:700; color:var(--accent); flex:0 0 auto; min-width:26px;}
+.nav-item.active .n-num{color:var(--accent-2);}
+.nav-item .n-title{font-size:var(--fs-sm); font-weight:600; line-height:1.25;}
+
+.content{flex:1; min-width:0; display:flex; flex-direction:column; overflow:hidden;}
+.panel-head{flex:0 0 auto; padding:var(--sp-3) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface-0); display:flex; align-items:baseline; gap:12px;}
+.panel-badge{background:var(--navy-2); color:#fff; font-size:var(--fs-xs); font-weight:700; padding:3px 10px; border-radius:6px;}
+.panel-head h2{font-size:var(--fs-lg); font-weight:600; color:var(--text-1);}
+.panel-head p{font-size:var(--fs-sm); color:var(--text-2); flex:1; text-align:right;}
+.panel-body{flex:1; min-height:0; overflow:hidden; padding:var(--sp-3) var(--sp-5); display:flex;}
+
+.lab-view{flex:1; display:flex; gap:var(--sp-4); min-height:0; min-width:0;}
+.lab-canvas-wrap{flex:7 1 0; min-width:0; min-height:0; background:#fff; border:1px solid var(--border); border-radius:var(--radius); position:relative; overflow:hidden;}
+.lab-canvas-wrap canvas{width:100%; height:100%; display:block;}
+.lab-side{flex:3 1 0; min-width:230px; display:flex; flex-direction:column; gap:var(--sp-3); min-height:0; overflow-y:auto; padding-right:2px;}
+.side-sub{display:flex; flex-direction:column; gap:var(--sp-3);}
+
+.control-group{background:var(--surface-0); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px;}
+.control-group label{font-size:var(--fs-sm); font-weight:600; color:var(--text-1); display:flex; justify-content:space-between;}
+.control-group label .val{color:var(--accent); font-weight:700;}
+.control-group input[type=range]{width:100%; margin-top:7px; accent-color:var(--navy-2); cursor:pointer;}
+.toggle-group{display:flex; gap:6px; margin-top:7px; flex-wrap:wrap;}
+.toggle-btn{flex:1; min-width:56px; padding:7px 5px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:600; cursor:pointer; text-align:center; color:var(--text-2);}
+.toggle-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.toggle-btn.small{font-size:10.5px; padding:6px 3px;}
+.toggle-btn.play{background:var(--f-green); border-color:var(--f-green); color:#fff;}
+.toggle-btn.navy{background:var(--navy-2); border-color:var(--navy-2); color:#fff; width:100%; margin-top:9px;}
+.toggle-btn:disabled{opacity:.5; cursor:not-allowed;}
+.chip-btn{display:inline-flex; align-items:center; gap:5px; padding:6px 11px; margin:3px 3px 0 0; border:1px solid var(--border-strong); background:var(--surface-1); border-radius:18px; cursor:pointer; font-size:var(--fs-sm); font-weight:600; color:var(--text-2);}
+.chip-btn.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.chip-btn.ok{border-color:var(--f-green);} .chip-btn.bad{border-color:var(--f-red);}
+.chip-wrap{display:flex; flex-wrap:wrap; margin-top:3px;}
+
+.role-row{display:flex; align-items:center; gap:8px; margin-top:7px; font-size:var(--fs-sm); font-weight:600;}
+.role-row .rdot{width:10px; height:10px; border-radius:50%; flex:0 0 auto; display:inline-block;}
+.role-row .rname{width:70px; flex:0 0 auto; color:var(--text-2);}
+.role-row select{flex:1; min-width:0; padding:6px 7px; border:1px solid var(--border-strong); border-radius:7px; font-size:var(--fs-sm); background:var(--surface-1); color:var(--text-1); cursor:pointer;}
+
+.step-row{display:flex; gap:5px;}
+.step-pill{flex:1; padding:6px 4px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:10.5px; font-weight:700; color:var(--text-3); cursor:pointer;}
+.step-pill.active{background:var(--navy-2); border-color:var(--navy-2); color:#fff;}
+.step-pill.done{border-color:var(--f-green); color:var(--f-green);}
+.step-pill.active.done{color:#fff;}
+.opt-btn{display:block; width:100%; text-align:left; margin-top:6px; padding:7px 9px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-1); font-size:var(--fs-sm); font-weight:500; color:var(--text-1); cursor:pointer; line-height:1.3;}
+.opt-btn.active{border-color:var(--navy-2); background:#e3ecf7; font-weight:600;}
+.var-row{display:flex; align-items:center; gap:6px; margin-top:7px;}
+.var-row .vname{flex:0 0 88px; font-size:var(--fs-sm); font-weight:600;}
+.var-row .toggle-group{margin-top:0; flex:1;}
+
+.result-cards{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+.result-cards.three{grid-template-columns:1fr 1fr 1fr;}
+.rcard{background:var(--surface-0); border:1px solid var(--border); border-radius:9px; padding:7px 9px;}
+.rcard .rlabel{font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-3); font-weight:600;}
+.rcard .rval{font-size:var(--fs-md); font-weight:700; color:var(--text-1); margin-top:1px;}
+.rcard.wide{grid-column:1/-1;}
+.hint{font-size:var(--fs-xs); color:var(--text-3); margin-top:6px; line-height:1.4;}
+.fb{font-size:var(--fs-xs); font-weight:600; margin-top:6px; padding:5px 8px; border-radius:7px;}
+.fb.ok{background:#e4f7ec; color:#1f6b3d;}
+.fb.bad{background:#fdece7; color:#a4331c;}
+.fb.warn{background:#fdf4dc; color:#8a6410;}
+.log{width:100%; border-collapse:collapse; font-size:10.5px; margin-top:4px;}
+.log th{text-align:left; color:var(--text-3); font-weight:600; text-transform:uppercase; font-size:9px; letter-spacing:.04em; padding:3px 4px; border-bottom:1px solid var(--border);}
+.log td{padding:4px; border-bottom:1px solid var(--surface-2); color:var(--text-2);}
+.log td.r-ok{color:var(--f-green); font-weight:700;} .log td.r-bad{color:var(--f-red); font-weight:700;} .log td.r-warn{color:var(--f-yellow); font-weight:700;}
+.hidden{display:none !important;}
+
+@media (max-width:1000px) and (orientation:portrait), (max-width:1000px) and (min-height:601px){
+  .body-wrap{flex-direction:column;}
+  .sidenav{flex:0 0 auto; width:100%; height:auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); padding:6px;}
+  .nav-item{flex:0 0 auto; width:150px;}
+  .panel-body{overflow-y:auto;}
+  .lab-view{flex-direction:column;}
+  .lab-canvas-wrap{min-height:320px;}
+  .lab-side{min-width:0;}
+  .content{overflow-y:auto;}
+  .topbar .legend{display:none;}
+  .topbar h1{white-space:normal;}
+}
+::-webkit-scrollbar{width:7px; height:7px;}
+::-webkit-scrollbar-thumb{background:var(--border-strong); border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+</style>
+
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-badge">📐</div>
+    <div>
+      <div class="chip">Grade 10 · Ch 9</div>
+      <h1>Some Applications of Trigonometry</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="legend">
+      <span><i style="background:var(--f-yellow)"></i>What you change</span>
+      <span><i style="background:var(--f-blue)"></i>Angle · Horizontal</span>
+      <span><i style="background:var(--f-green)"></i>Answer · Length found</span>
+      <span><i style="background:var(--f-red)"></i>Line of sight · Sun ray</span>
+    </div>
+  </div>
+  <div class="body-wrap">
+    <nav class="sidenav" id="sideNav"></nav>
+    <main class="content">
+      <div class="panel-head">
+        <div class="panel-badge" id="panelBadge">9.1</div>
+        <h2 id="panelTitle"></h2>
+        <p id="panelDesc"></p>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   GRADE 10 — CHAPTER 9: SOME APPLICATIONS OF TRIGONOMETRY
+   Every activity runs a continuous animation loop: sliders/buttons set a
+   TARGET; the drawn objects walk, sail, fall, drift or spring toward it
+   every frame. All geometry is true to scale; every number on screen is
+   computed from the CURRENT drawn positions, so it is always consistent
+   with the picture (and checked against the textbook's worked answers).
+   ========================================================================= */
+const COL = {red:'#d9432b', blue:'#2f8fe0', green:'#1f9d55', yellow:'#d9a017', ink:'#132a44', muted:'#4c6178', mid:'#8195ab'};
+const RAD = Math.PI/180, T30 = Math.tan(30*RAD), T60 = Math.tan(60*RAD);
+
+/* ---------------- canvas + drawing helpers ---------------- */
+function fitCanvas(canvas){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(200, r.width), h = Math.max(160, r.height);
+  if(canvas._w!==w || canvas._h!==h || canvas._dpr!==dpr){
+    canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+    canvas.style.width = w+'px'; canvas.style.height = h+'px';
+    canvas._w=w; canvas._h=h; canvas._dpr=dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+function line(ctx,x1,y1,x2,y2,color,width,dash){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||2; ctx.lineCap='round';
+  ctx.setLineDash(dash||[]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function arrowHead(ctx,x,y,ang,color,size){
+  size=size||7; ctx.save(); ctx.fillStyle=color; ctx.translate(x,y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,size*0.42); ctx.lineTo(-size,-size*0.42); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function dimArrow(ctx,x,y1,y2,color){ line(ctx,x,y1,x,y2,color,1.8); arrowHead(ctx,x,y1,y2<y1?Math.PI/2:-Math.PI/2,color,6); arrowHead(ctx,x,y2,y2<y1?-Math.PI/2:Math.PI/2,color,6); }
+function dimH(ctx,x1,x2,y,color){ line(ctx,x1,y,x2,y,color,1.8); arrowHead(ctx,x1,y,Math.PI,color,6); arrowHead(ctx,x2,y,0,color,6); }
+function textAt(ctx,txt,x,y,o){
+  o=o||{}; ctx.save();
+  ctx.font=(o.weight||500)+' '+(o.size||12)+'px Poppins, sans-serif';
+  ctx.fillStyle=o.color||COL.ink; ctx.textAlign=o.align||'left'; ctx.textBaseline=o.baseline||'alphabetic';
+  ctx.fillText(txt,x,y); ctx.restore();
+}
+function rrect(ctx,x,y,w,h,r){ r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function rect(ctx,x,y,w,h,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; if(fill){ctx.fillStyle=fill; ctx.fillRect(x,y,w,h);} ctx.strokeStyle=stroke; ctx.strokeRect(x,y,w,h); ctx.restore(); }
+function circ(ctx,x,y,r,stroke,fill,lw){ ctx.save(); ctx.lineWidth=lw||2.2; ctx.beginPath(); ctx.arc(x,y,Math.max(0.1,r),0,Math.PI*2); if(fill){ctx.fillStyle=fill; ctx.fill();} ctx.strokeStyle=stroke; ctx.stroke(); ctx.restore(); }
+function pill(ctx,txt,x,y,col,size){
+  size=size||12; ctx.save(); ctx.font='700 '+size+'px Poppins, sans-serif'; const tw=ctx.measureText(txt).width; ctx.restore();
+  ctx.save(); rrect(ctx,x-tw/2-6,y-size/2-4,tw+12,size+8,7); ctx.fillStyle='rgba(255,255,255,0.93)'; ctx.fill(); ctx.strokeStyle=col; ctx.lineWidth=1.2; ctx.stroke(); ctx.restore();
+  textAt(ctx,txt,x,y,{align:'center',baseline:'middle',size:size,weight:700,color:col});
+}
+function pillRot(ctx,txt,x,y,ang,col,size){ ctx.save(); ctx.translate(x,y); ctx.rotate(ang); pill(ctx,txt,0,0,col,size); ctx.restore(); }
+function ground(ctx,x0,x1,y){
+  line(ctx,x0,y,x1,y,COL.ink,2.8);
+  ctx.save(); ctx.strokeStyle=COL.mid; ctx.lineWidth=1; ctx.beginPath();
+  for(let x=x0+6;x<x1;x+=16){ ctx.moveTo(x,y); ctx.lineTo(x-7,y+8); } ctx.stroke(); ctx.restore();
+}
+/* angle arc between two screen-angles (canvas convention, y down) */
+function angArc(ctx,x,y,r,a0,a1,col,lab,off){
+  const lo=Math.min(a0,a1), hi=Math.max(a0,a1);
+  ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=2.6; ctx.beginPath(); ctx.arc(x,y,r,lo,hi); ctx.stroke(); ctx.restore();
+  if(lab){ const m=(lo+hi)/2, rr=r+(off||18); textAt(ctx,lab,x+Math.cos(m)*rr,y+Math.sin(m)*rr,{align:'center',baseline:'middle',size:13,weight:700,color:col}); }
+}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function lerp(a,b,t){return a+(b-a)*t;}
+function fmt(x,d){ if(!isFinite(x)) return '—'; d=d===undefined?2:d; return Number(x.toFixed(d)).toString(); }
+function deg(r){ return r/RAD; }
+
+/* stick figure. o: ph (gait phase) sw (swing 0..1) look (head tilt, rad, up +) face (+1 right / -1 left) climb alpha color */
+function person(ctx,x,gy,H,o){
+  o=o||{}; const ph=o.ph||0, sw=o.sw||0, face=o.face||1, c=o.color||COL.ink, lwid=clamp(H*0.05,1.5,3.4);
+  const hr=H*0.12, hy=gy-H+hr, shoulder=hy+hr+H*0.05, hip=gy-H*0.46;
+  ctx.save(); ctx.strokeStyle=c; ctx.fillStyle='#fff'; ctx.lineWidth=lwid; ctx.lineCap='round'; ctx.lineJoin='round';
+  if(o.alpha!==undefined) ctx.globalAlpha=o.alpha;
+  ctx.beginPath();
+  if(o.climb){
+    const l1=Math.max(0,Math.sin(ph))*H*0.16, l2=Math.max(0,-Math.sin(ph))*H*0.16;
+    ctx.moveTo(x,hip); ctx.lineTo(x+face*H*0.1,gy-l1); ctx.moveTo(x,hip); ctx.lineTo(x+face*H*0.02,gy-l2);
+    ctx.moveTo(x,shoulder); ctx.lineTo(x+face*H*0.2,shoulder-H*0.08+l2*0.6); ctx.moveTo(x,shoulder); ctx.lineTo(x+face*H*0.2,shoulder-H*0.02+l1*0.6);
+  } else {
+    const s1=Math.sin(ph)*sw, s2=-s1;
+    ctx.moveTo(x,hip); ctx.lineTo(x+s1*H*0.24,gy); ctx.moveTo(x,hip); ctx.lineTo(x+s2*H*0.24,gy);
+    ctx.moveTo(x,shoulder); ctx.lineTo(x+s2*H*0.2,hip+H*0.03); ctx.moveTo(x,shoulder); ctx.lineTo(x+s1*H*0.2,hip+H*0.03);
+  }
+  ctx.moveTo(x,shoulder); ctx.lineTo(x,hip); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x,hy,hr,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  const lk=o.look||0; line(ctx,x+Math.cos(lk)*face*hr,hy-Math.sin(lk)*hr,x+Math.cos(lk)*face*hr*1.6,hy-Math.sin(lk)*hr*1.6,c,lwid);
+  ctx.restore();
+  return {x:x, y:hy};
+}
+function sunDisc(ctx,x,y,r,t){
+  circ(ctx,x,y,r,COL.yellow,'#fff8e6',2.6);
+  for(let i=0;i<12;i++){ const a=i*Math.PI/6+t*0.4, l=(i%2?0.55:0.8)*r; line(ctx,x+Math.cos(a)*(r+5),y+Math.sin(a)*(r+5),x+Math.cos(a)*(r+5+l),y+Math.sin(a)*(r+5+l),COL.yellow,2.2); }
+}
+
+/* ---------------- animation engine ---------------- */
+let activeStops = [];
+function stopAllLoops(){ activeStops.forEach(s=>{ try{ s(); }catch(e){} }); activeStops=[]; }
+function animLoop(tick){
+  let last = performance.now(), raf;
+  function frame(now){
+    const dt = Math.max(0, Math.min(0.04, (now-last)/1000)); last = now;
+    tick(dt); raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  const stop = ()=>cancelAnimationFrame(raf);
+  activeStops.push(stop); return stop;
+}
+/** exponential ease — frame-rate independent */
+function approach(cur,tgt,rate,dt){ return cur + (tgt-cur)*(1-Math.exp(-rate*dt)); }
+/** spring-damper — natural overshoot and settle */
+function springTo(st,target,k,damping,dt){
+  st.v += ((target-st.x)*k - st.v*damping)*dt; st.x += st.v*dt; return st.x;
+}
+
+/* ---------------- UI builders ---------------- */
+function slider(id,label,min,max,step,val){
+  return `<div class="control-group"><label>${label}<span class="val" id="${id}V"></span></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+}
+function cardsHTML(arr){
+  return '<div class="control-group"><div class="result-cards">'+arr.map(a=>`<div class="rcard${a[3]?' wide':''}"><div class="rlabel">${a[1]}</div><div class="rval" id="${a[0]}" style="color:${a[2]||'var(--text-1)'}">—</div></div>`).join('')+'</div></div>';
+}
+function btnRow(arr){ return '<div class="toggle-group" style="margin-top:0">'+arr.map(a=>`<button class="toggle-btn${a[2]?' '+a[2]:''}" id="${a[0]}" style="padding:10px;">${a[1]}</button>`).join('')+'</div>'; }
+function labShell(){
+  const wrap=document.createElement('div'); wrap.className='lab-view';
+  wrap.innerHTML = `<div class="lab-canvas-wrap"><canvas></canvas></div><div class="lab-side"></div>`;
+  return wrap;
+}
+
+
+/* =====================================================================
+   9.1 ANGLE OF ELEVATION — Exercise 9.1 Q6
+   tan θ = (H − E) / d.   Building 30 m, eye 1.5 m.
+   Check: θ = 30° → d = 28.5·cot30° = 49.36 m ; θ = 60° → d = 16.45 m ;
+          walked = 28.5(√3 − 1/√3) = 32.91 m  (= 19√3).
+   ===================================================================== */
+function buildA1(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    slider('d','Distance from building',10,60,0.1,49.4)+
+    `<div class="control-group"><label>Walk until the angle is</label>${btnRow([['b30','θ = 30°'],['b60','θ = 60°']])}</div>`+
+    cardsHTML([['r1','Angle θ','var(--f-blue)'],['r2','Distance d','var(--f-yellow)'],['r3','d·tanθ + 1.5','var(--f-green)'],['r4','Walked 30° → 60°','var(--f-green)']])+
+    '<div class="hint">Exercise 9.1 · Q6</div>';
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), sR=$('#d');
+  const H=30, E=1.5, h0=H-E, d30=h0/T30, d60=h0/T60;
+  let d=49.4, tgt=49.4, v=0, ph=0, t=0;
+  sR.oninput=()=>{ tgt=+sR.value; };
+  $('#b30').onclick=()=>{ tgt=d30; sR.value=d30; };
+  $('#b60').onclick=()=>{ tgt=d60; sR.value=d60; };
+  animLoop(dt=>{
+    t+=dt;
+    v=approach(v,clamp((tgt-d)*1.6,-16,16),5,dt); d+=v*dt; ph+=Math.abs(v)*dt/0.8*Math.PI;
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const s=Math.min(w*0.92/69,h*0.72/H), gy=h*0.8, xw=w*0.04+60*s, topY=gy-H*s;
+    ground(ctx,0,w,gy);
+    // the building
+    const bw=Math.min(7*s,w*0.96-xw);
+    rect(ctx,xw,topY,bw,H*s,COL.ink,'#fff',2.6);
+    for(let z=3;z<H;z+=3) line(ctx,xw,gy-z*s,xw+bw,gy-z*s,'#dbe4f0',1);
+    for(let z=3;z<H;z+=3) for(let k=0.25;k<1;k+=0.5) rect(ctx,xw+bw*k-3,gy-z*s+4,6,Math.max(4,s*1.1),COL.mid,null,1);
+    // ghosts at the two marked angles
+    const ph30=Math.max(20,E*s/0.88);
+    [[d30,'30°'],[d60,'60°']].forEach(([dd,lb])=>{
+      const gx=xw-dd*s; person(ctx,gx,gy,ph30,{alpha:0.28,face:1});
+      line(ctx,gx,gy+3,gx,gy+54,COL.blue,1.4,[4,3]); textAt(ctx,lb,gx,gy+68,{align:'center',size:12,weight:700,color:COL.blue});
+    });
+    dimH(ctx,xw-d30*s,xw-d60*s,gy+42,COL.green); pill(ctx,fmt(d30-d60,2)+' m',xw-(d30+d60)/2*s,gy+42,COL.green,12);
+    // the observer, walking
+    const th=Math.atan2(h0,d), ox=xw-d*s, eyeH=Math.max(20,E*s/0.88);
+    const p=person(ctx,ox,gy,eyeH,{ph:ph,sw:clamp(Math.abs(v)/3,0,1),look:th});
+    const ex=ox, ey=gy-eyeH*0.88;
+    line(ctx,ex,ey,xw,ey,COL.blue,1.8,[7,5]);
+    line(ctx,ex,ey,xw,topY,COL.red,2.8);
+    angArc(ctx,ex,ey,Math.min(64,(xw-ex)*0.35),0,-th,COL.blue,fmt(deg(th),1)+'°',22);
+    dimArrow(ctx,xw+10,ey,topY,COL.green); pill(ctx,fmt(h0,1)+' m',xw+10+Math.min(34,bw*0.5),(ey+topY)/2,COL.green,11);
+    dimH(ctx,ox,xw,gy+16,COL.yellow); pill(ctx,'d = '+fmt(d,1)+' m',(ox+xw)/2,gy+16,COL.yellow,12);
+    $('#dV').textContent=fmt(tgt,1)+' m';
+    $('#r1').textContent=fmt(deg(th),1)+'°'; $('#r2').textContent=fmt(d,1)+' m';
+    $('#r3').textContent=fmt(d*Math.tan(th)+E,1)+' m'; $('#r4').textContent=fmt(d30-d60,2)+' m';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   9.2 ANGLE OF DEPRESSION — Exercise 9.1 Q13
+   Ship at angle α below the horizontal:  distance = H / tanα.
+   Check: H = 75 m, α = 30° and 45° → 129.9 m and 75 m ; apart 54.9 m.
+   (alternate angles: the angle at the ship equals the angle of depression)
+   ===================================================================== */
+function buildA2(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    slider('H','Lighthouse height',30,100,1,75)+slider('a1','Ship A · angle of depression',25,65,1,30)+slider('a2','Ship B · angle of depression',25,70,1,45)+
+    `<div class="control-group"><label>Show</label><div class="toggle-group"><button class="toggle-btn" id="alt">Angle at the ships</button></div></div>`+
+    cardsHTML([['r1','Ship A from base','var(--f-green)'],['r2','Ship B from base','var(--f-green)'],['r3','Ships apart','var(--f-green)',1]])+
+    '<div class="hint">Exercise 9.1 · Q13</div>';
+  const $=s=>wrap.querySelector(s), canvas=$('canvas');
+  const sl={H:$('#H'),a1:$('#a1'),a2:$('#a2')};
+  const Hs={x:75,v:0}, A={x:75/T30,v:0}, B={x:75,v:0};
+  let t=0, alt=false;
+  $('#alt').onclick=()=>{ alt=!alt; $('#alt').classList.toggle('active',alt); };
+  function ship(ctx,cx,gy,s,vel,ph,lab){
+    const bob=Math.sin(t*1.7+ph)*2.6, roll=Math.sin(t*1.3+ph)*0.05, W=Math.max(46,13*s), hh=W*0.2;
+    ctx.save(); ctx.translate(cx,gy+bob); ctx.rotate(roll); ctx.lineJoin='round'; ctx.strokeStyle=COL.ink; ctx.fillStyle='#fff'; ctx.lineWidth=2.4;
+    ctx.beginPath(); ctx.moveTo(-W/2,-hh); ctx.lineTo(W/2,-hh); ctx.lineTo(W/2-hh*0.9,hh*0.45); ctx.lineTo(-W/2+hh*0.9,hh*0.45); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.rect(-W*0.22,-hh*2.3,W*0.36,hh*1.3); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.rect(W*0.0,-hh*3.3,W*0.1,hh*1.0); ctx.fill(); ctx.strokeStyle=COL.red; ctx.stroke();
+    for(let i=0;i<3;i++) circ(ctx,-W*0.12+i*W*0.1,-hh*1.65,hh*0.18,COL.blue,null,1.4);
+    ctx.restore();
+    textAt(ctx,lab,cx,gy-hh*4.2+bob,{align:'center',size:13,weight:700,color:COL.ink});
+    if(Math.abs(vel)>1){ ctx.save(); ctx.strokeStyle=COL.blue; ctx.lineWidth=1.6; const dir=vel>0?-1:1; for(let i=0;i<2;i++){ ctx.beginPath(); ctx.moveTo(cx+dir*W*0.55,gy+hh*0.1+i*5); ctx.lineTo(cx+dir*(W*0.55+clamp(Math.abs(vel)*0.5,6,40)),gy+hh*0.1+i*5+3); ctx.stroke(); } ctx.restore(); }
+  }
+  animLoop(dt=>{
+    t+=dt;
+    const Ht=+sl.H.value, a1=+sl.a1.value*RAD, a2=+sl.a2.value*RAD;
+    springTo(Hs,Ht,40,8,dt); springTo(A,Ht/Math.tan(a1),22,6.5,dt); springTo(B,Ht/Math.tan(a2),22,6.5,dt);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const s=Math.min(w*0.86/232,h*0.78/108), gy=h*0.82, x0=w*0.1, topY=gy-Hs.x*s;
+    // sea
+    ctx.save(); ctx.strokeStyle=COL.blue; ctx.lineWidth=2.4; ctx.beginPath();
+    for(let x=x0+5*s;x<=w;x+=6){ const y=gy+Math.sin(x*0.035-t*2.2)*2.4+Math.sin(x*0.011+t*1.1)*2; x===x0+5*s?ctx.moveTo(x,y):ctx.lineTo(x,y); } ctx.stroke();
+    ctx.globalAlpha=0.45; ctx.beginPath();
+    for(let x=x0+5*s;x<=w;x+=6){ const y=gy+9+Math.sin(x*0.03-t*1.6+1)*2; x===x0+5*s?ctx.moveTo(x,y):ctx.lineTo(x,y); } ctx.stroke(); ctx.restore();
+    // rock + lighthouse
+    ground(ctx,0,x0+5*s,gy);
+    const hp=Hs.x*s;
+    ctx.save(); ctx.lineJoin='round'; ctx.strokeStyle=COL.ink; ctx.lineWidth=2.6; ctx.fillStyle='#fff';
+    ctx.beginPath(); ctx.moveTo(x0-4*s,gy); ctx.lineTo(x0+4*s,gy); ctx.lineTo(x0+2.4*s,gy-hp); ctx.lineTo(x0-2.4*s,gy-hp); ctx.closePath(); ctx.fill(); ctx.stroke();
+    for(let i=1;i<6;i+=2){ const z0=i/6, z1=(i+1)/6, hw=k=>lerp(4,2.4,k)*s; ctx.beginPath(); ctx.moveTo(x0-hw(z0),gy-hp*z0); ctx.lineTo(x0+hw(z0),gy-hp*z0); ctx.lineTo(x0+hw(z1),gy-hp*z1); ctx.lineTo(x0-hw(z1),gy-hp*z1); ctx.closePath(); ctx.strokeStyle=COL.red; ctx.lineWidth=1.6; ctx.stroke(); }
+    ctx.restore();
+    line(ctx,x0-3.6*s,topY,x0+3.6*s,topY,COL.ink,3);
+    rect(ctx,x0-1.6*s,topY-3.2*s,3.2*s,3.2*s,COL.yellow,'#fff8e6',2.4);
+    const bm=Math.cos(t*2.2); line(ctx,x0,topY-1.6*s,x0+bm*70,topY-1.6*s-6,COL.yellow,2,[6,5]); line(ctx,x0,topY-1.6*s,x0-bm*70,topY-1.6*s-6,COL.yellow,2,[6,5]);
+    // lines of sight from the top
+    const ex=x0, ey=topY;
+    const aA=Math.atan2(Hs.x,A.x), aB=Math.atan2(Hs.x,B.x);
+    line(ctx,ex,ey,w,ey,COL.blue,1.8,[7,5]);
+    const xa=x0+A.x*s, xb=x0+B.x*s;
+    line(ctx,ex,ey,xa,gy,COL.red,2.8); line(ctx,ex,ey,xb,gy,COL.red,2.8,[9,6]);
+    angArc(ctx,ex,ey,74,0,aA,COL.blue,fmt(deg(aA),0)+'°',20); angArc(ctx,ex,ey,118,0,aB,COL.blue,fmt(deg(aB),0)+'°',20);
+    dimArrow(ctx,x0-5*s,gy,topY,COL.yellow); pill(ctx,fmt(Hs.x,0)+' m',x0-5*s,(gy+topY)/2,COL.yellow,12);
+    // ships
+    ship(ctx,xb,gy,s,B.v*s,1.2,'B'); ship(ctx,xa,gy,s,A.v*s,0,'A');
+    if(alt){ [[xa,aA],[xb,aB]].forEach(([sx,aa])=>{ angArc(ctx,sx,gy,34,Math.PI,Math.PI+aa,COL.blue,fmt(deg(aa),0)+'°',20);
+        line(ctx,sx-60,gy,sx,gy,COL.blue,1.4,[5,4]); }); }
+    // distance between ships
+    dimH(ctx,Math.min(xa,xb),Math.max(xa,xb),gy+34,COL.green); pill(ctx,fmt(Math.abs(A.x-B.x),1)+' m',(xa+xb)/2,gy+34,COL.green,12);
+    $('#HV').textContent=Ht+' m'; $('#a1V').textContent=fmt(+sl.a1.value,0)+'°'; $('#a2V').textContent=fmt(+sl.a2.value,0)+'°';
+    $('#r1').textContent=fmt(A.x,1)+' m'; $('#r2').textContent=fmt(B.x,1)+' m'; $('#r3').textContent=fmt(Math.abs(A.x-B.x),1)+' m';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   9.3 THE SUN'S ALTITUDE AND A SHADOW — Example 5
+   Shadow length = h / tan(altitude).
+   Check: h = 20√3 = 34.64 m → shadow 20 m at 60°, 60 m at 30°, difference 40 m.
+   ===================================================================== */
+function buildA3(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    slider('h','Tower height',10,50,0.01,34.64)+slider('al','Sun altitude',20,80,1,60)+
+    `<div class="control-group"><label>Put the Sun at</label>${btnRow([['s60','☀ 60°'],['s30','☀ 30°']])}</div>`+
+    cardsHTML([['r1','Shadow now','var(--f-yellow)'],['r2','Shadow at 60°','var(--f-green)'],['r3','Shadow at 30°','var(--f-green)'],['r4','Longer by','var(--f-green)']])+
+    '<div class="hint">Example 5 · the difference is 40 m when h = 20√3</div>';
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), hR=$('#h'), aR=$('#al');
+  const hS={x:0,v:0}; let al=60, t=0, cam=0;
+  $('#s60').onclick=()=>{ aR.value=60; }; $('#s30').onclick=()=>{ aR.value=30; };
+  animLoop(dt=>{
+    t+=dt;
+    springTo(hS,+hR.value,30,6,dt); al=approach(al,+aR.value,3.2,dt);
+    const a=al*RAD, hh=hS.x;
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const ext=Math.max(+hR.value/Math.tan(+aR.value*RAD),+hR.value/T30)+8, sT=Math.min(w*0.74/ext,h*0.66/(+hR.value+4)); cam=cam?approach(cam,sT,3,dt):sT; const s=cam, gy=h*0.84, x0=w*0.2, topY=gy-hh*s;
+    ground(ctx,0,w,gy);
+    const sh=hh/Math.tan(a), tipX=x0+sh*s;
+    // shadow on the ground
+    line(ctx,x0,gy-3,tipX,gy-3,'rgba(19,42,68,0.38)',7);
+    // tower
+    const tw=Math.max(14,3.2*s);
+    ctx.save(); ctx.lineJoin='round'; ctx.strokeStyle=COL.ink; ctx.fillStyle='#fff'; ctx.lineWidth=2.6;
+    ctx.beginPath(); ctx.moveTo(x0-tw/2,gy); ctx.lineTo(x0+tw/2,gy); ctx.lineTo(x0+tw*0.3,topY); ctx.lineTo(x0-tw*0.3,topY); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    for(let i=1;i<6;i++){ const yy=gy-(gy-topY)*i/6; line(ctx,x0-lerp(tw/2,tw*0.3,i/6),yy,x0+lerp(tw/2,tw*0.3,i/6),yy,'#dbe4f0',1); }
+    // sun ray: sun → top of tower → tip of shadow
+    const R=Math.min(150,h*0.3);
+    const sunX=x0-Math.cos(a)*(R+30), sunY=topY-Math.sin(a)*(R+30);
+    line(ctx,sunX+Math.cos(a)*30,sunY+Math.sin(a)*30,tipX,gy,COL.red,2.8);
+    sunDisc(ctx,sunX,sunY,16,t);
+    // markers for 60° and 30°
+    const cX=x0+hh/T60*s, dX=x0+hh/T30*s;
+    [[cX,'60°'],[dX,'30°']].forEach(([mx,lb])=>{ line(ctx,mx,gy+3,mx,gy+30,COL.blue,1.6,[4,3]); textAt(ctx,lb,mx,gy+44,{align:'center',size:12,weight:700,color:COL.blue}); });
+    dimH(ctx,cX,dX,gy+22,COL.green); pill(ctx,fmt(hh/T30-hh/T60,1)+' m',(cX+dX)/2,gy+22,COL.green,12);
+    // angle at the tip
+    angArc(ctx,tipX,gy,Math.min(56,sh*s*0.4),Math.PI,Math.PI+a,COL.blue,fmt(deg(a),0)+'°',24);
+    circ(ctx,tipX,gy,5,COL.yellow,'#fff',2.6);
+    dimArrow(ctx,x0-tw/2-12,gy,topY,COL.green); pill(ctx,'h = '+fmt(hh,1)+' m',x0-tw/2-12,(gy+topY)/2,COL.green,12);
+    $('#hV').textContent=fmt(+hR.value,1)+' m'; $('#alV').textContent=fmt(+aR.value,0)+'°';
+    $('#r1').textContent=fmt(sh,1)+' m'; $('#r2').textContent=fmt(hh/T60,1)+' m'; $('#r3').textContent=fmt(hh/T30,1)+' m'; $('#r4').textContent=fmt(hh/T30-hh/T60,1)+' m';
+  });
+  return wrap;
+}
+
+
+/* =====================================================================
+   9.4 THE ELECTRICIAN'S LADDER — Example 2
+   Ladder length L = BD / sinθ ;  foot distance DC = BD / tanθ.
+   Check: BD = 3.7 m, θ = 60° → L = 4.27 m (4.28 with √3 = 1.73), DC = 2.14 m.
+   ===================================================================== */
+function buildA4(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    slider('h','Height to reach (BD)',2,4.7,0.1,3.7)+slider('th','Ladder angle with ground',35,80,1,60)+
+    btnRow([['go','🪜 Climb up','play']])+
+    cardsHTML([['r1','Ladder length','var(--f-green)'],['r2','Foot from pole','var(--f-green)'],['r3','Reach BD','var(--f-yellow)'],['r4','Angle','var(--f-blue)']])+
+    '<div class="hint">Example 2 · pole 5 m, fault 1.3 m below the top</div>';
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), hR=$('#h'), tR=$('#th');
+  const hS={x:3.7,v:0}, tS={x:60*RAD,v:0};
+  let u=0, uT=0, ph=0, t=0, moving=false;
+  $('#go').onclick=()=>{ uT=uT>0.5?0:0.8; $('#go').textContent=uT>0.5?'🪜 Climb down':'🪜 Climb up'; };
+  animLoop(dt=>{
+    t+=dt;
+    springTo(hS,+hR.value,70,7,dt); springTo(tS,+tR.value*RAD,70,7,dt);
+    const hh=hS.x, th=tS.x, L=hh/Math.sin(th), foot=hh/Math.tan(th);
+    const du=clamp(uT-u,-1.2*dt/L,1.2*dt/L); u+=du; moving=Math.abs(du)>1e-6; if(moving) ph+=Math.abs(du)*L/0.3*Math.PI;
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const s=Math.min(w*0.9/9.2,h*0.74/5.4), gy=h*0.88, px=w*0.14;
+    ground(ctx,0,w,gy);
+    // pole with cross-arm and wires
+    const pw=0.28*s, topPole=gy-5*s;
+    rect(ctx,px-pw/2,topPole,pw,5*s,COL.ink,'#fff',2.6);
+    line(ctx,px-1.1*s,topPole+0.15*s,px+1.1*s,topPole+0.15*s,COL.ink,3.4);
+    [-1,1].forEach(k=>{ line(ctx,px+k*1.0*s,topPole+0.15*s,px+k*1.0*s,topPole-0.25*s,COL.ink,2.4); circ(ctx,px+k*1.0*s,topPole-0.3*s,0.07*s,COL.blue,'#fff',1.6); });
+    const T={x:px+pw/2,y:gy-hh*s}, F={x:px+pw/2+foot*s,y:gy};
+    // ladder
+    const L_px=Math.hypot(F.x-T.x,F.y-T.y), ux=(F.x-T.x)/L_px, uy=(F.y-T.y)/L_px, nx=uy, ny=-ux, off=0.2*s;
+    line(ctx,T.x+nx*off,T.y+ny*off,F.x+nx*off,F.y+ny*off,COL.ink,3.4); line(ctx,T.x-nx*off,T.y-ny*off,F.x-nx*off,F.y-ny*off,COL.ink,3.4);
+    for(let d=0.3;d<L-0.1;d+=0.3){ const k=d*s, cx=T.x+ux*k, cy=T.y+uy*k; line(ctx,cx+nx*off,cy+ny*off,cx-nx*off,cy-ny*off,COL.ink,1.8); }
+    // fault point B
+    circ(ctx,px,T.y,6,COL.red,'#fff',2.6);
+    // electrician
+    const pp={x:F.x+(T.x-F.x)*u, y:F.y+(T.y-F.y)*u}, pH=Math.max(70,1.6*s);
+    person(ctx,pp.x+nx*off*1.1,pp.y+ny*off*1.1+1,pH,{climb:true,ph:ph,face:-1,color:COL.ink});
+    if(u>0.78){ ctx.save(); ctx.strokeStyle=COL.yellow; ctx.lineWidth=2.4; for(let k=0;k<3;k++){ ctx.beginPath(); let x=px,y=T.y; ctx.moveTo(x,y); for(let q=0;q<4;q++){ x-=Math.random()*10+4; y+=(Math.random()-0.5)*18; ctx.lineTo(x,y);} ctx.stroke(); } ctx.restore(); }
+    // dimensions
+    dimArrow(ctx,px-0.9*s,gy,T.y,COL.yellow); pill(ctx,fmt(hh,1)+' m',px-0.9*s,(gy+T.y)/2,COL.yellow,12);
+    dimArrow(ctx,px-0.9*s,T.y,topPole,COL.blue); pill(ctx,'1.3 m',px-0.9*s,(T.y+topPole)/2-(T.y-topPole<40?-14:0),COL.blue,11);
+    const mx=(T.x+F.x)/2+nx*0.75*s, my=(T.y+F.y)/2+ny*0.75*s;
+    line(ctx,T.x+nx*0.75*s,T.y+ny*0.75*s,F.x+nx*0.75*s,F.y+ny*0.75*s,COL.green,1.8,[6,4]);
+    pillRot(ctx,'L = '+fmt(L,2)+' m',mx,my,Math.atan2(uy,ux),COL.green,12);
+    dimH(ctx,T.x,F.x,gy+22,COL.green); pill(ctx,fmt(foot,2)+' m',(T.x+F.x)/2,gy+22,COL.green,12);
+    angArc(ctx,F.x,gy,Math.min(60,L_px*0.3),Math.PI,Math.PI+th,COL.blue,fmt(deg(th),0)+'°',22);
+    $('#hV').textContent=fmt(+hR.value,1)+' m'; $('#thV').textContent=fmt(+tR.value,0)+'°';
+    $('#r1').textContent=fmt(L,2)+' m'; $('#r2').textContent=fmt(foot,2)+' m'; $('#r3').textContent=fmt(hh,1)+' m'; $('#r4').textContent=fmt(deg(th),0)+'°';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   9.5 THE FLAGSTAFF ON THE BUILDING — Example 4
+   AP = H / tanα ;  flagstaff x = AP·(tanβ − tanα) = H(tanβ/tanα − 1).
+   Check: H = 10 m, α = 30°, β = 45° → AP = 17.32 m, x = 7.32 m.
+   ===================================================================== */
+function buildA5(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    slider('H','Building height',6,12,0.5,10)+slider('al','Angle to top of building',25,45,1,30)+slider('be','Angle to top of flagstaff',35,60,1,45)+
+    btnRow([['fl','🚩 Hoist the flag','play']])+
+    cardsHTML([['r1','Distance AP','var(--f-green)'],['r2','Flagstaff DB','var(--f-green)'],['r3','Building AB','var(--f-yellow)'],['r4','Angles','var(--f-blue)']])+
+    '<div class="hint">Example 4 · same idea in Exercise 9.1 · Q8</div>';
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), HR=$('#H'), aR=$('#al'), bR=$('#be');
+  const Hs={x:10,v:0}, as={x:30*RAD,v:0}, bs={x:45*RAD,v:0};
+  let cam=0, flag=0, flagT=0, t=0, ph=0, lastPx=null;
+  $('#fl').onclick=()=>{ flagT=flagT>0.5?0:1; $('#fl').textContent=flagT>0.5?'🏳 Lower the flag':'🚩 Hoist the flag'; };
+  animLoop(dt=>{
+    t+=dt;
+    const beT=Math.max(+bR.value,+aR.value+4)*RAD;
+    springTo(Hs,+HR.value,60,8,dt); springTo(as,+aR.value*RAD,60,8,dt); springTo(bs,beT,60,8,dt);
+    flag=approach(flag,flagT,1.6,dt);
+    const H=Hs.x, al=as.x, be=Math.max(bs.x,al+0.02);
+    const AP=H/Math.tan(al), X=AP*(Math.tan(be)-Math.tan(al));
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const aT=+aR.value*RAD, bT=beT, APt=(+HR.value)/Math.tan(aT), Xt=APt*(Math.tan(bT)-Math.tan(aT));
+    const sT=Math.min(w*0.8/(APt+8),h*0.74/(+HR.value+Xt+3));
+    cam=cam?approach(cam,sT,3,dt):sT; const s=cam;
+    const gy=h*0.86, xb=w*0.82, topB=gy-H*s, topD=topB-X*s, Px=xb-AP*s;
+    if(lastPx!==null) ph+=Math.abs(Px-lastPx)/(0.8*s)*Math.PI; const vel=lastPx===null?0:(Px-lastPx)/Math.max(dt,0.001)/s; lastPx=Px;
+    ground(ctx,0,w,gy);
+    // building
+    const bw=Math.min(5*s,w*0.97-xb);
+    rect(ctx,xb,topB,bw,H*s,COL.ink,'#fff',2.6);
+    for(let z=2.5;z<H;z+=2.5) line(ctx,xb,gy-z*s,xb+bw,gy-z*s,'#dbe4f0',1);
+    for(let z=2.5;z<H;z+=2.5) rect(ctx,xb+bw*0.45,gy-z*s+3,Math.max(5,bw*0.2),Math.max(4,s*0.9),COL.mid,null,1);
+    // flagstaff
+    line(ctx,xb,topB,xb,topD,COL.ink,3.4);
+    circ(ctx,xb,topD,3.4,COL.ink,'#fff',2);
+    // flag cloth, hoisted along the staff
+    const fy=lerp(topB-6,topD+4,flag), fl=clamp(26,10,Math.max(10,(topB-topD)*0.6));
+    if(X*s>14){ ctx.save(); ctx.strokeStyle=COL.red; ctx.fillStyle='rgba(217,67,43,0.14)'; ctx.lineWidth=2.2; ctx.beginPath();
+      const n=14, cl=Math.min(46,s*3.4);
+      for(let i=0;i<=n;i++){ const k=i/n; const x=xb+k*cl, y=fy+Math.sin(k*5-t*7)*4*k; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
+      for(let i=n;i>=0;i--){ const k=i/n; const x=xb+k*cl, y=fy+fl*0.8+Math.sin(k*5-t*7)*4*k; ctx.lineTo(x,y); }
+      ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    // observer at P
+    person(ctx,Px-16,gy,Math.max(24,1.7*s),{ph:ph,sw:clamp(Math.abs(vel)/2,0,1),look:be});
+    circ(ctx,Px,gy,4.5,COL.ink,'#fff',2); textAt(ctx,'P',Px,gy+22,{align:'center',size:13,weight:700});
+    // lines of sight
+    line(ctx,Px,gy,xb,topB,COL.red,2.8); line(ctx,Px,gy,xb,topD,COL.yellow,2.8);
+    angArc(ctx,Px,gy,Math.min(80,AP*s*0.3),0,-al,COL.blue,fmt(deg(al),0)+'°',Math.min(80,AP*s*0.3)>60?22:20);
+    angArc(ctx,Px,gy,Math.min(120,AP*s*0.45),0,-be,COL.blue,fmt(deg(be),0)+'°',20);
+    // dimensions
+    dimArrow(ctx,xb-12,topB,topD,COL.green); pill(ctx,fmt(X,2)+' m',xb-12,(topB+topD)/2,COL.green,12);
+    dimArrow(ctx,xb+14,gy,topB,COL.yellow); pill(ctx,fmt(H,1)+' m',xb+14+Math.min(18,bw*0.2),(gy+topB)/2,COL.yellow,12);
+    dimH(ctx,Px,xb,gy+30,COL.green); pill(ctx,fmt(AP,2)+' m',(Px+xb)/2,gy+30,COL.green,12);
+    $('#HV').textContent=fmt(+HR.value,1)+' m'; $('#alV').textContent=fmt(+aR.value,0)+'°'; $('#beV').textContent=fmt(deg(beT),0)+'°';
+    $('#r1').textContent=fmt(AP,2)+' m'; $('#r2').textContent=fmt(X,2)+' m'; $('#r3').textContent=fmt(H,1)+' m'; $('#r4').textContent=fmt(deg(al),0)+'° · '+fmt(deg(be),0)+'°';
+  });
+  return wrap;
+}
+
+
+/* =====================================================================
+   9.6 THE DRIFTING BALLOON — Exercise 9.1 Q14
+   Horizontal distance x = (88.2 − 1.2) / tanθ. Wind pushes at a constant speed.
+   Check: 60° → 50.2 m ; 30° → 150.7 m ; travelled 100.46 m (= 58√3).
+   ===================================================================== */
+function buildA6(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    slider('th','Angle of elevation',25,75,0.5,60)+slider('hh','Balloon height',40,100,0.1,88.2)+
+    btnRow([['wind','💨 Let the wind blow','play']])+
+    cardsHTML([['r1','Angle θ','var(--f-blue)'],['r2','Distance x','var(--f-yellow)'],['r3','Drifted 60° → 30°','var(--f-green)',1]])+
+    '<div class="hint">Exercise 9.1 · Q14 · girl’s eye 1.2 m</div>';
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), tR=$('#th'), hR=$('#hh');
+  const E=1.2; let x=(88.2-E)/T60, vel=0, stage=0, t=0, sway={x:0,v:0}, streaks=[];
+  tR.oninput=()=>{ stage=0; };
+  $('#wind').onclick=()=>{ stage=1; };
+  animLoop(dt=>{
+    t+=dt;
+    const hrel=+hR.value-E, x60=hrel/T60, x30=hrel/T30, old=x;
+    if(stage===0) x=approach(x,hrel/Math.tan(+tR.value*RAD),2.6,dt);
+    else if(stage===1){ x=approach(x,x60,2.6,dt); if(Math.abs(x-x60)<0.4) stage=2; }
+    else { x+=14*dt; if(x>=x30){ x=x30; stage=0; tR.value=30; } }
+    vel=(x-old)/Math.max(dt,0.001);
+    springTo(sway,clamp(-vel*0.014,-0.5,0.5),18,2.0,dt);
+    const th=Math.atan2(hrel,x);
+    if(stage>0) tR.value=clamp(deg(th),25,75);
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const s=Math.min(w*0.9/215,h*0.76/104), gy=h*0.88, gx=w*0.04, eyeY=gy-E*s, by=gy-(hrel+E)*s+Math.sin(t*1.3)*3, bx=gx+x*s;
+    ground(ctx,0,w,gy);
+    // the girl (true scale) + a pulse so she is easy to find
+    person(ctx,gx,gy,Math.max(7,1.7*s),{look:th});
+    ctx.save(); ctx.globalAlpha=0.5-0.5*((t*0.8)%1); circ(ctx,gx,eyeY,6+((t*0.8)%1)*14,COL.yellow,null,2); ctx.restore();
+    // ghost positions at 60° and 30°
+    const gx60=gx+x60*s, gx30=gx+x30*s, hy=gy-(hrel+E)*s;
+    [[gx60,'60°'],[gx30,'30°']].forEach(([mx,lb])=>{ line(ctx,mx,gy,mx,hy,COL.blue,1.4,[4,4]); circ(ctx,mx,hy,14,COL.blue,null,1.4); textAt(ctx,lb,mx,gy+18,{align:'center',size:12,weight:700,color:COL.blue}); });
+    dimH(ctx,gx60,gx30,hy+0,COL.green); pill(ctx,fmt(x30-x60,1)+' m',(gx60+gx30)/2,hy-18,COL.green,12);
+    // wind streaks
+    if(stage===2 && Math.random()<dt*14) streaks.push({x:bx-60-Math.random()*60,y:by+(Math.random()-0.5)*h*0.5,l:30+Math.random()*40});
+    streaks=streaks.filter(q=>{ q.x+=dt*260; if(q.x>w+40) return false; line(ctx,q.x,q.y,q.x+q.l,q.y,COL.blue,1.4); return true; });
+    // sight line
+    line(ctx,gx,eyeY,bx,by,COL.red,2.8); line(ctx,gx,eyeY,bx,eyeY,COL.blue,1.8,[7,5]);
+    angArc(ctx,gx,eyeY,Math.min(70,x*s*0.3),0,-th,COL.blue,fmt(deg(th),1)+'°',24);
+    // the balloon: envelope tilts a little, the basket swings from its ropes
+    const R=Math.max(28,4.6*s);
+    ctx.save(); ctx.translate(bx,by); ctx.rotate(sway.x*0.4);
+    ctx.lineJoin='round'; ctx.strokeStyle=COL.ink; ctx.fillStyle='#fff'; ctx.lineWidth=2.6;
+    ctx.beginPath(); ctx.moveTo(-R*0.38,R*0.95); ctx.bezierCurveTo(-R*1.25,R*0.3,-R*1.1,-R*1.15,0,-R*1.15); ctx.bezierCurveTo(R*1.1,-R*1.15,R*1.25,R*0.3,R*0.38,R*0.95); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.clip(); [-0.55,-0.2,0.2,0.55].forEach((k,i)=>{ ctx.beginPath(); ctx.moveTo(k*R*0.3,R*0.95); ctx.quadraticCurveTo(k*R*1.5,-R*0.1,k*R*0.2,-R*1.15); ctx.strokeStyle=i%2?COL.yellow:COL.red; ctx.lineWidth=2; ctx.stroke(); }); ctx.restore();
+    ctx.translate(0,R*0.95); ctx.rotate(sway.x*0.9-sway.x*0.4);
+    line(ctx,-R*0.38,0,-R*0.22,R*0.75,COL.ink,1.4); line(ctx,R*0.38,0,R*0.22,R*0.75,COL.ink,1.4);
+    rect(ctx,-R*0.25,R*0.75,R*0.5,R*0.3,COL.ink,'#fff',2.2);
+    ctx.restore();
+    $('#thV').textContent=fmt(deg(th),1)+'°'; $('#hhV').textContent=fmt(+hR.value,1)+' m';
+    $('#wind').textContent=stage>0?'💨 Blowing…':'💨 Let the wind blow';
+    $('#r1').textContent=fmt(deg(th),1)+'°'; $('#r2').textContent=fmt(x,1)+' m'; $('#r3').textContent=fmt(x30-x60,2)+' m';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   9.7 THE CAR AND THE TOWER — Exercise 9.1 Q15
+   Distance from the foot x = h / tanα ; constant speed v = (x₃₀ − x₆₀)/6 s.
+   Check: time from 60° to the foot = x₆₀ / v = 3 s — for ANY tower height.
+   ===================================================================== */
+function buildA7(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    slider('h','Tower height',20,60,1,40)+
+    btnRow([['go','▶ Drive','play'],['rs','↺ Back']])+
+    cardsHTML([['r1','Angle of depression','var(--f-blue)'],['r2','Time running','var(--f-yellow)'],['r3','Speed','var(--f-yellow)'],['r4','Time left to the foot','var(--f-green)']])+
+    '<div class="hint">Exercise 9.1 · Q15 · 30° → 60° takes 6 s</div>';
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), hR=$('#h');
+  let pos=40/T30, v=0, T=0, run=false, t=0, hit60=false;
+  $('#go').onclick=()=>{ if(!run && pos>0.5){ run=true; T=0; pos=hR.value/T30; v=(pos-hR.value/T60)/6; } };
+  $('#rs').onclick=()=>{ run=false; T=0; v=0; };
+  animLoop(dt=>{
+    t+=dt;
+    const hh=+hR.value, x1=hh/T30, x2=hh/T60, vc=(x1-x2)/6;
+    if(run){ T+=dt<0?0:dt; v=approach(v,vc,6,dt); if(pos<=0){ v=approach(v,0,3,dt); } pos-=v*dt; if(T>13 || (pos<-8 && v<0.05)){ run=false; v=0; } }
+    else { const tg=x1; pos=approach(pos,tg,2.2,dt); v=0; }
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const s=Math.min(w*0.86/112,h*0.66/62), gy=h*0.86, xT=w*0.1;
+    ground(ctx,0,w,gy);
+    line(ctx,xT+10,gy+16,w,gy+16,COL.mid,1.4,[14,12]);
+    const topY=gy-hh*s;
+    // tower + deck + observer
+    ctx.save(); ctx.lineJoin='round'; ctx.strokeStyle=COL.ink; ctx.fillStyle='#fff'; ctx.lineWidth=2.6;
+    ctx.beginPath(); ctx.moveTo(xT-2.6*s,gy); ctx.lineTo(xT+0.0*s,gy); ctx.lineTo(xT,topY); ctx.lineTo(xT-1.4*s,topY); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    line(ctx,xT-2.4*s,topY,xT+0.4*s,topY,COL.ink,3.4);
+    for(let i=1;i<7;i++){ const yy=gy-(gy-topY)*i/7; line(ctx,xT-lerp(2.6,1.4,i/7)*s,yy,xT,yy,'#dbe4f0',1); }
+    person(ctx,xT-0.9*s,topY,Math.max(24,1.7*s),{face:1,look:-Math.atan2(hh,Math.max(pos,1))});
+    // markers at 30° and 60°
+    [[x1,'30°'],[x2,'60°']].forEach(([m,lb])=>{ const mx=xT+m*s; line(ctx,mx,gy+3,mx,gy+34,COL.blue,1.6,[4,3]); textAt(ctx,lb,mx,gy+50,{align:'center',size:12,weight:700,color:COL.blue}); });
+    dimH(ctx,xT+x2*s,xT+x1*s,gy+30,COL.green); pill(ctx,fmt(x1-x2,1)+' m',xT+(x1+x2)/2*s,gy+30,COL.green,11);
+    // car (line drawing, wheels roll)
+    const cx=xT+pos*s, CL=Math.max(46,7*s), ch=CL*0.3;
+    ctx.save(); ctx.translate(cx,gy-ch*0.28); ctx.lineJoin='round'; ctx.strokeStyle=COL.ink; ctx.fillStyle='#fff'; ctx.lineWidth=2.4;
+    ctx.beginPath(); ctx.moveTo(-CL/2,0); ctx.lineTo(-CL/2,-ch*0.55); ctx.lineTo(-CL*0.3,-ch*0.62); ctx.lineTo(-CL*0.16,-ch*1.05); ctx.lineTo(CL*0.2,-ch*1.05); ctx.lineTo(CL*0.34,-ch*0.62); ctx.lineTo(CL/2,-ch*0.5); ctx.lineTo(CL/2,0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    line(ctx,-CL*0.04,-ch*1.05,-CL*0.04,-ch*0.62,COL.ink,1.6);
+    [-CL*0.3,CL*0.3].forEach(wx=>{ circ(ctx,wx,0,ch*0.3,COL.ink,'#fff',2.4); for(let k=0;k<4;k++){ const a=(pos*s)/(ch*0.3)+k*Math.PI/2; line(ctx,wx,0,wx+Math.cos(a)*ch*0.26,Math.sin(a)*ch*0.26,COL.mid,1.4); } });
+    ctx.restore();
+    // line of sight from the top of the tower
+    const ox=xT, oy=topY, ang=Math.atan2(hh,Math.max(pos,0.01));
+    line(ctx,ox,oy,w,oy,COL.blue,1.8,[7,5]);
+    if(pos>0.2){ line(ctx,ox,oy,cx,gy,COL.red,2.8); angArc(ctx,ox,oy,Math.min(78,pos*s*0.3),0,ang,COL.blue,fmt(deg(ang),1)+'°',24); }
+    dimArrow(ctx,xT-3.2*s,gy,topY,COL.yellow); pill(ctx,fmt(hh,0)+' m',xT-3.2*s,(gy+topY)/2,COL.yellow,12);
+    // timeline bar
+    const bx0=w*0.3, bx1=w*0.92, by=h*0.07, tt=clamp(T,0,9);
+    line(ctx,bx0,by,bx1,by,COL.mid,3);
+    line(ctx,bx0,by,bx0+(bx1-bx0)*Math.min(tt,6)/9,by,COL.red,5);
+    if(tt>6) line(ctx,bx0+(bx1-bx0)*6/9,by,bx0+(bx1-bx0)*tt/9,by,COL.green,5);
+    [[0,'0 s · 30°'],[6,'6 s · 60°'],[9,'9 s · foot']].forEach(([q,lb])=>{ const qx=bx0+(bx1-bx0)*q/9; line(ctx,qx,by-8,qx,by+8,COL.ink,2); textAt(ctx,lb,qx,by+26,{align:'center',size:11,weight:700,color:COL.muted}); });
+    circ(ctx,bx0+(bx1-bx0)*tt/9,by,7,COL.yellow,'#fff',3);
+    const tleft=v>0.05?Math.max(0,pos)/v:(run?0:9-0);
+    $('#hV').textContent=hh+' m';
+    $('#r1').textContent=pos>0.2?fmt(deg(ang),1)+'°':'—'; $('#r2').textContent=fmt(T,1)+' s'; $('#r3').textContent=fmt(vc,2)+' m/s';
+    $('#r4').textContent=run&&pos>=0?fmt(tleft,1)+' s':(pos<=0?'0 s':fmt(x1/vc,1)+' s');
+    $('#go').textContent=run?'⏳ Driving…':'▶ Drive';
+  });
+  return wrap;
+}
+
+/* =====================================================================
+   9.8 THE TREE BROKEN BY A STORM — Exercise 9.1 Q2
+   Break height x = d·tanθ ; broken part ℓ = d / cosθ ; tree = x + ℓ.
+   Check: d = 8 m, θ = 30° → x = 4.62 m, ℓ = 9.24 m, tree = 13.86 m (= 8√3).
+   The broken top is a real hinged rod: ψ'' = −g′·cosψ, with bounces.
+   ===================================================================== */
+function buildA8(){
+  const wrap=labShell();
+  wrap.querySelector('.lab-side').innerHTML =
+    slider('d','Distance to the tip',4,10,0.1,8)+slider('th','Angle with the ground',20,55,1,30)+
+    btnRow([['storm','🌪 Send the storm','play'],['grow','🌱 Regrow']])+
+    cardsHTML([['r1','Breaks at height','var(--f-yellow)'],['r2','Broken part','var(--f-green)'],['r3','Whole tree was','var(--f-green)',1]])+
+    '<div class="hint">Exercise 9.1 · Q2 · tip touches the ground 8 m away at 30°</div>';
+  const $=s=>wrap.querySelector(s), canvas=$('canvas'), dR=$('#d'), tR=$('#th');
+  const Hs={x:0,v:0};
+  let mode='stand', t=0, sT=0, sway=0, psi=Math.PI/2, om=0, cam=0, dust=[], leaves=[], streaks=[], G=null;
+  const geo=()=>{ const d=+dR.value, th=+tR.value*RAD, x=d*Math.tan(th), l=d/Math.cos(th); return {d,th,x,l,H:x+l}; };
+  const regrow=()=>{ mode='stand'; Hs.x=0; Hs.v=0; sway=0; dust=[]; leaves=[]; };
+  dR.oninput=regrow; tR.oninput=regrow; $('#grow').onclick=regrow;
+  $('#storm').onclick=()=>{ if(mode==='stand'){ mode='storm'; sT=0; } };
+  function foliage(ctx,cx,cy,R,tt){
+    ctx.save(); ctx.strokeStyle=COL.green; ctx.fillStyle='rgba(31,157,85,0.10)'; ctx.lineWidth=2;
+    for(let i=0;i<6;i++){ const a=i*Math.PI/3+0.3, rr=R*0.55; ctx.beginPath(); ctx.arc(cx+Math.cos(a)*rr+Math.sin(tt*5+i)*1.2,cy+Math.sin(a)*rr*0.8,R*0.5,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+  }
+  animLoop(dt=>{
+    t+=dt;
+    const g=geo();
+    if(mode==='stand'||mode==='storm'){ springTo(Hs,g.H,22,5.5,dt); G=g; }
+    if(mode==='stand') sway=0.012*Math.sin(t*1.3);
+    if(mode==='storm'){ sT+=dt; const amp=Math.min(1,sT/1.6)*0.1; sway=amp*Math.sin(sT*8)+amp*0.9;
+      if(sT>1.9){ mode='fall'; psi=Math.PI/2-0.12; om=-0.7; } }
+    const psiF=-G.th;
+    if(mode==='fall'){ om+=-13*Math.cos(psi)*dt; psi+=om*dt;
+      if(psi<=psiF){ psi=psiF; if(Math.abs(om)>0.9){ for(let i=0;i<8;i++) dust.push({a:Math.random()*Math.PI,l:0,r:4+Math.random()*5}); om=-om*0.28; } else { om=0; mode='down'; } } }
+    const {ctx,w,h}=fitCanvas(canvas); ctx.clearRect(0,0,w,h);
+    const sT2=Math.min(h*0.74/Math.max(G.H,8),w*0.6/(G.d+4));
+    cam=cam?approach(cam,sT2,3,dt):sT2; const s=cam, gy=h*0.88, bx=w*0.28;
+    ground(ctx,0,w,gy);
+    const wpx=z=>lerp(7,2.4,clamp(z/G.H,0,1));
+    // wind streaks
+    if(mode==='storm'||mode==='fall'){ if(Math.random()<dt*16) streaks.push({x:-60,y:gy-Math.random()*h*0.7,l:50+Math.random()*60}); }
+    streaks=streaks.filter(q=>{ q.x+=dt*(mode==='down'?0:520); if(q.x>w) return false; line(ctx,q.x,q.y,q.x+q.l,q.y,COL.blue,1.4); return true; });
+    // construction triangle (dashed) + marker flag at the touching point
+    const tx=bx+G.d*s, hy=gy-G.x*s;
+    line(ctx,bx,hy,tx,gy,COL.blue,1.6,[6,5]); line(ctx,bx-14,hy,bx-14,hy,COL.blue,1);
+    line(ctx,tx,gy,tx,gy-26,COL.ink,2.4); ctx.save(); ctx.fillStyle='rgba(217,160,23,0.25)'; ctx.strokeStyle=COL.yellow; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(tx,gy-26); ctx.lineTo(tx+16,gy-21); ctx.lineTo(tx,gy-16); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    dimH(ctx,bx,tx,gy+26,COL.yellow); pill(ctx,'d = '+fmt(G.d,1)+' m',(bx+tx)/2,gy+26,COL.yellow,12);
+    angArc(ctx,tx,gy,Math.min(60,G.d*s*0.3),Math.PI,Math.PI+G.th,COL.blue,fmt(deg(G.th),0)+'°',24);
+    if(mode==='stand'||mode==='storm'){
+      const Hp=Hs.x*s, X=u=>bx+sway*u*u*Hp*1.3, nTop=14;
+      ctx.save(); ctx.lineJoin='round'; ctx.strokeStyle=COL.ink; ctx.fillStyle='#fff'; ctx.lineWidth=2.4; ctx.beginPath();
+      for(let i=0;i<=nTop;i++){ const u=i/nTop; const x=X(u)-wpx(u*G.H)*0.5-(i?0:0); i?ctx.lineTo(x,gy-u*Hp):ctx.moveTo(x,gy); }
+      for(let i=nTop;i>=0;i--){ const u=i/nTop; ctx.lineTo(X(u)+wpx(u*G.H)*0.5,gy-u*Hp); }
+      ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      // branches + foliage
+      [[0.55,-1],[0.68,1],[0.8,-1]].forEach(([u,sd])=>{ const cx=X(u),cy=gy-u*Hp; line(ctx,cx,cy,cx+sd*Hp*0.1,cy-Hp*0.06,COL.ink,2); });
+      foliage(ctx,X(0.8),gy-0.8*Hp,Hp*0.2,t); foliage(ctx,X(0.62)-Hp*0.08,gy-0.62*Hp,Hp*0.13,t+1); foliage(ctx,X(0.97),gy-0.97*Hp-Hp*0.04,Hp*0.12,t+2);
+      // the weak spot
+      const u=G.x/G.H, p=0.5+0.5*Math.sin(t*5);
+      circ(ctx,X(u),gy-u*Hp,9+p*(mode==='storm'?6:2),COL.yellow,null,2.4);
+      if(mode==='storm'&&Math.random()<dt*10) leaves.push({x:X(0.85),y:gy-0.85*Hp,vx:120+Math.random()*180,vy:-40-Math.random()*60,a:Math.random()*6});
+    } else {
+      // lower trunk (stays standing) with a jagged break
+      const Xh=bx, Yh=gy-G.x*s, w0=wpx(0), w1=wpx(G.x);
+      ctx.save(); ctx.lineJoin='round'; ctx.strokeStyle=COL.ink; ctx.fillStyle='#fff'; ctx.lineWidth=2.4; ctx.beginPath();
+      ctx.moveTo(Xh-w0*0.5,gy); ctx.lineTo(Xh-w1*0.5,Yh); ctx.lineTo(Xh-w1*0.15,Yh-9); ctx.lineTo(Xh+w1*0.1,Yh+1); ctx.lineTo(Xh+w1*0.5,Yh-7); ctx.lineTo(Xh+w0*0.5,gy); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      // broken top: a rod hinged at the break
+      const dx=Math.cos(psi), dy=-Math.sin(psi), Lp=G.l*s, nx=-dy, ny=dx;
+      const pa=k=>({x:Xh+dx*Lp*k, y:Yh+dy*Lp*k}), wk=k=>lerp(w1,2.4,k)*0.5;
+      ctx.save(); ctx.lineJoin='round'; ctx.strokeStyle=COL.ink; ctx.fillStyle='#fff'; ctx.lineWidth=2.4; ctx.beginPath();
+      for(let i=0;i<=8;i++){ const k=i/8, p=pa(k); const X=p.x+nx*wk(k), Y=p.y+ny*wk(k); i?ctx.lineTo(X,Y):ctx.moveTo(X,Y); }
+      for(let i=8;i>=0;i--){ const k=i/8, p=pa(k); ctx.lineTo(p.x-nx*wk(k),p.y-ny*wk(k)); }
+      ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+      [[0.45,0.28],[0.72,0.2],[0.97,0.18]].forEach(([k,r],i)=>{ const p=pa(k); foliage(ctx,p.x+nx*Lp*0.05,p.y+ny*Lp*0.05,Lp*r*0.5,t+i); });
+      pill(ctx,'x = '+fmt(G.x,2)+' m',Xh-48,(Yh+gy)/2,COL.yellow,12);
+      const m=pa(0.5); pillRot(ctx,'ℓ = '+fmt(G.l,2)+' m',m.x+nx*34,m.y+ny*34,Math.atan2(dy,dx)*(1),COL.green,12);
+      if(mode==='fall'&&Math.random()<dt*14){ const p=pa(0.8); leaves.push({x:p.x,y:p.y,vx:60+Math.random()*120,vy:-30-Math.random()*60,a:Math.random()*6}); }
+    }
+    // leaves + dust
+    leaves=leaves.filter(q=>{ q.vy+=120*dt; q.vx*=0.995; q.x+=q.vx*dt; q.y+=q.vy*dt; q.a+=dt*6; if(q.y>gy) return false;
+      ctx.save(); ctx.translate(q.x,q.y); ctx.rotate(q.a); ctx.beginPath(); ctx.ellipse(0,0,6,2.6,0,0,Math.PI*2); ctx.strokeStyle=COL.green; ctx.lineWidth=1.6; ctx.stroke(); ctx.restore(); return true; });
+    dust=dust.filter(q=>{ q.l+=dt*1.6; if(q.l>1) return false; ctx.save(); ctx.globalAlpha=1-q.l; circ(ctx,tx+Math.cos(q.a)*q.l*46,gy-Math.sin(q.a)*q.l*34,q.r*(1+q.l),COL.mid,null,1.6); ctx.restore(); return true; });
+    $('#dV').textContent=fmt(+dR.value,1)+' m'; $('#thV').textContent=fmt(+tR.value,0)+'°';
+    $('#r1').textContent=fmt(G.x,2)+' m'; $('#r2').textContent=fmt(G.l,2)+' m'; $('#r3').textContent=fmt(G.H,2)+' m';
+    $('#storm').textContent=mode==='stand'?'🌪 Send the storm':mode==='down'?'✓ Fallen':'🌪 Storm…';
+  });
+  return wrap;
+}
+
+/* ---------------------------------------------------------------------
+   ACTIVITIES + ROUTER
+   --------------------------------------------------------------------- */
+const activities = [
+  { num:'9.1', title:'Angle of Elevation',   desc:'Walk toward the building · θ grows',      build: buildA1 },
+  { num:'9.2', title:'Angle of Depression',  desc:'Lighthouse · two ships',                  build: buildA2 },
+  { num:'9.3', title:'Sun and Shadow',       desc:'Sun climbs · shadow shrinks',             build: buildA3 },
+  { num:'9.4', title:'Electrician’s Ladder', desc:'Tilt the ladder · climb to the fault',     build: buildA4 },
+  { num:'9.5', title:'Flagstaff on a Building', desc:'Two angles · one staff',               build: buildA5 },
+  { num:'9.6', title:'Drifting Balloon',     desc:'Wind blows · 60° → 30°',                  build: buildA6 },
+  { num:'9.7', title:'Car and Tower',        desc:'Constant speed · 30° → 60°',              build: buildA7 },
+  { num:'9.8', title:'Tree Broken by Storm', desc:'Storm · break · fall',                    build: buildA8 },
+];
+let currentIndex = 0;
+function buildNav(){
+  const nav = document.getElementById('sideNav'); nav.innerHTML='';
+  activities.forEach((a,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'nav-item'+(i===currentIndex?' active':'');
+    btn.innerHTML = `<span class="n-num">${a.num}</span><span class="n-title">${a.title}</span>`;
+    btn.onclick = ()=>{ currentIndex=i; render(); };
+    nav.appendChild(btn);
+  });
+}
+function render(){
+  stopAllLoops(); buildNav();
+  const a = activities[currentIndex];
+  document.getElementById('panelBadge').textContent = a.num;
+  document.getElementById('panelTitle').textContent = a.title;
+  document.getElementById('panelDesc').textContent = a.desc||'';
+  const body = document.getElementById('panelBody'); body.innerHTML='';
+  body.appendChild(a.build());
+}
+render();
+</script>
+<script src="../../tracking/activity-tracker.js"></script>
+<script src="../../nav/back-button.js"></script>
+</body>
+</html>

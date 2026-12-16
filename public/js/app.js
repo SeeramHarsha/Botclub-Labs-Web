@@ -45,7 +45,7 @@
       h('h2', { style: 'font-size:18px;margin:6px 0 12px', text: 'Your classes' }),
       h('div', { class: 'class-grid' }, S.cat.classes.map(function (c) {
         var acts = c.chapters.reduce(function (n, x) { return n + (x.activities || 0); }, 0), open = c.chapters.filter(function (x) { return x.access; }).length, done = c.chapters.filter(function (x) { return x.done; }).length;
-        return h('a', { class: 'cls', href: '#/class/' + c.cls, onclick: function () { delete chosenSubject[c.cls]; } }, h('h3', { text: 'Class ' + c.cls }), h('div', { class: 'm', text: c.chapters.length + ' chapters · ' + acts + ' activities' }), c.chapters[0] && c.chapters[0].group ? h('div', { class: 'micro', style: 'margin:-6px 0 6px', text: 'Physics · Chemistry · Mathematics' }) : null, h('div', { class: 'micro', style: 'margin:-6px 0 10px', text: open + (open === 1 ? ' chapter' : ' chapters') + ' open to you' }),
+        return h('a', { class: 'cls', href: '#/class/' + c.cls, onclick: function () { delete chosenSubject[c.cls]; } }, h('h3', { text: 'Class ' + c.cls }), h('div', { class: 'm', text: c.chapters.length + ' chapters · ' + acts + ' activities' }), c.chapters[0] && c.chapters[0].group ? h('div', { class: 'micro', style: 'margin:-6px 0 6px', text: c.chapters.reduce(function (a, x) { var s = String(x.group).split(' · ')[0]; if (a.indexOf(s) < 0) a.push(s); return a; }, []).join(' · ') }) : null, h('div', { class: 'micro', style: 'margin:-6px 0 10px', text: open + (open === 1 ? ' chapter' : ' chapters') + ' open to you' }),
           h('div', { class: 'bar' }, h('i', { style: 'width:' + (c.chapters.length ? Math.round(done / c.chapters.length * 100) : 0) + '%' })), h('div', { class: 'micro', style: 'margin-top:6px', text: done + ' of ' + c.chapters.length + ' done' }));
       })),
     ]));
@@ -65,7 +65,7 @@
       var saved = chosenSubject[c];
       if (names.indexOf(saved) < 0) saved = null;
       if (!saved) {            // first ask which subject
-        var COL = { Physics: 'var(--blue)', Chemistry: 'var(--green)', Mathematics: 'var(--yellow)' };
+        var COL = { Physics: 'var(--blue)', Chemistry: 'var(--green)', Mathematics: 'var(--yellow)', Science: 'var(--blue)', Maths: 'var(--green)' };
         return render(head('#/', 'Class ' + c, 'Which subject do you want to study?').concat([
           h('div', { class: 'crumbs' }, h('a', { href: '#/', text: '← All classes' })),
           h('div', { class: 'class-grid' }, names.map(function (n) {

@@ -15,7 +15,7 @@ const catalog = require('../catalog');
 const router = express.Router();
 router.use(auth.loadUser);
 
-const CH_RE = /^\/Class - (6|7|8|9|10|11|12)\/Chapter - (\d{1,2})\/index\.html$/;
+const CH_RE = /^\/Class - (6|7|8|9|10|11|12)\/(Chapter|Maths) - (\d{1,2})\/index\.html$/;
 const pages = new Map();                                    // prepared chapter pages (a few MB at most)
 
 function prepare(file, c, n) {
@@ -41,14 +41,14 @@ router.get('*', async (req, res, next) => {
   const m = CH_RE.exec(p);
   if (!m) return next();
 
-  const c = Number(m[1]), n = Number(m[2]);
+  const c = Number(m[1]), n = (m[2] === 'Maths' ? 100 : 0) + Number(m[3]);          // Maths - K is chapter 100 + K
   if (!catalog.has(c, n)) return res.status(404).send('Chapter not found.');
   if (!req.user) return res.redirect('/login.html?next=' + encodeURIComponent(req.originalUrl));
   if (!ent.allows(await ent.active(req.user._id), c, n)) return res.redirect(`/app#/plans?need=${c}/${n}`);
 
   db.get().collection('progress').updateOne({ _id: `${req.user._id}|${c}/${n}` },
     { $inc: { opens: 1 }, $set: { lastAt: new Date() }, $setOnInsert: { userId: String(req.user._id), cls: c, chapter: n, sec: 0, firstAt: new Date(), done: false } }, { upsert: true }).catch(() => {});
-  const file = path.join(catalog.CONTENT, `Class - ${c}`, `Chapter - ${n}`, 'index.html');
+  const file = catalog.fileFor(c, n);
   res.set({ 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' }).type('html').send(prepare(file, c, n));
 });
 
