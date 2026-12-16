@@ -3,7 +3,7 @@
   'use strict';
   var h = BL.h, NS = 'http://www.w3.org/2000/svg';
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var N = { chapters: 134, activities: 1158, classes: 7 };
+  var N = { chapters: 201, activities: 1740, classes: 7 };
   /** text with {chapters} / {activities} becomes pieces whose numbers are filled in from the server */
   function tokens(text) { return String(text).split(/(\{[a-z]+\})/).map(function (p) { var m = /^\{([a-z]+)\}$/.exec(p); return m ? h('span', { 'data-n': m[1], text: String(N[m[1]]) }) : p; }); }
   /** fade-and-rise when something scrolls into view */
@@ -233,33 +233,34 @@
     senPanel.replaceChildren(tiles, panel); showClass(cls[0]);
   }, function () { senPanel.replaceChildren(h('div', { class: 'empty', text: 'The Class 11 and 12 list could not be loaded. Please refresh the page.' })); });
 
-  // ------------------------------------------------------------------ Class 6 to 10: a row of class tiles; the chapters of the chosen class are listed below
+  // ------------------------------------------------------------------ Class 6 to 10: pick Science or Maths, then a row of class tiles; the chapters of the chosen class and subject are listed below
   var junPanel = document.getElementById('juniorPanel');
   if (junPanel) BL.api('/syllabus').then(function (r) {
     var COL = { 6: 'var(--blue)', 7: 'var(--green)', 8: 'var(--yellow)', 9: 'var(--navy-3)', 10: 'var(--cyan)' }, tc = 0, ta = 0;
     var classes = [6, 7, 8, 9, 10].filter(function (c) { return r.classes[c] && r.classes[c].chapters; });
     classes.forEach(function (c) { tc += r.classes[c].chapters; ta += r.classes[c].activities; });
-    var tiles = h('div', { class: 'ctiles' }), panel = h('div', { class: 'cpanel' }), btns = {};
-    function show(c) {
-      classes.forEach(function (k) { btns[k].classList.toggle('on', k === c); btns[k].setAttribute('aria-pressed', k === c); });
-      var d = r.classes[c], names = d.subjects.map(function (s) { return s.name; });
-      // Science and Maths side by side in one panel, each with its own list numbered from 1
-      var blocks = d.subjects.map(function (s) {
-        var list = s.groups.reduce(function (z, g) { return z.concat(g.chapters); }, []);
-        return h('div', null, d.subjects.length > 1 ? h('div', { class: 'grp', text: s.name + ' · ' + s.chapters + ' chapters · ' + s.activities + ' activities' }) : null,
-          h('ol', { class: 'cp-list' }, list.map(function (x, i) { return h('li', null, h('span', { class: 'cp-n', text: i + 1 }), h('span', { class: 'cp-t', text: x.title }), h('span', { class: 'cp-a', text: x.activities + ' activities' })); })));
-      });
-      panel.replaceChildren.apply(panel, [h('div', { class: 'cp-head' }, h('h3', { text: 'Class ' + c + ' · ' + names.join(' and ') }), h('span', { class: 'micro', text: d.chapters + ' chapters · ' + d.activities + ' activities' }))].concat(blocks));
+    var subjectNames = [];
+    classes.forEach(function (c) { r.classes[c].subjects.forEach(function (s) { if (subjectNames.indexOf(s.name) < 0) subjectNames.push(s.name); }); });
+    var curSub = subjectNames[0], curCls = classes[0];
+    var subTabs = h('div', { class: 'tabs', role: 'tablist' }), tiles = h('div', { class: 'ctiles' }), panel = h('div', { class: 'cpanel' });
+    var subOf = function (c) { return r.classes[c].subjects.filter(function (s) { return s.name === curSub; })[0]; };
+    function draw() {
+      [].forEach.call(subTabs.children, function (b) { b.classList.toggle('on', b.getAttribute('data-s') === curSub); });
+      var avail = classes.filter(function (c) { return subOf(c); });
+      if (avail.indexOf(curCls) < 0) curCls = avail[0];
+      tiles.replaceChildren.apply(tiles, avail.map(function (c) {
+        var d = subOf(c);
+        return h('button', { class: 'ctile' + (c === curCls ? ' on' : ''), type: 'button', 'aria-pressed': c === curCls, style: '--c:' + COL[c], onclick: function () { curCls = c; draw(); } },
+          h('span', { class: 'cl', text: 'Class' }), h('b', { class: 'cn', text: c }), h('small', { text: d.chapters + ' chapters' }), h('small', { text: d.activities + ' activities' }));
+      }));
+      var d = subOf(curCls), list = d.groups.reduce(function (z, g) { return z.concat(g.chapters); }, []);
+      panel.replaceChildren(h('div', { class: 'cp-head' }, h('h3', { text: 'Class ' + curCls + ' · ' + curSub }), h('span', { class: 'micro', text: d.chapters + ' chapters · ' + d.activities + ' activities' })),
+        h('ol', { class: 'cp-list' }, list.map(function (x, i) { return h('li', null, h('span', { class: 'cp-n', text: i + 1 }), h('span', { class: 'cp-t', text: x.title }), h('span', { class: 'cp-a', text: x.activities + ' activities' })); })));
     }
-    classes.forEach(function (c) {
-      var d = r.classes[c];
-      btns[c] = h('button', { class: 'ctile', type: 'button', style: '--c:' + COL[c], onclick: function () { show(c); } },
-        h('span', { class: 'cl', text: 'Class' }), h('b', { class: 'cn', text: c }), h('small', { text: d.chapters + ' chapters' }), h('small', { text: d.activities + ' activities' }));
-      tiles.appendChild(btns[c]);
-    });
-    junPanel.replaceChildren(tiles, panel); show(classes[0]);
+    subjectNames.forEach(function (n) { subTabs.appendChild(h('button', { class: 'tab', role: 'tab', type: 'button', 'data-s': n, text: n, onclick: function () { curSub = n; draw(); } })); });
+    junPanel.replaceChildren(subjectNames.length > 1 ? subTabs : '', tiles, panel); draw();
     var jl = document.getElementById('juniorLead');
-    if (jl) jl.textContent = 'The NCERT science and Maths textbooks for Classes 6 to 10: ' + tc + ' chapters and ' + ta + ' activities you can try, not just read.';
+    if (jl) jl.textContent = 'The NCERT science and Maths textbooks for Classes 6 to 10: ' + tc + ' chapters and ' + ta + ' activities you can try, not just read. Choose Science or Maths below.';
   }, function () { junPanel.replaceChildren(h('div', { class: 'empty', text: 'The chapter list could not be loaded. Please refresh the page.' })); });
 
   // ------------------------------------------------------------------ numbers from the server, hero counters, example school report
